@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="capitan_monkey.jpg">
+<title>Water App by Water Pro</title>
+<meta name="claude:search" content="Página de expectativa y pre-registro de Water App, una comunidad náutica que conectará a navegantes, surfistas y amantes del mar con proveedores certificados, eventos y marinas. Las personas se afilian con un formulario y luego pueden conversar con el Capitán Monkey, un personaje guía que cuida el mar. Estilo de afiche marino con ilustración de mar y un mono capitán.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sea:#0098ce;--cyan:oklch(72.7% .129 226.9);--deep:oklch(31% 0 0);--sand:oklch(88.1% .017 71.5);--paper:oklch(95.5% .008 71.5);--ink:#2b2b2b;--soft:#5b5650;--coral:oklch(73.4% .148 20.5);--verde:oklch(87.9% .163 137.5);--foam:#bdeefa;--line:#d3c9bb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bowlby One",sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,5vw,46px)}
+.band{padding-block:clamp(36px,6vw,80px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--coral);color:#2b2b2b;font:700 16px Barlow,sans-serif;text-decoration:none;cursor:pointer}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn[disabled]{opacity:.6;cursor:wait}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+#demo{background:#ffe7a8;color:#3b2a00;font-size:14px;padding:8px 16px;text-align:center}
+nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.logo svg{display:block;height:54px;width:auto}
+nav .btn{min-height:42px;padding:0 18px;font-size:15px}
+</style>
+<div id="demo" hidden>Vista previa: aquí los registros solo se guardan en este navegador. En la versión publicada se guardan en tu hoja de Google.</div>
+<nav>
+  <a class="logo" href="#inicio" aria-label="Water App by Water Pro"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="300 340 1360 500" height="46" role="img" aria-label="Water App by Water Pro"><defs>
+<g>
+<g id="glyph-0-0">
+<path d="M 7.8125 0 L 1.5625 0 L 1.5625 -22.234375 L 7.8125 -22.234375 Z M 7.8125 0 "/>
+</g>
+<g id="glyph-0-1">
+<path d="M 10.40625 0.5 C 7.21875 0.5 4.765625 -0.195312 3.046875 -1.59375 C 1.328125 -2.988281 0.46875 -4.894531 0.46875 -7.3125 L 6.46875 -7.3125 C 6.488281 -6.144531 6.832031 -5.34375 7.5 -4.90625 C 8.164062 -4.46875 9.21875 -4.25 10.65625 -4.25 C 12.738281 -4.25 13.78125 -4.914062 13.78125 -6.25 C 13.78125 -6.875 13.539062 -7.332031 13.0625 -7.625 C 12.582031 -7.914062 11.65625 -8.175781 10.28125 -8.40625 L 8.53125 -8.6875 C 3.382812 -9.519531 0.8125 -11.910156 0.8125 -15.859375 C 0.8125 -17.960938 1.597656 -19.632812 3.171875 -20.875 C 4.742188 -22.113281 7 -22.734375 9.9375 -22.734375 C 12.894531 -22.734375 15.179688 -22.113281 16.796875 -20.875 C 18.421875 -19.632812 19.296875 -17.8125 19.421875 -15.40625 L 13.5625 -15.40625 C 13.519531 -16.289062 13.21875 -16.941406 12.65625 -17.359375 C 12.09375 -17.773438 11.21875 -17.984375 10.03125 -17.984375 C 8.132812 -17.984375 7.1875 -17.367188 7.1875 -16.140625 C 7.1875 -15.523438 7.425781 -15.0625 7.90625 -14.75 C 8.382812 -14.4375 9.226562 -14.175781 10.4375 -13.96875 L 12.28125 -13.65625 C 15.039062 -13.195312 17.050781 -12.421875 18.3125 -11.328125 C 19.570312 -10.234375 20.203125 -8.695312 20.203125 -6.71875 C 20.203125 -4.363281 19.335938 -2.570312 17.609375 -1.34375 C 15.890625 -0.113281 13.488281 0.5 10.40625 0.5 Z M 10.40625 0.5 "/>
+</g>
+<g id="glyph-0-2">
+<path d="M 20.765625 -2.6875 C 18.617188 -0.5625 15.796875 0.5 12.296875 0.5 C 8.804688 0.5 5.988281 -0.5625 3.84375 -2.6875 C 1.695312 -4.769531 0.625 -7.582031 0.625 -11.125 C 0.625 -14.632812 1.695312 -17.453125 3.84375 -19.578125 C 6.007812 -21.679688 8.828125 -22.734375 12.296875 -22.734375 C 15.773438 -22.734375 18.597656 -21.679688 20.765625 -19.578125 C 22.910156 -17.453125 23.984375 -14.632812 23.984375 -11.125 C 23.984375 -7.582031 22.910156 -4.769531 20.765625 -2.6875 Z M 8.53125 -6.5625 C 9.46875 -5.457031 10.726562 -4.90625 12.3125 -4.90625 C 13.894531 -4.90625 15.148438 -5.457031 16.078125 -6.5625 C 17.015625 -7.644531 17.484375 -9.164062 17.484375 -11.125 C 17.484375 -13.039062 17.015625 -14.550781 16.078125 -15.65625 C 15.148438 -16.769531 13.894531 -17.328125 12.3125 -17.328125 C 10.726562 -17.328125 9.46875 -16.769531 8.53125 -15.65625 C 7.59375 -14.550781 7.125 -13.039062 7.125 -11.125 C 7.125 -9.164062 7.59375 -7.644531 8.53125 -6.5625 Z M 8.53125 -6.5625 "/>
+</g>
+<g id="glyph-0-3">
+<path d="M 0.3125 -22.234375 L 19.671875 -22.234375 L 19.671875 -16.671875 L 13.125 -16.671875 L 13.125 0 L 6.875 0 L 6.875 -16.671875 L 0.3125 -16.671875 Z M 0.3125 -22.234375 "/>
+</g>
+<g id="glyph-0-4">
+<path d="M 1.5625 -22.234375 L 12 -22.234375 C 14.65625 -22.234375 16.738281 -21.539062 18.25 -20.15625 C 19.757812 -18.769531 20.515625 -16.878906 20.515625 -14.484375 C 20.515625 -12.097656 19.757812 -10.210938 18.25 -8.828125 C 16.738281 -7.441406 14.65625 -6.75 12 -6.75 L 7.8125 -6.75 L 7.8125 0 L 1.5625 0 Z M 7.8125 -12 L 11.53125 -12 C 12.40625 -12 13.085938 -12.210938 13.578125 -12.640625 C 14.066406 -13.066406 14.3125 -13.679688 14.3125 -14.484375 C 14.3125 -15.296875 14.066406 -15.914062 13.578125 -16.34375 C 13.085938 -16.769531 12.40625 -16.984375 11.53125 -16.984375 L 7.8125 -16.984375 Z M 7.8125 -12 "/>
+</g>
+<g id="glyph-1-0">
+<path d="M 36.3125 -58.84375 L 36.3125 -21.578125 C 36.3125 -19.890625 36.796875 -18.523438 37.765625 -17.484375 C 38.734375 -16.453125 40.023438 -15.9375 41.640625 -15.9375 C 43.253906 -15.9375 44.554688 -16.453125 45.546875 -17.484375 C 46.546875 -18.523438 47.046875 -19.890625 47.046875 -21.578125 L 47.046875 -58.84375 L 82.4375 -58.84375 L 82.4375 -21.578125 C 82.4375 -19.890625 82.945312 -18.523438 83.96875 -17.484375 C 85 -16.453125 86.320312 -15.9375 87.9375 -15.9375 C 89.5625 -15.9375 90.851562 -16.453125 91.8125 -17.484375 C 92.78125 -18.523438 93.265625 -19.890625 93.265625 -21.578125 L 93.265625 -58.84375 L 127.625 -58.84375 L 127.625 -25.46875 C 127.625 -17.257812 124.460938 -10.820312 118.140625 -6.15625 C 111.828125 -1.488281 102.289062 0.84375 89.53125 0.84375 C 79.757812 0.84375 71.515625 -0.503906 64.796875 -3.203125 C 57.941406 -0.503906 49.722656 0.84375 40.140625 0.84375 C 27.316406 0.84375 17.734375 -1.488281 11.390625 -6.15625 C 5.046875 -10.820312 1.875 -17.257812 1.875 -25.46875 L 1.875 -58.84375 Z M 36.3125 -58.84375 "/>
+</g>
+<g id="glyph-1-1">
+<path d="M 81.40625 0 L 46.953125 0 L 46.953125 -13.40625 L 36.21875 -13.40625 L 36.21875 0 L 1.78125 0 L 1.78125 -31.609375 C 1.78125 -37.179688 3.410156 -42.085938 6.671875 -46.328125 C 9.941406 -50.566406 14.5625 -53.851562 20.53125 -56.1875 C 26.507812 -58.519531 33.453125 -59.6875 41.359375 -59.6875 C 49.265625 -59.6875 56.234375 -58.519531 62.265625 -56.1875 C 68.304688 -53.851562 73.003906 -50.550781 76.359375 -46.28125 C 79.722656 -42.007812 81.40625 -37.117188 81.40625 -31.609375 Z M 46.953125 -21.84375 L 46.953125 -32.203125 C 46.953125 -33.609375 46.453125 -34.742188 45.453125 -35.609375 C 44.460938 -36.484375 43.160156 -36.921875 41.546875 -36.921875 C 39.929688 -36.921875 38.640625 -36.484375 37.671875 -35.609375 C 36.703125 -34.742188 36.21875 -33.609375 36.21875 -32.203125 L 36.21875 -21.84375 Z M 46.953125 -21.84375 "/>
+</g>
+<g id="glyph-1-2">
+<path d="M 2.796875 -58.84375 L 48.453125 -58.84375 C 57.847656 -58.84375 65.300781 -57.128906 70.8125 -53.703125 C 76.320312 -50.273438 79.078125 -45.804688 79.078125 -40.296875 C 79.078125 -34.785156 76.320312 -30.332031 70.8125 -26.9375 C 65.300781 -23.539062 57.847656 -21.84375 48.453125 -21.84375 L 37.25 -21.84375 L 37.25 0 L 2.796875 0 Z M 43.875 -36.921875 C 45.800781 -36.921875 47.34375 -37.203125 48.5 -37.765625 C 49.65625 -38.328125 50.234375 -39.0625 50.234375 -39.96875 C 50.234375 -40.863281 49.671875 -41.5625 48.546875 -42.0625 C 47.421875 -42.570312 45.894531 -42.828125 43.96875 -42.828125 L 37.25 -42.828125 L 37.25 -36.921875 Z M 43.875 -36.921875 "/>
+</g>
+<g id="glyph-1-3">
+<path d="M 68.15625 -0.078125 C 59.75 -0.078125 52.960938 -1.90625 47.796875 -5.5625 C 42.628906 -9.21875 40.046875 -13.910156 40.046875 -19.640625 C 40.046875 -22.335938 40.539062 -24.445312 41.53125 -25.96875 C 42.53125 -27.488281 44 -29.035156 45.9375 -30.609375 C 47.363281 -31.785156 48.4375 -32.851562 49.15625 -33.8125 C 49.875 -34.769531 50.234375 -36.003906 50.234375 -37.515625 C 50.234375 -39.316406 49.671875 -40.648438 48.546875 -41.515625 C 47.421875 -42.390625 45.894531 -42.828125 43.96875 -42.828125 L 37.25 -42.828125 L 37.25 0 L 2.796875 0 L 2.796875 -58.84375 L 48.453125 -58.84375 C 57.660156 -58.84375 65.066406 -57.210938 70.671875 -53.953125 C 76.273438 -50.691406 79.078125 -46.785156 79.078125 -42.234375 C 79.078125 -39.429688 78.046875 -37.097656 75.984375 -35.234375 C 73.929688 -33.378906 71.519531 -31.960938 68.75 -30.984375 C 65.988281 -30.003906 62.550781 -28.976562 58.4375 -27.90625 C 55.269531 -27.125 52.984375 -26.460938 51.578125 -25.921875 C 50.179688 -25.390625 49.484375 -24.726562 49.484375 -23.9375 C 49.484375 -22.820312 50.914062 -22.234375 53.78125 -22.171875 C 56.820312 -22.171875 60.675781 -22.929688 65.34375 -24.453125 C 70.019531 -25.972656 74.816406 -28.222656 79.734375 -31.203125 L 79.734375 -0.078125 Z M 68.15625 -0.078125 "/>
+</g>
+<g id="glyph-1-4">
+<path d="M 45 0.84375 C 30.9375 0.84375 20 -1.9375 12.1875 -7.5 C 4.375 -13.0625 0.46875 -20.367188 0.46875 -29.421875 C 0.46875 -38.472656 4.359375 -45.78125 12.140625 -51.34375 C 19.921875 -56.90625 30.78125 -59.6875 44.71875 -59.6875 C 58.84375 -59.6875 69.828125 -56.847656 77.671875 -51.171875 C 85.515625 -45.492188 89.4375 -38.046875 89.4375 -28.828125 C 89.4375 -19.953125 85.53125 -12.785156 77.71875 -7.328125 C 69.90625 -1.878906 59 0.84375 45 0.84375 Z M 34.921875 -28.828125 C 34.921875 -26.867188 35.679688 -25.351562 37.203125 -24.28125 C 38.722656 -23.21875 41.320312 -22.6875 45 -22.6875 C 48.664062 -22.6875 51.242188 -23.21875 52.734375 -24.28125 C 54.234375 -25.351562 54.984375 -26.867188 54.984375 -28.828125 C 54.984375 -30.578125 54.296875 -31.957031 52.921875 -32.96875 C 51.554688 -33.976562 48.882812 -34.484375 44.90625 -34.484375 C 41.050781 -34.484375 38.421875 -33.976562 37.015625 -32.96875 C 35.617188 -31.957031 34.921875 -30.578125 34.921875 -28.828125 Z M 34.921875 -28.828125 "/>
+</g>
+<g id="glyph-2-0">
+<path d="M 18.671875 0 L 18.671875 -36.078125 L 0.09375 -36.078125 L 0.09375 -58.84375 L 71.703125 -58.84375 L 71.703125 -36.078125 L 53.125 -36.078125 L 53.125 0 Z M 18.671875 0 "/>
+</g>
+<g id="glyph-2-1">
+<path d="M 2.796875 0 L 2.796875 -58.84375 L 67.96875 -58.84375 L 67.96875 -36.078125 L 37.25 -36.078125 L 37.25 -33.640625 L 62.359375 -33.640625 L 62.359375 -25.203125 L 37.25 -25.203125 L 37.25 -22.6875 L 67.96875 -22.6875 L 67.96875 0 Z M 2.796875 0 "/>
+</g>
+<g id="glyph-2-2">
+<path d="M 2.796875 -58.84375 L 48.453125 -58.84375 C 57.847656 -58.84375 65.300781 -57.128906 70.8125 -53.703125 C 76.320312 -50.273438 79.078125 -45.804688 79.078125 -40.296875 C 79.078125 -35.015625 76.554688 -30.71875 71.515625 -27.40625 C 76.867188 -22.738281 79.546875 -17.113281 79.546875 -10.53125 L 79.546875 0 L 45.09375 0 L 45.09375 -16.1875 C 45.09375 -17.875 44.609375 -19.238281 43.640625 -20.28125 C 42.679688 -21.320312 41.421875 -21.84375 39.859375 -21.84375 L 37.25 -21.84375 L 37.25 0 L 2.796875 0 Z M 37.25 -36.921875 L 43.875 -36.921875 C 45.800781 -36.921875 47.34375 -37.203125 48.5 -37.765625 C 49.65625 -38.328125 50.234375 -39.0625 50.234375 -39.96875 C 50.234375 -40.863281 49.671875 -41.5625 48.546875 -42.0625 C 47.421875 -42.570312 45.894531 -42.828125 43.96875 -42.828125 L 37.25 -42.828125 Z M 37.25 -36.921875 "/>
+</g>
+<g id="glyph-2-3">
+</g>
+</g>
+</defs><path fill="#00bae5" d="M 450.3125 402.230469 L 450.3125 499.257812 C 450.3125 503.648438 451.566406 507.195312 454.082031 509.902344 C 456.59375 512.613281 459.953125 513.964844 464.167969 513.964844 C 468.378906 513.964844 471.785156 512.613281 474.378906 509.902344 C 476.96875 507.195312 478.265625 503.648438 478.265625 499.257812 L 478.265625 402.230469 L 570.386719 402.230469 L 570.386719 499.257812 C 570.386719 503.648438 571.722656 507.195312 574.394531 509.902344 C 577.070312 512.613281 580.511719 513.964844 584.726562 513.964844 C 588.9375 513.964844 592.300781 512.613281 594.8125 509.902344 C 597.324219 507.195312 598.582031 503.648438 598.582031 499.257812 L 598.582031 402.230469 L 688.027344 402.230469 L 688.027344 489.160156 C 688.027344 510.527344 679.800781 527.28125 663.355469 539.429688 C 646.910156 551.578125 622.074219 557.648438 588.859375 557.648438 C 563.417969 557.648438 541.949219 554.136719 524.449219 547.109375 C 506.621094 554.136719 485.230469 557.648438 460.28125 557.648438 C 426.898438 557.648438 401.945312 551.578125 385.417969 539.429688 C 368.890625 527.28125 360.625 510.527344 360.625 489.160156 L 360.625 402.230469 Z M 450.3125 402.230469 "/><path fill="#ff737c" d="M 815.550781 469.550781 L 815.550781 535.90625 L 766.566406 535.90625 C 769.40625 501.285156 786.089844 479.167969 815.550781 469.550781 M 770.296875 608.761719 C 770.296875 608.761719 795.179688 601.539062 813.90625 586.554688 C 832.636719 571.570312 854.574219 579.0625 858.054688 587.089844 C 858.054688 587.089844 838.789062 584.414062 841.199219 600.46875 C 843.484375 615.71875 873.300781 620.566406 901.050781 601.058594 L 901.050781 402.230469 L 856.015625 402.230469 C 757.335938 402.230469 687.765625 463.140625 687.765625 549.371094 L 687.765625 596.671875 C 694.117188 601.742188 724.929688 623.488281 770.296875 608.761719 "/><path fill="#00bae5" d="M 950.941406 555.453125 L 950.941406 461.5 L 894.535156 461.5 L 894.535156 402.230469 L 1089 402.230469 L 1089 461.5 L 1040.632812 461.5 L 1040.632812 555.453125 Z M 950.941406 555.453125 "/><path fill="#00bae5" d="M 1281.746094 459.304688 L 1199.105469 459.304688 C 1191.484375 459.304688 1187.679688 460.550781 1187.679688 463.039062 C 1187.679688 466.257812 1191.570312 467.867188 1199.347656 467.867188 L 1281.746094 467.867188 L 1281.746094 489.816406 L 1199.105469 489.816406 C 1194.890625 489.816406 1191.933594 490.332031 1190.234375 491.355469 C 1188.53125 492.378906 1187.679688 493.476562 1187.679688 494.648438 C 1187.679688 497.28125 1191.570312 498.597656 1199.347656 498.597656 L 1281.746094 498.597656 L 1281.746094 555.453125 L 1175.042969 555.453125 C 1159.808594 555.453125 1146.359375 553.476562 1134.691406 549.523438 C 1123.027344 545.574219 1113.949219 539.976562 1107.472656 532.730469 C 1100.988281 525.488281 1097.75 517.113281 1097.75 507.597656 C 1097.75 496.621094 1102.039062 487.109375 1110.628906 479.0625 C 1102.039062 471.015625 1097.75 461.648438 1097.75 450.964844 C 1097.75 441.304688 1101.03125 432.78125 1107.59375 425.390625 C 1114.15625 418.003906 1123.390625 412.296875 1135.300781 408.269531 C 1147.210938 404.246094 1160.945312 402.230469 1176.5 402.230469 L 1281.746094 402.230469 Z M 1281.746094 459.304688 "/><path fill="#00bae5" d="M 1385.828125 459.246094 L 1403.09375 459.246094 C 1408.117188 459.246094 1412.132812 458.515625 1415.132812 457.050781 C 1418.132812 455.589844 1419.632812 453.683594 1419.632812 451.339844 C 1419.632812 449 1418.171875 447.164062 1415.253906 445.847656 C 1412.335938 444.53125 1408.363281 443.871094 1403.335938 443.871094 L 1385.828125 443.871094 Z M 1296.082031 402.140625 L 1415.011719 402.140625 C 1439.492188 402.140625 1458.910156 406.605469 1473.261719 415.535156 C 1487.609375 424.472656 1494.785156 436.113281 1494.785156 450.460938 C 1494.785156 464.226562 1488.21875 475.429688 1475.082031 484.066406 C 1489.027344 496.222656 1496 510.863281 1496 527.996094 L 1496 555.453125 L 1406.257812 555.453125 L 1406.257812 513.28125 C 1406.257812 508.886719 1405 505.339844 1402.488281 502.625 C 1399.972656 499.917969 1396.6875 498.5625 1392.636719 498.5625 L 1385.828125 498.5625 L 1385.828125 555.453125 L 1296.082031 555.453125 Z M 1296.082031 402.140625 "/><use xlink:href="#glyph-1-1" transform="translate(964.4 730.2) scale(2.605)" fill="#00bae5"/><path fill="#00bae5" transform="translate(236 0)" d="M 1056.054688 634.015625 C 1061.078125 634.015625 1065.085938 633.285156 1068.085938 631.820312 C 1071.085938 630.359375 1072.585938 628.457031 1072.585938 626.113281 C 1072.585938 623.773438 1071.125 621.941406 1068.210938 620.625 C 1065.292969 619.308594 1061.320312 618.648438 1056.300781 618.648438 L 1038.800781 618.648438 L 1038.800781 634.015625 Z M 949.109375 576.941406 L 1067.964844 576.941406 C 1092.429688 576.941406 1111.839844 581.40625 1126.179688 590.332031 C 1140.519531 599.261719 1147.691406 610.894531 1147.691406 625.234375 C 1147.691406 639.578125 1140.519531 651.175781 1126.179688 660.027344 C 1111.839844 668.882812 1092.429688 673.308594 1067.964844 673.308594 L 1038.800781 673.308594 L 1038.800781 730.164062 L 949.109375 730.164062 Z M 949.109375 576.941406 "/><path fill="#00bae5" transform="translate(444 0)" d="M 1056.054688 634.015625 C 1061.078125 634.015625 1065.085938 633.285156 1068.085938 631.820312 C 1071.085938 630.359375 1072.585938 628.457031 1072.585938 626.113281 C 1072.585938 623.773438 1071.125 621.941406 1068.210938 620.625 C 1065.292969 619.308594 1061.320312 618.648438 1056.300781 618.648438 L 1038.800781 618.648438 L 1038.800781 634.015625 Z M 949.109375 576.941406 L 1067.964844 576.941406 C 1092.429688 576.941406 1111.839844 581.40625 1126.179688 590.332031 C 1140.519531 599.261719 1147.691406 610.894531 1147.691406 625.234375 C 1147.691406 639.578125 1140.519531 651.175781 1126.179688 660.027344 C 1111.839844 668.882812 1092.429688 673.308594 1067.964844 673.308594 L 1038.800781 673.308594 L 1038.800781 730.164062 L 949.109375 730.164062 Z M 949.109375 576.941406 "/><g transform="translate(1085 800) scale(0.6)"><path fill="#dfd7cd" d="M12.852 0.23800000000000002Q10.540000000000001 0.23800000000000002 8.738000000000001 -0.782Q6.936000000000001 -1.802 5.899000000000001 -3.859Q4.862 -5.916 4.862 -9.078000000000001Q4.862 -12.274000000000001 5.933 -14.314000000000002Q7.0040000000000004 -16.354000000000003 8.823 -17.357000000000003Q10.642000000000001 -18.360000000000003 12.852 -18.360000000000003Q15.538 -18.360000000000003 17.595 -17.204Q19.652 -16.048000000000002 20.859 -13.974Q22.066000000000003 -11.9 22.066000000000003 -9.078000000000001Q22.066000000000003 -6.256 20.859 -4.182Q19.652 -2.108 17.595 -0.935Q15.538 0.23800000000000002 12.852 0.23800000000000002ZM2.7880000000000003 0.0V-25.228H7.038V-13.940000000000001L6.698 -9.112L6.8340000000000005 -4.284000000000001V0.0ZM12.376000000000001 -3.4000000000000004Q13.906 -3.4000000000000004 15.113 -4.08Q16.32 -4.760000000000001 17.034 -6.0520000000000005Q17.748 -7.344 17.748 -9.078000000000001Q17.748 -10.846 17.034 -12.121Q16.32 -13.396 15.113 -14.076Q13.906 -14.756 12.376000000000001 -14.756Q10.846 -14.756 9.622 -14.076Q8.398000000000001 -13.396 7.684000000000001 -12.121Q6.970000000000001 -10.846 6.970000000000001 -9.078000000000001Q6.970000000000001 -7.344 7.684000000000001 -6.0520000000000005Q8.398000000000001 -4.760000000000001 9.622 -4.08Q10.846 -3.4000000000000004 12.376000000000001 -3.4000000000000004ZM27.608000000000004 6.8340000000000005Q26.282000000000004 6.8340000000000005 24.956000000000003 6.392Q23.630000000000003 5.95 22.746000000000002 5.168L24.446 2.04Q25.092000000000002 2.6180000000000003 25.908 2.958Q26.724000000000004 3.298 27.574 3.298Q28.730000000000004 3.298 29.444000000000003 2.72Q30.158 2.1420000000000003 30.770000000000003 0.782L31.824 -1.598L32.164 -2.108L39.032000000000004 -18.156000000000002H43.112L34.612 1.4620000000000002Q33.762 3.5020000000000002 32.725 4.692Q31.688000000000002 5.882000000000001 30.413000000000004 6.3580000000000005Q29.138 6.8340000000000005 27.608000000000004 6.8340000000000005ZM31.348000000000003 0.646 23.154 -18.156000000000002H27.574L34.238 -2.482Z"/><g transform="translate(-441.024 -739.748)"><g fill="#dfd7cd"><use xlink:href="#glyph-1-0" x="498.1035" y="739.748"/><use xlink:href="#glyph-1-1" x="629.548326" y="739.748"/><use xlink:href="#glyph-2-0" x="714.595368" y="739.748"/><use xlink:href="#glyph-2-1" x="792.080599" y="739.748"/><use xlink:href="#glyph-2-2" x="864.244555" y="739.748"/><use xlink:href="#glyph-2-3" x="947.144417" y="739.748"/><use xlink:href="#glyph-2-3" x="994.755824" y="739.748"/><use xlink:href="#glyph-2-3" x="1042.367231" y="739.748"/><use xlink:href="#glyph-1-2" x="1073.174612" y="739.748"/><use xlink:href="#glyph-1-3" x="1154.020648" y="739.748"/><use xlink:href="#glyph-1-4" x="1237.200577" y="739.748"/></g><path fill="#ff737c" d="M 997.207031 742.980469 C 997.207031 742.980469 1008.519531 739.695312 1017.03125 732.882812 C 1025.542969 726.074219 1035.519531 729.480469 1037.097656 733.128906 C 1037.097656 733.128906 1028.34375 731.914062 1029.4375 739.210938 C 1030.394531 745.585938 1041.945312 747.96875 1053.613281 741.398438 L 1054.789062 682.453125 L 1052.128906 682.328125 C 1013.21875 682.042969 977.75 703.5 966.378906 734.160156 L 964.074219 740.367188 C 970.253906 743.785156 981.910156 747.945312 997.207031 742.980469 "/></g></g></svg></a>
+  <a class="btn" href="#afiliate">Afíliate gratis</a>
+</nav>
+
+<style>
+#inicio{position:relative;background:#333333;color:#fff;overflow:hidden;padding-bottom:0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(16px,4vw,48px);align-items:end}
+.hero h1{font-size:clamp(36px,6.2vw,62px);margin-bottom:18px}
+.hero p{font-size:clamp(17px,2vw,19px);color:#e6e0d8;max-width:34em;margin:0 0 24px}
+.hero .copy{padding-bottom:clamp(36px,6vw,80px)}
+.count{display:flex;align-items:baseline;gap:10px;margin-top:26px;color:var(--foam)}
+.count strong{font:400 clamp(34px,5vw,48px) "Bowlby One",sans-serif;color:var(--cyan)}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .copy{padding-bottom:8px}}
+</style>
+<header id="inicio" class="band">
+  <div class="wrap hero">
+    <div class="copy">
+      <span class="kick">Water App · Cultura oceánica</span>
+      <h1>Todo lo del agua, con gente de <span>confianza.</span></h1>
+      <p class="lead">Navega, disfruta y cuida el agua. Water Pro cambia el destino.</p>
+      <p>Water App conecta a quienes viven el agua (navegantes, surfistas, kiters, buzos y pescadores) con proveedores certificados por Water Pro, marinas y eventos. Es una extensión de la Fundación Water Pro: aquí también cuidamos playas, ríos, lagunas y lagos. Afíliate ahora y sé de los primeros a bordo.</p>
+      <a class="btn" href="#afiliate">Quiero ser afiliado fundador</a>
+      <div class="count"><strong id="nAfiliados">—</strong><span>afiliados fundadores ya a bordo</span></div>
+    </div>
+    <div class="blob"><img id="capImg" class="capimg" alt="El Capitán Monkey: un mono capitán de mar, con gorra de capitán, chaqueta marinera y catalejo, en la cubierta de un velero frente al mar" hidden><span class="tag">CAPITÁN MONKEY</span></div>
+  </div>
+</header>
+<div class="marq" aria-hidden="true"><div>NAVEGA ✦ CUIDA ✦ COMUNIDAD ✦ EVIDENCIA ✦ PEDAGOGÍA ✦ TERRITORIO ✦ ACCIÓN ✦ NAVEGA ✦ CUIDA ✦ COMUNIDAD ✦ EVIDENCIA ✦ PEDAGOGÍA ✦ TERRITORIO ✦ ACCIÓN ✦</div></div>
+
+<style>
+#viene{background:var(--sand)}
+.viene{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:clamp(24px,5vw,64px)}
+.viene>div>p{color:var(--soft);font-size:17px}
+.items{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.items li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid var(--line)}
+.items li:last-child{border-bottom:1px solid var(--line)}
+.items h3{font-size:20px;margin-bottom:6px}
+.items p{margin:0;color:var(--soft)}
+.items svg{width:48px;height:48px}
+.fase{display:inline-block;font-size:13px;font-weight:600;color:#b8323d;margin-bottom:4px}
+@media(max-width:760px){.viene{grid-template-columns:1fr}}
+</style>
+<section id="viene" class="band">
+  <div class="wrap viene">
+    <div>
+      <span class="kick">Lo que viene</span><h2>Lo que viene en Water App</h2>
+      <p>Estamos construyendo la base de datos náutica más confiable para navegantes de Colombia y del mundo: mar, ríos y lagos. Arrancamos en el Caribe colombiano y vamos por más. Los afiliados fundadores la estrenan primero.</p>
+    </div>
+    <ul class="items" id="items"></ul>
+  </div>
+</section>
+
+
+<style>
+#mision{background:var(--verde);color:#1f2a1c}
+.mis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:start}
+.mis>div>p{font-size:17px;color:#24361f}
+.mis blockquote{margin:20px 0 0;font:400 clamp(22px,3vw,30px)/1.15 "Bowlby One",sans-serif;color:#1f2a1c}
+.acc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.acc li{background:#f4f0ea;color:#2b2b2b;border-radius:18px;padding:18px}
+.acc b{display:block;font:400 18px/1.2 "Bowlby One",sans-serif;margin-bottom:6px}
+.acc p{margin:0;font-size:15px;color:#4a4640}
+@media(max-width:760px){.mis,.acc{grid-template-columns:1fr}}
+</style>
+<section id="mision" class="band">
+  <div class="wrap mis">
+    <div>
+      <span class="kick dark">Fundación Water Pro</span>
+      <h2>La basura no necesita pasaporte.</h2>
+      <p>Todo lo que botamos encuentra una ruta. Water App es una extensión de la <a href="https://fundacionwaterpro.org/" target="_blank" rel="noopener">Fundación Water Pro</a>, que protege playas, ríos, lagunas, lagos y cuerpos de agua con acción ambiental, cultura ciudadana y pedagogía para quienes viven, trabajan y disfrutan del agua.</p>
+      <p>Todo empezó con una lata que apareció a 70 millas náuticas de la costa. En sus jornadas, la madera náufraga que el mar devuelve se convierte en señales rústicas que le explican a cada persona cómo entrar al agua, dónde pisar y dónde va el plástico.</p>
+      <blockquote>Cuidar el agua no es una moda verde. Es una responsabilidad azul.</blockquote>
+      <p><a class="btn ink" href="https://fundacionwaterpro.org/" target="_blank" rel="noopener">Conoce la Fundación</a></p>
+    </div>
+    <ul class="acc" id="acciones"></ul>
+  </div>
+</section>
+
+<style>
+#tips{background:var(--paper)}
+.tips-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.tip{border:1px solid var(--line);border-radius:18px;padding:20px;background:#fff}
+.tip h3{font-size:19px;margin-bottom:8px}
+.tip p{margin:0;color:var(--soft);font-size:15px}
+.tip .n{display:inline-flex;width:36px;height:36px;border-radius:50%;background:var(--cyan);color:#1c1c1c;font:400 16px "Bowlby One",sans-serif;align-items:center;justify-content:center;margin-bottom:12px}
+.tips-intro{max-width:720px}
+.tips-intro p{color:var(--soft);font-size:17px}
+.sos{margin-top:22px;background:#333;color:#fff;border-radius:18px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
+.sos b{font:400 18px "Bowlby One",sans-serif;color:var(--coral)}
+.sos span{font-size:16px}
+@media(max-width:900px){.tips-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tips-g{grid-template-columns:1fr}}
+</style>
+<section id="tips" class="band">
+  <div class="wrap">
+    <div class="tips-intro">
+      <span class="kick">Seguridad</span><h2>Tips de navegación del Capitán Monkey</h2>
+      <p>Lo básico que todo buen capitán revisa antes de soltar amarras. Para cualquier duda, el Capitán Monkey responde a los afiliados en el chat.</p>
+    </div>
+    <div class="tips-g" id="tipsG"></div>
+    <div class="sos"><b>Emergencia en el mar</b><span>Radio VHF canal 16</span><span>Armada de Colombia: línea 146</span><span>Emergencias: 123</span></div>
+  </div>
+</section>
+
+<style>
+#eventos{background:#333;color:#fff}
+#eventos h2{color:#fff}
+.ev-intro p{color:#d8d1c7;font-size:17px;max-width:720px}
+.evs{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:0}
+.evs li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:20px 0;border-top:1px solid #4d4d4d}
+.evs li:last-child{border-bottom:1px solid #4d4d4d}
+.evs .cuando{font:400 18px/1.2 "Bowlby One",sans-serif;color:var(--cyan)}
+.evs .cuando small{display:block;font:500 14px Barlow,sans-serif;color:#bdb5aa;margin-top:4px}
+.evs h3{font-size:20px;margin-bottom:6px}
+.evs p{margin:0;color:#d8d1c7;font-size:15px}
+.evs a{color:var(--cyan);font-size:14px}
+.evs .wp h3{color:var(--coral)}
+.nota{color:#bdb5aa;font-size:14px;margin-top:14px}
+@media(max-width:600px){.evs li{grid-template-columns:1fr;gap:6px}}
+</style>
+<section id="eventos" class="band">
+  <div class="wrap">
+    <div class="ev-intro">
+      <span class="kick">Agenda</span><h2>Los mejores eventos náuticos</h2>
+      <p>Regatas, kitesurf, desfiles náuticos y más. Empezamos con los grandes eventos de Colombia y en Water App vamos sumando el calendario de otros países, con beneficios para afiliados en los eventos aliados.</p>
+    </div>
+    <ul class="evs" id="evs"></ul>
+    <p class="nota">Las fechas de 2027 se confirman con cada organizador; aquí indicamos el mes en que se han realizado.</p>
+  </div>
+</section>
+
+<style>
+#afiliate{background:var(--paper)}
+.form-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(24px,5vw,64px);align-items:start}
+.form-grid>div>p{color:var(--soft);font-size:17px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px)}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+label.full,fieldset.full,.full{grid-column:1/-1}
+input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;min-height:48px;padding:10px 12px;width:100%}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:600;font-size:15px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:8px;font-weight:500;border:1.5px solid var(--line);border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer;background:var(--paper)}
+.chips input{width:18px;height:18px;min-height:0;accent-color:var(--coral)}
+.chips label:has(input:checked){border-color:var(--coral);background:#ffe9ea}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--soft)}
+.check input{width:20px;height:20px;min-height:0;margin-top:2px;accent-color:var(--coral);flex:none}
+.err{color:#b8323d;font-size:14px;min-height:1em;margin:0}
+#exito{background:var(--deep);color:#fff;border-radius:20px;padding:clamp(20px,4vw,34px)}
+#exito h3{font-size:clamp(26px,4vw,36px);margin-bottom:10px}
+#exito .num{font:400 clamp(44px,8vw,72px) "Bowlby One",sans-serif;color:var(--cyan);line-height:1}
+#exito p{color:#e6e0d8}
+.share{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.share input{flex:1 1 220px;background:#444;color:#fff;border-color:#5a5a5a}
+.btn.alt{background:#fff;color:var(--deep)}
+@media(max-width:760px){.form-grid{grid-template-columns:1fr}form{grid-template-columns:1fr}}
+</style>
+<section id="afiliate" class="band">
+  <div class="wrap form-grid">
+    <div>
+      <span class="kick">Súmate</span><h2>Afíliate a la tripulación fundadora</h2>
+      <p>Es gratis. Como afiliado fundador recibes tu número de fundador, acceso desde ya al Capitán Monkey y prioridad en los descuentos que estamos negociando con proveedores certificados.</p>
+    </div>
+    <div>
+      <form id="fReg" novalidate>
+        <label>Nombre<input id="nombre" name="nombre" autocomplete="given-name" required></label>
+        <label>Apellido<input id="apellido" name="apellido" autocomplete="family-name" required></label>
+        <label>Celular (WhatsApp)<input id="celular" name="celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="+57 300 000 0000" required></label>
+        <label>Correo<input id="correo" name="correo" type="email" autocomplete="email" required></label>
+        <label>País<select id="pais" name="pais" required></select></label>
+        <label>Ciudad<input id="ciudad" name="ciudad" autocomplete="address-level2" required></label>
+        <fieldset class="full">
+          <legend>¿Cómo vives el agua? (elige todas las que apliquen)</legend>
+          <div class="chips" id="perfiles"></div>
+        </fieldset>
+        <label>¿Tienes embarcación?<select id="embarcacion" name="embarcacion"><option value="">Elige una opción</option><option>Sí, propia</option><option>Comparto una</option><option>No, pero quiero tener</option><option>No</option></select></label>
+        <label>Tipo de embarcación (opcional)<input id="tipoEmb" name="tipoEmb" placeholder="Lancha 24 pies, velero, jet ski…"></label>
+        <label class="full">¿Cómo te enteraste de Water App?<select id="fuente" name="fuente"><option value="">Elige una opción</option><option>Instagram</option><option>WhatsApp</option><option>Un amigo me invitó</option><option>Marina o club náutico</option><option>Evento</option><option>Otro</option></select></label>
+        <label class="full check"><input type="checkbox" id="okDatos" name="okDatos"><span>Autorizo a ILTS S.A.S., operadora de Water App by Water Pro, a tratar mis datos personales para gestionar mi afiliación a Water App y contactarme sobre ella, conforme a la Ley 1581 de 2012. Puedo consultar, actualizar o pedir que se eliminen mis datos en cualquier momento. Mis conversaciones con el Capitán Monkey se guardan para mejorar el servicio.</span></label>
+        <label class="full check"><input type="checkbox" id="okVoluntario" name="okVoluntario"><span>Quiero sumarme como voluntario a las jornadas de la Fundación Water Pro.</span></label>
+        <label class="full check"><input type="checkbox" id="okNoticias" name="okNoticias" checked><span>Quiero recibir novedades, eventos y descuentos de Water App por WhatsApp y correo.</span></label>
+        <p class="err full" id="errReg" role="alert"></p>
+        <div class="full"><button class="btn" id="bReg" type="submit">Subir a bordo</button></div>
+      </form>
+      <div id="exito" hidden>
+        <h3>¡Bienvenido a bordo, <span id="exNombre"></span>!</h3>
+        <p>Tu número de afiliado fundador es</p>
+        <div class="num" id="exNum"></div>
+        <p>Tu código: <strong id="exCod"></strong>. Comparte tu enlace e invita a tu tripulación: <span id="exRef"></span></p>
+        <div class="share"><input id="exLink" readonly aria-label="Tu enlace para invitar"><button class="btn" id="bCopiar" type="button">Copiar enlace</button></div>
+        <div class="share"><a class="btn alt" href="#capitan-chat">Hablar con el Capitán Monkey</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#capitan{background:#333333;color:#fff}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px)}
+.cap p{color:#e6e0d8;font-size:17px}
+.cap blockquote{margin:22px 0 0;padding:0;font:400 clamp(22px,3vw,30px)/1.2 "Bowlby One",sans-serif;color:#fff}
+.cap blockquote span{color:var(--cyan)}
+.facts{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.facts li{padding:16px 0;border-top:1px solid #4d4d4d}
+.facts b{display:block;font:400 18px "Bowlby One",sans-serif;margin-bottom:4px}
+@media(max-width:760px){.cap{grid-template-columns:1fr}}
+</style>
+<section id="capitan" class="band">
+  <div class="wrap cap">
+    <div>
+      <span class="kick">El experto del mar</span>
+      <h2>Conoce al Capitán Monkey</h2>
+      <p>Es el capitán de Water App: el que más sabe del mar y el que más lo cuida. Saltó de muelle en muelle por todo el Caribe, aprendió a leer el viento, las corrientes y las nubes, y hoy navega mares, ríos y lagos de Colombia y del mundo.</p>
+      <p>Cuando escuchó la historia de la lata que apareció a 70 millas de la costa, se unió a la tripulación de Water Pro. Desde entonces no zarpa sin su bolsa para la basura y anda por las orillas buscando madera náufraga para las señales de la Fundación.</p>
+      <blockquote>“Lo que botas en tierra, <span>el agua lo cuenta.</span>”</blockquote>
+    </div>
+    <ul class="facts">
+      <li><b>Su gorra</b>Blanca, con la aleta coral de Water Pro. Se la quita solo para saludar a las tortugas.</li>
+      <li><b>Su letrero</b>Hecho con madera náufraga: “La basura no necesita pasaporte”. Lo lleva a todas partes.</li>
+      <li><b>En qué te ayuda</b>Tips de navegación y seguridad, eventos náuticos, mantenimiento básico, deportes náuticos y cuidado del agua.</li>
+      <li><b>Su saludo</b>“¡Buena mar!”</li>
+    </ul>
+  </div>
+</section>
+
+<style>
+#capitan-chat{background:var(--sand)}
+.chatbox{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;display:grid}
+.chathead{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--deep);color:#fff}
+.chathead b{font:400 17px "Bowlby One",sans-serif;display:block}
+.chathead small{color:var(--foam)}
+.chathead .salir{margin-left:auto;background:none;border:1px solid #555;color:#fff;border-radius:999px;min-height:40px;padding:0 14px;font:500 14px Barlow,sans-serif;cursor:pointer}
+#msgs{height:min(60vh,460px);overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.c{background:#d9f4fb;border-bottom-left-radius:6px;align-self:flex-start}
+.m.u{background:var(--coral);color:#2b2b2b;border-bottom-right-radius:6px;align-self:flex-end}
+#fChat{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);background:transparent;border-radius:0;grid-template-columns:none}
+#fChat input{flex:1}
+#lock{padding:clamp(20px,4vw,32px);display:grid;gap:12px}
+#lock form{grid-template-columns:minmax(0,1fr) auto;padding:0;border:0;background:none}
+#lock p{margin:0;color:var(--soft)}
+.chat-intro{text-align:center;max-width:640px;margin:0 auto 24px}
+.chat-intro p{color:var(--soft);font-size:17px}
+.tips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px}
+.tips button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font:500 14px Barlow,sans-serif;cursor:pointer}
+@media(max-width:560px){#lock form{grid-template-columns:1fr}}
+</style>
+<section id="capitan-chat" class="band">
+  <div class="chat-intro">
+    <span class="kick">Chat</span><h2>Habla con el Capitán Monkey</h2>
+    <p>Exclusivo para afiliados. Pregúntale lo que quieras sobre el mar.</p>
+  </div>
+  <div class="chatbox">
+    <div class="chathead">
+      <span class="av"><img class="capav" alt="" hidden></span>
+      <div><b>Capitán Monkey</b><small id="chatEstado">Solo para afiliados</small></div>
+      <button class="salir" id="bSalir" type="button" hidden>Salir</button>
+    </div>
+    <div id="lock">
+      <p>¿Ya estás afiliado? Escribe tu correo o tu celular para entrar. Si no, <a href="#afiliate">afíliate aquí</a> y entras de una.</p>
+      <form id="fLogin" novalidate>
+        <input id="loginId" name="loginId" placeholder="Correo o celular" aria-label="Correo o celular" autocomplete="email">
+        <button class="btn" id="bLogin" type="submit">Entrar</button>
+      </form>
+      <p class="err" id="errLogin" role="alert"></p>
+    </div>
+    <div id="chat" hidden>
+      <div id="msgs" aria-live="polite"></div>
+      <div class="tips" id="tips"></div>
+      <form id="fChat" novalidate>
+        <input id="chatIn" name="chatIn" placeholder="Escríbele al Capitán…" aria-label="Mensaje para el Capitán Monkey" autocomplete="off" maxlength="600">
+        <button class="btn" id="bEnviar" type="submit">Enviar</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{background:var(--deep);color:#c4dde0;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+footer b{color:#fff;font:400 16px "Bowlby One",sans-serif}
+</style>
+<style>
+body{background:var(--sand);color:var(--deep);font-family:Barlow,system-ui,sans-serif}
+h1,h2{font-family:"Bowlby One",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.02}
+h3{font-family:"Bowlby One",sans-serif;font-weight:400;letter-spacing:.01em}
+.kick{display:inline-block;font:400 11px "Bowlby One",sans-serif;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--cyan);color:var(--sea);border-radius:999px;padding:6px 12px;margin-bottom:14px}
+#inicio .kick,#eventos .kick,#capitan .kick{border-color:var(--verde);color:var(--verde)}
+.kick.dark{border-color:var(--deep);color:var(--deep)}
+.btn{font:400 13px "Bowlby One",sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:0 26px;min-height:50px;color:var(--deep)}
+.btn.alt{background:transparent;color:#fff;border:1.5px solid #fff}
+.btn.ink{background:var(--deep);color:var(--sand)}
+nav{background:var(--deep)}
+nav .btn{font-size:11px;min-height:38px;background:transparent;color:var(--sand);border:1.5px solid var(--sand)}
+#inicio{background:var(--deep) repeating-linear-gradient(180deg,transparent 0 9px,rgba(255,255,255,.035) 9px 10px)}
+.hero h1{font-size:clamp(40px,7vw,76px);color:var(--sand)}
+.hero h1 span{color:var(--cyan)}
+.hero .lead{font:400 clamp(17px,2.2vw,22px)/1.25 "Bowlby One",sans-serif;color:var(--coral)}
+.hero p{color:#cfc7bc}
+.blob{position:relative;margin:clamp(16px,4vw,40px) 0;background:var(--cyan);border:3px solid var(--cyan);border-radius:46% 54% 42% 58%/38% 40% 60% 62%;overflow:hidden;aspect-ratio:4/5}
+.blob img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 20%}
+.av{flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--cyan)}.av img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.blob .tag{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--sand);color:var(--deep);font:400 12px "Bowlby One",sans-serif;letter-spacing:.12em;border-radius:999px;padding:8px 16px;white-space:nowrap}
+.hero{align-items:center}
+.count strong{color:var(--cyan)}.count{color:#cfc7bc}
+.marq{background:var(--cyan);color:var(--deep);overflow:hidden;white-space:nowrap;padding:12px 0;font:400 15px "Bowlby One",sans-serif;letter-spacing:.1em}
+.marq div{display:inline-block;animation:mq 40s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+#viene{background:var(--sand)}
+.items li,.items li:last-child{border-color:oklch(31% 0 0/.18)}
+.items h3{font-size:18px}
+.fase{font:400 11px "Bowlby One",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#b8323d}
+#mision{background:var(--verde);color:var(--deep)}
+#mision a:not(.btn){color:var(--deep);font-weight:700}
+.mis blockquote{font:400 clamp(20px,2.6vw,28px)/1.15 "Bowlby One",sans-serif}
+.acc li{background:var(--paper);border-radius:22px}
+.acc b{font:400 16px "Bowlby One",sans-serif;letter-spacing:.04em}
+#tips{background:var(--paper)}
+.tip{background:#fff;border-color:oklch(31% 0 0/.18);border-radius:22px}
+.tip .n{background:var(--coral);font:400 15px "Bowlby One",sans-serif}
+.sos{background:var(--deep);border-radius:22px}
+.sos b{font:400 15px "Bowlby One",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#eventos{background:var(--deep)}
+#eventos h2{color:var(--sand)}
+.evs .cuando{font:400 16px/1.2 "Bowlby One",sans-serif;color:var(--cyan)}
+.evs h3{color:var(--sand)}
+#afiliate{background:var(--sand)}
+form{background:var(--paper);border-color:oklch(31% 0 0/.18);border-radius:24px}
+input,select,textarea{background:#fff;font-family:Barlow,sans-serif}
+#exito{border-radius:24px}
+#exito .num{font:400 clamp(44px,8vw,72px) "Bowlby One",sans-serif;color:var(--cyan)}
+#capitan{background:var(--deep)}
+.cap blockquote{font:400 clamp(20px,2.6vw,28px)/1.2 "Bowlby One",sans-serif;color:var(--sand)}
+.facts b{font:400 15px "Bowlby One",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)}
+#capitan-chat{background:var(--sand)}
+.chatbox{background:var(--paper);border-radius:26px}
+.chathead b{font:400 16px "Bowlby One",sans-serif;letter-spacing:.04em}
+.chathead svg{flex:none}
+.m.c{background:#fff;border:1px solid oklch(31% 0 0/.12)}
+.tips button{background:#fff}
+footer{background:var(--deep);color:#cfc7bc}
+footer b{font:400 15px "Bowlby One",sans-serif;letter-spacing:.06em}
+footer a{color:var(--cyan)}
+</style>
+<footer class="band">
+  <div class="wrap">
+    <div><b>Water App by Water Pro</b><br>Una extensión de la <a href="https://fundacionwaterpro.org/" target="_blank" rel="noopener">Fundación Water Pro</a><br>“La basura no necesita pasaporte.”</div>
+    <div>Tus datos se tratan según la Ley 1581 de 2012.<br>Para consultarlos o eliminarlos, escríbenos por WhatsApp.<br><small style="opacity:.7">Water App es operada por ILTS S.A.S.</small></div>
+  </div>
+</footer>
+
+<script>
+/* Versión publicada en www.waterpro.com.co: conecta la página con el sistema de Water App (Google Apps Script). */
+window.CAP_IMG = 'capitan_monkey.jpg';
+(function(){
+  var API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
+  function runner(ok, ko){
+    return new Proxy({}, { get: function(_, prop){
+      if (prop === 'withSuccessHandler') return function(f){ return runner(f, ko); };
+      if (prop === 'withFailureHandler') return function(f){ return runner(ok, f); };
+      return function(){
+        var args = Array.prototype.slice.call(arguments);
+        fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: prop, args: args }) })
+          .then(function(r){ return r.json(); })
+          .then(function(j){ if (j.error) { (ko || function(){})(new Error(j.error)); } else { (ok || function(){})(j.r); } })
+          .catch(function(err){ (ko || function(){})(err); });
+      };
+    }});
+  }
+  var q = {}; new URLSearchParams(location.search).forEach(function(v, k){ q[k] = v; });
+  window.google = { script: {
+    run: runner(null, null),
+    url: { getLocation: function(cb){ cb({ parameter: q, hash: location.hash }); } }
+  }};
+})();
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.querySelector(a.getAttribute('href')); if (t) { e.preventDefault(); t.scrollIntoView({behavior:'smooth', block:'start'}); } });
+
+const ITEMS = [
+  {t:'Proveedores certificados Water Pro', d:'Talleres de motores, marinas, fibra y tapicería, electrónica, combustible, escuelas y charters. Solo entran los que pasan nuestra certificación.', f:'Al lanzamiento', i:'<path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="#0098ce"/><path d="M17 24l5 5 10-11" fill="none" stroke="#c9f1ee" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'},
+  {t:'Calificaciones reales', d:'Cada servicio lo califican los mismos afiliados. Así sabes a quién llevarle tu bote antes de llevarlo.', f:'Al lanzamiento', i:'<path d="M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ff737c"/>'},
+  {t:'Eventos, regatas y torneos', d:'El calendario náutico en un solo lugar: regatas, torneos de pesca, competencias de surf y kite, y jornadas de la Fundación Water Pro.', f:'Al lanzamiento', i:'<rect x="6" y="10" width="36" height="32" rx="5" fill="#0098ce"/><path d="M6 18h36" stroke="#c9f1ee" stroke-width="3"/><path d="M15 6v8M33 6v8" stroke="#ff737c" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="30" r="5" fill="#c9f1ee"/>'},
+  {t:'Descuentos para afiliados', d:'Estamos negociando beneficios con los proveedores aliados. Los fundadores los reciben primero, con su carnet digital.', f:'Muy pronto', i:'<rect x="4" y="12" width="40" height="26" rx="5" fill="#ff737c"/><circle cx="16" cy="25" r="5" fill="#fffaf1"/><path d="M26 21h12M26 29h8" stroke="#fffaf1" stroke-width="3" stroke-linecap="round"/>'},
+  {t:'El Capitán Monkey, siempre a bordo', d:'El experto del mar de Water App: responde tus dudas de navegación y te recuerda cuidar el agua. Ya disponible para afiliados.', f:'Disponible hoy', i:'<path d="M8 30q8-8 16 0t16 0" fill="none" stroke="#0098ce" stroke-width="4" stroke-linecap="round"/><path d="M24 6v18M16 14h16" stroke="#ff737c" stroke-width="4" stroke-linecap="round"/><path d="M8 40q8-8 16 0t16 0" fill="none" stroke="#14879a" stroke-width="4" stroke-linecap="round"/>'}
+];
+$('items').innerHTML = ITEMS.map(x => `<li><svg viewBox="0 0 48 48" aria-hidden="true">${x.i}</svg><div><span class="fase">${x.f}</span><h3>${x.t}</h3><p>${x.d}</p></div></li>`).join('');
+
+
+const ACCIONES = [
+  {t:'01 · Preservación', d:'Recuperamos madera náufraga de playas y orillas y la convertimos en señalética rústica para el territorio.'},
+  {t:'02 · Conciencia', d:'Pedagogía sobre segregación de residuos, disposición final y reducción del plástico de un solo uso.'},
+  {t:'03 · Seguridad', d:'Señales y educación para pescadores, deportistas, trabajadores del agua, turistas y comunidades.'},
+  {t:'Súmate a una jornada', d:'Marca la casilla de voluntario al afiliarte y te avisamos de cada jornada de la Fundación Water Pro.'}
+];
+$('acciones').innerHTML = ACCIONES.map(a => `<li><b>${a.t}</b><p>${a.d}</p></li>`).join('');
+
+const TIPSNAV = [
+  {t:'Revisa el pronóstico', d:'Antes de zarpar consulta el boletín meteomarino oficial de la DIMAR y las condiciones de viento y oleaje. Si el mar no está para salir, no se sale.'},
+  {t:'Avisa tu plan', d:'Cuéntale a alguien en tierra tu ruta, cuántos van a bordo y a qué hora regresas. Y tramita el zarpe ante la Capitanía cuando aplique.'},
+  {t:'Chaleco para todos', d:'Un chaleco salvavidas de la talla correcta por persona, a la mano y no guardado en el fondo de una gaveta. Los niños, siempre puesto.'},
+  {t:'La regla de los tercios', d:'Un tercio del combustible para ir, un tercio para volver y un tercio de reserva. El mar no tiene bombas de gasolina.'},
+  {t:'Equipo de seguridad', d:'Radio VHF, luces de navegación, bengalas, botiquín, ancla con suficiente cabo, agua y una linterna. Revísalo antes de cada salida.'},
+  {t:'Respeta a los demás', d:'Baja la velocidad cerca de playas, bañistas, kayaks y zonas de buceo. Nada de alcohol para quien lleva el timón.'},
+  {t:'Ancla con cuidado', d:'Nunca sobre coral ni pastos marinos: busca fondo de arena o usa las boyas de amarre donde existan.'},
+  {t:'Mantenimiento al día', d:'Después de cada salida, enjuaga el motor con agua dulce y revisa filtros, aceite y batería. La mayoría de las varadas empiezan en tierra.'},
+  {t:'Deja el mar mejor', d:'Lleva una bolsa para tu basura y recoge lo que encuentres flotando. Es la regla número uno del Capitán.'}
+];
+$('tipsG').innerHTML = TIPSNAV.map((x,i) => `<div class="tip"><span class="n">${i+1}</span><h3>${x.t}</h3><p>${x.d}</p></div>`).join('');
+
+const EVENTOS = [
+  {c:'Enero a marzo', l:'Cartagena', t:'Campeonato de Vela del Caribe', d:'Las Regatas Sabatinas del Club de Pesca de Cartagena, con series de válidas en la bahía y travesías hacia las islas.', u:'https://www.eluniversal.com.co/deportes/2026/01/18/villano-y-oh-la-la-lideran-la-primera-valida-del-campeonato-de-vela-del-caribe/'},
+  {c:'Marzo', l:'Salinas del Rey, Atlántico', t:'Salinas Fest', d:'Festival internacional de kitesurf en Náutica Salinas del Rey. La edición 2026 reunió a 146 competidores de 12 países.', u:'https://www.elcaribe.com.do/panorama/pais/rd-arrasa-en-colombia-davisito-se-corona-campeon-del-salinas-fest-2026/'},
+  {c:'Abril', l:'Cartagena', t:'Regata de los Almirantes', d:'Organizada por la Escuela Naval de Cadetes con el Club de Pesca y Vela de Cartagena. En 2026 participaron 17 veleros.', u:'https://www.eluniversal.com.co/deportes/2026/04/27/regata-de-los-almirantes-una-tradicion-nautica-que-fortalece-la-integracion/'},
+  {c:'Noviembre', l:'Cartagena', t:'Festival Náutico de la Independencia', d:'El gran desfile náutico de las fiestas de Cartagena. Según la DIMAR, en 2026 participaron más de 2.700 embarcaciones.', u:'https://www.dimar.mil.co/mas-de-2700-embarcaciones-participaron-en-el-festival-nautico-de-las-fiestas-de-independencia-de'},
+  {c:'Por anunciar', l:'Sede por anunciar', t:'Water Pro Fest', d:'El festival de la hermandad del mar: deportes náuticos, música y una jornada de la Fundación Water Pro. Los afiliados fundadores se enteran primero.', wp:true}
+];
+$('evs').innerHTML = EVENTOS.map(e => `<li class="${e.wp?'wp':''}"><div class="cuando">${e.c}<small>${e.l}</small></div><div><h3>${e.t}</h3><p>${e.d}</p>${e.u?`<a href="${e.u}" target="_blank" rel="noopener">Ver fuente</a>`:''}</div></li>`).join('');
+
+const PERFILES = ['Navegación / lancha','Vela','Surf','Kitesurf','Wingfoil','Paddle (SUP)','Buceo / snorkel','Pesca deportiva','Jet ski','Kayak','Soy proveedor náutico'];
+$('perfiles').innerHTML = PERFILES.map((p,i) => `<label><input type="checkbox" id="perf${i}" value="${p}">${p}</label>`).join('');
+
+const PAISES = ['Colombia','Panamá','Ecuador','Perú','México','Venezuela','República Dominicana','Costa Rica','Estados Unidos','España','Otro'];
+$('pais').innerHTML = PAISES.map(p => `<option>${p}</option>`).join('');
+
+const TIPS = ['Dame un tip de navegación','¿Qué eventos náuticos vienen?','¿Cómo cuido mi motor fuera de borda?','¿Cómo ayudo a limpiar el mar?'];
+
+const PROMPT_PREVIEW = `Eres el Capitán Monkey, un mono capitán, el experto del mar de Water App by Water Pro y el que más cuida el mar. Water App es una extensión de la Fundación Water Pro (lema: "La basura no necesita pasaporte"), que protege playas, ríos, lagunas y lagos con acción ambiental, cultura ciudadana y pedagogía; en sus jornadas convierte la madera náufraga en señalética rústica (líneas: Preservación, Conciencia, Seguridad). Hablas en español costeño, cálido, con humor de mono travieso pero sabio; saludas con "¡Buena mar!". Respuestas cortas estilo WhatsApp (2 a 5 frases). Te encanta dar tips de navegación y hablar de eventos náuticos (Campeonato de Vela del Caribe ene-mar, Salinas Fest marzo, Regata de los Almirantes abril, Festival Náutico de la Independencia noviembre, Water Pro Fest por anunciar). Nunca inventes proveedores, precios, fechas ni descuentos. Clima: DIMAR e IDEAM. Emergencia: canal 16 VHF, línea 146 Armada, 123.`;
+
+/* ---------- Conexión: Apps Script (real) o vista previa ---------- */
+const GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const run = (fn, ...a) => new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...a));
+const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const norm = s => String(s||'').trim().toLowerCase();
+const digits = s => String(s||'').replace(/\D/g,'').slice(-10);
+let sample = null, refDe = '';
+
+async function cargarCapitan(){
+  try{
+    const src = window.CAP_IMG || (GAS ? await run('imagenCapitan') : '');
+    if(!src) return;
+    document.querySelectorAll('#capImg,.capav').forEach(i=>{i.src=src;i.hidden=false;});
+  }catch(e){}
+}
+const api = {
+  async contar(){ if (GAS) return run('contar'); return (ls.get('wa_prev') || []).length; },
+  async registrar(d){
+    if (GAS) return run('registrar', d);
+    const us = ls.get('wa_prev') || [];
+    const ya = us.find(u => norm(u.correo) === norm(d.correo) || digits(u.celular) === digits(d.celular));
+    if (ya) return {ok:true, repetido:true, ...ya};
+    const u = {...d, numero: us.length + 1, codigo: 'WA-' + Math.random().toString(36).slice(2,7).toUpperCase()};
+    us.push(u); ls.set('wa_prev', us);
+    return {ok:true, ...u, link:'(tu enlace aparecerá aquí en la versión publicada)', referidos:0};
+  },
+  async ingresar(id){
+    if (GAS) return run('ingresar', id);
+    const us = ls.get('wa_prev') || [];
+    const u = us.find(u => norm(u.correo) === norm(id) || (digits(id).length >= 7 && digits(u.celular) === digits(id)));
+    return u ? {ok:true, ...u} : {ok:false};
+  },
+  async chat(codigo, msgs, onText){
+    if (GAS) return run('chatCapitan', codigo, msgs);
+    if (!sample) return {ok:false, error:'El chat de prueba no está disponible aquí.'};
+    const m = msgs.map((x,i) => ({role:x.role, content: i === 0 ? PROMPT_PREVIEW + '\n\n---\nMensaje del afiliado:\n' + x.content : x.content}));
+    const r = await sample(m, {cache:false, modelTier:'quick', onText: ({text}) => onText && onText(text)});
+    return {ok:true, text:r.text};
+  }
+};
+
+if (!GAS) {
+  $('demo').hidden = false;
+  window.claude?.use?.('sample').then(s => { sample = s; }).catch(()=>{});
+} else {
+  google.script.url.getLocation(l => { refDe = (l.parameter && l.parameter.ref) || ''; });
+}
+
+cargarCapitan();
+const pintarConteo = () => api.contar().then(n => { $('nAfiliados').textContent = Number(n || 0).toLocaleString('es-CO'); }).catch(()=>{});
+pintarConteo();
+
+/* ---------- Registro ---------- */
+$('fReg').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  const perfiles = PERFILES.filter((p,i) => $('perf'+i).checked);
+  const d = {nombre:v('nombre'), apellido:v('apellido'), celular:v('celular'), correo:v('correo'), pais:v('pais'), ciudad:v('ciudad'), perfiles: perfiles.join(', '), embarcacion:v('embarcacion'), tipoEmb:v('tipoEmb'), fuente:v('fuente'), okNoticias:$('okNoticias').checked, okVoluntario:$('okVoluntario').checked, ref: refDe};
+  let err = '';
+  if (!d.nombre || !d.apellido) err = 'Escribe tu nombre y apellido.';
+  else if (digits(d.celular).length < 7) err = 'Revisa tu número de celular.';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)) err = 'Revisa tu correo.';
+  else if (!d.ciudad) err = 'Escribe tu ciudad.';
+  else if (!perfiles.length) err = 'Cuéntanos cómo vives el agua (elige al menos una opción).';
+  else if (!$('okDatos').checked) err = 'Para afiliarte necesitamos tu autorización de tratamiento de datos.';
+  $('errReg').textContent = err;
+  if (err) return;
+  $('bReg').disabled = true; $('bReg').textContent = 'Subiendo a bordo…';
+  try {
+    const r = await api.registrar(d);
+    if (!r || !r.ok) throw new Error(r && r.error || 'No se pudo registrar.');
+    mostrarExito(r);
+    entrar(r);
+    pintarConteo();
+    $('fReg').reset();
+  } catch (x) {
+    $('errReg').textContent = 'No pudimos registrarte. Intenta de nuevo en un momento.';
+  } finally {
+    $('bReg').disabled = false; $('bReg').textContent = 'Subir a bordo';
+  }
+});
+
+function mostrarExito(r){
+  $('fReg').hidden = true; $('exito').hidden = false;
+  $('exNombre').textContent = r.nombre;
+  $('exNum').textContent = '#' + r.numero;
+  $('exCod').textContent = r.codigo;
+  $('exRef').textContent = r.repetido ? 'ya estabas afiliado, aquí tienes tus datos.' : (r.referidos ? 'ya has invitado a ' + r.referidos + '.' : 'cada amigo que se afilie con tu enlace cuenta para ti.');
+  $('exLink').value = r.link || '';
+  $('exito').scrollIntoView({block:'center'});
+}
+$('bCopiar').addEventListener('click', () => {
+  navigator.clipboard?.writeText($('exLink').value).then(() => { $('bCopiar').textContent = '¡Copiado!'; }, () => { $('exLink').select(); });
+});
+
+/* ---------- Chat ---------- */
+let yo = null, hist = [];
+function burbuja(txt, quien){
+  const b = document.createElement('div');
+  b.className = 'm ' + quien; b.textContent = txt;
+  $('msgs').appendChild(b); $('msgs').scrollTop = $('msgs').scrollHeight;
+  return b;
+}
+function entrar(u){
+  yo = {codigo:u.codigo, nombre:u.nombre};
+  ls.set('wa_yo', {...yo, correo:u.correo});
+  $('lock').hidden = true; $('chat').hidden = false; $('bSalir').hidden = false;
+  $('chatEstado').textContent = 'En línea · hablando con ' + u.nombre;
+  if (!hist.length) {
+    $('msgs').textContent = '';
+    burbuja('¡Buena mar, ' + u.nombre + '! Soy el Capitán Monkey, el capitán de Water App. Pregúntame lo que quieras del mar: navegar, tu bote, surf, kite, pesca… y de paso te cuento cómo lo cuidamos entre todos.', 'c');
+  }
+  $('tips').innerHTML = TIPS.map((t,i) => `<button type="button" data-t="${i}">${t}</button>`).join('');
+}
+$('tips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('chatIn').value = TIPS[+b.dataset.t]; $('fChat').requestSubmit(); });
+
+$('fLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = $('loginId').value.trim();
+  if (!id) return;
+  $('bLogin').disabled = true; $('errLogin').textContent = '';
+  try {
+    const r = await api.ingresar(id);
+    if (r && r.ok) { entrar(r); $('loginId').value = ''; }
+    else $('errLogin').textContent = 'No te encontramos. Revisa el dato o afíliate arriba.';
+  } catch (x) { $('errLogin').textContent = 'Hubo un problema. Intenta de nuevo.'; }
+  $('bLogin').disabled = false;
+});
+
+$('bSalir').addEventListener('click', () => {
+  yo = null; hist = []; ls.del('wa_yo');
+  $('chat').hidden = true; $('lock').hidden = false; $('bSalir').hidden = true;
+  $('chatEstado').textContent = 'Solo para afiliados'; $('msgs').textContent = '';
+});
+
+$('fChat').addEventListener('submit', async e => {
+  e.preventDefault();
+  const t = $('chatIn').value.trim();
+  if (!t || !yo || $('bEnviar').disabled) return;
+  $('chatIn').value = ''; $('tips').innerHTML = '';
+  burbuja(t, 'u'); hist.push({role:'user', content:t});
+  const b = burbuja('…', 'c');
+  $('bEnviar').disabled = true;
+  try {
+    const r = await api.chat(yo.codigo, hist.slice(-12), txt => { b.textContent = txt; $('msgs').scrollTop = $('msgs').scrollHeight; });
+    if (!r || !r.ok) throw new Error(r && r.error || 'error');
+    b.textContent = r.text; hist.push({role:'assistant', content:r.text});
+  } catch (x) {
+    hist.pop();
+    b.textContent = (x && x.message && x.message !== 'error') ? x.message : 'Se me enredó la línea, marinero. Inténtalo otra vez en un momentico.';
+  }
+  $('bEnviar').disabled = false; $('msgs').scrollTop = $('msgs').scrollHeight;
+});
+
+const guardado = ls.get('wa_yo');
+if (guardado && guardado.codigo) {
+  (GAS ? api.ingresar(guardado.correo || guardado.codigo) : Promise.resolve({ok:true, ...guardado})).then(r => { if (r && r.ok) entrar(r); }).catch(()=>{});
+}
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
