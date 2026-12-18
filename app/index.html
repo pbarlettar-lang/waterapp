@@ -908,6 +908,7 @@ async function render() {
   $('#tabsin').innerHTML = TABS.map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join('');
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
+  if (!S.sos && view !== 'sos') PUSH.pantalla();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
 /* ---------- instalar como app ---------- */
@@ -999,12 +1000,33 @@ const PUSH = (() => {
     si.onclick = () => boton(si, activar, '¡Listo! Te llegarán las notificaciones de Water App.');
     $('#pushNo').onclick = () => { ls.set('wa_push_luego', Date.now() + 14 * 864e5); const c = $('#pushCard'); if (c) c.remove(); };
   };
+  // pantalla completa la primera vez que entra (después de registrarse o al abrir la app instalada en iPhone)
+  let pantallaVista = false;
+  const pantalla = () => {
+    if (pantallaVista || !S.token || estado() !== 'default' || ls.get('wa_push_off', 0) || Date.now() < ls.get('wa_push_luego', 0) || $('#pushFull')) return;
+    pantallaVista = true;
+    setTimeout(() => {
+      if (estado() !== 'default' || !S.token || S.sos) return;
+      const d = document.createElement('div'); d.id = 'pushFull'; d.className = 'llamada'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Activa los avisos');
+      d.innerHTML = `<span class="ico" style="width:96px;height:96px;border-radius:30px;background:var(--aqua)">${ic('bell','#10303d',52)}</span>
+<h2 class="t" style="font-size:28px;max-width:320px">Activa los avisos de Water App</h2>
+<p style="margin:0;max-width:330px;line-height:1.5;font-size:16px">Te contamos cuando el mar esté bueno para zarpar, de eventos, de promociones de los proveedores y de lo nuevo en la app.</p>
+<p class="mut" style="margin:0;max-width:330px;font-size:13px">Tu celular te va a preguntar: toca <strong>Permitir</strong>. Las puedes apagar cuando quieras en Mi perfil.</p>
+<button class="btn aq" id="pfSi" style="min-width:260px;min-height:54px;font-size:15px;margin-top:10px">Activar avisos</button>
+<button id="pfNo" style="background:none;border:none;color:var(--muted);font:inherit;font-size:14px;padding:10px;cursor:pointer">Ahora no</button>`;
+      document.body.appendChild(d);
+      const cerrar = () => d.remove();
+      $('#pfSi').onclick = async () => { const b = $('#pfSi'); b.disabled = true; try { await activar(); cerrar(); toast('¡Listo! Te llegarán los avisos de Water App.'); render(); } catch (e) { cerrar(); toast(e.message); } };
+      $('#pfNo').onclick = () => { ls.set('wa_push_luego', Date.now() + 3 * 864e5); cerrar(); };
+    }, 1200);
+  };
   const filaPerfil = () => {
     const e = estado();
     if (e === 'no') return '';
     const on = e === 'granted' && activo;
     const sub = e === 'instalar' ? 'En iPhone primero agrega Water App a tu pantalla de inicio.' : e === 'denied' ? 'Están bloqueadas. Actívalas en los ajustes del celular.' : on ? 'Activadas en este celular' : 'Desactivadas';
-    const btn = e === 'instalar' ? `<button class="btn aq" id="pushBtn" style="min-height:36px;padding:0 14px">Instalar</button>` : e === 'denied' ? '' : `<button class="btn ${on ? 'sec' : 'aq'}" id="pushBtn" style="min-height:36px;padding:0 14px">${on ? 'Apagar' : 'Activar'}</button>`;
+    const sw = `<button id="pushBtn" role="switch" aria-checked="${on}" aria-label="Notificaciones" style="width:56px;height:32px;border-radius:99px;border:none;cursor:pointer;flex-shrink:0;position:relative;background:${on ? 'var(--lime)' : '#555'}"><span style="position:absolute;top:3px;left:${on ? '27px' : '3px'};width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s"></span></button>`;
+    const btn = e === 'instalar' ? `<button class="btn aq" id="pushBtn" style="min-height:36px;padding:0 14px">Instalar</button>` : e === 'denied' ? '' : sw;
     return `<div class="cd row" style="margin-top:12px">${ic('bell','var(--aqua)')}<span style="flex:1"><strong style="display:block">Notificaciones</strong><span class="mut" style="font-size:13px">${sub}</span></span>${btn}</div>`;
   };
   const montarPerfil = () => {
@@ -1014,7 +1036,7 @@ const PUSH = (() => {
     else if (e === 'granted' && activo) b.onclick = () => boton(b, desactivar, 'Notificaciones apagadas en este celular.');
     else b.onclick = () => { ls.set('wa_push_off', 0); boton(b, activar, '¡Listo! Te llegarán las notificaciones de Water App.'); };
   };
-  return { estado, sincronizar, tarjeta, montarTarjeta, filaPerfil, montarPerfil };
+  return { estado, sincronizar, tarjeta, montarTarjeta, pantalla, filaPerfil, montarPerfil };
 })();
 const HIST = [location.hash || '#/'];
 window.addEventListener('hashchange', () => { const h = location.hash || '#/'; if (HIST.length > 1 && HIST[HIST.length - 2] === h) HIST.pop(); else if (HIST[HIST.length - 1] !== h) HIST.push(h); render(); window.scrollTo(0, 0); });
