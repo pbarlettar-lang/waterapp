@@ -432,7 +432,13 @@ V.inicio.mount = async () => {
 };
 
 /* directorio */
-const SERVICIOS = ['Taller de motores','Mecánica diésel','Tapicería','Fibra de vidrio','Pintura y pulido','Electricidad y electrónica','Soldadura y acero','Mantenimiento general','Limpieza y detailing','Marina y amarre','Varadero','Capitán','Charter y alquiler','Escuela náutica','Combustible','Repuestos y accesorios','Remolque y transporte','Buceo','Hotel','Beach club','Seguros','Otro'];
+const GRUPOS_SERV = [
+  ['Capitanes, alquiler y paseos', ['Capitán o patrón', 'Alquiler de botes y charters', 'Paseos y tours', 'Escuela náutica', 'Buceo', 'Deportes náuticos (surf, kite, wing, paddle)']],
+  ['Taller y mantenimiento', ['Taller de motores', 'Mecánica diésel', 'Electricidad y electrónica', 'Fibra de vidrio', 'Pintura y pulido', 'Tapicería', 'Soldadura y acero', 'Mantenimiento general', 'Limpieza y detailing']],
+  ['Marinas y servicios', ['Marina y amarre', 'Varadero', 'Combustible', 'Remolque y transporte', 'Seguros', 'Trámites y documentos']],
+  ['Tiendas y turismo', ['Repuestos y accesorios', 'Venta de botes', 'Hotel', 'Beach club', 'Restaurante', 'Otro']]
+];
+const SERVICIOS = GRUPOS_SERV.flatMap(g => g[1]);
 let filtroTipo = 'Todos', filtroQ = '';
 V.directorio = () => {
   const ps = S.datos.proveedores;
@@ -452,12 +458,25 @@ V.directorio.mount = () => {
   const q = $('#q'); q.oninput = () => { filtroQ = q.value; const pos = q.selectionStart; render().then(() => { const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); }); };
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { filtroTipo = b.dataset.t; render(); });
   $('#postular').onclick = () => modal(`<h2 class="t" style="font-size:22px">Postúlate como proveedor</h2>
-<form id="fp"><label class="f">Tu nombre<input class="in" name="nombre" required></label><label class="f">Empresa<input class="in" name="empresa"></label>
-<fieldset style="border:none;padding:0;margin:12px 0 0"><legend style="font-size:14px;font-weight:600">¿Qué servicios ofreces? Marca todos los que apliquen</legend><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">${SERVICIOS.map(x => `<label class="row cd" style="padding:10px;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" name="serv" value="${x}" style="width:20px;height:20px;flex-shrink:0">${x}</label>`).join('')}</div></fieldset>
+<p class="mut" style="margin:6px 0 0;line-height:1.45;font-size:14px">Talleres, capitanes, alquiler de botes, marinas, tiendas y todo lo náutico. Revisamos tu solicitud y te escribimos.</p>
+<form id="fp"><label class="f">Tu nombre *<input class="in" name="nombre" required autocomplete="name"></label><label class="f">Empresa o nombre comercial<input class="in" name="empresa" placeholder="Si trabajas solo, deja tu nombre"></label>
+<fieldset style="border:none;padding:0;margin:14px 0 0"><legend style="font-size:14px;font-weight:600">¿Qué ofreces? * Marca todo lo que aplique</legend>${GRUPOS_SERV.map(([g, l]) => `<p class="k mut" style="margin:12px 0 6px;font-weight:400">${g}</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${l.map(x => `<label class="row cd" style="padding:10px;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" name="serv" value="${x}" style="width:20px;height:20px;flex-shrink:0">${x}</label>`).join('')}</div>`).join('')}</fieldset>
 <label class="f">Otros servicios (opcional)<input class="in" name="otros" placeholder="Ej. instalación de T-top, pulido de acero"></label>
-<label class="f">Ciudad<input class="in" name="ciudad"></label><label class="f">Celular (WhatsApp)<input class="in" name="celular" inputmode="tel" required></label><label class="f">Correo<input class="in" name="correo" type="email"></label>
-<label class="f">Cuéntanos de tu servicio<textarea class="in" name="mensaje"></textarea></label><button class="btn w" style="margin-top:14px">Enviar postulación</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
-    m.querySelector('#fp').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target); const serv = fd.getAll('serv'); if (fd.get('otros')) serv.push(String(fd.get('otros'))); if (!serv.length) return toast('Marca al menos un servicio.'); const f = Object.fromEntries(fd); delete f.serv; delete f.otros; f.tipo = serv.length > 1 ? serv[0] + ' +' + (serv.length - 1) : serv[0]; f.mensaje = 'Servicios: ' + serv.join(', ') + (f.mensaje ? '\n' + f.mensaje : ''); try { const r = await api('appPostular', f); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Recibimos tu postulación! Te contactaremos.'); } catch (err) { toast(err.message); } };
+<label class="f">Ciudad *<input class="in" name="ciudad" required></label><label class="f">Marina, puerto o zona donde trabajas<input class="in" name="zona" placeholder="Ej. Club Náutico Manga, Cartagena"></label>
+<label class="f">Celular (WhatsApp) *<input class="in" name="celular" inputmode="tel" required autocomplete="tel"></label><label class="f">Correo *<input class="in" name="correo" type="email" required autocomplete="email" placeholder="Te escribimos aquí los siguientes pasos"></label>
+<label class="f">Página web<input class="in" name="web" type="url" inputmode="url" placeholder="https://"></label><label class="f">Instagram u otra red<input class="in" name="ig" placeholder="@tuempresa"></label>
+<label class="f">Años de experiencia<select class="in" name="exp"><option value="">Elige</option><option>Menos de 2</option><option>2 a 5</option><option>5 a 10</option><option>Más de 10</option></select></label>
+<label class="f">Cuéntanos de tu servicio<textarea class="in" name="mensaje" maxlength="600" placeholder="Qué haces, qué te diferencia, precios de referencia"></textarea></label>
+<button class="btn aq w" style="margin-top:14px">Enviar postulación</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+    m.querySelector('#fp').onsubmit = async e => {
+      e.preventDefault(); const fd = new FormData(e.target); const serv = fd.getAll('serv'); if (fd.get('otros')) serv.push(String(fd.get('otros')).trim());
+      if (!serv.length) return toast('Marca al menos un servicio.');
+      const g = k => String(fd.get(k) || '').trim();
+      const f = { nombre: g('nombre'), empresa: g('empresa'), ciudad: g('ciudad'), celular: g('celular'), correo: g('correo'), tipo: serv.length > 1 ? serv[0] + ' +' + (serv.length - 1) : serv[0] };
+      f.mensaje = ['Servicios: ' + serv.join(', '), g('zona') && 'Zona: ' + g('zona'), g('web') && 'Web: ' + g('web'), g('ig') && 'Redes: ' + g('ig'), g('exp') && 'Experiencia: ' + g('exp') + ' años', g('mensaje')].filter(Boolean).join('\n');
+      const b = e.target.querySelector('button.aq'); b.disabled = true;
+      try { const r = await api('appPostular', f, S.token); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Recibimos tu postulación! Te escribimos pronto.'); } catch (err) { toast(err.message); b.disabled = false; }
+    };
   });
 };
 
@@ -859,17 +878,18 @@ V.solicitudes.mount = async () => {
   document.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { solVer = b.dataset.ver; render(); });
   const revisar = async (fila, accion, opt, m) => {
     const b = m.querySelector('[data-ok]'); b.disabled = true; b.textContent = 'Guardando…';
-    try { const r = await api('appRevisarPostulacion', S.token, fila, accion, opt); if (!r.ok) throw new Error(r.error); m.remove(); toast(accion === 'aprobar' ? '¡Aprobado! Ya aparece en el Directorio.' : 'Solicitud rechazada.'); SOL = null; await cargar(true).catch(() => {}); render(); }
+    try { const r = await api('appRevisarPostulacion', S.token, fila, accion, opt); if (!r.ok) throw new Error(r.error); m.remove(); toast(accion === 'aprobar' ? '¡Aprobado! Ya aparece en el Directorio.' + (r.correo ? ' Le enviamos el correo.' : '') : 'Solicitud rechazada.'); SOL = null; await cargar(true).catch(() => {}); render(); }
     catch (e) { toast(e.message); b.disabled = false; b.textContent = accion === 'aprobar' ? 'Aprobar' : 'Rechazar'; }
   };
   document.querySelectorAll('[data-apr]').forEach(b => b.onclick = () => {
     const p = SOL.find(x => x.fila === +b.dataset.apr); if (!p) return;
-    const mm = String(p.mensaje || '').match(/^Servicios:\s*(.*)$/m), serv = mm ? mm[1] : p.tipo, desc = String(p.mensaje || '').replace(/^Servicios:.*\n?/m, '').trim();
+    const mm = String(p.mensaje || '').match(/^Servicios:\s*(.*)$/m), serv = mm ? mm[1] : p.tipo, desc = String(p.mensaje || '').replace(/^(Servicios|Zona|Web|Redes|Experiencia):.*\n?/gm, '').trim();
     modal(`<h2 class="t" style="font-size:22px">Aprobar a ${esc(p.empresa || p.nombre)}</h2><p class="mut" style="margin:6px 0 0">Así va a aparecer en el Directorio. Puedes ajustar el texto.</p>
 <form id="fapr"><label class="f">Servicios (separados por coma)<input class="in" name="servicios" value="${esc(serv)}"></label><label class="f">Descripción<textarea class="in" name="descripcion" maxlength="400">${esc(desc)}</textarea></label>
 <label class="row cd" style="margin-top:12px;padding:12px;gap:10px;cursor:pointer"><input type="checkbox" name="certificado" checked style="width:22px;height:22px">Mostrar como Certificado Water Pro</label>
+${p.correo ? `<label class="row cd" style="margin-top:8px;padding:12px;gap:10px;cursor:pointer"><input type="checkbox" name="correo" checked style="width:22px;height:22px">Enviarle un correo pidiendo logo, fotos, brochure y web</label>` : '<p class="mut" style="font-size:13px;margin:8px 0 0">No dejó correo: escríbele por WhatsApp para pedirle fotos, logo y brochure.</p>'}
 <button class="btn aq w" data-ok style="margin-top:14px">Aprobar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
-      m.querySelector('#fapr').onsubmit = e => { e.preventDefault(); const f = e.target; revisar(p.fila, 'aprobar', { servicios: f.servicios.value, descripcion: f.descripcion.value, certificado: f.certificado.checked }, m); };
+      m.querySelector('#fapr').onsubmit = e => { e.preventDefault(); const f = e.target; revisar(p.fila, 'aprobar', { servicios: f.servicios.value, descripcion: f.descripcion.value, certificado: f.certificado.checked, correo: f.correo ? f.correo.checked : false }, m); };
     });
   });
   document.querySelectorAll('[data-rech]').forEach(b => b.onclick = () => {
