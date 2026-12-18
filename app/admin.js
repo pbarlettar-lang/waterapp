@@ -101,7 +101,9 @@ ${M.map((fila, d) => `<span class="mut" style="align-self:center">${DIAS[d]}</sp
       if (mapa) { mapa.remove(); mapa = null; }
       const pts = ev.filter(e => e.lat && e.lon).map(e => [Number(e.lat), Number(e.lon), 1]);
       mapa = L.map('mapa', { attributionControl: true }).setView(pts.length ? [pts[0][0], pts[0][1]] : [10.9, -74.8], pts.length ? 9 : 6);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 18, attribution: '© OpenStreetMap © CARTO' }).addTo(mapa);
+      // Mapa de OpenStreetMap (sin clave, uso liviano con atribución según su política); se oscurece con un filtro
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'osm-oscuro', attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(mapa);
+      if (!document.getElementById('osmOscuroCss')) { const st = document.createElement('style'); st.id = 'osmOscuroCss'; st.textContent = '.osm-oscuro{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6)}'; document.head.appendChild(st); }
       if (pts.length) { L.heatLayer(pts, { radius: 25, blur: 18, maxZoom: 12 }).addTo(mapa); mapa.fitBounds(pts.map(p => [p[0], p[1]]), { maxZoom: 11, padding: [20, 20] }); }
       else L.popup().setLatLng([10.9, -74.8]).setContent('Aún no hay ubicaciones registradas').openOn(mapa);
     } catch (e) { $('#mapa').innerHTML = '<p class="mut" style="padding:20px">No se pudo cargar el mapa.</p>'; }
