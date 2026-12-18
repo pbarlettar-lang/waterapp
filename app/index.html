@@ -52,6 +52,7 @@ textarea.in{min-height:90px;resize:vertical}
 .empty{text-align:center;padding:26px 18px;color:var(--muted);line-height:1.5}
 .alert{background:#4a3434;border-radius:16px;padding:14px;display:flex;gap:12px}
 .ad{display:block;border-radius:18px;background:#0d2a45;border:1px solid #1f4a70;color:#fff;text-decoration:none;padding:12px 14px 14px}
+.adx{background-color:#0a2440;background-size:cover;background-position:center;padding:16px;border:none;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .ad .pat{font-size:11px;font-weight:600;color:#9fc3e0;border:1px solid #3d6b93;border-radius:99px;padding:2px 8px}
 .ad .cta{display:inline-flex;align-items:center;margin-top:10px;min-height:36px;padding:0 16px;border-radius:999px;background:#fff;color:#0d2a45;font-size:13px;font-weight:700}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--ink2);border-top:1px solid #444;padding-bottom:env(safe-area-inset-bottom);z-index:20}
@@ -158,6 +159,9 @@ function ad(espacio) {
     return `<a class="ad" href="mailto:fundacionwaterpro@gmail.com?subject=Quiero%20pautar%20en%20Water%20App"><div class="row" style="justify-content:space-between"><strong style="letter-spacing:.08em">TU MARCA AQUÍ</strong><span class="pat">Pauta</span></div><p style="margin:6px 0 0;font-size:17px;font-weight:700">Anúnciate en Water App</p><p style="margin:4px 0 0;font-size:13px;color:#c8d9e8">Llega a navegantes, pescadores, surfistas y kiters de toda Colombia.</p><span class="cta">Quiero pautar</span></a>`;
   }
   const a = lista[Math.floor(Math.random() * lista.length)];
+  if (a.img || a.logo) return `<a class="ad adx" href="${esc(a.url)}" target="_blank" rel="noopener sponsored" style="${a.img ? `background-image:linear-gradient(180deg,rgba(6,24,44,.35) 0%,rgba(6,24,44,.92) 70%),url('${esc(a.img)}')` : ''}">
+<div class="row" style="justify-content:space-between;align-items:flex-start">${a.logo ? `<img src="${esc(a.logo)}" alt="${esc(a.marca)}" style="height:34px;width:auto;max-width:60%;object-fit:contain">` : `<strong style="letter-spacing:.12em">${esc(String(a.marca).toUpperCase())}</strong>`}<span class="pat">Patrocinado</span></div>
+<p style="margin:${a.img ? '58px' : '10px'} 0 0;font-family:'Bowlby One',sans-serif;font-size:22px;line-height:1.1;text-shadow:0 2px 8px rgba(0,0,0,.5)">${esc(a.titulo)}</p><p style="margin:6px 0 0;font-size:14px;color:#dbe8f3;line-height:1.4">${esc(a.texto)}</p>${a.boton ? `<span class="cta" style="background:#1ea7e1;color:#fff">${esc(a.boton)} →</span>` : ''}</a>`;
   return `<a class="ad" href="${esc(a.url)}" target="_blank" rel="noopener sponsored"><div class="row" style="justify-content:space-between"><strong style="letter-spacing:.12em">${esc(String(a.marca).toUpperCase())}</strong><span class="pat">Patrocinado</span></div><p style="margin:6px 0 0;font-size:17px;font-weight:700;line-height:1.2">${esc(a.titulo)}</p><p style="margin:4px 0 0;font-size:13px;color:#c8d9e8;line-height:1.35">${esc(a.texto)}</p>${a.boton ? `<span class="cta">${esc(a.boton)}</span>` : ''}</a>`;
 }
 
