@@ -68,8 +68,12 @@ nav.tabs a.on{color:var(--aqua)}
 .msg{max-width:85%;padding:10px 14px;border-radius:16px;line-height:1.45;white-space:pre-wrap;font-size:15px}
 .msg.u{align-self:flex-end;background:var(--aqua);color:#10303d;border-bottom-right-radius:4px}
 .msg.a{align-self:flex-start;background:var(--card);border-bottom-left-radius:4px}
-.oir{display:flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border:1px solid #555;border-radius:12px;background:none;color:var(--sand);font-size:13px;cursor:pointer}
-.oir[aria-pressed="true"]{border-color:var(--aqua);color:var(--aqua)}
+.llamada{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#10303d,#1d1d1d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;color:var(--sand)}
+.llamada .cap{width:150px;height:150px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 0 rgba(94,207,232,.6)}
+.llamada .cap.hablando{animation:onda 1.2s ease-out infinite}
+@keyframes onda{0%{box-shadow:0 0 0 0 rgba(94,207,232,.6)}100%{box-shadow:0 0 0 28px rgba(94,207,232,0)}}
+.llamada .bts{display:flex;gap:28px;margin-top:20px}
+.llamada .bts button{width:64px;height:64px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .composer{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--ink);padding:10px 0;z-index:15;border-top:1px solid #3a3a3a}
 .check{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:none;border-radius:14px;padding:12px 14px;min-height:52px;color:var(--sand);cursor:pointer;font-size:15px}
 .box{width:26px;height:26px;border-radius:8px;flex-shrink:0;border:2px solid #777;display:flex;align-items:center;justify-content:center}
@@ -126,7 +130,8 @@ const P = {
  send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',
  wa:'<path d="M3 21l1.6-4.6A9 9 0 1112 21a9 9 0 01-4.4-1.1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 1c-1-.5-1.9-1.4-2.4-2.4l1-1-1-2z"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
- vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/>', mute:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', micoff:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M3 3l18 18"/>',
+ colgar:'<path d="M3 15.5c5-4.7 13-4.7 18 0l-2.3 2.3-3.4-1.5v-2.6a11 11 0 00-6.6 0v2.6l-3.4 1.5z"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
 };
 const ic = (n, c, s) => `<svg width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
@@ -491,60 +496,64 @@ V.tienda.mount = () => {
 };
 
 /* chat con el Capitán */
-/* Voz del Capitán: el audio lo genera ElevenLabs desde Apps Script (appVoz); la clave nunca llega al navegador. */
-const VOZ = { on: ls.get('wa_voz', false), audio: null, cache: {}, sonando: null, off: false };
-function vozAudio() {
-  // iOS solo deja sonar audio que arrancó en un toque: lo "desbloqueamos" con un silencio corto dentro del gesto.
-  if (!VOZ.audio) {
-    VOZ.audio = new Audio();
-    const n = 800, b = new ArrayBuffer(44 + n), d = new DataView(b), w = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
-    w(0, 'RIFF'); d.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, n, true); for (let i = 0; i < n; i++) d.setUint8(44 + i, 128);
-    VOZ.audio.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
-    VOZ.audio.play().catch(() => {});
-  }
-  return VOZ.audio;
-}
-function vozParar() { if (VOZ.audio) VOZ.audio.pause(); if (VOZ.sonando) { VOZ.sonando.setAttribute('aria-pressed', 'false'); VOZ.sonando.lastChild.textContent = 'Escuchar'; } VOZ.sonando = null; }
-async function hablar(texto, btn) {
-  if (VOZ.off) return;
-  const a = vozAudio();
-  if (VOZ.sonando === btn && btn) { vozParar(); return; }
-  vozParar();
-  if (btn) { btn.setAttribute('aria-pressed', 'true'); btn.lastChild.textContent = 'Cargando…'; }
-  VOZ.sonando = btn;
-  try {
-    let src = VOZ.cache[texto];
-    if (!src) {
-      const r = await api('appVoz', S.token, texto);
-      if (!r.ok) { if (r.desactivada) { VOZ.off = true; document.querySelectorAll('.oir,#vozsw').forEach(e => e.remove()); } throw new Error(r.error || 'No se pudo cargar la voz'); }
-      src = VOZ.cache[texto] = 'data:audio/mpeg;base64,' + r.audio;
-    }
-    if (VOZ.sonando !== btn) return;
-    a.src = src; a.onended = vozParar; await a.play();
-    if (btn) btn.lastChild.textContent = 'Detener';
-    track('chat-voz');
-  } catch (err) { if (VOZ.sonando === btn) vozParar(); if (err.name !== 'AbortError') toast(err.name === 'Error' ? err.message : 'No se pudo reproducir el audio.'); }
-}
-const burbujas = (msgs, voz) => msgs.map(m => `<div class="msg ${m.role === 'user' ? 'u' : 'a'}">${esc(m.content)}${!voz || m.role === 'user' || VOZ.off ? '' : `<button type="button" class="oir" aria-pressed="false" aria-label="Escuchar al Capitán">${ic('vol', 'currentColor', 16)}<span>Escuchar</span></button>`}</div>`).join('');
-V.chat = () => `${cab('Capitán Monkey', 'inicio', `${VOZ.off ? '' : `<button type="button" class="ib" id="vozsw" aria-pressed="${VOZ.on}" aria-label="Respuestas en voz alta" title="Respuestas en voz alta">${ic(VOZ.on ? 'vol' : 'mute', VOZ.on ? 'var(--aqua)' : 'var(--sand)')}</button>`}<img src="${CAP}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">`)}
-<div class="msgs" id="msgs" style="padding-bottom:90px">${S.chat.length ? '' : `<div class="msg a">¡Buena mar! Soy el Capitán Monkey. Pregúntame de rutas, clima, seguridad, mantenimiento o lo que necesites del agua.</div>`}${burbujas(S.chat, true)}</div>
+const burbujas = msgs => msgs.map(m => `<div class="msg ${m.role === 'user' ? 'u' : 'a'}">${esc(m.content)}</div>`).join('');
+V.chat = () => `${cab('Capitán Monkey', 'inicio', `${S.sinLlamada ? '' : `<button type="button" class="ib" id="llamar" aria-label="Llamar al Capitán" title="Llamada de voz con el Capitán" style="background:var(--aqua)">${ic('phone','#10303d')}</button>`}<img src="${CAP}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">`)}
+<div class="msgs" id="msgs" style="padding-bottom:90px">${S.chat.length ? '' : `<div class="msg a">¡Buena mar! Soy el Capitán Monkey. Pregúntame de rutas, clima, seguridad, mantenimiento o lo que necesites del agua.</div>`}${burbujas(S.chat)}</div>
 <div class="composer"><form id="fchat" class="wrap row pad"><input class="in" name="m" placeholder="Escríbele al Capitán…" autocomplete="off" style="margin:0;flex:1"><button class="ib" aria-label="Enviar" style="background:var(--aqua);color:#10303d">${ic('send','#10303d')}</button></form></div>`;
 V.chat.mount = async () => {
   const box = $('#msgs'); const abajo = () => window.scrollTo(0, document.body.scrollHeight);
-  box.onclick = e => { const b = e.target.closest('.oir'); if (!b) return; const m = b.parentNode; hablar(m.firstChild.textContent, b); };
-  const sw = $('#vozsw');
-  if (sw) sw.onclick = () => { VOZ.on = !VOZ.on; ls.set('wa_voz', VOZ.on); sw.setAttribute('aria-pressed', VOZ.on); sw.innerHTML = ic(VOZ.on ? 'vol' : 'mute', VOZ.on ? 'var(--aqua)' : 'var(--sand)'); if (VOZ.on) vozAudio(); else vozParar(); toast(VOZ.on ? 'El Capitán leerá sus respuestas en voz alta' : 'Voz apagada'); };
-  window.addEventListener('hashchange', vozParar, { once: true });
+  const ll = $('#llamar'); if (ll) ll.onclick = llamarCapitan;
   async function responder() {
     const t = document.createElement('div'); t.className = 'msg a mut'; t.textContent = 'El Capitán está escribiendo…'; box.appendChild(t); abajo();
-    try { const r = await api('appChat', S.token, S.chat.slice(-12)); t.remove(); if (!r.ok) throw new Error(r.error); S.chat.push({ role: 'assistant', content: r.text }); ls.set('wa_chat', S.chat.slice(-40)); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]], true)); if (VOZ.on && !VOZ.off) { const b = box.lastElementChild.querySelector('.oir'); hablar(r.text, b); } }
+    try { const r = await api('appChat', S.token, S.chat.slice(-12)); t.remove(); if (!r.ok) throw new Error(r.error); S.chat.push({ role: 'assistant', content: r.text }); ls.set('wa_chat', S.chat.slice(-40)); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); }
     catch (err) { t.textContent = err.message; }
     abajo();
   }
-  $('#fchat').onsubmit = async e => { e.preventDefault(); const v = e.target.m.value.trim(); if (!v) return; e.target.m.value = ''; if (VOZ.on) vozAudio(); track('chat-mensaje'); S.chat.push({ role: 'user', content: v }); ls.set('wa_chat', S.chat); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]], true)); await responder(); };
+  $('#fchat').onsubmit = async e => { e.preventDefault(); const v = e.target.m.value.trim(); if (!v) return; e.target.m.value = ''; track('chat-mensaje'); S.chat.push({ role: 'user', content: v }); ls.set('wa_chat', S.chat); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); await responder(); };
   abajo();
   if (S.chat.length && S.chat[S.chat.length - 1].role === 'user') await responder();
 };
+
+/* Llamada de voz con el Capitán (agente de ElevenLabs). Apps Script entrega un enlace firmado de un solo uso; la clave nunca llega aquí. */
+const EL_SDK = '/app/vendor/elevenlabs-client-1.44.0.js';
+function cargarSDK() {
+  if (window.ElevenLabsClient) return Promise.resolve(window.ElevenLabsClient);
+  return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = EL_SDK; s.onload = () => ok(window.ElevenLabsClient); s.onerror = () => mal(new Error('No se pudo cargar la llamada. Revisa tu conexión.')); document.head.appendChild(s); });
+}
+async function llamarCapitan() {
+  if ($('.llamada')) return;
+  const d = document.createElement('div'); d.className = 'llamada'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Llamada con el Capitán Monkey');
+  d.innerHTML = `<img class="cap" src="${CAP}" alt=""><div><strong style="font-family:'Bowlby One',sans-serif;font-size:24px;display:block">Capitán Monkey</strong><span id="llest" aria-live="polite">Conectando…</span></div><div id="lltiempo" class="mut" style="font-variant-numeric:tabular-nums">0:00</div>
+<div class="bts"><button type="button" id="llmic" aria-label="Silenciar micrófono" aria-pressed="false" style="background:#3a3a3a">${ic('mic','var(--sand)',26)}</button><button type="button" id="llcolgar" aria-label="Colgar" style="background:#e5484d">${ic('colgar','#fff',28)}</button></div>`;
+  document.body.appendChild(d);
+  const est = t => { const e = d.querySelector('#llest'); if (e) e.textContent = t; };
+  const img = d.querySelector('.cap');
+  let conv = null, reloj = null, fin = false, inicio = 0;
+  const cerrar = msg => { if (fin) return; fin = true; clearInterval(reloj); if (conv) conv.endSession().catch(() => {}); if (msg) toast(msg); d.remove(); window.removeEventListener('hashchange', alSalir); };
+  const alSalir = () => cerrar();
+  window.addEventListener('hashchange', alSalir);
+  d.querySelector('#llcolgar').onclick = () => cerrar();
+  d.querySelector('#llmic').onclick = e => { if (!conv) return; const b = e.currentTarget; const m = b.getAttribute('aria-pressed') !== 'true'; conv.setMicMuted(m); b.setAttribute('aria-pressed', m); b.innerHTML = ic(m ? 'micoff' : 'mic', 'var(--sand)', 26); b.style.background = m ? 'var(--sand)' : '#3a3a3a'; if (m) b.innerHTML = ic('micoff', '#10303d', 26); };
+  track('llamada-capitan');
+  try {
+    // pedir el micrófono dentro del toque (iOS lo exige)
+    const mic = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => { throw new Error('Para hablar con el Capitán, permite el uso del micrófono.'); });
+    mic.getTracks().forEach(t => t.stop());
+    if (fin) return;
+    const [r, SDK] = await Promise.all([api('appLlamada', S.token), cargarSDK()]);
+    if (!r.ok) { if (r.desactivada) { S.sinLlamada = true; const b = $('#llamar'); if (b) b.remove(); } throw new Error(r.error || 'El Capitán no puede atender ahora.'); }
+    if (fin) return;
+    conv = await SDK.Conversation.startSession({
+      signedUrl: r.url,
+      dynamicVariables: { nombre: r.nombre || 'marinero' },
+      onConnect: () => { inicio = Date.now(); est('En llamada'); reloj = setInterval(() => { const s = Math.floor((Date.now() - inicio) / 1000); const t = d.querySelector('#lltiempo'); if (t) t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000); },
+      onModeChange: ({ mode }) => { const h = mode === 'speaking'; img.classList.toggle('hablando', h); est(h ? 'El Capitán está hablando' : 'Te escucho…'); },
+      onDisconnect: () => cerrar(inicio ? 'Llamada terminada' : 'No se pudo conectar con el Capitán.'),
+      onError: m => console.error('llamada', m)
+    }).catch(e => { console.error('llamada', e); throw new Error('No se pudo conectar con el Capitán. Intenta de nuevo.'); });
+    if (fin) conv.endSession().catch(() => {});
+  } catch (err) { cerrar(err.message); }
+}
 
 /* SOS */
 V.sos = () => {
