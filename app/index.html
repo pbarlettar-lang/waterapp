@@ -884,7 +884,9 @@ const INST = (() => {
   if (ios && !standalone) setTimeout(() => mostrar(false), 1500);
   return { mostrar, disponible: () => !standalone && (movil || !!ev) };
 })();
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+const HIST = [location.hash || '#/'];
+window.addEventListener('hashchange', () => { const h = location.hash || '#/'; if (HIST.length > 1 && HIST[HIST.length - 2] === h) HIST.pop(); else if (HIST[HIST.length - 1] !== h) HIST.push(h); render(); window.scrollTo(0, 0); });
+document.addEventListener('click', e => { const a = e.target.closest('a.back'); if (a && HIST.length > 1) { e.preventDefault(); history.back(); } });
 render();
 const sa = document.createElement('script'); sa.src = 'admin.js?v=1'; sa.onload = () => { if (/^#\/admin/.test(location.hash)) render(); }; document.body.appendChild(sa);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
