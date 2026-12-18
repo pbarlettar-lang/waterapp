@@ -23,7 +23,7 @@ const PUSH_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.apple\
 const pushHoja_ = () => hoja_('Push', PUSH_COLS);
 const avisosHoja_ = () => hoja_('Avisos', AVISO_COLS);
 const pushFilas_ = () => { const sh = pushHoja_(), n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, PUSH_COLS.length).getValues(); };
-const esAdminPush_ = u => String(u.correo || '').trim().toLowerCase() === String(ADMIN_CORREO).toLowerCase();
+const esAdminPush_ = u => esAdmin_(u);   // mismos administradores que la analítica
 
 /* ---------- API de la app ---------- */
 
