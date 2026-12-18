@@ -1,7 +1,7 @@
 /**
  * Correo con el código de ingreso a Water App.
  *
- * Lo llama appPedirCodigo (AppAPI.gs) en lugar de MailApp.sendEmail:
+ * Lo llama appPedirCodigo (WhatsApp.gs) en lugar de MailApp.sendEmail:
  *     correoCodigo_(u, otp);
  *
  * - El código va al inicio del asunto (se ve en la notificación sin abrir el correo)
