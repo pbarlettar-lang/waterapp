@@ -112,6 +112,7 @@ const P = {
  radio:'<rect x="4" y="8" width="16" height="13" rx="2"/><path d="M8 8l8-5M8 13h8M8 17h4"/>', ok:'<path d="M5 12l5 5 9-10"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
  send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',
  wa:'<path d="M3 21l1.6-4.6A9 9 0 1112 21a9 9 0 01-4.4-1.1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 1c-1-.5-1.9-1.4-2.4-2.4l1-1-1-2z"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
 };
 const ic = (n, c, s) => `<svg width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
@@ -151,6 +152,19 @@ function modal(html, onMount) {
 }
 const cab = (titulo, back, extra) => `<header class="top">${back ? `<a class="ib back" href="#/${back}" aria-label="Volver">${ic('back')}</a>` : ''}<h1 class="t" style="flex:1">${titulo}</h1>${extra||''}</header>`;
 
+
+/* ---------- analítica de uso ---------- */
+const EVQ = [];
+function track(sec, det) {
+  if (!S.token) return;
+  const mob = /Mobi|Android|iPhone/i.test(navigator.userAgent), app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  EVQ.push({ s: sec, d: det || '', t: Date.now(), dev: (mob ? 'celular' : 'computador') + (app ? '-app' : ''), lat: S.pos && S.pos.lat, lon: S.pos && S.pos.lon });
+  if (EVQ.length >= 10) flushEv();
+}
+function flushEv() { if (!EVQ.length || !S.token) return; const lote = EVQ.splice(0, 30); api('appEvento', S.token, lote).catch(() => {}); }
+setInterval(flushEv, 15000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushEv(); });
+
 /* ---------- pauta ---------- */
 function ad(espacio) {
   const lista = (S.datos && S.datos.pauta || []).filter(a => a.espacio === espacio);
@@ -160,9 +174,9 @@ function ad(espacio) {
   }
   const a = lista[Math.floor(Math.random() * lista.length)];
   if (a.img || a.logo) return `<a class="ad adx" href="${esc(a.url)}" target="_blank" rel="noopener sponsored" style="${a.img ? `background-image:linear-gradient(180deg,rgba(6,24,44,.35) 0%,rgba(6,24,44,.92) 70%),url('${esc(a.img)}')` : ''}">
-<div class="row" style="justify-content:space-between;align-items:flex-start">${a.logo ? `<img src="${esc(a.logo)}" alt="${esc(a.marca)}" style="height:34px;width:auto;max-width:60%;object-fit:contain">` : `<strong style="letter-spacing:.12em">${esc(String(a.marca).toUpperCase())}</strong>`}<span class="pat">Patrocinado</span></div>
+<div class="row" style="justify-content:space-between;align-items:flex-start">${a.logo ? `<img src="${esc(a.logo)}" alt="${esc(a.marca)}" style="height:34px;width:auto;max-width:60%;object-fit:contain">` : `<strong style="letter-spacing:.12em">${esc(String(a.marca).toUpperCase())}</strong>`}<span class="pat">${esc(a.etiqueta || 'Patrocinado')}</span></div>
 <p style="margin:${a.img ? '58px' : '10px'} 0 0;font-family:'Bowlby One',sans-serif;font-size:22px;line-height:1.1;text-shadow:0 2px 8px rgba(0,0,0,.5)">${esc(a.titulo)}</p><p style="margin:6px 0 0;font-size:14px;color:#dbe8f3;line-height:1.4">${esc(a.texto)}</p>${a.boton ? `<span class="cta" style="background:#1ea7e1;color:#fff">${esc(a.boton)} →</span>` : ''}</a>`;
-  return `<a class="ad" href="${esc(a.url)}" target="_blank" rel="noopener sponsored"><div class="row" style="justify-content:space-between"><strong style="letter-spacing:.12em">${esc(String(a.marca).toUpperCase())}</strong><span class="pat">Patrocinado</span></div><p style="margin:6px 0 0;font-size:17px;font-weight:700;line-height:1.2">${esc(a.titulo)}</p><p style="margin:4px 0 0;font-size:13px;color:#c8d9e8;line-height:1.35">${esc(a.texto)}</p>${a.boton ? `<span class="cta">${esc(a.boton)}</span>` : ''}</a>`;
+  return `<a class="ad" href="${esc(a.url)}" target="_blank" rel="noopener sponsored"><div class="row" style="justify-content:space-between"><strong style="letter-spacing:.12em">${esc(String(a.marca).toUpperCase())}</strong><span class="pat">${esc(a.etiqueta || 'Patrocinado')}</span></div><p style="margin:6px 0 0;font-size:17px;font-weight:700;line-height:1.2">${esc(a.titulo)}</p><p style="margin:4px 0 0;font-size:13px;color:#c8d9e8;line-height:1.35">${esc(a.texto)}</p>${a.boton ? `<span class="cta">${esc(a.boton)}</span>` : ''}</a>`;
 }
 
 /* ---------- clima (Open-Meteo) ---------- */
@@ -227,7 +241,7 @@ V.inicio = () => {
   let aviso = '';
   if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); if (falta <= 15) aviso = `<a class="alert" href="#/bitacora" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:var(--coral)">${ic('wrench','#3a1e1f')}</span><span><strong style="display:block">Aviso de mantenimiento</strong><span class="mut" style="font-size:14px">${falta <= 0 ? 'Ya te toca el cambio de aceite.' : 'Faltan ' + falta + ' horas de motor para el cambio de aceite.'}</span></span></a>`; }
   return `
-<header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:44px;width:auto"><span class="row" style="gap:8px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
+<header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:44px;width:auto"><span class="row" style="gap:8px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a>${u.admin ? `<a class="ib" href="#/admin" aria-label="Analítica">${ic('chart')}</a>` : ''}<a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
 <div class="pad"><p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
 <div id="wx" style="margin-top:16px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 ${aviso}
@@ -451,7 +465,7 @@ V.chat.mount = async () => {
     catch (err) { t.textContent = err.message; }
     abajo();
   }
-  $('#fchat').onsubmit = async e => { e.preventDefault(); const v = e.target.m.value.trim(); if (!v) return; e.target.m.value = ''; S.chat.push({ role: 'user', content: v }); ls.set('wa_chat', S.chat); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); await responder(); };
+  $('#fchat').onsubmit = async e => { e.preventDefault(); const v = e.target.m.value.trim(); if (!v) return; e.target.m.value = ''; track('chat-mensaje'); S.chat.push({ role: 'user', content: v }); ls.set('wa_chat', S.chat); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); await responder(); };
   abajo();
   if (S.chat.length && S.chat[S.chat.length - 1].role === 'user') await responder();
 };
@@ -484,7 +498,7 @@ async function activarSOS() {
   ls.set('wa_personas', personas);
   const b = S.datos.bote || {};
   S.sos = { id: '', inicio: new Date().toISOString(), personas, bote: b.nombre || '', chat: [], lat: null, lon: null };
-  ls.set('wa_sos', S.sos); render();
+  ls.set('wa_sos', S.sos); render(); track('sos-activado');
   const p = await posicion(8000); if (p) { S.sos.lat = p.lat; S.sos.lon = p.lon; }
   try { const r = await api('appSOS', S.token, { lat: S.sos.lat, lon: S.sos.lon, bote: S.sos.bote, personas }); S.sos.id = r.id; } catch (e) { S.sos.id = 'SIN-RED-' + Date.now(); }
   ls.set('wa_sos', S.sos);
@@ -521,9 +535,10 @@ V.sosActivo.mount = async () => {
   if (last && last.role === 'user' && S.sos.id) await enviar();
 };
 
+V.admin = () => `${cab('Analítica','inicio')}<div class="empty">Cargando…</div>`;
 /* perfil */
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p></div>
-<a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
+${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a>` : ''}<a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
 <a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
 <a class="cd lnk" href="https://fundacionwaterpro.org/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('wave','var(--aqua)')}<strong>Fundación Water Pro</strong></a>
 <p class="mut" style="font-size:13px;line-height:1.5;margin-top:16px">Tus datos se tratan según la Ley 1581 de 2012. Water App es operada por ILTS S.A.S. <a href="${API.replace('?api=1','?p=privacidad')}" target="_blank" rel="noopener">Política de privacidad</a>.</p>
@@ -532,7 +547,7 @@ V.perfil.mount = () => { $('#salir').onclick = salir; };
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', chat: '', perfil: '' };
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
   if (!S.token) { tabs.hidden = true; app.innerHTML = V.login(); V.login.mount(); return; }
@@ -550,9 +565,11 @@ async function render() {
   $('#tabsin').innerHTML = TABS.map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join('');
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
+  if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 render();
+const sa = document.createElement('script'); sa.src = 'admin.js?v=1'; sa.onload = () => { if (/^#\/admin/.test(location.hash)) render(); }; document.body.appendChild(sa);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

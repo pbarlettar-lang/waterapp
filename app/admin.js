@@ -1,0 +1,109 @@
+/* Water App – panel privado de analítica (solo administrador) */
+(function () {
+  const C = { s1: '#338ced', s2: '#e76624', s3: '#00a888', txt: '#ebe3d8', mut: '#c9c0b4', grid: '#444444', surf: '#3a3a3a' };
+  const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  const NOMBRE_SEC = { inicio: 'Inicio', directorio: 'Directorio', prov: 'Perfil proveedor', herramientas: 'Herramientas', clima: 'Clima', ruta: 'Ruta y zarpe', checklist: 'Checklist', seguridad: 'Seguridad', bitacora: 'Bitácora', reservas: 'Reservas', tienda: 'Tienda', chat: 'Chat Capitán', sos: 'SOS', perfil: 'Perfil', login: 'Ingreso', 'chat-mensaje': 'Mensajes al Capitán', 'sos-activado': 'SOS activados' };
+  let D = null, F = { rango: '30', ciudad: '', perfil: '' }, charts = [], mapa = null;
+  const loadScript = src => new Promise((ok, err) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = err; document.head.appendChild(s); });
+  const loadCss = href => { if (!document.querySelector(`link[href="${href}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); } };
+  const dia = f => String(f || '').slice(0, 10);
+  const desde = () => F.rango === 'todo' ? '0000' : new Date(Date.now() - (+F.rango - 1) * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+  const cuenta = (arr, fn) => { const m = new Map(); arr.forEach(x => { String(fn(x) || 'Sin dato').split(/\s*,\s*/).forEach(k => { k = k.trim() || 'Sin dato'; m.set(k, (m.get(k) || 0) + 1); }); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+  const csv = (nombre, filas) => { const enc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; const txt = '\ufeff' + filas.map(r => r.map(enc).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = nombre; a.click(); };
+
+  function filtrados() {
+    const d0 = desde();
+    const afAll = D.afiliados.filter(a => (!F.ciudad || a.ciudad === F.ciudad) && (!F.perfil || String(a.perfil).includes(F.perfil)));
+    const codigos = new Set(afAll.map(a => a.c));
+    const af = afAll.filter(a => dia(a.f) >= d0);
+    const ev = D.eventos.filter(e => dia(e.f) >= d0 && codigos.has(e.c));
+    const otros = {}; Object.entries(D.otros).forEach(([k, v]) => { otros[k] = v.filter(f => f >= d0).length; });
+    return { afAll, af, ev, otros, d0 };
+  }
+
+  const tile = (t, v, sub) => `<div class="cd" style="padding:14px"><p class="mut" style="margin:0;font-size:13px">${t}</p><p class="disp" style="margin:4px 0 0;font-size:28px">${v}</p>${sub ? `<p class="mut" style="margin:2px 0 0;font-size:12px">${sub}</p>` : ''}</div>`;
+  const panel = (titulo, cuerpo, id) => `<section class="cd" style="margin-top:14px"${id ? ` id="${id}"` : ''}><h2 class="k" style="margin:0 0 12px;color:var(--lime)">${titulo}</h2>${cuerpo}</section>`;
+  const lista = (pares, total) => pares.length ? `<table style="width:100%;border-collapse:collapse;font-size:14px">${pares.slice(0, 12).map(([k, n]) => `<tr><td style="padding:6px 0;border-bottom:1px solid #4a4a4a">${esc(k)}</td><td style="padding:6px 0;border-bottom:1px solid #4a4a4a;text-align:right;font-weight:700">${n}${total ? ` <span class="mut" style="font-weight:500">(${Math.round(n * 100 / total)}%)</span>` : ''}</td></tr>`).join('')}</table>` : '<p class="mut">Sin datos en este rango.</p>';
+
+  V.admin = () => {
+    if (!S.datos.usuario.admin) return `${cab('Analítica','inicio')}<div class="empty">Solo el administrador puede ver esta sección.</div>`;
+    if (!D) return `${cab('Analítica','inicio')}<div class="empty">Cargando la analítica…</div>`;
+    const { afAll, af, ev, otros } = filtrados();
+    const activos = new Set(ev.map(e => e.c)).size;
+    const ciudades = [...new Set(D.afiliados.map(a => a.ciudad).filter(String))].sort();
+    const perfiles = [...new Set(D.afiliados.flatMap(a => String(a.perfil).split(/\s*,\s*/)).filter(String))].sort();
+    const sel = (id, opts, val, todos) => `<select class="in" id="${id}" style="margin:0;min-height:42px;flex:1;min-width:120px"><option value="">${todos}</option>${opts.map(o => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    const refs = cuenta(D.afiliados.filter(a => a.ref), a => a.ref).map(([c, n]) => { const p = D.afiliados.find(x => x.c === c); return [(p ? p.nom : c) + ' · ' + c, n]; });
+    return `${cab('Analítica','inicio', `<button class="ib" id="recargar" aria-label="Actualizar">${ic('wave')}</button>`)}<div class="pad">
+<p class="mut" style="margin:0 0 10px;font-size:13px">Privado · datos al ${esc(D.generado)}</p>
+<div class="row" style="flex-wrap:wrap;gap:8px"><select class="in" id="rango" style="margin:0;min-height:42px;flex:1;min-width:120px">${[['7','Últimos 7 días'],['30','Últimos 30 días'],['90','Últimos 90 días'],['todo','Todo']].map(([v,t]) => `<option value="${v}" ${F.rango===v?'selected':''}>${t}</option>`).join('')}</select>${sel('ciudad', ciudades, F.ciudad, 'Todas las ciudades')}${sel('perfil', perfiles, F.perfil, 'Todos los perfiles')}</div>
+<div class="grid2" style="margin-top:14px;gap:10px">${tile('Afiliados', afAll.length, 'total con estos filtros')}${tile('Nuevos', af.length, 'en el rango')}${tile('Usuarios activos', activos, 'abrieron la app')}${tile('Visitas a secciones', ev.filter(e => !/-/.test(e.s)).length)}${tile('Mensajes al Capitán', otros.chats)}${tile('SOS activados', otros.sos, otros.sos ? 'revisa la pestaña SOS – Registro' : '')}</div>
+${panel('Registros por día', '<div style="height:220px"><canvas id="cReg" role="img" aria-label="Registros por día"></canvas></div>')}
+${panel('Total de afiliados acumulado', '<div style="height:200px"><canvas id="cAcu" role="img" aria-label="Afiliados acumulados"></canvas></div>')}
+${panel('Secciones más usadas', '<div style="height:280px"><canvas id="cSec" role="img" aria-label="Secciones más usadas"></canvas></div>')}
+${panel('Mapa de calor: ¿cuándo usan la app?', '<div id="heat"></div>')}
+${panel('Mapa de calor: ¿dónde usan la app?', '<div id="mapa" style="height:300px;border-radius:12px;overflow:hidden;background:#24404a"></div><p class="mut" style="font-size:12px;margin:8px 0 0">Solo aparecen quienes dieron permiso de ubicación (clima, ruta o SOS). Ubicación aproximada, redondeada a ~1 km.</p>')}
+${panel('Uso de las funciones (en el rango)', lista([['Mensajes al Capitán', otros.chats], ['Calificaciones', otros.calificaciones], ['Registros de bitácora', otros.bitacora], ['Reservas', otros.reservas], ['Pedidos', otros.pedidos], ['Postulaciones de proveedores', otros.postulaciones], ['SOS', otros.sos]]))}
+${panel('Perfil náutico', lista(cuenta(afAll, a => a.perfil), afAll.length))}
+${panel('Ciudades', lista(cuenta(afAll, a => a.ciudad), afAll.length))}
+${panel('¿Cómo nos conocieron?', lista(cuenta(afAll, a => a.fuente), afAll.length))}
+${panel('¿Tienen embarcación?', lista(cuenta(afAll, a => a.bote), afAll.length))}
+${panel('Top referidores', lista(refs))}
+${panel('Dispositivos', lista(cuenta(ev, e => e.dev), ev.length))}
+${panel('Afiliados (' + afAll.length + ')', `<div style="overflow-x:auto;max-height:360px"><table style="width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap"><thead><tr>${['N°','Fecha','Nombre','Ciudad','Perfil','Bote','Fuente'].map(h => `<th style="text-align:left;padding:6px;border-bottom:1px solid #555;position:sticky;top:0;background:var(--card)">${h}</th>`).join('')}</tr></thead><tbody>${afAll.slice().reverse().map(a => `<tr>${[a.n, dia(a.f), a.nom, a.ciudad, a.perfil, a.bote, a.fuente].map(v => `<td style="padding:6px;border-bottom:1px solid #4a4a4a">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)}
+<div class="grid2" style="margin-top:14px"><button class="btn aq" id="xAf">Descargar afiliados (Excel/CSV)</button><button class="btn sec" id="xEv">Descargar actividad (CSV)</button></div>
+<p class="mut" style="font-size:12px;margin-top:12px">Los datos completos (celulares y correos) están en tu hoja «Water App – Afiliados».</p></div>`;
+  };
+
+  V.admin.mount = async () => {
+    if (!S.datos.usuario.admin) return;
+    if (!D) {
+      try { const r = await api('appAdmin', S.token); if (!r.ok) throw new Error(r.error); D = r; } catch (e) { toast(e.message); return; }
+      return render();
+    }
+    $('#recargar').onclick = async () => { D = null; render(); };
+    ['rango', 'ciudad', 'perfil'].forEach(id => { $('#' + id).onchange = e => { F[id] = e.target.value; render(); }; });
+    const { afAll, af, ev, d0 } = filtrados();
+    $('#xAf').onclick = () => csv('water-app-afiliados.csv', [['N° fundador','Fecha','Código','Nombre','País','Ciudad','Perfil','Embarcación','Tipo','Fuente','Invitado por','Novedades','Voluntario'], ...afAll.map(a => [a.n, a.f, a.c, a.nom, a.pais, a.ciudad, a.perfil, a.bote, a.tipo, a.fuente, a.ref, a.nov, a.vol])]);
+    $('#xEv').onclick = () => csv('water-app-actividad.csv', [['Fecha','Código','Sección','Detalle','Dispositivo'], ...ev.map(e => [e.f, e.c, NOMBRE_SEC[e.s] || e.s, e.d, e.dev])]);
+
+    // mapa de calor día x hora (CSS)
+    const M = Array.from({ length: 7 }, () => Array(24).fill(0));
+    ev.forEach(e => { const t = new Date(String(e.f).replace(' ', 'T')); if (!isNaN(t)) M[(t.getDay() + 6) % 7][t.getHours()]++; });
+    const max = Math.max(1, ...M.flat());
+    $('#heat').innerHTML = `<div style="overflow-x:auto"><div style="display:grid;grid-template-columns:34px repeat(24,minmax(12px,1fr));gap:2px;min-width:420px;font-size:10px">
+<span></span>${Array.from({ length: 24 }, (_, h) => `<span class="mut" style="text-align:center">${h % 3 ? '' : h}</span>`).join('')}
+${M.map((fila, d) => `<span class="mut" style="align-self:center">${DIAS[d]}</span>` + fila.map((n, h) => `<span title="${DIAS[d]} ${h}:00 · ${n} visitas" style="height:18px;border-radius:3px;background:${n ? `rgba(51,140,237,${0.15 + 0.85 * n / max})` : '#2f2f2f'}"></span>`).join('')).join('')}
+</div></div><p class="mut" style="font-size:12px;margin:8px 0 0">Más oscuro = más visitas. Hora de Colombia. Pasa el dedo o el mouse sobre una casilla para ver el número.</p>`;
+
+    // gráficas
+    loadCss('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css');
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js');
+    charts.forEach(c => c.destroy()); charts = [];
+    Chart.defaults.color = C.mut; Chart.defaults.font.family = 'Barlow, sans-serif'; Chart.defaults.borderColor = C.grid;
+    const base = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1f1f1f', titleColor: C.txt, bodyColor: C.txt, borderColor: '#555', borderWidth: 1 } }, interaction: { mode: 'index', intersect: false } };
+    // serie de días
+    const inicio = F.rango === 'todo' ? (afAll.map(a => dia(a.f)).sort()[0] || d0) : d0;
+    const dias = []; for (let t = new Date(inicio + 'T12:00:00'); dias.length < 400; t.setDate(t.getDate() + 1)) { const k = t.toLocaleDateString('en-CA'); dias.push(k); if (k >= new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' })) break; }
+    const porDia = dias.map(k => afAll.filter(a => dia(a.f) === k).length);
+    const previos = afAll.filter(a => dia(a.f) < inicio).length; let acc = previos;
+    const acum = porDia.map(n => (acc += n));
+    const etiquetas = dias.map(k => k.slice(5).split('-').reverse().join('/'));
+    charts.push(new Chart($('#cReg'), { type: 'bar', data: { labels: etiquetas, datasets: [{ label: 'Nuevos afiliados', data: porDia, backgroundColor: C.s1, borderRadius: 4, maxBarThickness: 22 }] }, options: { ...base, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 } } } } }));
+    charts.push(new Chart($('#cAcu'), { type: 'line', data: { labels: etiquetas, datasets: [{ label: 'Afiliados', data: acum, borderColor: C.s3, backgroundColor: C.s3, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, tension: .25 }] }, options: { ...base, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 } } } } }));
+    const secs = cuenta(ev.filter(e => !/-/.test(e.s)), e => NOMBRE_SEC[e.s] || e.s).slice(0, 10);
+    charts.push(new Chart($('#cSec'), { type: 'bar', data: { labels: secs.map(x => x[0]), datasets: [{ label: 'Visitas', data: secs.map(x => x[1]), backgroundColor: C.s1, borderRadius: 4, maxBarThickness: 20 }] }, options: { ...base, indexAxis: 'y', interaction: { mode: 'nearest', intersect: true }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false } } } } }));
+
+    // mapa de calor geográfico
+    try {
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js');
+      await loadScript('https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js');
+      if (mapa) { mapa.remove(); mapa = null; }
+      const pts = ev.filter(e => e.lat && e.lon).map(e => [Number(e.lat), Number(e.lon), 1]);
+      mapa = L.map('mapa', { attributionControl: true }).setView(pts.length ? [pts[0][0], pts[0][1]] : [10.9, -74.8], pts.length ? 9 : 6);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 18, attribution: '© OpenStreetMap © CARTO' }).addTo(mapa);
+      if (pts.length) { L.heatLayer(pts, { radius: 25, blur: 18, maxZoom: 12 }).addTo(mapa); mapa.fitBounds(pts.map(p => [p[0], p[1]]), { maxZoom: 11, padding: [20, 20] }); }
+      else L.popup().setLatLng([10.9, -74.8]).setContent('Aún no hay ubicaciones registradas').openOn(mapa);
+    } catch (e) { $('#mapa').innerHTML = '<p class="mut" style="padding:20px">No se pudo cargar el mapa.</p>'; }
+  };
+})();
