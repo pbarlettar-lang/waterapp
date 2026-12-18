@@ -168,7 +168,7 @@ function clavesPush_() {
     // 256 bits al azar: UUID v4 de Java (SecureRandom) pasados por SHA-256
     let semilla = '';
     for (let i = 0; i < 6; i++) semilla += Utilities.getUuid();
-    const d = BigInt('0x' + pushHex_(pushSha256_(pushUtf8_(semilla + Date.now())))) % (P256.n - 1n) + 1n;
+    const d = BigInt('0x' + pushHex_(pushSha256_(pushUtf8_(semilla + Date.now())))) % (P256.n - B1_) + B1_;
     const Q = p256Mul_(d, [P256.gx, P256.gy]);
     priv = pushB64u_(pushBytes_(d, 32));
     pub = pushB64u_([4].concat(pushBytes_(Q[0], 32), pushBytes_(Q[1], 32)));
@@ -178,6 +178,8 @@ function clavesPush_() {
 }
 
 /* ---------- ECDSA P-256 (ES256) con BigInt ---------- */
+// Apps Script no acepta literales BigInt (1n), por eso se crean así
+const B0_ = BigInt(0), B1_ = BigInt(1), B2_ = BigInt(2), B3_ = BigInt(3), B4_ = BigInt(4), B8_ = BigInt(8);
 
 const P256 = {
   p: BigInt('0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff'),
@@ -185,35 +187,35 @@ const P256 = {
   gx: BigInt('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'),
   gy: BigInt('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')
 };
-const pushMod_ = (a, m) => { const r = a % m; return r < 0n ? r + m : r; };
+const pushMod_ = (a, m) => { const r = a % m; return r < B0_ ? r + m : r; };
 function pushInv_(a, m) {   // inverso modular (Euclides extendido)
-  let [r0, r1, s0, s1] = [pushMod_(a, m), m, 1n, 0n];
-  while (r1 !== 0n) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; }
+  let [r0, r1, s0, s1] = [pushMod_(a, m), m, B1_, B0_];
+  while (r1 !== B0_) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; }
   return pushMod_(s0, m);
 }
 // Coordenadas jacobianas [X, Y, Z]; Z = 0 es el punto al infinito
 function jDoble_(P) {
   const p = P256.p, [X, Y, Z] = P;
-  if (Z === 0n || Y === 0n) return [0n, 1n, 0n];
-  const YY = Y * Y % p, S = 4n * X * YY % p, ZZ = Z * Z % p;
-  const M = 3n * (X - ZZ) * (X + ZZ) % p;   // a = -3
-  const X3 = pushMod_(M * M - 2n * S, p);
-  return [X3, pushMod_(M * (S - X3) - 8n * YY * YY, p), 2n * Y * Z % p];
+  if (Z === B0_ || Y === B0_) return [B0_, B1_, B0_];
+  const YY = Y * Y % p, S = B4_ * X * YY % p, ZZ = Z * Z % p;
+  const M = B3_ * (X - ZZ) * (X + ZZ) % p;   // a = -3
+  const X3 = pushMod_(M * M - B2_ * S, p);
+  return [X3, pushMod_(M * (S - X3) - B8_ * YY * YY, p), B2_ * Y * Z % p];
 }
 function jSuma_(P, Q) {
   const p = P256.p;
-  if (P[2] === 0n) return Q; if (Q[2] === 0n) return P;
+  if (P[2] === B0_) return Q; if (Q[2] === B0_) return P;
   const Z1Z1 = P[2] * P[2] % p, Z2Z2 = Q[2] * Q[2] % p;
   const U1 = P[0] * Z2Z2 % p, U2 = Q[0] * Z1Z1 % p;
   const S1 = P[1] * Q[2] % p * Z2Z2 % p, S2 = Q[1] * P[2] % p * Z1Z1 % p;
-  if (U1 === U2) return S1 === S2 ? jDoble_(P) : [0n, 1n, 0n];
+  if (U1 === U2) return S1 === S2 ? jDoble_(P) : [B0_, B1_, B0_];
   const H = pushMod_(U2 - U1, p), R = pushMod_(S2 - S1, p), HH = H * H % p, HHH = H * HH % p, V = U1 * HH % p;
-  const X3 = pushMod_(R * R - HHH - 2n * V, p);
+  const X3 = pushMod_(R * R - HHH - B2_ * V, p);
   return [X3, pushMod_(R * (V - X3) - S1 * HHH, p), P[2] * Q[2] % p * H % p];
 }
 function p256Mul_(k, G) {
-  let R = [0n, 1n, 0n], A = [G[0], G[1], 1n];
-  while (k > 0n) { if (k & 1n) R = jSuma_(R, A); A = jDoble_(A); k >>= 1n; }
+  let R = [B0_, B1_, B0_], A = [G[0], G[1], B1_];
+  while (k > B0_) { if (k & B1_) R = jSuma_(R, A); A = jDoble_(A); k >>= B1_; }
   const zi = pushInv_(R[2], P256.p), zi2 = zi * zi % P256.p;
   return [R[0] * zi2 % P256.p, R[1] * zi2 % P256.p * zi % P256.p];
 }
@@ -227,10 +229,10 @@ function p256Firmar_(msg, d) {
   for (;;) {
     V = pushHmac_(K, V);
     const k = BigInt('0x' + pushHex_(V));
-    if (k > 0n && k < n) {
+    if (k > B0_ && k < n) {
       const r = p256Mul_(k, [P256.gx, P256.gy])[0] % n;
       const s = pushInv_(k, n) * (e + r * d) % n;
-      if (r !== 0n && s !== 0n) return pushBytes_(r, 32).concat(pushBytes_(s, 32));
+      if (r !== B0_ && s !== B0_) return pushBytes_(r, 32).concat(pushBytes_(s, 32));
     }
     K = pushHmac_(K, V.concat([0])); V = pushHmac_(K, V);
   }
