@@ -151,10 +151,10 @@ function enviarPush_(endpoints) {
 }
 
 function jwtVapid_(aud, k) {
-  const b64 = s => b64u_(utf8_(s));
+  const b64 = s => pushB64u_(pushUtf8_(s));
   const datos = b64(JSON.stringify({ typ: 'JWT', alg: 'ES256' })) + '.' +
     b64(JSON.stringify({ aud: aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: PUSH_SUJETO }));
-  return datos + '.' + b64u_(p256Firmar_(utf8_(datos), BigInt('0x' + hex_(b64uDec_(k.privada)))));
+  return datos + '.' + pushB64u_(p256Firmar_(pushUtf8_(datos), BigInt('0x' + pushHex_(pushB64uDec_(k.privada)))));
 }
 
 function clavesPush_() {
@@ -168,10 +168,10 @@ function clavesPush_() {
     // 256 bits al azar: UUID v4 de Java (SecureRandom) pasados por SHA-256
     let semilla = '';
     for (let i = 0; i < 6; i++) semilla += Utilities.getUuid();
-    const d = BigInt('0x' + hex_(sha256_(utf8_(semilla + Date.now())))) % (P256.n - 1n) + 1n;
+    const d = BigInt('0x' + pushHex_(pushSha256_(pushUtf8_(semilla + Date.now())))) % (P256.n - 1n) + 1n;
     const Q = p256Mul_(d, [P256.gx, P256.gy]);
-    priv = b64u_(bytes_(d, 32));
-    pub = b64u_([4].concat(bytes_(Q[0], 32), bytes_(Q[1], 32)));
+    priv = pushB64u_(pushBytes_(d, 32));
+    pub = pushB64u_([4].concat(pushBytes_(Q[0], 32), pushBytes_(Q[1], 32)));
     props.setProperties({ PUSH_VAPID_PUBLICA: pub, PUSH_VAPID_PRIVADA: priv });
     return { publica: pub, privada: priv };
   } finally { lock.releaseLock(); }
@@ -185,11 +185,11 @@ const P256 = {
   gx: BigInt('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'),
   gy: BigInt('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')
 };
-const mod_ = (a, m) => { const r = a % m; return r < 0n ? r + m : r; };
-function inv_(a, m) {   // inverso modular (Euclides extendido)
-  let [r0, r1, s0, s1] = [mod_(a, m), m, 1n, 0n];
+const pushMod_ = (a, m) => { const r = a % m; return r < 0n ? r + m : r; };
+function pushInv_(a, m) {   // inverso modular (Euclides extendido)
+  let [r0, r1, s0, s1] = [pushMod_(a, m), m, 1n, 0n];
   while (r1 !== 0n) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; }
-  return mod_(s0, m);
+  return pushMod_(s0, m);
 }
 // Coordenadas jacobianas [X, Y, Z]; Z = 0 es el punto al infinito
 function jDoble_(P) {
@@ -197,8 +197,8 @@ function jDoble_(P) {
   if (Z === 0n || Y === 0n) return [0n, 1n, 0n];
   const YY = Y * Y % p, S = 4n * X * YY % p, ZZ = Z * Z % p;
   const M = 3n * (X - ZZ) * (X + ZZ) % p;   // a = -3
-  const X3 = mod_(M * M - 2n * S, p);
-  return [X3, mod_(M * (S - X3) - 8n * YY * YY, p), 2n * Y * Z % p];
+  const X3 = pushMod_(M * M - 2n * S, p);
+  return [X3, pushMod_(M * (S - X3) - 8n * YY * YY, p), 2n * Y * Z % p];
 }
 function jSuma_(P, Q) {
   const p = P256.p;
@@ -207,42 +207,42 @@ function jSuma_(P, Q) {
   const U1 = P[0] * Z2Z2 % p, U2 = Q[0] * Z1Z1 % p;
   const S1 = P[1] * Q[2] % p * Z2Z2 % p, S2 = Q[1] * P[2] % p * Z1Z1 % p;
   if (U1 === U2) return S1 === S2 ? jDoble_(P) : [0n, 1n, 0n];
-  const H = mod_(U2 - U1, p), R = mod_(S2 - S1, p), HH = H * H % p, HHH = H * HH % p, V = U1 * HH % p;
-  const X3 = mod_(R * R - HHH - 2n * V, p);
-  return [X3, mod_(R * (V - X3) - S1 * HHH, p), P[2] * Q[2] % p * H % p];
+  const H = pushMod_(U2 - U1, p), R = pushMod_(S2 - S1, p), HH = H * H % p, HHH = H * HH % p, V = U1 * HH % p;
+  const X3 = pushMod_(R * R - HHH - 2n * V, p);
+  return [X3, pushMod_(R * (V - X3) - S1 * HHH, p), P[2] * Q[2] % p * H % p];
 }
 function p256Mul_(k, G) {
   let R = [0n, 1n, 0n], A = [G[0], G[1], 1n];
   while (k > 0n) { if (k & 1n) R = jSuma_(R, A); A = jDoble_(A); k >>= 1n; }
-  const zi = inv_(R[2], P256.p), zi2 = zi * zi % P256.p;
+  const zi = pushInv_(R[2], P256.p), zi2 = zi * zi % P256.p;
   return [R[0] * zi2 % P256.p, R[1] * zi2 % P256.p * zi % P256.p];
 }
 /** Firma ES256: devuelve r||s (64 bytes). k determinístico según RFC 6979. */
 function p256Firmar_(msg, d) {
-  const n = P256.n, h = sha256_(msg), e = BigInt('0x' + hex_(h)) % n;
-  const x = bytes_(d, 32), h1 = bytes_(e, 32);
+  const n = P256.n, h = pushSha256_(msg), e = BigInt('0x' + pushHex_(h)) % n;
+  const x = pushBytes_(d, 32), h1 = pushBytes_(e, 32);
   let V = new Array(32).fill(1), K = new Array(32).fill(0);
-  K = hmac_(K, V.concat([0], x, h1)); V = hmac_(K, V);
-  K = hmac_(K, V.concat([1], x, h1)); V = hmac_(K, V);
+  K = pushHmac_(K, V.concat([0], x, h1)); V = pushHmac_(K, V);
+  K = pushHmac_(K, V.concat([1], x, h1)); V = pushHmac_(K, V);
   for (;;) {
-    V = hmac_(K, V);
-    const k = BigInt('0x' + hex_(V));
+    V = pushHmac_(K, V);
+    const k = BigInt('0x' + pushHex_(V));
     if (k > 0n && k < n) {
       const r = p256Mul_(k, [P256.gx, P256.gy])[0] % n;
-      const s = inv_(k, n) * (e + r * d) % n;
-      if (r !== 0n && s !== 0n) return bytes_(r, 32).concat(bytes_(s, 32));
+      const s = pushInv_(k, n) * (e + r * d) % n;
+      if (r !== 0n && s !== 0n) return pushBytes_(r, 32).concat(pushBytes_(s, 32));
     }
-    K = hmac_(K, V.concat([0])); V = hmac_(K, V);
+    K = pushHmac_(K, V.concat([0])); V = pushHmac_(K, V);
   }
 }
 
 /* ---------- bytes (0..255) ---------- */
-const sgn_ = a => a.map(b => b > 127 ? b - 256 : b);
-const uns_ = a => Array.from(a, b => b & 255);
-const utf8_ = s => uns_(Utilities.newBlob(s).getBytes());
-const sha256_ = a => uns_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, sgn_(a)));
-const hmac_ = (k, a) => uns_(Utilities.computeHmacSha256Signature(sgn_(a), sgn_(k)));
-const hex_ = a => a.map(b => ('0' + b.toString(16)).slice(-2)).join('');
-const bytes_ = (x, len) => { const h = x.toString(16).padStart(len * 2, '0'); const o = []; for (let i = 0; i < len * 2; i += 2) o.push(parseInt(h.substr(i, 2), 16)); return o; };
-const b64u_ = a => Utilities.base64EncodeWebSafe(sgn_(a)).replace(/=+$/, '');
-const b64uDec_ = s => uns_(Utilities.base64DecodeWebSafe(s + '==='.slice((s.length + 3) % 4)));
+const pushSgn_ = a => a.map(b => b > 127 ? b - 256 : b);
+const pushUns_ = a => Array.from(a, b => b & 255);
+const pushUtf8_ = s => pushUns_(Utilities.newBlob(s).getBytes());
+const pushSha256_ = a => pushUns_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, pushSgn_(a)));
+const pushHmac_ = (k, a) => pushUns_(Utilities.computeHmacSha256Signature(pushSgn_(a), pushSgn_(k)));
+const pushHex_ = a => a.map(b => ('0' + b.toString(16)).slice(-2)).join('');
+const pushBytes_ = (x, len) => { const h = x.toString(16).padStart(len * 2, '0'); const o = []; for (let i = 0; i < len * 2; i += 2) o.push(parseInt(h.substr(i, 2), 16)); return o; };
+const pushB64u_ = a => Utilities.base64EncodeWebSafe(pushSgn_(a)).replace(/=+$/, '');
+const pushB64uDec_ = s => pushUns_(Utilities.base64DecodeWebSafe(s + '==='.slice((s.length + 3) % 4)));
