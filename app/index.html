@@ -68,8 +68,12 @@ nav.tabs a.on{color:var(--aqua)}
 .msg{max-width:85%;padding:10px 14px;border-radius:16px;line-height:1.45;white-space:pre-wrap;font-size:15px}
 .msg.u{align-self:flex-end;background:var(--aqua);color:#10303d;border-bottom-right-radius:4px}
 .msg.a{align-self:flex-start;background:var(--card);border-bottom-left-radius:4px}
-.oir{display:flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border:1px solid #555;border-radius:12px;background:none;color:var(--sand);font-size:13px;cursor:pointer}
-.oir[aria-pressed="true"]{border-color:var(--aqua);color:var(--aqua)}
+.llamada{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#10303d,#1d1d1d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;color:var(--sand)}
+.llamada .cap{width:150px;height:150px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 0 rgba(94,207,232,.6)}
+.llamada .cap.hablando{animation:onda 1.2s ease-out infinite}
+@keyframes onda{0%{box-shadow:0 0 0 0 rgba(94,207,232,.6)}100%{box-shadow:0 0 0 28px rgba(94,207,232,0)}}
+.llamada .bts{display:flex;gap:28px;margin-top:20px}
+.llamada .bts button{width:64px;height:64px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .composer{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--ink);padding:10px 0;z-index:15;border-top:1px solid #3a3a3a}
 .check{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:none;border-radius:14px;padding:12px 14px;min-height:52px;color:var(--sand);cursor:pointer;font-size:15px}
 .box{width:26px;height:26px;border-radius:8px;flex-shrink:0;border:2px solid #777;display:flex;align-items:center;justify-content:center}
@@ -81,9 +85,20 @@ nav.tabs a.on{color:var(--aqua)}
 .wx{border-radius:20px;padding:16px;background:var(--aqua);color:#10303d}
 .wx .c{flex:1;background:rgba(255,255,255,.35);border-radius:12px;padding:10px}
 .wx .c p{margin:0}
+.wx .chg{background:#10303d;color:var(--sand);border:none;border-radius:99px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0}
+.dgbox{display:flex;gap:12px;align-items:center;margin-top:12px;background:rgba(255,255,255,.35);border-radius:14px;padding:10px 12px}
+.dgn{width:54px;height:54px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Bowlby One',sans-serif;font-size:28px;color:#10303d}
+.olabox{position:relative;margin-top:10px;border-radius:14px;overflow:hidden;line-height:0}.olabox .ola{width:100%;height:96px;display:block}.olabox span{position:absolute;left:10px;bottom:8px;line-height:1.2;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.mini{width:84px;height:40px;border-radius:8px;overflow:hidden;flex-shrink:0;line-height:0}.mini .ola{width:84px;height:40px}
+.ola .mov{animation:olas 6s linear infinite}@keyframes olas{to{transform:translateX(calc(-1 * var(--L)))}}@media (prefers-reduced-motion:reduce){.ola .mov{animation:none}}
+.dgbar{display:flex;gap:3px;margin-top:10px}.dgbar i{flex:1;height:8px;border-radius:3px}
+.rp{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #4a4a4a;font-size:14px}
+.rp .dgs{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Bowlby One',sans-serif;color:#10303d;flex-shrink:0}
+.pick{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;min-height:52px;border-radius:12px;border:1.5px solid #555;background:var(--ink2);color:var(--sand);padding:10px 12px;font-size:16px;text-align:left;cursor:pointer}
 .hide{display:none!important}
 @media (prefers-reduced-motion: reduce){.sosbtn.hold .fill{transition:none}}
 #inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:536px;margin:0 auto;background:#10303d;border:1.5px solid var(--aqua);border-radius:18px;padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#inst[hidden]{display:none}
 nav.tabs:not([hidden]) ~ #inst{bottom:calc(78px + env(safe-area-inset-bottom))}
 #inst img{width:48px;height:48px;border-radius:12px;flex-shrink:0}
 #inst .tx{flex:1;font-size:14px;line-height:1.35}
@@ -126,7 +141,8 @@ const P = {
  send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',
  wa:'<path d="M3 21l1.6-4.6A9 9 0 1112 21a9 9 0 01-4.4-1.1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 1c-1-.5-1.9-1.4-2.4-2.4l1-1-1-2z"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
- vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/>', mute:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', micoff:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M3 3l18 18"/>',
+ colgar:'<path d="M3 15.5c5-4.7 13-4.7 18 0l-2.3 2.3-3.4-1.5v-2.6a11 11 0 00-6.6 0v2.6l-3.4 1.5z"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
 };
 const ic = (n, c, s) => `<svg width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
@@ -212,28 +228,132 @@ function adCard(a) {
   return `<a class="ad" href="${esc(a.url)}" target="_blank" rel="noopener sponsored"><div class="row" style="justify-content:space-between"><strong style="letter-spacing:.12em">${esc(String(a.marca).toUpperCase())}</strong><span class="pat">${esc(a.etiqueta || 'Patrocinado')}</span></div><p style="margin:6px 0 0;font-size:17px;font-weight:700;line-height:1.2">${esc(a.titulo)}</p><p style="margin:4px 0 0;font-size:13px;color:#c8d9e8;line-height:1.35">${esc(a.texto)}</p>${a.boton ? `<span class="cta">${esc(a.boton)}</span>` : ''}</a>`;
 }
 
-/* ---------- clima (Open-Meteo) ---------- */
+/* ---------- clima (Open-Meteo) + escala Douglas ---------- */
+const DG = [
+  ['Calma', 'Mar como un espejo.'],
+  ['Mar rizada', 'Pequeñas ondas, sin espuma.'],
+  ['Marejadilla', 'Olas pequeñas, buen día para lanchas.'],
+  ['Marejada', 'Olas medianas con espuma. Incómodo para lanchas pequeñas.'],
+  ['Fuerte marejada', 'Olas grandes y salpicaduras. Peligroso para lanchas pequeñas.'],
+  ['Mar gruesa', 'Olas altas. No zarpes en embarcación recreativa.'],
+  ['Mar muy gruesa', 'Olas muy altas. Peligro.'],
+  ['Mar arbolada', 'Olas enormes. Peligro extremo.'],
+  ['Mar montañosa', 'Peligro extremo.'],
+  ['Mar enorme', 'Peligro extremo.']
+];
+const DGCOL = ['#bde682','#bde682','#bde682','#f5c451','#f39c3d','#e8601c','#c2410c','#8a2c0a','#5c1d06','#3b1204'];
+/* Dibujo del mar según la escala Douglas */
+function olaSVG(d, alto) {
+  d = d == null ? 0 : d; const H = alto || 96, W = 320, base = d <= 3 ? 66 : 66 + (d - 3) * 3;
+  const A = [0, 1.2, 3, 6, 11, 18, 27, 37, 47, 57][d], L = [320, 40, 54, 64, 78, 92, 108, 124, 140, 160][d], P = d >= 4 ? 2.2 : 1.4;
+  const tramo = Math.ceil(W / L) + 1, pts = [];
+  for (let x = 0; x <= (tramo + 1) * L; x += 4) { const ph = (x % L) / L, c = Math.pow(0.5 + 0.5 * Math.cos(2 * Math.PI * ph), P); pts.push(x + ',' + (base - A * c).toFixed(1)); }
+  const top = 'M' + pts.join(' L'), fin = (tramo + 1) * L;
+  let espuma = '';
+  if (d >= 3) for (let k = 0; k <= tramo; k++) { const cx = k * L, cy = base - A; const r = 2 + d * 1.1; espuma += `<path d="M${cx - r * 1.6},${cy + r * .5} q${r * .8},${-r * 1.3} ${r * 1.6},${-r * .3} q${r * .9},${r * .2} ${r * 1.4},${r * 1.1}" fill="#fff" opacity=".95"/>`; if (d >= 5) espuma += [1, 2, 3].map(j => `<circle cx="${cx + j * 5 - 8}" cy="${cy - 4 - j * (d - 3)}" r="${1.2 + d * .15}" fill="#fff" opacity=".8"/>`).join(''); if (d >= 6) espuma += `<path d="M${cx + 8},${cy + 6} q${L * .12},${A * .25} ${L * .3},${A * .55}" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="3 4" opacity=".6"/>`; }
+  if (d === 2) for (let k = 0; k <= tramo; k++) espuma += `<path d="M${k * L - 3},${base - A + 1} q3,-2 6,0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".7"/>`;
+  const plano = d === 0 ? `<path d="M30,${base + 8} h60 M140,${base + 14} h80 M240,${base + 6} h50" stroke="#fff" stroke-width="1.2" opacity=".35"/>` : '';
+  const bx = W * 0.62, bk = Math.round((bx) / L), by = d === 0 ? base : base - A * Math.pow(0.5 + 0.5 * Math.cos(2 * Math.PI * ((bx % L) / L)), P);
+  const ang = d === 0 ? 0 : Math.max(-28, Math.min(28, -Math.sin(2 * Math.PI * ((bx % L) / L)) * (4 + d * 3)));
+  const bote = `<g transform="translate(${bx},${by - 3}) rotate(${ang.toFixed(1)})"><path d="M-14,0 L14,0 L10,6 L-11,6 Z" fill="#ebe3d8"/><path d="M-4,0 L-4,-7 L5,-7 L8,0 Z" fill="#22b5e3"/></g>`;
+  return `<svg class="ola" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Así se ve el mar: ${DG[d][0]}"><defs><linearGradient id="og${d}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c6f8c"/><stop offset="1" stop-color="#0b2f3f"/></linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="${d >= 7 ? '#3f4a50' : d >= 5 ? '#6f8590' : d >= 4 ? '#8fb2c2' : '#bfe7f5'}"/>${d >= 6 ? `<path d="M0,22 q40,-14 80,0 t80,0 t80,0 t80,0 V0 H0Z" fill="#3e4a50" opacity=".6"/>` : ''}
+  <g class="mov" style="--L:${L}px">${'<path d="' + top + ` L${fin},${H} L0,${H} Z" fill="url(#og${d})"/>` + espuma}</g>${plano}${bote}</svg>`;
+}
+const douglas = h => h == null ? null : h <= 0.02 ? 0 : h <= 0.1 ? 1 : h <= 0.5 ? 2 : h <= 1.25 ? 3 : h <= 2.5 ? 4 : h <= 4 ? 5 : h <= 6 ? 6 : h <= 9 ? 7 : h <= 14 ? 8 : 9;
+const douglasViento = k => k == null ? null : k < 1 ? 0 : k < 4 ? 1 : k < 11 ? 2 : k < 17 ? 3 : k < 22 ? 4 : k < 28 ? 5 : k < 34 ? 6 : k < 41 ? 7 : k < 48 ? 8 : 9;
+const veredicto = (d, raf) => { if (d == null && raf == null) return 'Sin datos'; d = d || 0; raf = raf || 0; return (d <= 2 && raf < 15) ? 'Favorable' : (d <= 3 && raf < 22) ? 'Precaución' : 'No recomendado'; };
+const VCOL = { 'Favorable': '#bde682', 'Precaución': '#f5c451', 'No recomendado': '#e5484d', 'Sin datos': '#c9c0b4' };
+const LUGARES = [
+  ['Cartagena (Bocagrande)', 10.40, -75.56], ['Islas del Rosario', 10.17, -75.75], ['Barú · Playa Blanca', 10.23, -75.61],
+  ['Barranquilla · Bocas de Ceniza', 11.10, -74.85], ['Puerto Velero', 10.94, -75.03], ['Santa Marta', 11.24, -74.22],
+  ['Taganga', 11.27, -74.19], ['Parque Tayrona', 11.33, -74.03], ['Riohacha', 11.55, -72.91], ['Coveñas', 9.41, -75.69],
+  ['Islas de San Bernardo', 9.78, -75.85], ['Isla Fuerte', 9.39, -76.18], ['Capurganá', 8.63, -77.35],
+  ['San Andrés', 12.58, -81.70], ['Providencia', 13.35, -81.37], ['Embalse de Guatapé', 6.23, -75.16]
+].map(x => ({ n: x[0], lat: x[1], lon: x[2] }));
+const arr = j => j == null ? [] : Array.isArray(j) ? j : [j];
+const OFF = [[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]];
+/* Oleaje para varios puntos: si un punto cae en tierra, busca el mar más cercano */
+async function mar(pts, extra) {
+  const cand = []; pts.forEach(p => OFF.forEach(o => cand.push([+(p.lat + o[0]).toFixed(3), +(p.lon + o[1]).toFixed(3)])));
+  const q = `latitude=${cand.map(c => c[0]).join(',')}&longitude=${cand.map(c => c[1]).join(',')}&timezone=auto&cell_selection=sea`;
+  const r = arr(await fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&${extra}`).then(x => x.json()).catch(() => null));
+  return pts.map((p, i) => { for (let k = 0; k < OFF.length; k++) { const m = r[i * OFF.length + k]; if (m && ((m.current && m.current.wave_height != null) || (m.hourly && m.hourly.wave_height && m.hourly.wave_height.some(v => v != null)))) return m; } return null; });
+}
+async function viento(pts, extra) {
+  const q = `latitude=${pts.map(p => p.lat).join(',')}&longitude=${pts.map(p => p.lon).join(',')}&timezone=auto&wind_speed_unit=kn`;
+  return arr(await fetch(`https://api.open-meteo.com/v1/forecast?${q}&${extra}`).then(x => x.json()).catch(() => null));
+}
+const lugarGuardado = () => ls.get('wa_lugar', null);
 async function clima(force) {
   if (S.wx && !force) return S.wx;
-  const p = S.pos || await posicion(6000) || { lat: 11.0, lon: -74.8, def: true };
-  const q = `latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
-  const [f, m] = await Promise.all([
-    fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=wind_speed_10m,wind_gusts_10m&forecast_days=2&wind_speed_unit=kn`).then(r => r.json()).catch(() => null),
-    fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&current=wave_height,wave_period,wave_direction,sea_surface_temperature&hourly=wave_height&forecast_days=2`).then(r => r.json()).catch(() => null)
+  const L = lugarGuardado();
+  const p = L || S.pos || await posicion(6000) || { lat: 11.0, lon: -74.8, def: true };
+  const [fs, ms] = await Promise.all([
+    viento([p], 'current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=wind_speed_10m,wind_gusts_10m&forecast_days=2'),
+    mar([p], 'current=wave_height,wave_period,wave_direction,sea_surface_temperature&hourly=wave_height&forecast_days=2')
   ]);
-  const c = f && f.current || {}, mc = m && m.current || {};
-  const w = { lugar: p.def ? 'Barranquilla (activa tu ubicación)' : 'Tu ubicación', lat: p.lat, lon: p.lon, viento: c.wind_speed_10m, rafaga: c.wind_gusts_10m, dir: c.wind_direction_10m, temp: c.temperature_2m, ola: mc.wave_height, periodo: mc.wave_period, agua: mc.sea_surface_temperature, horas: [] };
-  if (f && f.hourly) { const now = Date.now(); f.hourly.time.forEach((t, i) => { const ms = new Date(t).getTime(); if (ms > now - 36e5 && w.horas.length < 12) w.horas.push({ h: t.slice(11, 16), v: f.hourly.wind_speed_10m[i], g: f.hourly.wind_gusts_10m[i], o: m && m.hourly ? m.hourly.wave_height[m.hourly.time.indexOf(t)] : null }); }); }
-  const v = w.rafaga || w.viento || 0, o = w.ola || 0;
-  w.estado = (w.viento == null) ? 'Sin datos' : (v < 15 && o < 1.2) ? 'Favorable' : (v < 22 && o < 2) ? 'Precaución' : 'No recomendado';
+  const f = fs[0], m = ms[0], c = f && f.current || {}, mc = m && m.current || {};
+  const w = { lugar: L ? L.n : p.def ? 'Barranquilla (elige tu lugar)' : 'Mi ubicación actual', lat: p.lat, lon: p.lon, viento: c.wind_speed_10m, rafaga: c.wind_gusts_10m, dir: c.wind_direction_10m, temp: c.temperature_2m, ola: mc.wave_height, periodo: mc.wave_period, agua: mc.sea_surface_temperature, horas: [] };
+  if (f && f.hourly) { const now = Date.now(); f.hourly.time.forEach((t, i) => { const ms2 = new Date(t).getTime(); if (ms2 > now - 36e5 && w.horas.length < 12) { const o = m && m.hourly ? m.hourly.wave_height[m.hourly.time.indexOf(t)] : null; w.horas.push({ h: t.slice(11, 16), v: f.hourly.wind_speed_10m[i], g: f.hourly.wind_gusts_10m[i], o, d: o != null ? douglas(o) : douglasViento(f.hourly.wind_speed_10m[i]) }); } }); }
+  w.estimado = w.ola == null;
+  w.dg = w.ola != null ? douglas(w.ola) : douglasViento(w.viento);
+  w.estado = w.viento == null && w.ola == null ? 'Sin datos' : veredicto(w.dg, w.rafaga || w.viento);
   S.wx = w; return w;
 }
 const rumbo = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d / 45) % 8];
-function wxCard(w) {
-  const n = x => x == null ? '--' : Math.round(x * 10) / 10;
-  return `<div class="wx"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><p class="k" style="margin:0">Condiciones ahora</p><p style="margin:4px 0 0;font-size:14px;font-weight:600">${esc(w.lugar)}</p></div>${ic('sun','#10303d',30)}</div>
-  <div class="row" style="margin-top:12px;gap:8px"><div class="c"><p style="font-size:12px;font-weight:600">Viento</p><p style="font-size:18px;font-weight:800">${n(w.viento)} kn</p><p style="font-size:11px">${rumbo(w.dir)} · ráf. ${n(w.rafaga)}</p></div><div class="c"><p style="font-size:12px;font-weight:600">Oleaje</p><p style="font-size:18px;font-weight:800">${n(w.ola)} m</p><p style="font-size:11px">${w.periodo ? n(w.periodo)+' s' : ''}</p></div><div class="c"><p style="font-size:12px;font-weight:600">Estado</p><p style="font-size:16px;font-weight:800;line-height:1.15">${w.estado}</p></div></div>
+const nn = x => x == null ? '--' : Math.round(x * 10) / 10;
+const escala = d => `<div class="dgbar">${DGCOL.map((c, i) => `<i style="background:${c};${i === d ? 'outline:3px solid #10303d;transform:scaleY(1.7)' : ''}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;font-size:10px;font-weight:700;margin-top:3px"><span>0 Calma</span><span>9 Enorme</span></div>`;
+function wxCard(w, acc) {
+  const d = w.dg;
+  return `<div class="wx"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><p class="k" style="margin:0">Condiciones ahora</p><p style="margin:4px 0 0;font-size:14px;font-weight:700">${ic('pin','#10303d',14)} ${esc(w.lugar)}</p></div>${acc ? `<button class="chg" id="cambiaLugar">Cambiar</button>` : ''}</div>
+  <div class="dgbox"><div class="dgn" style="background:${d == null ? '#c9c0b4' : DGCOL[d]};color:${d >= 7 ? '#fff' : '#10303d'}">${d == null ? '–' : d}</div><div style="flex:1;min-width:0"><p style="margin:0;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Escala Douglas${w.estimado && d != null ? ' · estimada por viento' : ''}</p><p style="margin:2px 0 0;font-family:'Bowlby One',sans-serif;font-size:19px;line-height:1.1">${d == null ? 'Sin datos' : DG[d][0]}</p><p style="margin:3px 0 0;font-size:13px;line-height:1.3">${d == null ? '' : DG[d][1]}</p></div></div>
+  ${d == null ? '' : `<div class="olabox">${olaSVG(d)}<span>Así se ve el mar hoy: ${DG[d][0].toLowerCase()}</span></div>` + escala(d)}
+  <div class="row" style="margin-top:12px;gap:8px"><div class="c"><p style="font-size:12px;font-weight:600">Viento</p><p style="font-size:18px;font-weight:800">${nn(w.viento)} kn</p><p style="font-size:11px">${rumbo(w.dir)} · ráf. ${nn(w.rafaga)}</p></div><div class="c"><p style="font-size:12px;font-weight:600">Oleaje</p><p style="font-size:18px;font-weight:800">${nn(w.ola)} m</p><p style="font-size:11px">${w.periodo ? nn(w.periodo) + ' s' : ''}</p></div><div class="c"><p style="font-size:12px;font-weight:600">Para lanchas</p><p style="font-size:15px;font-weight:800;line-height:1.15">${w.estado}</p></div></div>
+  ${acc ? `<div class="row" style="margin-top:12px;gap:8px"><a class="btn dk" href="#/ruta" style="flex:1;min-height:44px;font-size:12px">${ic('route','var(--aqua)',18)}Revisar mi ruta</a><a class="btn" href="#/clima" style="flex:1;min-height:44px;font-size:12px;background:rgba(255,255,255,.45);color:#10303d">Próximas horas</a></div>` : ''}
   <p style="margin:10px 0 0;font-size:11px">Pronóstico de Open-Meteo, solo orientativo. Antes de zarpar confirma con el boletín oficial de la DIMAR.</p></div>`;
+}
+/* Selector de lugar: ubicación actual, lugares frecuentes o búsqueda */
+function elegirLugar(titulo, conGps, cb) {
+  modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">${titulo}</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
+  ${conGps ? `<button class="btn aq w" id="lgGps" style="margin-top:14px">${ic('pin','#10303d')}Usar mi ubicación actual</button>` : ''}
+  <form id="lgF" class="row" style="margin-top:14px;gap:8px"><input class="in" id="lgQ" placeholder="Busca un lugar: marina, playa, ciudad…" style="margin:0;flex:1" autocomplete="off"><button class="btn" style="min-height:48px;padding:0 16px;background:var(--lime);color:#10303d">Buscar</button></form>
+  <div id="lgR" class="list" style="margin-top:10px"></div>
+  <p class="k mut" style="margin:16px 0 8px;font-weight:400">Lugares frecuentes</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">${LUGARES.map((l, i) => `<button class="ch" data-lg="${i}">${esc(l.n)}</button>`).join('')}</div>`, m => {
+    const fin = l => { m.remove(); cb(l); };
+    const g = m.querySelector('#lgGps'); if (g) g.onclick = async () => { g.textContent = 'Buscando tu ubicación…'; const p = await posicion(10000); if (!p) { g.textContent = 'Usar mi ubicación actual'; return toast('Activa el permiso de ubicación.'); } fin({ n: 'Mi ubicación actual', lat: p.lat, lon: p.lon, gps: true }); };
+    m.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => fin(LUGARES[+b.dataset.lg]));
+    m.querySelector('#lgF').onsubmit = async e => { e.preventDefault(); const q = m.querySelector('#lgQ').value.trim(); if (q.length < 2) return; const R = m.querySelector('#lgR'); R.innerHTML = '<p class="mut">Buscando…</p>';
+      const j = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=es`).then(r => r.json()).catch(() => null);
+      const rs = (j && j.results) || []; if (!rs.length) { R.innerHTML = '<p class="mut" style="margin:0">No encontramos ese lugar. Prueba con la ciudad o el pueblo más cercano.</p>'; return; }
+      R.innerHTML = rs.map((x, i) => `<button class="check" data-r="${i}">${ic('pin','var(--aqua)')}<span><strong>${esc(x.name)}</strong><span class="mut" style="display:block;font-size:13px">${esc([x.admin1, x.country].filter(Boolean).join(', '))}</span></span></button>`).join('');
+      R.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const x = rs[+b.dataset.r]; fin({ n: x.name + (x.admin1 ? ', ' + x.admin1 : ''), lat: +x.latitude.toFixed(4), lon: +x.longitude.toFixed(4) }); }); };
+  });
+}
+function montarCambio(pinta) {
+  const b = $('#cambiaLugar'); if (!b) return;
+  b.onclick = e => { e.preventDefault(); elegirLugar('¿Dónde quieres ver el mar?', true, async l => { ls.set('wa_lugar', l.gps ? null : l); if (l.gps) S.pos = { lat: l.lat, lon: l.lon }; try { pinta(await clima(true)); } catch (err) { toast('No pudimos cargar el clima.'); } }); };
+}
+/* Ruta: puntos intermedios y Douglas a lo largo del trayecto */
+const millas = (a, b) => { const R = 3440.065, t = x => x * Math.PI / 180, dLa = t(b.lat - a.lat), dLo = t(b.lon - a.lon); const h = Math.sin(dLa / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+async function analizarRuta(o, d, fecha, hora, vel) {
+  const dist = millas(o, d), horas = dist / Math.max(vel, 1), N = Math.min(8, Math.max(3, Math.ceil(dist / 8) + 1));
+  const pts = Array.from({ length: N }, (_, i) => ({ lat: o.lat + (d.lat - o.lat) * i / (N - 1), lon: o.lon + (d.lon - o.lon) * i / (N - 1) }));
+  const [fs, ms] = await Promise.all([viento(pts, 'hourly=wind_speed_10m,wind_gusts_10m&forecast_days=8'), mar(pts, 'hourly=wave_height&forecast_days=8')]);
+  const sal = new Date(`${fecha}T${hora}`).getTime();
+  const res = pts.map((p, i) => {
+    const t = sal + horas * 36e5 * i / (N - 1), f = fs[i], m = ms[i];
+    const idx = (h) => { if (!h || !h.time) return -1; let best = -1, bd = Infinity; h.time.forEach((x, k) => { const dd = Math.abs(new Date(x).getTime() - t); if (dd < bd) { bd = dd; best = k; } }); return bd <= 2 * 36e5 ? best : -1; };
+    const fi = idx(f && f.hourly), mi = idx(m && m.hourly);
+    const v = fi >= 0 ? f.hourly.wind_speed_10m[fi] : null, g = fi >= 0 ? f.hourly.wind_gusts_10m[fi] : null, ola = mi >= 0 ? m.hourly.wave_height[mi] : null;
+    const dg = ola != null ? douglas(ola) : douglasViento(v);
+    return { nombre: i === 0 ? 'Salida' : i === N - 1 ? 'Llegada' : 'Punto ' + i, hora: new Date(t).toTimeString().slice(0, 5), v, g, ola, dg, est: ola == null };
+  });
+  const val = res.filter(r => r.dg != null);
+  const peor = val.reduce((a, b) => (b.dg > (a ? a.dg : -1) ? b : a), null);
+  const rafMax = Math.max(0, ...res.map(r => r.g || 0));
+  return { dist, horas, res, peor, rafMax, estado: peor ? veredicto(peor.dg, rafMax) : 'Sin datos' };
 }
 
 /* ---------- vistas ---------- */
@@ -285,7 +405,7 @@ V.login.mount = () => {
 
 V.inicio = () => {
   const d = S.datos, u = d.usuario, b = d.bote;
-  const tools = [['Clima','wind','clima'],['Ruta y zarpe','route','ruta'],['Checklist','check','checklist'],['Seguridad','shield','seguridad'],['Bitácora','book','bitacora'],['Reservas','res','reservas']];
+  const tools = [['Clima','wind','clima'],['Revisar ruta','route','ruta'],['Checklist','check','checklist'],['Seguridad','shield','seguridad'],['Bitácora','book','bitacora'],['Reservas','res','reservas']];
   let aviso = '';
   if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); if (falta <= 15) aviso = `<a class="alert" href="#/bitacora" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:var(--coral)">${ic('wrench','#3a1e1f')}</span><span><strong style="display:block">Aviso de mantenimiento</strong><span class="mut" style="font-size:14px">${falta <= 0 ? 'Ya te toca el cambio de aceite.' : 'Faltan ' + falta + ' horas de motor para el cambio de aceite.'}</span></span></a>`; }
   return `
@@ -304,7 +424,8 @@ ${aviso}
 };
 V.inicio.mount = async () => {
   $('#compartir').onclick = async () => { const u = S.datos.usuario; const t = '¡Súmate a Water App by Water Pro! Afíliate gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } };
-  try { const w = await clima(); const el = $('#wx'); if (el) el.innerHTML = `<a href="#/clima" style="text-decoration:none">${wxCard(w)}</a>`; } catch (e) { const el = $('#wx'); if (el) el.innerHTML = ''; }
+  const pinta = w => { const el = $('#wx'); if (el) { el.innerHTML = wxCard(w, true); montarCambio(pinta); } };
+  try { pinta(await clima()); } catch (e) { const el = $('#wx'); if (el) el.innerHTML = ''; }
 };
 
 /* directorio */
@@ -379,31 +500,49 @@ V.herramientas = () => {
   const t = (i, ti, d, h, c) => `<a class="cd lnk" href="#/${h}" style="align-items:center"><span class="ico">${ic(i, c || 'var(--aqua)', 24)}</span><span style="flex:1"><strong style="display:block">${ti}</strong><span class="mut" style="font-size:14px">${d}</span></span></a>`;
   return `${cab('Herramientas')}<div class="pad list">
 ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
-${t('route','Ruta y zarpe','El Capitán Monkey te recomienda cuándo y cómo salir','ruta')}
+${t('route','Revisar mi ruta','Cómo va a estar el mar de la salida al destino (escala Douglas)','ruta')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
 ${t('book','Bitácora del bote','Zarpes, mantenimientos, arreglos y horas de motor','bitacora')}
 ${t('shield','Seguridad y botón de pánico','Recomendaciones y SOS a Guardacostas','seguridad','var(--coral)')}
 ${ad('checklist')}</div>`;
 };
 
-V.clima = () => `${cab('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="horas" style="margin-top:14px"></div><button class="btn sec w" id="gps" style="margin-top:14px">${ic('pin')}Usar mi ubicación actual</button></div>`;
+V.clima = () => `${cab('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="horas" style="margin-top:14px"></div>
+<div class="cd" style="margin-top:14px"><p class="k" style="margin:0 0 8px;color:var(--lime)">Escala Douglas</p>${DG.slice(0, 8).map((x, i) => `<div class="rp" style="padding:6px 0"><span class="dgs" style="background:${DGCOL[i]};color:${i >= 7 ? '#fff' : '#10303d'}">${i}</span><span class="mini">${olaSVG(i)}</span><span><strong>${x[0]}</strong> <span class="mut" style="font-size:13px">· ${['0 m','hasta 0,1 m','0,1 a 0,5 m','0,5 a 1,25 m','1,25 a 2,5 m','2,5 a 4 m','4 a 6 m','6 a 9 m'][i]}</span><span class="mut" style="display:block;font-size:12px">${x[1]}</span></span></div>`).join('')}<p class="mut" style="font-size:13px;margin:8px 0 0">8 y 9: mar montañosa y enorme (más de 9 m).</p></div></div>`;
 V.clima.mount = async () => {
-  const pinta = w => { $('#wx2').innerHTML = wxCard(w); $('#horas').innerHTML = w.horas.length ? `<div class="cd"><p class="k" style="margin:0 0 10px;color:var(--lime)">Próximas horas</p>${w.horas.map(h => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #4a4a4a;font-size:15px"><strong>${h.h}</strong><span>${ic('wind','var(--aqua)',16)} ${Math.round(h.v)} kn (ráf. ${Math.round(h.g)})</span><span>${ic('wave','var(--aqua)',16)} ${h.o == null ? '--' : h.o + ' m'}</span></div>`).join('')}</div>` : ''; };
+  const pinta = w => { $('#wx2').innerHTML = wxCard(w, true); montarCambio(pinta); $('#horas').innerHTML = w.horas.length ? `<div class="cd"><p class="k" style="margin:0 0 6px;color:var(--lime)">Próximas horas</p>${w.horas.map(h => `<div class="rp"><span class="dgs" style="background:${h.d == null ? '#c9c0b4' : DGCOL[h.d]};color:${h.d >= 7 ? '#fff' : '#10303d'}">${h.d == null ? '–' : h.d}</span><strong style="width:48px">${h.h}</strong><span style="flex:1">${ic('wind','var(--aqua)',16)} ${Math.round(h.v)} kn <span class="mut">(ráf. ${Math.round(h.g)})</span></span><span>${ic('wave','var(--aqua)',16)} ${h.o == null ? '--' : h.o + ' m'}</span></div>`).join('')}</div>` : ''; };
   try { pinta(await clima()); } catch (e) { toast('No pudimos cargar el clima.'); }
-  $('#gps').onclick = async () => { const p = await posicion(10000); if (!p) return toast('Activa el permiso de ubicación.'); pinta(await clima(true)); };
 };
 
-V.ruta = () => `${cab('Ruta y zarpe','herramientas')}<div class="pad">
-<div class="row cd" style="background:var(--sand);color:var(--ink)"><img src="${CAP}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><p style="margin:0;font-size:15px">Cuéntame tu plan y te recomiendo la mejor hora, la ruta y qué revisar antes del zarpe.</p></div>
-<form id="fruta"><label class="f">Salgo desde<input class="in" name="o" required placeholder="Ej. Marina de Barranquilla"></label><label class="f">Voy hacia<input class="in" name="d" required placeholder="Ej. Puerto Velero"></label>
-<label class="f">Fecha<input class="in" type="date" name="f" required></label><label class="f">Embarcación<input class="in" name="b" value="${esc(S.datos.bote ? [S.datos.bote.tipo, S.datos.bote.eslora, S.datos.bote.motores].filter(String).join(', ') : '')}" placeholder="Ej. Lancha de 24 pies, 2 motores fuera de borda"></label>
-<label class="f">Personas a bordo<input class="in" type="number" name="p" min="1" value="4"></label><button class="btn w" style="margin-top:14px">Pedir recomendación</button></form>
+const hoyISO = (d = 0) => { const x = new Date(Date.now() + d * 864e5); return new Date(x.getTime() - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const RT = { o: null, d: null };
+V.ruta = () => `${cab('Revisar mi ruta','herramientas')}<div class="pad">
+<div class="row cd" style="background:var(--sand);color:var(--ink)"><img src="${CAP}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><p style="margin:0;font-size:15px">Dime de dónde sales y a dónde vas. Te digo cómo va a estar el mar en todo el trayecto, según la escala Douglas.</p></div>
+<form id="fruta"><label class="f">Salgo desde</label><button type="button" class="pick" id="pO">${ic('pin','var(--aqua)')}<span id="tO">${RT.o ? esc(RT.o.n) : '<span class="mut">Elige el punto de salida</span>'}</span></button>
+<label class="f">Voy hacia</label><button type="button" class="pick" id="pD">${ic('pin','var(--lime)')}<span id="tD">${RT.d ? esc(RT.d.n) : '<span class="mut">Elige el destino</span>'}</span></button>
+<div class="grid2"><label class="f">Fecha<input class="in" type="date" name="f" required value="${hoyISO()}" min="${hoyISO()}" max="${hoyISO(6)}"></label><label class="f">Hora de salida<input class="in" type="time" name="h" required value="08:00"></label></div>
+<label class="f">Velocidad crucero (nudos)<input class="in" type="number" name="v" min="2" max="60" value="20"></label>
+<button class="btn w" style="margin-top:14px">Revisar ruta</button></form>
+<div id="rres" style="margin-top:16px"></div>
 <div class="cd" style="margin-top:16px"><p class="k" style="margin:0;color:var(--lime)">Zarpe</p><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.5">Cuando aplique, tramita el zarpe ante la Capitanía de Puerto de la DIMAR de tu jurisdicción, con los documentos de la embarcación y del capitán al día. Avisa a alguien en tierra tu ruta y tu hora de regreso.</p></div></div>`;
 V.ruta.mount = () => {
+  $('#pO').onclick = () => elegirLugar('¿De dónde sales?', true, l => { RT.o = l; $('#tO').textContent = l.n; });
+  $('#pD').onclick = () => elegirLugar('¿A dónde vas?', false, l => { RT.d = l; $('#tD').textContent = l.n; });
   $('#fruta').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
-    let w = ''; try { const c = await clima(); w = `Condiciones actuales en mi zona según Open-Meteo: viento ${c.viento} nudos (ráfagas ${c.rafaga}), oleaje ${c.ola} m.`; } catch (err) {}
-    const txt = `Quiero zarpar el ${f.f} desde ${f.o} hacia ${f.d}. Embarcación: ${f.b || 'no especificada'}. Personas a bordo: ${f.p}. ${w} ¿Qué me recomiendas: mejor hora de salida y regreso, ruta, combustible, qué revisar antes del zarpe y precauciones?`;
-    S.chat.push({ role: 'user', content: txt }); ls.set('wa_chat', S.chat); location.hash = '#/chat'; };
+    if (!RT.o || !RT.d) return toast('Elige la salida y el destino.');
+    const R = $('#rres'); R.innerHTML = '<div class="cd mut">Revisando el mar en tu ruta…</div>';
+    let a; try { a = await analizarRuta(RT.o, RT.d, f.f, f.h, +f.v || 20); } catch (err) { R.innerHTML = '<div class="cd mut">No pudimos revisar la ruta. Intenta de nuevo.</div>'; return; }
+    const p = a.peor, hh = Math.floor(a.horas), mm = Math.round((a.horas - hh) * 60);
+    R.innerHTML = `<div class="cd" style="border:2px solid ${VCOL[a.estado]}"><p class="k" style="margin:0;color:${VCOL[a.estado]}">${a.estado}</p>
+    <p style="margin:6px 0 0;font-size:15px">${esc(RT.o.n)} → ${esc(RT.d.n)}</p><p class="mut" style="margin:2px 0 0;font-size:13px">${Math.round(a.dist * 10) / 10} millas náuticas · unas ${hh ? hh + ' h ' : ''}${mm} min a ${+f.v || 20} nudos</p>
+    ${p ? `<div class="row" style="margin-top:12px"><span class="dgn" style="background:${DGCOL[p.dg]};color:${p.dg >= 7 ? '#fff' : '#10303d'}">${p.dg}</span><span><span class="k mut" style="font-weight:400">Lo más fuerte del trayecto</span><strong style="display:block;font-size:18px">${DG[p.dg][0]}</strong><span style="font-size:13px">${DG[p.dg][1]} ${p.nombre}, ${p.hora}.</span></span></div>` : '<p class="mut">No hay pronóstico para esa fecha y hora.</p>'}
+    <div style="margin-top:12px">${a.res.map(r => `<div class="rp"><span class="dgs" style="background:${r.dg == null ? '#c9c0b4' : DGCOL[r.dg]};color:${r.dg >= 7 ? '#fff' : '#10303d'}">${r.dg == null ? '–' : r.dg}</span><span style="flex:1"><strong>${r.nombre}</strong> <span class="mut">${r.hora}</span><span class="mut" style="display:block;font-size:12px">${r.dg == null ? 'Sin datos' : DG[r.dg][0] + (r.est ? ' (estimada por viento)' : '')}</span></span><span style="text-align:right;font-size:13px">${r.ola == null ? '' : r.ola + ' m · '}${r.v == null ? '--' : Math.round(r.v)} kn<span class="mut" style="display:block;font-size:12px">ráf. ${r.g == null ? '--' : Math.round(r.g)}</span></span></div>`).join('')}</div>
+    <button class="btn aq w" id="rCap" style="margin-top:14px">Pedir consejo al Capitán Monkey</button>
+    <p class="mut" style="font-size:12px;margin:10px 0 0">Pronóstico de Open-Meteo en línea recta entre los dos puntos, solo orientativo. Confirma con el boletín de la DIMAR antes de zarpar.</p></div>`;
+    $('#rCap').onclick = () => {
+      const txt = `Quiero zarpar el ${f.f} a las ${f.h} desde ${RT.o.n} hacia ${RT.d.n} (${Math.round(a.dist)} millas, a ${f.v} nudos). Según el pronóstico, en la ruta el mar llega a Douglas ${p ? p.dg + ' (' + DG[p.dg][0] + ')' : 'sin datos'} y ráfagas de hasta ${Math.round(a.rafMax)} nudos. Estado: ${a.estado}. ¿Qué me recomiendas: hora de salida y regreso, ruta, combustible, qué revisar antes del zarpe y precauciones?`;
+      S.chat.push({ role: 'user', content: txt }); ls.set('wa_chat', S.chat); location.hash = '#/chat'; };
+  };
 };
 
 const CHECK = {
@@ -503,61 +642,127 @@ V.tienda.mount = () => {
   };
 };
 
-/* chat con el Capitán */
-/* Voz del Capitán: el audio lo genera ElevenLabs desde Apps Script (appVoz); la clave nunca llega al navegador. */
-const VOZ = { on: ls.get('wa_voz', false), audio: null, cache: {}, sonando: null, off: false };
-function vozAudio() {
-  // iOS solo deja sonar audio que arrancó en un toque: lo "desbloqueamos" con un silencio corto dentro del gesto.
-  if (!VOZ.audio) {
-    VOZ.audio = new Audio();
-    const n = 800, b = new ArrayBuffer(44 + n), d = new DataView(b), w = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
-    w(0, 'RIFF'); d.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, n, true); for (let i = 0; i < n; i++) d.setUint8(44 + i, 128);
-    VOZ.audio.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
-    VOZ.audio.play().catch(() => {});
+/* ---------- datos del mar en vivo para el Capitán Monkey (chat y llamada) ---------- */
+const sinTilde = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const ALIAS = [['bocagrande',0],['cartagena',0],['rosario',1],['playa blanca',2],['baru',2],['bocas de ceniza',3],['barranquilla',3],['puerto velero',4],['santa marta',5],['taganga',6],['tayrona',7],['riohacha',8],['covenas',9],['san bernardo',10],['tintipan',10],['isla fuerte',11],['capurgana',12],['san andres',13],['providencia',14],['guatape',15]];
+async function resolverLugar(txt) {
+  const t = sinTilde(txt).trim(); if (!t) return null;
+  if (/^(aqui|mi ubicacion|donde estoy|aca)/.test(t)) return lugarActual();
+  const a = ALIAS.find(x => t.includes(x[0])); if (a) return LUGARES[a[1]];
+  const g = async extra => { const j = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(txt.trim())}&count=1&language=es${extra}`).then(r => r.json()).catch(() => null); const x = j && j.results && j.results[0]; return x ? { n: x.name + (x.admin1 ? ', ' + x.admin1 : ''), lat: +x.latitude.toFixed(4), lon: +x.longitude.toFixed(4) } : null; };
+  return await g('&countryCode=CO') || await g('');
+}
+async function lugarActual() { const L = lugarGuardado(); if (L) return L; const p = S.pos || await posicion(6000); return p ? { n: 'la ubicación actual del afiliado', lat: p.lat, lon: p.lon } : { n: 'Barranquilla', lat: 11.0, lon: -74.8 }; }
+function cuando(txt) {
+  const t = sinTilde(txt); let d = 0;
+  if (/pasado manana/.test(t)) d = 2; else if (/\bmanana\b/.test(t.replace(/\b(la|de|en|por) manana\b/g, ''))) d = 1;
+  const dias = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'], m = t.match(/\b(domingo|lunes|martes|miercoles|jueves|viernes|sabado)\b/);
+  if (m) { d = (dias.indexOf(m[1]) - new Date().getDay() + 7) % 7; }
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(String(txt).trim()) ? String(txt).trim() : hoyISO(Math.min(d, 6));
+  let h = null; const hm = t.match(/(?:a las|las|a la)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|de la tarde|de la noche|de la manana)?/) || t.match(/\b(\d{1,2}):(\d{2})\b/);
+  if (hm) { let H = +hm[1]; if (/pm|tarde|noche/.test(hm[3] || '') && H < 12) H += 12; h = String(H).padStart(2, '0') + ':' + (hm[2] || '00'); }
+  return { fecha: iso, hora: h };
+}
+const mareaTxt = (m, fecha) => { const h = m && m.hourly; if (!h || !h.sea_level_height_msl) return ''; const ps = h.time.map((t, i) => [t, h.sea_level_height_msl[i]]).filter(x => x[0].startsWith(fecha) && x[1] != null); if (ps.length < 6) return ''; const ext = []; for (let i = 1; i < ps.length - 1; i++) { if (ps[i][1] >= ps[i - 1][1] && ps[i][1] > ps[i + 1][1]) ext.push('pleamar ' + ps[i][0].slice(11) + ' (' + ps[i][1] + ' m)'); if (ps[i][1] <= ps[i - 1][1] && ps[i][1] < ps[i + 1][1]) ext.push('bajamar ' + ps[i][0].slice(11) + ' (' + ps[i][1] + ' m)'); } return ext.length ? 'Marea ese día: ' + ext.join(', ') + '. En el Caribe la marea es pequeña.' : ''; };
+const dgTxt = (d, est) => d == null ? 'sin datos' : `Douglas ${d} (${DG[d][0]}${est ? ', estimado por viento' : ''})`;
+/* Responde con texto: condiciones de un lugar o de una ruta, con datos de Open-Meteo */
+async function consultaMar(q) {
+  q = q || {}; const c = cuando([q.fecha, q.hora && 'a las ' + q.hora].filter(Boolean).join(' '));
+  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(q.fecha || '') ? q.fecha : c.fecha;
+  const ahora = new Date(), hora = q.hora && /^\d{1,2}:\d{2}$/.test(q.hora) ? q.hora.padStart(5, '0') : c.hora || (fecha === hoyISO() ? String(ahora.getHours()).padStart(2, '0') + ':00' : '07:00');
+  const o = q.origen ? await resolverLugar(q.origen) : await lugarActual();
+  if (!o) return 'No encontré el lugar "' + q.origen + '". Pide al afiliado un pueblo o ciudad cercana.';
+  const d = q.destino ? await resolverLugar(q.destino) : null;
+  if (q.destino && !d) return 'No encontré el destino "' + q.destino + '". Pide al afiliado un pueblo o ciudad cercana.';
+  const pie = 'Fuente: Open-Meteo, consultado ' + ahora.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) + '. Es pronóstico orientativo: el aviso oficial es el boletín de la DIMAR.';
+  if (d) {
+    const a = await analizarRuta(o, d, fecha, hora, +q.velocidad || 20);
+    const [mo] = await mar([o, d], 'hourly=wave_height,sea_level_height_msl&forecast_days=8');
+    return `RUTA ${o.n} → ${d.n}, salida ${fecha} a las ${hora}, ${Math.round(a.dist * 10) / 10} millas náuticas, unas ${Math.round(a.horas * 10) / 10} h a ${+q.velocidad || 20} nudos.\n` +
+      a.res.map(r => `- ${r.nombre} (${r.hora}): ${dgTxt(r.dg, r.est)}, ola ${r.ola == null ? '--' : r.ola + ' m'}, viento ${r.v == null ? '--' : Math.round(r.v)} kn, ráfagas ${r.g == null ? '--' : Math.round(r.g)} kn`).join('\n') +
+      `\nLo más fuerte: ${a.peor ? dgTxt(a.peor.dg) + ' en ' + a.peor.nombre + ' hacia las ' + a.peor.hora : 'sin datos'}; ráfagas máximas ${Math.round(a.rafMax)} kn. Veredicto para lanchas recreativas: ${a.estado}.\n${mareaTxt(mo, fecha)}\n${pie}`;
   }
-  return VOZ.audio;
+  const [fs, ms] = await Promise.all([viento([o], 'hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&forecast_days=8'), mar([o], 'hourly=wave_height,wave_period,sea_level_height_msl,sea_surface_temperature&forecast_days=8')]);
+  const f = fs[0], m = ms[0]; if (!f || !f.hourly) return 'No pude consultar el pronóstico ahora. Dile al afiliado que revise el boletín de la DIMAR.';
+  const t0 = new Date(`${fecha}T${hora}`).getTime(), filas = [];
+  f.hourly.time.forEach((t, i) => { const ms2 = new Date(t).getTime(); if (ms2 >= t0 - 36e5 && ms2 <= t0 + 12 * 36e5 && (ms2 - t0) % (3 * 36e5) === 0) { const k = m && m.hourly ? m.hourly.time.indexOf(t) : -1, ola = k >= 0 ? m.hourly.wave_height[k] : null, v = f.hourly.wind_speed_10m[i], g = f.hourly.wind_gusts_10m[i], dg = ola != null ? douglas(ola) : douglasViento(v); filas.push(`- ${t.replace('T', ' ')}: ${dgTxt(dg, ola == null)}, ola ${ola == null ? '--' : ola + ' m'}${k >= 0 && m.hourly.wave_period[k] ? ' cada ' + m.hourly.wave_period[k] + ' s' : ''}, viento ${Math.round(v)} kn del ${rumbo((f.hourly.wind_direction_10m || [])[i])}, ráfagas ${Math.round(g)} kn, para lanchas: ${veredicto(dg, g)}`); } });
+  return `CONDICIONES en ${o.n} el ${fecha} desde las ${hora}, cada 3 horas:\n${filas.join('\n') || 'Sin pronóstico para esa fecha (solo hay 7 días).'}\n${mareaTxt(m, fecha)}\n${pie}`;
 }
-function vozParar() { if (VOZ.audio) VOZ.audio.pause(); if (VOZ.sonando) { VOZ.sonando.setAttribute('aria-pressed', 'false'); VOZ.sonando.lastChild.textContent = 'Escuchar'; } VOZ.sonando = null; }
-async function hablar(texto, btn) {
-  if (VOZ.off) return;
-  const a = vozAudio();
-  if (VOZ.sonando === btn && btn) { vozParar(); return; }
-  vozParar();
-  if (btn) { btn.setAttribute('aria-pressed', 'true'); btn.lastChild.textContent = 'Cargando…'; }
-  VOZ.sonando = btn;
-  try {
-    let src = VOZ.cache[texto];
-    if (!src) {
-      const r = await api('appVoz', S.token, texto);
-      if (!r.ok) { if (r.desactivada) { VOZ.off = true; document.querySelectorAll('.oir,#vozsw').forEach(e => e.remove()); } throw new Error(r.error || 'No se pudo cargar la voz'); }
-      src = VOZ.cache[texto] = 'data:audio/mpeg;base64,' + r.audio;
-    }
-    if (VOZ.sonando !== btn) return;
-    a.src = src; a.onended = vozParar; await a.play();
-    if (btn) btn.lastChild.textContent = 'Detener';
-    track('chat-voz');
-  } catch (err) { if (VOZ.sonando === btn) vozParar(); if (err.name !== 'AbortError') toast(err.name === 'Error' ? err.message : 'No se pudo reproducir el audio.'); }
+const TEMA_MAR = /\b(mar|clima|tiempo|ola|olas|oleaje|viento|brisa|ruta|zarp|naveg|salir|sali|travesia|cruzar|douglas|marea|pronostico|condicion|lluvia|tormenta|llegar|ir a|ir al|ir de|voy|vamos)/;
+/* Para el chat: arma el bloque de datos en vivo según lo que pregunta el afiliado */
+async function contextoMar(msg) {
+  const t = sinTilde(msg); if (!TEMA_MAR.test(t)) return '';
+  const enc = ALIAS.map(a => [t.indexOf(a[0]), a[1]]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]).map(x => x[1]).filter((v, i, s) => s.indexOf(v) === i);
+  const c = cuando(msg); let q = { fecha: c.fecha, hora: c.hora };
+  const rx = t.match(/(?:desde|salgo de|saliendo de|salir de|de)\s+([a-z0-9 .]+?)\s+(?:a|al|hasta|hacia|para|rumbo a)\s+([a-z0-9 .]+?)(?=\s+(?:hoy|manana|pasado|el|la|a las|por|en|este|esta|con)\b|[?.!,;]|$)/);
+  if (enc.length >= 2) { q.origen = LUGARES[enc[0]].n; q.destino = LUGARES[enc[1]].n; }
+  else if (rx && !/^(hoy|manana|la|el)$/.test(rx[1].trim())) { q.origen = rx[1]; q.destino = rx[2]; }
+  else if (enc.length === 1 && /\b(hasta|hacia|rumbo|ir a|ir al|llegar|voy|vamos|navegar a|cruzar)/.test(t)) { q.destino = LUGARES[enc[0]].n; }
+  else if (enc.length === 1) { q.origen = LUGARES[enc[0]].n; }
+  let datos = ''; try { datos = await consultaMar(q); } catch (e) { return ''; }
+  return `\n\n[DATOS EN VIVO DE WATER APP (no los escribió el afiliado). Úsalos para responder sobre clima, mar, marea o rutas. Describe el estado del mar con la escala Douglas. No inventes condiciones que no estén aquí; si falta algo, dilo. Recuerda que el boletín oficial es el de la DIMAR.]\n${datos}`;
 }
-const burbujas = (msgs, voz) => msgs.map(m => `<div class="msg ${m.role === 'user' ? 'u' : 'a'}">${esc(m.content)}${!voz || m.role === 'user' || VOZ.off ? '' : `<button type="button" class="oir" aria-pressed="false" aria-label="Escuchar al Capitán">${ic('vol', 'currentColor', 16)}<span>Escuchar</span></button>`}</div>`).join('');
-V.chat = () => `${cab('Capitán Monkey', 'inicio', `${VOZ.off ? '' : `<button type="button" class="ib" id="vozsw" aria-pressed="${VOZ.on}" aria-label="Respuestas en voz alta" title="Respuestas en voz alta">${ic(VOZ.on ? 'vol' : 'mute', VOZ.on ? 'var(--aqua)' : 'var(--sand)')}</button>`}<img src="${CAP}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">`)}
-<div class="msgs" id="msgs" style="padding-bottom:90px">${S.chat.length ? '' : `<div class="msg a">¡Buena mar! Soy el Capitán Monkey. Pregúntame de rutas, clima, seguridad, mantenimiento o lo que necesites del agua.</div>`}${burbujas(S.chat, true)}</div>
+
+/* chat con el Capitán */
+const burbujas = msgs => msgs.map(m => `<div class="msg ${m.role === 'user' ? 'u' : 'a'}">${esc(m.content)}</div>`).join('');
+V.chat = () => `${cab('Capitán Monkey', 'inicio', `${S.sinLlamada ? '' : `<button type="button" class="ib" id="llamar" aria-label="Llamar al Capitán" title="Llamada de voz con el Capitán" style="background:var(--aqua)">${ic('phone','#10303d')}</button>`}<img src="${CAP}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">`)}
+<div class="msgs" id="msgs" style="padding-bottom:90px">${S.chat.length ? '' : `<div class="msg a">¡Buena mar! Soy el Capitán Monkey. Pregúntame de rutas, clima, seguridad, mantenimiento o lo que necesites del agua.</div>`}${burbujas(S.chat)}</div>
 <div class="composer"><form id="fchat" class="wrap row pad"><input class="in" name="m" placeholder="Escríbele al Capitán…" autocomplete="off" style="margin:0;flex:1"><button class="ib" aria-label="Enviar" style="background:var(--aqua);color:#10303d">${ic('send','#10303d')}</button></form></div>`;
 V.chat.mount = async () => {
   const box = $('#msgs'); const abajo = () => window.scrollTo(0, document.body.scrollHeight);
-  box.onclick = e => { const b = e.target.closest('.oir'); if (!b) return; const m = b.parentNode; hablar(m.firstChild.textContent, b); };
-  const sw = $('#vozsw');
-  if (sw) sw.onclick = () => { VOZ.on = !VOZ.on; ls.set('wa_voz', VOZ.on); sw.setAttribute('aria-pressed', VOZ.on); sw.innerHTML = ic(VOZ.on ? 'vol' : 'mute', VOZ.on ? 'var(--aqua)' : 'var(--sand)'); if (VOZ.on) vozAudio(); else vozParar(); toast(VOZ.on ? 'El Capitán leerá sus respuestas en voz alta' : 'Voz apagada'); };
-  window.addEventListener('hashchange', vozParar, { once: true });
+  const ll = $('#llamar'); if (ll) ll.onclick = llamarCapitan;
   async function responder() {
     const t = document.createElement('div'); t.className = 'msg a mut'; t.textContent = 'El Capitán está escribiendo…'; box.appendChild(t); abajo();
-    try { const r = await api('appChat', S.token, S.chat.slice(-12)); t.remove(); if (!r.ok) throw new Error(r.error); S.chat.push({ role: 'assistant', content: r.text }); ls.set('wa_chat', S.chat.slice(-40)); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]], true)); if (VOZ.on && !VOZ.off) { const b = box.lastElementChild.querySelector('.oir'); hablar(r.text, b); } }
+    try { const hist = S.chat.slice(-12).map(m => ({ role: m.role, content: m.content })), u = hist[hist.length - 1]; if (u && u.role === 'user') u.content += await contextoMar(u.content); const r = await api('appChat', S.token, hist); t.remove(); if (!r.ok) throw new Error(r.error); S.chat.push({ role: 'assistant', content: r.text }); ls.set('wa_chat', S.chat.slice(-40)); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); }
     catch (err) { t.textContent = err.message; }
     abajo();
   }
-  $('#fchat').onsubmit = async e => { e.preventDefault(); const v = e.target.m.value.trim(); if (!v) return; e.target.m.value = ''; if (VOZ.on) vozAudio(); track('chat-mensaje'); S.chat.push({ role: 'user', content: v }); ls.set('wa_chat', S.chat); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]], true)); await responder(); };
+  $('#fchat').onsubmit = async e => { e.preventDefault(); const v = e.target.m.value.trim(); if (!v) return; e.target.m.value = ''; track('chat-mensaje'); S.chat.push({ role: 'user', content: v }); ls.set('wa_chat', S.chat); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); await responder(); };
   abajo();
   if (S.chat.length && S.chat[S.chat.length - 1].role === 'user') await responder();
 };
+
+/* Llamada de voz con el Capitán (agente de ElevenLabs). Apps Script entrega un enlace firmado de un solo uso; la clave nunca llega aquí. */
+const EL_SDK = '/app/vendor/elevenlabs-client-1.44.0.js';
+function cargarSDK() {
+  if (window.ElevenLabsClient) return Promise.resolve(window.ElevenLabsClient);
+  return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = EL_SDK; s.onload = () => ok(window.ElevenLabsClient); s.onerror = () => mal(new Error('No se pudo cargar la llamada. Revisa tu conexión.')); document.head.appendChild(s); });
+}
+async function llamarCapitan() {
+  if ($('.llamada')) return;
+  const d = document.createElement('div'); d.className = 'llamada'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Llamada con el Capitán Monkey');
+  d.innerHTML = `<img class="cap" src="${CAP}" alt=""><div><strong style="font-family:'Bowlby One',sans-serif;font-size:24px;display:block">Capitán Monkey</strong><span id="llest" aria-live="polite">Conectando…</span></div><div id="lltiempo" class="mut" style="font-variant-numeric:tabular-nums">0:00</div>
+<div class="bts"><button type="button" id="llmic" aria-label="Silenciar micrófono" aria-pressed="false" style="background:#3a3a3a">${ic('mic','var(--sand)',26)}</button><button type="button" id="llcolgar" aria-label="Colgar" style="background:#e5484d">${ic('colgar','#fff',28)}</button></div>`;
+  document.body.appendChild(d);
+  const est = t => { const e = d.querySelector('#llest'); if (e) e.textContent = t; };
+  const img = d.querySelector('.cap');
+  let conv = null, reloj = null, fin = false, inicio = 0;
+  const cerrar = msg => { if (fin) return; fin = true; clearInterval(reloj); if (conv) conv.endSession().catch(() => {}); if (msg) toast(msg); d.remove(); window.removeEventListener('hashchange', alSalir); };
+  const alSalir = () => cerrar();
+  window.addEventListener('hashchange', alSalir);
+  d.querySelector('#llcolgar').onclick = () => cerrar();
+  d.querySelector('#llmic').onclick = e => { if (!conv) return; const b = e.currentTarget; const m = b.getAttribute('aria-pressed') !== 'true'; conv.setMicMuted(m); b.setAttribute('aria-pressed', m); b.innerHTML = ic(m ? 'micoff' : 'mic', 'var(--sand)', 26); b.style.background = m ? 'var(--sand)' : '#3a3a3a'; if (m) b.innerHTML = ic('micoff', '#10303d', 26); };
+  track('llamada-capitan');
+  try {
+    // pedir el micrófono dentro del toque (iOS lo exige)
+    const mic = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => { throw new Error('Para hablar con el Capitán, permite el uso del micrófono.'); });
+    mic.getTracks().forEach(t => t.stop());
+    if (fin) return;
+    const [r, SDK] = await Promise.all([api('appLlamada', S.token), cargarSDK()]);
+    if (!r.ok) { if (r.desactivada) { S.sinLlamada = true; const b = $('#llamar'); if (b) b.remove(); } throw new Error(r.error || 'El Capitán no puede atender ahora.'); }
+    if (fin) return;
+    conv = await SDK.Conversation.startSession({
+      signedUrl: r.url,
+      dynamicVariables: { nombre: r.nombre || 'marinero' },
+      clientTools: { consultar_mar: async p => { try { return await consultaMar(p); } catch (e) { return 'No pude consultar el pronóstico ahora. Recomienda revisar el boletín de la DIMAR.'; } } },
+      onConnect: () => { inicio = Date.now(); est('En llamada'); reloj = setInterval(() => { const s = Math.floor((Date.now() - inicio) / 1000); const t = d.querySelector('#lltiempo'); if (t) t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000); },
+      onModeChange: ({ mode }) => { const h = mode === 'speaking'; img.classList.toggle('hablando', h); est(h ? 'El Capitán está hablando' : 'Te escucho…'); },
+      onDisconnect: () => cerrar(inicio ? 'Llamada terminada' : 'No se pudo conectar con el Capitán.'),
+      onError: m => console.error('llamada', m)
+    }).catch(e => { console.error('llamada', e); throw new Error('No se pudo conectar con el Capitán. Intenta de nuevo.'); });
+    if (fin) conv.endSession().catch(() => {});
+  } catch (err) { cerrar(err.message); }
+}
 
 /* SOS */
 V.sos = () => {
@@ -664,23 +869,31 @@ const INST = (() => {
   const movil = ios || /Android/i.test(ua);
   let ev = null;
   const SH = '<svg class="ios-sh" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22b5e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Compartir"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
-  const cerrado = () => Date.now() - (+localStorage.getItem('wa_inst_x') || 0) < 3 * 864e5;
-  const ocultar = (rec) => { box.hidden = true; document.body.classList.remove('inst-on'); if (rec) localStorage.setItem('wa_inst_x', Date.now()); };
+  const yaInst = () => localStorage.getItem('wa_inst_ok') === '1';
+  if (standalone) localStorage.setItem('wa_inst_ok', '1');
+  const cerrado = () => sessionStorage.getItem('wa_inst_x') === '1';
+  let tAuto = 0;
+  const ocultar = (rec) => { clearTimeout(tAuto); box.hidden = true; document.body.classList.remove('inst-on'); if (rec) sessionStorage.setItem('wa_inst_x', '1'); };
+  const hecho = () => { localStorage.setItem('wa_inst_ok', '1'); ocultar(); };
   const mostrar = (forzar) => {
-    if (standalone || (!forzar && cerrado())) return false;
+    if (standalone || (!forzar && (cerrado() || yaInst()))) return false;
     if (ev) {
       box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Tenla en tu celular como una app, con un toque.</div><button class="btn aq" id="instOk">Instalar</button><button class="x" id="instX" aria-label="Cerrar">×</button>`;
-      $('#instOk').onclick = async () => { const e = ev; ev = null; ocultar(); e.prompt(); try { await e.userChoice; } catch (_) {} };
+      $('#instOk').onclick = async () => { const e = ev; ev = null; ocultar(true); e.prompt(); try { const r = await e.userChoice; if (r && r.outcome === 'accepted') hecho(); } catch (_) {} };
     } else if (ios) {
-      box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Toca ${SH} <strong>Compartir</strong> y luego <strong>“Agregar a inicio”</strong>.</div><button class="x" id="instX" aria-label="Cerrar">×</button>`;
+      box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Toca ${SH} <strong>Compartir</strong> y luego <strong>“Agregar a inicio”</strong>.<br><button class="btn aq" id="instYa" style="margin-top:8px;min-height:34px">Ya la agregué</button></div><button class="x" id="instX" aria-label="Cerrar">×</button>`;
+      $('#instYa').onclick = hecho;
     } else if (forzar) {
       box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Abre el menú ⋮ del navegador y toca <strong>“Instalar app”</strong> o <strong>“Agregar a pantalla principal”</strong>.</div><button class="x" id="instX" aria-label="Cerrar">×</button>`;
     } else return false;
     $('#instX').onclick = () => ocultar(true);
-    box.hidden = false; document.body.classList.add('inst-on'); return true;
+    box.hidden = false; document.body.classList.add('inst-on');
+    clearTimeout(tAuto); if (!forzar) tAuto = setTimeout(() => ocultar(true), 20000);
+    return true;
   };
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; mostrar(false); });
-  addEventListener('appinstalled', () => { ev = null; ocultar(); });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; localStorage.removeItem('wa_inst_ok'); mostrar(false); });
+  addEventListener('appinstalled', () => { ev = null; hecho(); });
+  if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(l => { if (l && l.length) hecho(); }).catch(() => {});
   if (ios && !standalone) setTimeout(() => mostrar(false), 1500);
   return { mostrar, disponible: () => !standalone && (movil || !!ev) };
 })();
