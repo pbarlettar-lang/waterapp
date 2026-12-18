@@ -63,3 +63,56 @@ function correoProveedorAprobado_(r, idProv) {
     return true;
   } catch (err) { console.error(err); return false; }
 }
+
+/* ---------- Perfil completo del proveedor: logo, web, redes y correo ----------
+ * Columnas extra de la pestaña Proveedores (después de "Activo"): N Página web, O Redes, P Correo.
+ * El logo se guarda en "Foto (URL)" como imagen pequeña (data URL, < 45 KB), sin usar Drive.
+ * En Postulaciones, el logo queda en la columna O (15).
+ */
+const PROV_EXTRA_COLS = ['Página web', 'Redes', 'Correo'];
+const LOGO_OK_ = s => typeof s === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(s) && s.length < 45000;
+const urlOk_ = s => { s = String(s || '').trim(); if (!s) return ''; if (!/^https?:\/\//i.test(s)) s = 'https://' + s; return /^https?:\/\/[^\s"<>]+\.[^\s"<>]+$/i.test(s) ? s.slice(0, 200) : ''; };
+const lineaDe_ = (txt, k) => { const m = String(txt || '').match(new RegExp('^' + k + ':\\s*(.*)$', 'm')); return m ? m[1].trim() : ''; };
+
+/** appPostular la llama después de guardar la fila: guarda el logo en la columna O. */
+function guardarExtrasPostulacion_(d) {
+  if (!d || !LOGO_OK_(d.logo)) return;
+  const sh = H('postulaciones'); const n = sh.getLastRow();
+  if (sh.getRange(1, 15).getValue() !== 'Logo') sh.getRange(1, 15).setValue('Logo').setFontWeight('bold');
+  sh.getRange(n, 15).setValue(d.logo);
+}
+
+/** appRevisarPostulacion la llama al aprobar, después de agregar la fila del proveedor. */
+function completarProveedor_(idProv, filaPost, r, opt) {
+  const ps = H('proveedores'), pp = H('postulaciones');
+  const cols = T.proveedores.length;   // 13: los extras van desde la 14
+  if (ps.getRange(1, cols + 1).getValue() !== PROV_EXTRA_COLS[0]) ps.getRange(1, cols + 1, 1, PROV_EXTRA_COLS.length).setValues([PROV_EXTRA_COLS]).setFontWeight('bold');
+  const n = ps.getLastRow();
+  if (String(ps.getRange(n, 1).getValue()) !== idProv) return;
+  const logo = String(pp.getRange(filaPost, 15).getValue() || '');
+  if (LOGO_OK_(logo)) ps.getRange(n, 10).setValue(logo);
+  const web = urlOk_(opt.web != null ? opt.web : lineaDe_(r[7], 'Web'));
+  const redes = limpio_(opt.redes != null ? opt.redes : lineaDe_(r[7], 'Redes'), 200);
+  ps.getRange(n, cols + 1, 1, 3).setValues([[web, redes, limpio_(r[6], 120)]]);
+  CacheService.getScriptCache().remove('prov_extras');
+}
+
+/** appDatos: datos extra de cada proveedor por ID. */
+function extrasProveedores_() {
+  const cache = CacheService.getScriptCache(), c = cache.get('prov_extras');
+  if (c) return JSON.parse(c);
+  const sh = H('proveedores'), n = sh.getLastRow(), cols = T.proveedores.length, out = {};
+  if (n >= 2 && sh.getLastColumn() > cols) {
+    sh.getRange(2, 1, n - 1, cols + 3).getValues().forEach(r => {
+      if (!r[0]) return;
+      const redes = String(r[cols + 1] || '').split(/[,\s]+/).filter(String).slice(0, 4).map(x => {
+        if (/^https?:\/\//i.test(x)) return x;
+        if (/^@/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x.slice(1));
+        return urlOk_(x);
+      }).filter(String);
+      out[String(r[0])] = { web: urlOk_(r[cols]), redes: redes, correo: String(r[cols + 2] || '') };
+    });
+  }
+  try { cache.put('prov_extras', JSON.stringify(out), 600); } catch (e) {}
+  return out;
+}
