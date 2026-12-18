@@ -271,7 +271,7 @@ V.login.mount = () => {
     try { id = e.target.id.value.trim(); const r = await api('appPedirCodigo', id); if (!r.ok) throw new Error(r.error); $('#enviado').textContent = 'Te enviamos un código a ' + r.correo + '. Revisa también la carpeta de spam.'; $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#f2').otp.focus(); }
     catch (err) { toast(err.message); } b.disabled = false; b.textContent = 'Enviarme el código'; };
   $('#f2').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
-    try { const r = await api('appVerificar', id, e.target.otp.value); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); location.hash = '#/'; await render(); }
+    try { const r = await api('appVerificar', id, e.target.otp.value); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); location.hash = '#/'; await render(); PUSH.sincronizar(); }
     catch (err) { toast(err.message); } b.disabled = false; };
   $('#otro').onclick = () => { $('#f2').classList.add('hide'); $('#f1').classList.remove('hide'); };
 };
@@ -286,6 +286,7 @@ V.inicio = () => {
 <div class="pad"><p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
 <div id="wx" style="margin-top:16px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 ${aviso}
+${PUSH.tarjeta()}
 <div style="margin-top:14px">${ad('inicio')}</div>
 <h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Herramientas</h2>
 <div class="grid3">${tools.map(t => `<a class="tool" href="#/${t[2]}">${ic(t[1],'var(--aqua)',26)}<span>${t[0]}</span></a>`).join('')}</div>
@@ -297,6 +298,7 @@ ${aviso}
 };
 V.inicio.mount = async () => {
   $('#compartir').onclick = async () => { const u = S.datos.usuario; const t = '¡Súmate a Water App by Water Pro! Afíliate gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } };
+  PUSH.montarTarjeta();
   try { const w = await clima(); const el = $('#wx'); if (el) el.innerHTML = `<a href="#/clima" style="text-decoration:none">${wxCard(w)}</a>`; } catch (e) { const el = $('#wx'); if (el) el.innerHTML = ''; }
 };
 
@@ -622,18 +624,65 @@ V.sosActivo.mount = async () => {
 };
 
 V.admin = () => `${cab('Analítica','inicio')}<div class="empty">Cargando…</div>`;
+
+/* notificaciones: panel de envío (solo administrador) */
+const DESTINOS = [['/app/', 'Inicio'], ['/app/#/clima', 'Clima'], ['/app/#/directorio', 'Directorio'], ['/app/#/chat', 'Chat con el Capitán'], ['/app/#/herramientas', 'Herramientas'], ['/app/#/reservas', 'Reservas'], ['/app/#/tienda', 'Tienda']];
+let AV = null;
+V.avisos = () => {
+  if (!S.datos.usuario.admin) return `${cab('Notificaciones','perfil')}<div class="empty">Solo el administrador puede enviar notificaciones.</div>`;
+  const b = ls.get('wa_av_borrador', null) || { titulo: '', texto: '', url: '/app/' };
+  const n = AV ? AV.suscritos : null;
+  return `${cab('Notificaciones','perfil')}<div class="pad">
+<div class="grid2" style="gap:10px"><div class="cd" style="padding:14px"><p class="mut" style="margin:0;font-size:13px">Celulares suscritos</p><p class="disp" style="margin:4px 0 0;font-size:28px">${n == null ? '…' : n}</p></div><div class="cd" style="padding:14px"><p class="mut" style="margin:0;font-size:13px">Personas</p><p class="disp" style="margin:4px 0 0;font-size:28px">${AV ? AV.personas : '…'}</p></div></div>
+${AV && !AV.mios ? `<div class="cd row" style="margin-top:12px;background:var(--sea)">${ic('bell','var(--aqua)',26)}<span style="flex:1;font-size:14px">Activa las notificaciones en este celular para poder enviarte una prueba.</span></div>` : ''}
+<form id="fav" style="margin-top:6px">
+<label class="f">Título<input class="in" name="titulo" maxlength="60" required value="${esc(b.titulo)}" placeholder="Ej. ¡Buena mar este fin de semana!"></label>
+<label class="f">Mensaje<textarea class="in" name="texto" maxlength="180" required placeholder="Ej. Viento suave y mar en calma el sábado. Revisa el clima antes de zarpar.">${esc(b.texto)}</textarea></label>
+<p class="mut" id="cuenta" style="font-size:12px;margin:4px 0 0;text-align:right"></p>
+<label class="f">Al tocarla abre<select class="in" name="url">${DESTINOS.map(([v, t]) => `<option value="${v}" ${v === b.url ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+<p class="k mut" style="margin:18px 0 8px;font-weight:400">Así se verá</p>
+<div style="background:#1f1f1f;border-radius:16px;padding:12px;display:flex;gap:12px;align-items:flex-start;border:1px solid #444"><img src="/icon-192.png" alt="" style="width:38px;height:38px;border-radius:9px"><div style="flex:1;min-width:0"><p style="margin:0;font-size:12px" class="mut">Water App · ahora</p><p id="pvT" style="margin:2px 0 0;font-weight:700"></p><p id="pvX" style="margin:2px 0 0;font-size:14px;line-height:1.35"></p></div></div>
+<div class="grid2" style="margin-top:16px;gap:10px"><button type="button" class="btn sec" id="avPrueba">Enviarme prueba</button><button class="btn aq" id="avTodos">Enviar a todos</button></div>
+</form>
+<p class="mut" style="font-size:12px;line-height:1.5;margin-top:12px">Les llega a quienes aceptaron las notificaciones. En iPhone, solo a quienes agregaron Water App a la pantalla de inicio. Úsalas con moderación: si llegan muchas, la gente las apaga.</p>
+${AV && AV.avisos.length ? `<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Últimas enviadas</h2><div class="list">${AV.avisos.map(a => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between"><strong>${esc(a.titulo)}</strong><span class="mut" style="font-size:12px">${esc(a.fecha)}</span></div><p class="mut" style="margin:4px 0 0;font-size:14px;line-height:1.4">${esc(a.texto)}</p><p style="margin:6px 0 0;font-size:12px;color:var(--lime)">${a.tipo === 'Prueba' ? 'Prueba · ' : ''}${esc(a.enviados)} entregadas${+a.fallidos ? ' · ' + esc(a.fallidos) + ' fallidas' : ''}</p></div>`).join('')}</div>` : ''}
+</div>`;
+};
+V.avisos.mount = async () => {
+  if (!S.datos.usuario.admin) return;
+  const f = $('#fav'), pv = () => { $('#pvT').textContent = f.titulo.value || 'Título'; $('#pvX').textContent = f.texto.value || 'Mensaje'; $('#cuenta').textContent = f.texto.value.length + '/180'; ls.set('wa_av_borrador', { titulo: f.titulo.value, texto: f.texto.value, url: f.url.value }); };
+  f.oninput = pv; f.onchange = pv; pv();
+  const enviar = async (prueba, btn) => {
+    if (!f.reportValidity()) return;
+    btn.disabled = true; const t = btn.textContent; btn.textContent = 'Enviando…';
+    try {
+      const r = await api('appPushEnviar', S.token, { titulo: f.titulo.value, texto: f.texto.value, url: f.url.value, prueba });
+      if (!r.ok) throw new Error(r.error);
+      toast(prueba ? 'Prueba enviada. Revisa tu celular.' : `¡Enviada! Llegó a ${r.enviados} de ${r.total} celulares.`);
+      if (!prueba) { ls.set('wa_av_borrador', null); }
+      AV = null; render();
+    } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = t; }
+  };
+  $('#avPrueba').onclick = e => enviar(true, e.currentTarget);
+  f.onsubmit = e => { e.preventDefault(); if (!f.reportValidity()) return; const n = AV ? AV.suscritos : 0;
+    modal(`<h2 class="t" style="font-size:22px">¿Enviar a todos?</h2><p style="line-height:1.5">Le llegará a <strong>${n} celular${n === 1 ? '' : 'es'}</strong>. Una vez enviada no se puede borrar.</p><p style="font-weight:700;margin:0">${esc(f.titulo.value)}</p><p class="mut" style="margin:4px 0 0">${esc(f.texto.value)}</p><button class="btn aq w" id="avSi" style="margin-top:16px">Sí, enviar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button>`, m => {
+      m.querySelector('#avSi').onclick = () => { m.remove(); enviar(false, $('#avTodos')); };
+    });
+  };
+  if (!AV) { try { const r = await api('appPushEstado', S.token); if (!r.ok) throw new Error(r.error); AV = r; if (location.hash === '#/avisos') render(); } catch (err) { toast(err.message); } }
+};
 /* perfil */
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p></div>
-${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a>` : ''}<a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
+${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a>` : ''}${PUSH.filaPerfil()}<a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
 ${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-top:12px;align-items:center">${ic('home','var(--lime)')}<strong>Instalar Water App en el celular</strong></a>` : ''}<a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
 <a class="cd lnk" href="https://fundacionwaterpro.org/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('wave','var(--aqua)')}<strong>Fundación Water Pro</strong></a>
 <p class="mut" style="font-size:13px;line-height:1.5;margin-top:16px">Tus datos se tratan según la Ley 1581 de 2012. Water App es operada por ILTS S.A.S. <a href="${API.replace('?api=1','?p=privacidad')}" target="_blank" rel="noopener">Política de privacidad</a>.</p>
 <button class="btn sec w" id="salir" style="margin-top:10px">Cerrar sesión</button></div>`; };
-V.perfil.mount = () => { $('#salir').onclick = salir; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
+V.perfil.mount = () => { $('#salir').onclick = salir; PUSH.montarPerfil(); const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', avisos: '', clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', chat: '', perfil: '' };
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
   if (!S.token) { tabs.hidden = true; app.innerHTML = V.login(); V.login.mount(); return; }
@@ -689,10 +738,80 @@ const INST = (() => {
   if (ios && !standalone) setTimeout(() => mostrar(false), 1500);
   return { mostrar, disponible: () => !standalone && (movil || !!ev) };
 })();
+/* ---------- notificaciones push ---------- */
+const PUSH = (() => {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const soporta = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  // 'granted' | 'default' | 'denied' | 'instalar' (iPhone sin instalar) | 'no'
+  const estado = () => soporta ? Notification.permission : (ios && !standalone ? 'instalar' : 'no');
+  const hoy = () => new Date().toISOString().slice(0, 10);
+  const clave = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); s += '='.repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+  const dev = () => (ios ? 'iphone' : /Android/i.test(ua) ? 'android' : 'computador') + (standalone ? '-app' : '');
+  const reg = () => navigator.serviceWorker.ready;
+  let activo = false;
+  async function guardar(s) {
+    const j = s.toJSON();
+    const r = await api('appPushGuardar', S.token, { endpoint: j.endpoint, keys: j.keys }, dev());
+    if (!r.ok) throw new Error(r.error);
+    ls.set('wa_push_ep', j.endpoint); ls.set('wa_push_sync', hoy()); activo = true;
+  }
+  async function suscribir() {
+    const rg = await reg();
+    let s = await rg.pushManager.getSubscription();
+    if (!s) { const r = await api('appPushClave', S.token); if (!r.ok) throw new Error(r.error); s = await rg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave(r.clave) }); }
+    await guardar(s);
+  }
+  async function activar() {
+    const p = await Notification.requestPermission();
+    if (p === 'denied') throw new Error('Las notificaciones quedaron bloqueadas. Puedes activarlas en los ajustes del celular.');
+    if (p !== 'granted') throw new Error('No se activaron las notificaciones.');
+    await suscribir(); track('push-activado');
+  }
+  async function desactivar() {
+    const s = await (await reg()).pushManager.getSubscription();
+    if (s) { await api('appPushQuitar', S.token, s.endpoint).catch(() => {}); await s.unsubscribe().catch(() => {}); }
+    ls.set('wa_push_ep', ''); ls.set('wa_push_off', 1); activo = false;
+  }
+  async function sincronizar() {
+    if (!S.token || estado() !== 'granted' || ls.get('wa_push_off', 0)) return;
+    try {
+      const s = await (await reg()).pushManager.getSubscription();
+      if (!s) return suscribir();
+      activo = true;
+      if (s.endpoint !== ls.get('wa_push_ep', '') || ls.get('wa_push_sync', '') !== hoy()) await guardar(s);
+    } catch (e) { console.warn('push', e); }
+  }
+  const boton = async (b, fn, ok) => { b.disabled = true; try { await fn(); toast(ok); render(); } catch (e) { toast(e.message); b.disabled = false; } };
+  // tarjeta en Inicio: se pide el permiso solo cuando la persona toca "Activar"
+  const tarjeta = () => (estado() === 'default' && Date.now() > ls.get('wa_push_luego', 0)) ? `<div class="cd" id="pushCard" style="margin-top:14px;background:var(--sea);display:flex;gap:12px;align-items:flex-start"><span class="ico" style="background:var(--aqua)">${ic('bell','#10303d')}</span><span style="flex:1"><strong style="display:block">¿Te avisamos?</strong><span style="font-size:14px;line-height:1.4">Recibe avisos de clima, eventos y novedades de Water App en tu celular.</span><span class="row" style="gap:8px;margin-top:10px"><button class="btn aq" id="pushSi" style="min-height:38px;padding:0 16px">Activar</button><button class="btn sec" id="pushNo" style="min-height:38px;padding:0 14px;border-color:#5b7883">Ahora no</button></span></span></div>` : '';
+  const montarTarjeta = () => {
+    const si = $('#pushSi'); if (!si) return;
+    si.onclick = () => boton(si, activar, '¡Listo! Te llegarán las notificaciones de Water App.');
+    $('#pushNo').onclick = () => { ls.set('wa_push_luego', Date.now() + 14 * 864e5); const c = $('#pushCard'); if (c) c.remove(); };
+  };
+  const filaPerfil = () => {
+    const e = estado();
+    if (e === 'no') return '';
+    const on = e === 'granted' && activo;
+    const sub = e === 'instalar' ? 'En iPhone primero agrega Water App a tu pantalla de inicio.' : e === 'denied' ? 'Están bloqueadas. Actívalas en los ajustes del celular.' : on ? 'Activadas en este celular' : 'Desactivadas';
+    const btn = e === 'instalar' ? `<button class="btn aq" id="pushBtn" style="min-height:36px;padding:0 14px">Instalar</button>` : e === 'denied' ? '' : `<button class="btn ${on ? 'sec' : 'aq'}" id="pushBtn" style="min-height:36px;padding:0 14px">${on ? 'Apagar' : 'Activar'}</button>`;
+    return `<div class="cd row" style="margin-top:12px">${ic('bell','var(--aqua)')}<span style="flex:1"><strong style="display:block">Notificaciones</strong><span class="mut" style="font-size:13px">${sub}</span></span>${btn}</div>`;
+  };
+  const montarPerfil = () => {
+    const b = $('#pushBtn'); if (!b) return;
+    const e = estado();
+    if (e === 'instalar') b.onclick = () => INST.mostrar(true);
+    else if (e === 'granted' && activo) b.onclick = () => boton(b, desactivar, 'Notificaciones apagadas en este celular.');
+    else b.onclick = () => { ls.set('wa_push_off', 0); boton(b, activar, '¡Listo! Te llegarán las notificaciones de Water App.'); };
+  };
+  return { estado, sincronizar, tarjeta, montarTarjeta, filaPerfil, montarPerfil };
+})();
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 render();
-const sa = document.createElement('script'); sa.src = 'admin.js?v=1'; sa.onload = () => { if (/^#\/admin/.test(location.hash)) render(); }; document.body.appendChild(sa);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const sa = document.createElement('script'); sa.src = 'admin.js?v=2'; sa.onload = () => { if (/^#\/admin/.test(location.hash)) render(); }; document.body.appendChild(sa);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => setTimeout(() => PUSH.sincronizar().then(() => { if (/^#\/perfil/.test(location.hash)) render(); }), 2500)).catch(() => {});
 </script>
 </body>
 </html>

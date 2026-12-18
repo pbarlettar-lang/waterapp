@@ -1,0 +1,248 @@
+/**
+ * Notificaciones push de Water App (Web Push con VAPID, sin servicios externos).
+ * Archivo "Push" del proyecto de Apps Script de Water App.
+ *
+ * Cómo funciona:
+ *  - La app pide permiso y guarda la suscripción del celular en la pestaña "Push" de la hoja.
+ *  - El administrador escribe el aviso en la app (#/avisos). Se guarda en la pestaña "Avisos"
+ *    y se manda un "toque" a cada celular suscrito. El celular abre el aviso más reciente y lo muestra.
+ *
+ * Propiedades del script (se crean solas la primera vez, no hay que escribirlas a mano):
+ *   PUSH_VAPID_PUBLICA, PUSH_VAPID_PRIVADA. Si las borras, todos tendrían que volver a activar
+ *   las notificaciones, así que no las borres.
+ *
+ * Funciones de la API (agregarlas a la lista "permitidas" de api_()):
+ *   appPushClave, appPushGuardar, appPushQuitar, appPushUltimo, appPushEstado, appPushEnviar
+ */
+
+const PUSH_SUJETO = 'https://www.waterpro.com.co';
+const PUSH_COLS = ['Fecha', 'Código', 'Nombre', 'Endpoint', 'Clave p256dh', 'Clave auth', 'Dispositivo', 'Activo (Sí/No)', 'Último error'];
+const AVISO_COLS = ['Fecha', 'ID', 'Título', 'Mensaje', 'Enlace', 'Tipo', 'Enviados', 'Fallidos', 'Enviado por'];
+const PUSH_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com|wns2-[a-z0-9-]+\.notify\.windows\.com)\//i;
+
+const pushHoja_ = () => hoja_('Push', PUSH_COLS);
+const avisosHoja_ = () => hoja_('Avisos', AVISO_COLS);
+const pushFilas_ = () => { const sh = pushHoja_(), n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, PUSH_COLS.length).getValues(); };
+const esAdminPush_ = u => String(u.correo || '').trim().toLowerCase() === String(ADMIN_CORREO).toLowerCase();
+
+/* ---------- API de la app ---------- */
+
+/** Clave pública VAPID para que el celular se suscriba. */
+function appPushClave(token) {
+  return conSesion_(token, () => ({ ok: true, clave: clavesPush_().publica }));
+}
+
+/** Guarda (o actualiza) la suscripción de este celular. */
+function appPushGuardar(token, sub, dispositivo) {
+  return conSesion_(token, u => {
+    const ep = String(sub && sub.endpoint || '');
+    if (!PUSH_HOSTS.test(ep) || ep.length > 1000) return { ok: false, error: 'Suscripción no válida.' };
+    const k = sub.keys || {};
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const sh = pushHoja_(), filas = pushFilas_();
+      const i = filas.findIndex(r => r[3] === ep);
+      const fila = [hoy_(), u.codigo, u.nombre, ep, String(k.p256dh || '').slice(0, 200), String(k.auth || '').slice(0, 100), limpio_(dispositivo, 60), 'Sí', ''];
+      if (i >= 0) sh.getRange(i + 2, 1, 1, fila.length).setValues([fila]);
+      else sh.appendRow(fila);
+    } finally { lock.releaseLock(); }
+    return { ok: true };
+  });
+}
+
+/** El afiliado apagó las notificaciones en este celular. */
+function appPushQuitar(token, endpoint) {
+  return conSesion_(token, u => {
+    const filas = pushFilas_(), i = filas.findIndex(r => r[3] === String(endpoint) && r[1] === u.codigo);
+    if (i >= 0) pushHoja_().getRange(i + 2, 8).setValue('No');
+    return { ok: true };
+  });
+}
+
+/** El celular la llama al recibir el toque, para saber qué mostrar. Los avisos son para todos, no son privados. */
+function appPushUltimo() {
+  const sh = avisosHoja_(), n = sh.getLastRow();
+  if (n < 2) return { ok: true, aviso: null };
+  const r = sh.getRange(n, 1, 1, AVISO_COLS.length).getValues()[0];
+  return { ok: true, aviso: { id: String(r[1]), titulo: String(r[2]), texto: String(r[3]), url: String(r[4] || '/app/') } };
+}
+
+/** Panel del administrador: cuántos están suscritos y los últimos avisos. */
+function appPushEstado(token) {
+  return conSesion_(token, u => {
+    if (!esAdminPush_(u)) return { ok: false, error: 'Solo el administrador puede enviar notificaciones.' };
+    const act = pushFilas_().filter(r => si_(r[7]));
+    const disp = {};
+    act.forEach(r => { const d = String(r[6] || 'otro').split('-')[0]; disp[d] = (disp[d] || 0) + 1; });
+    const sh = avisosHoja_(), n = sh.getLastRow();
+    const avisos = n < 2 ? [] : sh.getRange(Math.max(2, n - 9), 1, Math.min(10, n - 1), AVISO_COLS.length).getValues().reverse()
+      .map(r => ({ fecha: String(r[0]), titulo: String(r[2]), texto: String(r[3]), tipo: String(r[5]), enviados: r[6], fallidos: r[7] }));
+    return {
+      ok: true, suscritos: act.length, personas: new Set(act.map(r => r[1])).size, dispositivos: disp,
+      mios: act.filter(r => r[1] === u.codigo).length, avisos
+    };
+  });
+}
+
+/** Envía un aviso. d = { titulo, texto, url, prueba }. Con prueba: true solo le llega al administrador. */
+function appPushEnviar(token, d) {
+  return conSesion_(token, u => {
+    if (!esAdminPush_(u)) return { ok: false, error: 'Solo el administrador puede enviar notificaciones.' };
+    const titulo = String(d && d.titulo || '').trim().slice(0, 60), texto = String(d && d.texto || '').trim().slice(0, 200);
+    let url = String(d && d.url || '/app/').trim();
+    if (!/^\/app\/(#\/[\w\/-]*)?$/.test(url) && !/^https:\/\/[^\s"<>]+$/.test(url)) url = '/app/';
+    if (!titulo || !texto) return { ok: false, error: 'Escribe el título y el mensaje.' };
+    const prueba = !!(d && d.prueba);
+
+    const lock = LockService.getScriptLock(); lock.waitLock(30000);
+    try {
+      const subs = pushFilas_().map((r, i) => ({ fila: i + 2, codigo: r[1], ep: String(r[3]), activo: si_(r[7]) }))
+        .filter(s => s.activo && (!prueba || s.codigo === u.codigo));
+      if (!subs.length) return { ok: false, error: prueba ? 'Activa primero las notificaciones en este celular para recibir la prueba.' : 'Todavía no hay nadie suscrito a las notificaciones.' };
+
+      const id = 'AV-' + Utilities.formatDate(new Date(), ZONA, 'yyyyMMddHHmmss');
+      const sh = avisosHoja_();
+      sh.appendRow([hoy_(), id, limpio_(titulo, 60), limpio_(texto, 200), url, prueba ? 'Prueba' : 'Todos', '', '', u.nombre]);
+      const filaAviso = sh.getLastRow();
+      SpreadsheetApp.flush();   // el celular lee el aviso apenas recibe el toque
+
+      const res = enviarPush_(subs.map(s => s.ep));
+      const ph = pushHoja_();
+      res.forEach((r, i) => {
+        if (r.ok) return;
+        if (r.code === 404 || r.code === 410) ph.getRange(subs[i].fila, 8, 1, 2).setValues([['No', 'Vencida ' + hoy_()]]);
+        else ph.getRange(subs[i].fila, 9).setValue(r.code + ' ' + hoy_());
+      });
+      const enviados = res.filter(r => r.ok).length, fallidos = res.length - enviados;
+      sh.getRange(filaAviso, 7, 1, 2).setValues([[enviados, fallidos]]);
+      return { ok: true, enviados, fallidos, total: res.length };
+    } finally { lock.releaseLock(); }
+  });
+}
+
+/** Para probar desde el editor: crea las claves si faltan y muestra cuántos suscritos hay. */
+function probarPush() {
+  const k = clavesPush_();
+  console.log('Clave pública: ' + k.publica);
+  console.log('Suscripciones activas: ' + pushFilas_().filter(r => si_(r[7])).length);
+}
+
+/* ---------- Envío ---------- */
+
+function enviarPush_(endpoints) {
+  const k = clavesPush_(), jwts = {};
+  const out = [];
+  for (let i = 0; i < endpoints.length; i += 50) {
+    const lote = endpoints.slice(i, i + 50);
+    const reqs = lote.map(ep => {
+      const aud = ep.match(/^https:\/\/[^\/]+/)[0];
+      jwts[aud] = jwts[aud] || jwtVapid_(aud, k);
+      return {
+        url: ep, method: 'post', muteHttpExceptions: true, followRedirects: false,
+        headers: { Authorization: 'vapid t=' + jwts[aud] + ', k=' + k.publica, TTL: '86400', Urgency: 'normal', Topic: 'aviso' }
+      };
+    });
+    let resp;
+    try { resp = UrlFetchApp.fetchAll(reqs); }
+    catch (e) { console.error(e); resp = lote.map(() => null); }
+    resp.forEach(r => { const c = r ? r.getResponseCode() : 0; out.push({ ok: c >= 200 && c < 300, code: c }); if (r && c >= 300) console.warn('push ' + c + ' ' + r.getContentText().slice(0, 200)); });
+  }
+  return out;
+}
+
+function jwtVapid_(aud, k) {
+  const b64 = s => b64u_(utf8_(s));
+  const datos = b64(JSON.stringify({ typ: 'JWT', alg: 'ES256' })) + '.' +
+    b64(JSON.stringify({ aud: aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: PUSH_SUJETO }));
+  return datos + '.' + b64u_(p256Firmar_(utf8_(datos), BigInt('0x' + hex_(b64uDec_(k.privada)))));
+}
+
+function clavesPush_() {
+  const props = PropertiesService.getScriptProperties();
+  let pub = props.getProperty('PUSH_VAPID_PUBLICA'), priv = props.getProperty('PUSH_VAPID_PRIVADA');
+  if (pub && priv) return { publica: pub, privada: priv };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    pub = props.getProperty('PUSH_VAPID_PUBLICA'); priv = props.getProperty('PUSH_VAPID_PRIVADA');
+    if (pub && priv) return { publica: pub, privada: priv };
+    // 256 bits al azar: UUID v4 de Java (SecureRandom) pasados por SHA-256
+    let semilla = '';
+    for (let i = 0; i < 6; i++) semilla += Utilities.getUuid();
+    const d = BigInt('0x' + hex_(sha256_(utf8_(semilla + Date.now())))) % (P256.n - 1n) + 1n;
+    const Q = p256Mul_(d, [P256.gx, P256.gy]);
+    priv = b64u_(bytes_(d, 32));
+    pub = b64u_([4].concat(bytes_(Q[0], 32), bytes_(Q[1], 32)));
+    props.setProperties({ PUSH_VAPID_PUBLICA: pub, PUSH_VAPID_PRIVADA: priv });
+    return { publica: pub, privada: priv };
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- ECDSA P-256 (ES256) con BigInt ---------- */
+
+const P256 = {
+  p: BigInt('0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff'),
+  n: BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551'),
+  gx: BigInt('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'),
+  gy: BigInt('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')
+};
+const mod_ = (a, m) => { const r = a % m; return r < 0n ? r + m : r; };
+function inv_(a, m) {   // inverso modular (Euclides extendido)
+  let [r0, r1, s0, s1] = [mod_(a, m), m, 1n, 0n];
+  while (r1 !== 0n) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; }
+  return mod_(s0, m);
+}
+// Coordenadas jacobianas [X, Y, Z]; Z = 0 es el punto al infinito
+function jDoble_(P) {
+  const p = P256.p, [X, Y, Z] = P;
+  if (Z === 0n || Y === 0n) return [0n, 1n, 0n];
+  const YY = Y * Y % p, S = 4n * X * YY % p, ZZ = Z * Z % p;
+  const M = 3n * (X - ZZ) * (X + ZZ) % p;   // a = -3
+  const X3 = mod_(M * M - 2n * S, p);
+  return [X3, mod_(M * (S - X3) - 8n * YY * YY, p), 2n * Y * Z % p];
+}
+function jSuma_(P, Q) {
+  const p = P256.p;
+  if (P[2] === 0n) return Q; if (Q[2] === 0n) return P;
+  const Z1Z1 = P[2] * P[2] % p, Z2Z2 = Q[2] * Q[2] % p;
+  const U1 = P[0] * Z2Z2 % p, U2 = Q[0] * Z1Z1 % p;
+  const S1 = P[1] * Q[2] % p * Z2Z2 % p, S2 = Q[1] * P[2] % p * Z1Z1 % p;
+  if (U1 === U2) return S1 === S2 ? jDoble_(P) : [0n, 1n, 0n];
+  const H = mod_(U2 - U1, p), R = mod_(S2 - S1, p), HH = H * H % p, HHH = H * HH % p, V = U1 * HH % p;
+  const X3 = mod_(R * R - HHH - 2n * V, p);
+  return [X3, mod_(R * (V - X3) - S1 * HHH, p), P[2] * Q[2] % p * H % p];
+}
+function p256Mul_(k, G) {
+  let R = [0n, 1n, 0n], A = [G[0], G[1], 1n];
+  while (k > 0n) { if (k & 1n) R = jSuma_(R, A); A = jDoble_(A); k >>= 1n; }
+  const zi = inv_(R[2], P256.p), zi2 = zi * zi % P256.p;
+  return [R[0] * zi2 % P256.p, R[1] * zi2 % P256.p * zi % P256.p];
+}
+/** Firma ES256: devuelve r||s (64 bytes). k determinístico según RFC 6979. */
+function p256Firmar_(msg, d) {
+  const n = P256.n, h = sha256_(msg), e = BigInt('0x' + hex_(h)) % n;
+  const x = bytes_(d, 32), h1 = bytes_(e, 32);
+  let V = new Array(32).fill(1), K = new Array(32).fill(0);
+  K = hmac_(K, V.concat([0], x, h1)); V = hmac_(K, V);
+  K = hmac_(K, V.concat([1], x, h1)); V = hmac_(K, V);
+  for (;;) {
+    V = hmac_(K, V);
+    const k = BigInt('0x' + hex_(V));
+    if (k > 0n && k < n) {
+      const r = p256Mul_(k, [P256.gx, P256.gy])[0] % n;
+      const s = inv_(k, n) * (e + r * d) % n;
+      if (r !== 0n && s !== 0n) return bytes_(r, 32).concat(bytes_(s, 32));
+    }
+    K = hmac_(K, V.concat([0])); V = hmac_(K, V);
+  }
+}
+
+/* ---------- bytes (0..255) ---------- */
+const sgn_ = a => a.map(b => b > 127 ? b - 256 : b);
+const uns_ = a => Array.from(a, b => b & 255);
+const utf8_ = s => uns_(Utilities.newBlob(s).getBytes());
+const sha256_ = a => uns_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, sgn_(a)));
+const hmac_ = (k, a) => uns_(Utilities.computeHmacSha256Signature(sgn_(a), sgn_(k)));
+const hex_ = a => a.map(b => ('0' + b.toString(16)).slice(-2)).join('');
+const bytes_ = (x, len) => { const h = x.toString(16).padStart(len * 2, '0'); const o = []; for (let i = 0; i < len * 2; i += 2) o.push(parseInt(h.substr(i, 2), 16)); return o; };
+const b64u_ = a => Utilities.base64EncodeWebSafe(sgn_(a)).replace(/=+$/, '');
+const b64uDec_ = s => uns_(Utilities.base64DecodeWebSafe(s + '==='.slice((s.length + 3) % 4)));
