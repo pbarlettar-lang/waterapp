@@ -608,6 +608,67 @@ V.tienda.mount = () => {
   };
 };
 
+/* ---------- datos del mar en vivo para el Capitán Monkey (chat y llamada) ---------- */
+const sinTilde = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const ALIAS = [['bocagrande',0],['cartagena',0],['rosario',1],['playa blanca',2],['baru',2],['bocas de ceniza',3],['barranquilla',3],['puerto velero',4],['santa marta',5],['taganga',6],['tayrona',7],['riohacha',8],['covenas',9],['san bernardo',10],['tintipan',10],['isla fuerte',11],['capurgana',12],['san andres',13],['providencia',14],['guatape',15]];
+async function resolverLugar(txt) {
+  const t = sinTilde(txt).trim(); if (!t) return null;
+  if (/^(aqui|mi ubicacion|donde estoy|aca)/.test(t)) return lugarActual();
+  const a = ALIAS.find(x => t.includes(x[0])); if (a) return LUGARES[a[1]];
+  const g = async extra => { const j = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(txt.trim())}&count=1&language=es${extra}`).then(r => r.json()).catch(() => null); const x = j && j.results && j.results[0]; return x ? { n: x.name + (x.admin1 ? ', ' + x.admin1 : ''), lat: +x.latitude.toFixed(4), lon: +x.longitude.toFixed(4) } : null; };
+  return await g('&countryCode=CO') || await g('');
+}
+async function lugarActual() { const L = lugarGuardado(); if (L) return L; const p = S.pos || await posicion(6000); return p ? { n: 'la ubicación actual del afiliado', lat: p.lat, lon: p.lon } : { n: 'Barranquilla', lat: 11.0, lon: -74.8 }; }
+function cuando(txt) {
+  const t = sinTilde(txt); let d = 0;
+  if (/pasado manana/.test(t)) d = 2; else if (/\bmanana\b/.test(t.replace(/\b(la|de|en|por) manana\b/g, ''))) d = 1;
+  const dias = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'], m = t.match(/\b(domingo|lunes|martes|miercoles|jueves|viernes|sabado)\b/);
+  if (m) { d = (dias.indexOf(m[1]) - new Date().getDay() + 7) % 7; }
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(String(txt).trim()) ? String(txt).trim() : hoyISO(Math.min(d, 6));
+  let h = null; const hm = t.match(/(?:a las|las|a la)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|de la tarde|de la noche|de la manana)?/) || t.match(/\b(\d{1,2}):(\d{2})\b/);
+  if (hm) { let H = +hm[1]; if (/pm|tarde|noche/.test(hm[3] || '') && H < 12) H += 12; h = String(H).padStart(2, '0') + ':' + (hm[2] || '00'); }
+  return { fecha: iso, hora: h };
+}
+const mareaTxt = (m, fecha) => { const h = m && m.hourly; if (!h || !h.sea_level_height_msl) return ''; const ps = h.time.map((t, i) => [t, h.sea_level_height_msl[i]]).filter(x => x[0].startsWith(fecha) && x[1] != null); if (ps.length < 6) return ''; const ext = []; for (let i = 1; i < ps.length - 1; i++) { if (ps[i][1] >= ps[i - 1][1] && ps[i][1] > ps[i + 1][1]) ext.push('pleamar ' + ps[i][0].slice(11) + ' (' + ps[i][1] + ' m)'); if (ps[i][1] <= ps[i - 1][1] && ps[i][1] < ps[i + 1][1]) ext.push('bajamar ' + ps[i][0].slice(11) + ' (' + ps[i][1] + ' m)'); } return ext.length ? 'Marea ese día: ' + ext.join(', ') + '. En el Caribe la marea es pequeña.' : ''; };
+const dgTxt = (d, est) => d == null ? 'sin datos' : `Douglas ${d} (${DG[d][0]}${est ? ', estimado por viento' : ''})`;
+/* Responde con texto: condiciones de un lugar o de una ruta, con datos de Open-Meteo */
+async function consultaMar(q) {
+  q = q || {}; const c = cuando([q.fecha, q.hora && 'a las ' + q.hora].filter(Boolean).join(' '));
+  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(q.fecha || '') ? q.fecha : c.fecha;
+  const ahora = new Date(), hora = q.hora && /^\d{1,2}:\d{2}$/.test(q.hora) ? q.hora.padStart(5, '0') : c.hora || (fecha === hoyISO() ? String(ahora.getHours()).padStart(2, '0') + ':00' : '07:00');
+  const o = q.origen ? await resolverLugar(q.origen) : await lugarActual();
+  if (!o) return 'No encontré el lugar "' + q.origen + '". Pide al afiliado un pueblo o ciudad cercana.';
+  const d = q.destino ? await resolverLugar(q.destino) : null;
+  if (q.destino && !d) return 'No encontré el destino "' + q.destino + '". Pide al afiliado un pueblo o ciudad cercana.';
+  const pie = 'Fuente: Open-Meteo, consultado ' + ahora.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) + '. Es pronóstico orientativo: el aviso oficial es el boletín de la DIMAR.';
+  if (d) {
+    const a = await analizarRuta(o, d, fecha, hora, +q.velocidad || 20);
+    const [mo] = await mar([o, d], 'hourly=wave_height,sea_level_height_msl&forecast_days=8');
+    return `RUTA ${o.n} → ${d.n}, salida ${fecha} a las ${hora}, ${Math.round(a.dist * 10) / 10} millas náuticas, unas ${Math.round(a.horas * 10) / 10} h a ${+q.velocidad || 20} nudos.\n` +
+      a.res.map(r => `- ${r.nombre} (${r.hora}): ${dgTxt(r.dg, r.est)}, ola ${r.ola == null ? '--' : r.ola + ' m'}, viento ${r.v == null ? '--' : Math.round(r.v)} kn, ráfagas ${r.g == null ? '--' : Math.round(r.g)} kn`).join('\n') +
+      `\nLo más fuerte: ${a.peor ? dgTxt(a.peor.dg) + ' en ' + a.peor.nombre + ' hacia las ' + a.peor.hora : 'sin datos'}; ráfagas máximas ${Math.round(a.rafMax)} kn. Veredicto para lanchas recreativas: ${a.estado}.\n${mareaTxt(mo, fecha)}\n${pie}`;
+  }
+  const [fs, ms] = await Promise.all([viento([o], 'hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&forecast_days=8'), mar([o], 'hourly=wave_height,wave_period,sea_level_height_msl,sea_surface_temperature&forecast_days=8')]);
+  const f = fs[0], m = ms[0]; if (!f || !f.hourly) return 'No pude consultar el pronóstico ahora. Dile al afiliado que revise el boletín de la DIMAR.';
+  const t0 = new Date(`${fecha}T${hora}`).getTime(), filas = [];
+  f.hourly.time.forEach((t, i) => { const ms2 = new Date(t).getTime(); if (ms2 >= t0 - 36e5 && ms2 <= t0 + 12 * 36e5 && (ms2 - t0) % (3 * 36e5) === 0) { const k = m && m.hourly ? m.hourly.time.indexOf(t) : -1, ola = k >= 0 ? m.hourly.wave_height[k] : null, v = f.hourly.wind_speed_10m[i], g = f.hourly.wind_gusts_10m[i], dg = ola != null ? douglas(ola) : douglasViento(v); filas.push(`- ${t.replace('T', ' ')}: ${dgTxt(dg, ola == null)}, ola ${ola == null ? '--' : ola + ' m'}${k >= 0 && m.hourly.wave_period[k] ? ' cada ' + m.hourly.wave_period[k] + ' s' : ''}, viento ${Math.round(v)} kn del ${rumbo((f.hourly.wind_direction_10m || [])[i])}, ráfagas ${Math.round(g)} kn, para lanchas: ${veredicto(dg, g)}`); } });
+  return `CONDICIONES en ${o.n} el ${fecha} desde las ${hora}, cada 3 horas:\n${filas.join('\n') || 'Sin pronóstico para esa fecha (solo hay 7 días).'}\n${mareaTxt(m, fecha)}\n${pie}`;
+}
+const TEMA_MAR = /\b(mar|clima|tiempo|ola|olas|oleaje|viento|brisa|ruta|zarp|naveg|salir|sali|travesia|cruzar|douglas|marea|pronostico|condicion|lluvia|tormenta|llegar|ir a|ir al|ir de|voy|vamos)/;
+/* Para el chat: arma el bloque de datos en vivo según lo que pregunta el afiliado */
+async function contextoMar(msg) {
+  const t = sinTilde(msg); if (!TEMA_MAR.test(t)) return '';
+  const enc = ALIAS.map(a => [t.indexOf(a[0]), a[1]]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]).map(x => x[1]).filter((v, i, s) => s.indexOf(v) === i);
+  const c = cuando(msg); let q = { fecha: c.fecha, hora: c.hora };
+  const rx = t.match(/(?:desde|salgo de|saliendo de|salir de|de)\s+([a-z0-9 .]+?)\s+(?:a|al|hasta|hacia|para|rumbo a)\s+([a-z0-9 .]+?)(?=\s+(?:hoy|manana|pasado|el|la|a las|por|en|este|esta|con)\b|[?.!,;]|$)/);
+  if (enc.length >= 2) { q.origen = LUGARES[enc[0]].n; q.destino = LUGARES[enc[1]].n; }
+  else if (rx && !/^(hoy|manana|la|el)$/.test(rx[1].trim())) { q.origen = rx[1]; q.destino = rx[2]; }
+  else if (enc.length === 1 && /\b(hasta|hacia|rumbo|ir a|ir al|llegar|voy|vamos|navegar a|cruzar)/.test(t)) { q.destino = LUGARES[enc[0]].n; }
+  else if (enc.length === 1) { q.origen = LUGARES[enc[0]].n; }
+  let datos = ''; try { datos = await consultaMar(q); } catch (e) { return ''; }
+  return `\n\n[DATOS EN VIVO DE WATER APP (no los escribió el afiliado). Úsalos para responder sobre clima, mar, marea o rutas. Describe el estado del mar con la escala Douglas. No inventes condiciones que no estén aquí; si falta algo, dilo. Recuerda que el boletín oficial es el de la DIMAR.]\n${datos}`;
+}
+
 /* chat con el Capitán */
 const burbujas = msgs => msgs.map(m => `<div class="msg ${m.role === 'user' ? 'u' : 'a'}">${esc(m.content)}</div>`).join('');
 V.chat = () => `${cab('Capitán Monkey', 'inicio', `${S.sinLlamada ? '' : `<button type="button" class="ib" id="llamar" aria-label="Llamar al Capitán" title="Llamada de voz con el Capitán" style="background:var(--aqua)">${ic('phone','#10303d')}</button>`}<img src="${CAP}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">`)}
@@ -618,7 +679,7 @@ V.chat.mount = async () => {
   const ll = $('#llamar'); if (ll) ll.onclick = llamarCapitan;
   async function responder() {
     const t = document.createElement('div'); t.className = 'msg a mut'; t.textContent = 'El Capitán está escribiendo…'; box.appendChild(t); abajo();
-    try { const r = await api('appChat', S.token, S.chat.slice(-12)); t.remove(); if (!r.ok) throw new Error(r.error); S.chat.push({ role: 'assistant', content: r.text }); ls.set('wa_chat', S.chat.slice(-40)); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); }
+    try { const hist = S.chat.slice(-12).map(m => ({ role: m.role, content: m.content })), u = hist[hist.length - 1]; if (u && u.role === 'user') u.content += await contextoMar(u.content); const r = await api('appChat', S.token, hist); t.remove(); if (!r.ok) throw new Error(r.error); S.chat.push({ role: 'assistant', content: r.text }); ls.set('wa_chat', S.chat.slice(-40)); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); }
     catch (err) { t.textContent = err.message; }
     abajo();
   }
@@ -659,6 +720,7 @@ async function llamarCapitan() {
     conv = await SDK.Conversation.startSession({
       signedUrl: r.url,
       dynamicVariables: { nombre: r.nombre || 'marinero' },
+      clientTools: { consultar_mar: async p => { try { return await consultaMar(p); } catch (e) { return 'No pude consultar el pronóstico ahora. Recomienda revisar el boletín de la DIMAR.'; } } },
       onConnect: () => { inicio = Date.now(); est('En llamada'); reloj = setInterval(() => { const s = Math.floor((Date.now() - inicio) / 1000); const t = d.querySelector('#lltiempo'); if (t) t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000); },
       onModeChange: ({ mode }) => { const h = mode === 'speaking'; img.classList.toggle('hablando', h); est(h ? 'El Capitán está hablando' : 'Te escucho…'); },
       onDisconnect: () => cerrar(inicio ? 'Llamada terminada' : 'No se pudo conectar con el Capitán.'),
