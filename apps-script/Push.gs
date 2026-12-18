@@ -248,3 +248,26 @@ const pushHex_ = a => a.map(b => ('0' + b.toString(16)).slice(-2)).join('');
 const pushBytes_ = (x, len) => { const h = x.toString(16).padStart(len * 2, '0'); const o = []; for (let i = 0; i < len * 2; i += 2) o.push(parseInt(h.substr(i, 2), 16)); return o; };
 const pushB64u_ = a => Utilities.base64EncodeWebSafe(pushSgn_(a)).replace(/=+$/, '');
 const pushB64uDec_ = s => pushUns_(Utilities.base64DecodeWebSafe(s + '==='.slice((s.length + 3) % 4)));
+
+/* ---------- Aviso a los administradores (nueva solicitud de proveedor) ---------- */
+
+/** Manda un toque solo a los celulares de los administradores. No lleva datos personales: el texto es genérico. */
+function pushAdmins_(titulo, texto, url) {
+  try {
+    const correoDe = {};
+    filas_().forEach(f => { correoDe[String(f[2])] = f[6]; });
+    const subs = pushFilas_().map((r, i) => ({ fila: i + 2, codigo: String(r[1]), ep: String(r[3]), activo: si_(r[7]) }))
+      .filter(s => s.activo && esAdmin_({ correo: correoDe[s.codigo] }));
+    if (!subs.length) return 0;
+    const sh = avisosHoja_();
+    sh.appendRow([hoy_(), 'AV-' + Utilities.formatDate(new Date(), ZONA, 'yyyyMMddHHmmss'), limpio_(titulo, 60), limpio_(texto, 200), url || '/app/', 'Administradores', '', '', 'Water App']);
+    const filaAviso = sh.getLastRow();
+    SpreadsheetApp.flush();
+    const res = enviarPush_(subs.map(s => s.ep));
+    const ph = pushHoja_();
+    res.forEach((r, i) => { if (!r.ok && (r.code === 404 || r.code === 410)) ph.getRange(subs[i].fila, 8, 1, 2).setValues([['No', 'Vencida ' + hoy_()]]); });
+    const enviados = res.filter(r => r.ok).length;
+    sh.getRange(filaAviso, 7, 1, 2).setValues([[enviados, res.length - enviados]]);
+    return enviados;
+  } catch (e) { console.error('pushAdmins_: ' + e); return 0; }
+}
