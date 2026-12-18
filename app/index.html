@@ -251,7 +251,8 @@ V.login = () => `
 </form>
 <form id="f2" class="hide" style="text-align:left">
 <p id="enviado" class="mut" style="margin-top:16px"></p>
-<label class="f">Código de 6 dígitos<input class="in" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required style="letter-spacing:6px;font-size:22px;text-align:center"></label>
+<label class="f">Código de 6 dígitos<input class="in" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required style="letter-spacing:6px;font-size:22px;text-align:center"></label>
+<button type="button" id="pegar" class="btn sec w hide" style="margin-top:10px">Pegar código copiado</button>
 <button class="btn w" style="margin-top:14px">Entrar</button>
 <button type="button" id="otro" class="btn sec w" style="margin-top:10px">Usar otro correo</button>
 </form>
@@ -259,13 +260,25 @@ V.login = () => `
 </div>`;
 V.login.mount = () => {
   let id = '';
-  const pre = new URLSearchParams(location.search).get('id');
-  if (pre) { $('#f1').id.value = pre; history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => $('#f1').requestSubmit(), 300); }
+  const qs = new URLSearchParams(location.search), pre = qs.get('id'), lu = qs.get('u'), lc = qs.get('c');
+  const solo6 = v => String(v || '').replace(/\D/g, '').slice(0, 6);
+  const otp = $('#f2').otp;
+  otp.addEventListener('input', () => { const v = solo6(otp.value); if (v !== otp.value) otp.value = v; if (v.length === 6) $('#f2').requestSubmit(); });
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    $('#pegar').classList.remove('hide');
+    $('#pegar').onclick = async () => { try { const v = solo6(await navigator.clipboard.readText()); if (v.length !== 6) throw 0; otp.value = v; $('#f2').requestSubmit(); } catch (_) { toast('No encontramos un código copiado. Escríbelo o mantén presionado para pegar.'); } };
+  }
+  if (lu && solo6(lc).length === 6) {
+    // Botón "Entrar con un toque" del correo: el código ya viene en el enlace
+    id = lu; history.replaceState(null, '', location.pathname + location.hash);
+    $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#enviado').textContent = 'Entrando con tu código…';
+    otp.value = solo6(lc); setTimeout(() => $('#f2').requestSubmit(), 200);
+  } else if (pre) { $('#f1').id.value = pre; history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => $('#f1').requestSubmit(), 300); }
   $('#f1').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Enviando…';
     try { id = e.target.id.value.trim(); const r = await api('appPedirCodigo', id); if (!r.ok) throw new Error(r.error); $('#enviado').textContent = 'Te enviamos un código a ' + r.correo + '. Revisa también la carpeta de spam.'; $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#f2').otp.focus(); }
     catch (err) { toast(err.message); } b.disabled = false; b.textContent = 'Enviarme el código'; };
-  $('#f2').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
-    try { const r = await api('appVerificar', id, e.target.otp.value); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); location.hash = '#/'; await render(); }
+  $('#f2').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button:not([type=button])'); if (b.disabled) return; b.disabled = true;
+    try { const r = await api('appVerificar', id, solo6(e.target.otp.value)); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); location.hash = '#/'; await render(); }
     catch (err) { toast(err.message); } b.disabled = false; };
   $('#otro').onclick = () => { $('#f2').classList.add('hide'); $('#f1').classList.remove('hide'); };
 };
