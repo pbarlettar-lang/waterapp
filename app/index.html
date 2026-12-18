@@ -122,7 +122,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const cop = n => n ? Number(n).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }) : '';
-let S = { token: ls.get('wa_token', ''), datos: null, carrito: ls.get('wa_carrito', {}), wx: null, pos: null, chat: ls.get('wa_chat', []), sos: ls.get('wa_sos', null) };
+let S = { token: ls.get('wa_token', ''), datos: null, carrito: ls.get('wa_carrito', {}), wx: null, pos: null, chat: ls.get('wa_chat', []).filter(m => m && String(m.content || '').trim()), sos: ls.get('wa_sos', null) };
 
 /* ---------- íconos ---------- */
 const P = {
@@ -715,7 +715,7 @@ V.chat.mount = async () => {
   const ll = $('#llamar'); if (ll) ll.onclick = llamarCapitan;
   async function responder() {
     const t = document.createElement('div'); t.className = 'msg a mut'; t.textContent = 'El Capitán está escribiendo…'; box.appendChild(t); abajo();
-    try { const hist = S.chat.slice(-12).map(m => ({ role: m.role, content: m.content })), u = hist[hist.length - 1]; if (u && u.role === 'user') u.content += await contextoMar(u.content); const r = await api('appChat', S.token, hist); t.remove(); if (!r.ok) throw new Error(r.error); S.chat.push({ role: 'assistant', content: r.text }); ls.set('wa_chat', S.chat.slice(-40)); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); }
+    try { const hist = S.chat.slice(-12).map(m => ({ role: m.role, content: m.content })), u = hist[hist.length - 1]; if (u && u.role === 'user') u.content += await contextoMar(u.content); let r = await api('appChat', S.token, hist); if (r.ok && !String(r.text || '').trim()) r = await api('appChat', S.token, hist); t.remove(); if (!r.ok) throw new Error(r.error); if (!String(r.text || '').trim()) throw new Error('Se me enredó la línea, marinero. Escríbeme otra vez en un momentico.'); S.chat.push({ role: 'assistant', content: r.text }); ls.set('wa_chat', S.chat.slice(-40)); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); }
     catch (err) { t.textContent = err.message; }
     abajo();
   }
@@ -1016,7 +1016,9 @@ const PUSH = (() => {
   };
   return { estado, sincronizar, tarjeta, montarTarjeta, filaPerfil, montarPerfil };
 })();
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+const HIST = [location.hash || '#/'];
+window.addEventListener('hashchange', () => { const h = location.hash || '#/'; if (HIST.length > 1 && HIST[HIST.length - 2] === h) HIST.pop(); else if (HIST[HIST.length - 1] !== h) HIST.push(h); render(); window.scrollTo(0, 0); });
+document.addEventListener('click', e => { const a = e.target.closest('a.back'); if (a && HIST.length > 1) { e.preventDefault(); history.back(); } });
 render();
 const sa = document.createElement('script'); sa.src = 'admin.js?v=2'; sa.onload = () => { if (/^#\/admin/.test(location.hash)) render(); }; document.body.appendChild(sa);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => setTimeout(() => PUSH.sincronizar().then(() => { if (/^#\/perfil/.test(location.hash)) render(); }), 2500)).catch(() => {});
