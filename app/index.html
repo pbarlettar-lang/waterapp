@@ -834,6 +834,52 @@ V.sosActivo.mount = async () => {
 
 V.admin = () => `${cab('Analítica','inicio')}<div class="empty">Cargando…</div>`;
 
+/* solicitudes de proveedores (solo administradores): aprobar las agrega al Directorio */
+let SOL = null, solVer = 'pend';
+const solPend = p => !/aprob|rechaz/i.test(p.estado);
+V.solicitudes = () => {
+  if (!S.datos.usuario.admin) return `${cab('Solicitudes','perfil')}<div class="empty">Solo los administradores pueden ver las solicitudes de proveedores.</div>`;
+  if (!SOL) return `${cab('Solicitudes de proveedores','perfil')}<div class="empty">Cargando las solicitudes…</div>`;
+  const pend = SOL.filter(solPend), rev = SOL.filter(p => !solPend(p)), lista = solVer === 'pend' ? pend : rev;
+  const tarjeta = p => `<div class="cd" style="padding:14px">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><span class="k" style="color:var(--lime)">${esc(p.tipo)}</span><span class="mut" style="font-size:12px">${esc(p.f)}</span></div>
+<strong style="display:block;font-size:17px;margin-top:6px">${esc(p.empresa || p.nombre)}</strong>
+<p class="mut" style="margin:2px 0 0;font-size:14px">${esc(p.nombre)}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}</p>
+<p style="margin:8px 0 0;font-size:14px;line-height:1.45;white-space:pre-wrap">${esc(p.mensaje)}</p>
+<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px">${p.celular ? `<a href="https://wa.me/57${esc(String(p.celular).replace(/\D/g,'').slice(-10))}" target="_blank" rel="noopener" class="row" style="gap:4px">${ic('wa','var(--aqua)',16)}${esc(p.celular)}</a>` : ''}${p.correo ? `<a href="mailto:${esc(p.correo)}">${esc(p.correo)}</a>` : ''}</div>
+${solPend(p) ? `<div class="grid2" style="margin-top:12px;gap:8px"><button class="btn sec" data-rech="${p.fila}">Rechazar</button><button class="btn aq" data-apr="${p.fila}">Aprobar</button></div>`
+ : `<p style="margin:10px 0 0;font-size:13px;color:${/aprob/i.test(p.estado) ? 'var(--lime)' : 'var(--muted)'}">${esc(p.estado)}${p.por ? ' por ' + esc(p.por) : ''}${p.fRev ? ' · ' + esc(p.fRev) : ''}${p.nota ? '<br>Nota: ' + esc(p.nota) : ''}</p>`}</div>`;
+  return `${cab('Solicitudes de proveedores','perfil')}<div class="chips"><button class="ch ${solVer === 'pend' ? 'on' : ''}" data-ver="pend">Pendientes (${pend.length})</button><button class="ch ${solVer === 'rev' ? 'on' : ''}" data-ver="rev">Revisadas (${rev.length})</button></div>
+<div class="pad">${lista.length ? `<div class="list">${lista.map(tarjeta).join('')}</div>` : `<div class="empty">${solVer === 'pend' ? 'No hay solicitudes pendientes.' : 'Todavía no se ha revisado ninguna.'}</div>`}
+<p class="mut" style="font-size:12px;line-height:1.5;margin-top:14px">Llegan del botón «Postularme» del Directorio. Cualquiera de los administradores puede aprobar o rechazar. Al aprobar, el proveedor aparece en el Directorio.</p></div>`;
+};
+V.solicitudes.mount = async () => {
+  if (!S.datos.usuario.admin) return;
+  if (!SOL) { try { const r = await api('appPostulaciones', S.token); if (!r.ok) throw new Error(r.error); SOL = r.lista || []; } catch (e) { toast(e.message); SOL = []; } if (/^#\/solicitudes/.test(location.hash)) render(); return; }
+  document.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { solVer = b.dataset.ver; render(); });
+  const revisar = async (fila, accion, opt, m) => {
+    const b = m.querySelector('[data-ok]'); b.disabled = true; b.textContent = 'Guardando…';
+    try { const r = await api('appRevisarPostulacion', S.token, fila, accion, opt); if (!r.ok) throw new Error(r.error); m.remove(); toast(accion === 'aprobar' ? '¡Aprobado! Ya aparece en el Directorio.' : 'Solicitud rechazada.'); SOL = null; await cargar(true).catch(() => {}); render(); }
+    catch (e) { toast(e.message); b.disabled = false; b.textContent = accion === 'aprobar' ? 'Aprobar' : 'Rechazar'; }
+  };
+  document.querySelectorAll('[data-apr]').forEach(b => b.onclick = () => {
+    const p = SOL.find(x => x.fila === +b.dataset.apr); if (!p) return;
+    const mm = String(p.mensaje || '').match(/^Servicios:\s*(.*)$/m), serv = mm ? mm[1] : p.tipo, desc = String(p.mensaje || '').replace(/^Servicios:.*\n?/m, '').trim();
+    modal(`<h2 class="t" style="font-size:22px">Aprobar a ${esc(p.empresa || p.nombre)}</h2><p class="mut" style="margin:6px 0 0">Así va a aparecer en el Directorio. Puedes ajustar el texto.</p>
+<form id="fapr"><label class="f">Servicios (separados por coma)<input class="in" name="servicios" value="${esc(serv)}"></label><label class="f">Descripción<textarea class="in" name="descripcion" maxlength="400">${esc(desc)}</textarea></label>
+<label class="row cd" style="margin-top:12px;padding:12px;gap:10px;cursor:pointer"><input type="checkbox" name="certificado" checked style="width:22px;height:22px">Mostrar como Certificado Water Pro</label>
+<button class="btn aq w" data-ok style="margin-top:14px">Aprobar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+      m.querySelector('#fapr').onsubmit = e => { e.preventDefault(); const f = e.target; revisar(p.fila, 'aprobar', { servicios: f.servicios.value, descripcion: f.descripcion.value, certificado: f.certificado.checked }, m); };
+    });
+  });
+  document.querySelectorAll('[data-rech]').forEach(b => b.onclick = () => {
+    const p = SOL.find(x => x.fila === +b.dataset.rech); if (!p) return;
+    modal(`<h2 class="t" style="font-size:22px">Rechazar a ${esc(p.empresa || p.nombre)}</h2><form id="frec"><label class="f">Motivo (opcional, lo verá el proveedor)<textarea class="in" name="nota" maxlength="300" placeholder="Ej. Solicitud repetida"></textarea></label><button class="btn w" data-ok style="margin-top:14px;background:var(--red);color:#fff">Rechazar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+      m.querySelector('#frec').onsubmit = e => { e.preventDefault(); revisar(p.fila, 'rechazar', { nota: e.target.nota.value }, m); };
+    });
+  });
+};
+
 /* notificaciones: panel de envío (solo administrador) */
 const DESTINOS = [['/app/', 'Inicio'], ['/app/#/clima', 'Clima'], ['/app/#/directorio', 'Directorio'], ['/app/#/chat', 'Chat con el Capitán'], ['/app/#/herramientas', 'Herramientas'], ['/app/#/reservas', 'Reservas'], ['/app/#/tienda', 'Tienda']];
 let AV = null;
@@ -882,7 +928,7 @@ V.avisos.mount = async () => {
 };
 /* perfil */
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p></div>
-${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a>` : ''}${PUSH.filaPerfil()}<a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
+${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a><a class="cd lnk" href="#/solicitudes" style="margin-top:12px;align-items:center">${ic('cert','var(--lime)')}<strong>Solicitudes de proveedores (solo administrador)</strong></a>` : ''}${PUSH.filaPerfil()}<a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
 ${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-top:12px;align-items:center">${ic('home','var(--lime)')}<strong>Instalar Water App en el celular</strong></a>` : ''}<a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
 <a class="cd lnk" href="https://fundacionwaterpro.org/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('wave','var(--aqua)')}<strong>Fundación Water Pro</strong></a>
 <p class="mut" style="font-size:13px;line-height:1.5;margin-top:16px">Tus datos se tratan según la Ley 1581 de 2012. Water App es operada por ILTS S.A.S. <a href="${API.replace('?api=1','?p=privacidad')}" target="_blank" rel="noopener">Política de privacidad</a>.</p>
@@ -891,7 +937,7 @@ V.perfil.mount = () => { $('#salir').onclick = salir; PUSH.montarPerfil(); const
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', avisos: '', clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', avisos: '', solicitudes: '', clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', chat: '', perfil: '' };
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
   if (!S.token) { tabs.hidden = true; app.innerHTML = V.login(); V.login.mount(); return; }
@@ -1034,7 +1080,7 @@ const PUSH = (() => {
   const ajustes = () => {
     const adm = S.datos && S.datos.usuario.admin;
     modal(`<h2 class="t" style="font-size:22px">Notificaciones</h2><p class="mut" style="margin:6px 0 0;line-height:1.45">Avisos de clima, eventos y novedades de Water App.</p>${filaPerfil() || '<p class="mut">Este navegador no permite notificaciones.</p>'}
-${adm ? `<p class="k mut" style="margin:20px 0 0;font-weight:400">Solo administradores</p><a class="cd lnk" href="#/avisos" data-close style="margin-top:10px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación</strong></a><a class="cd lnk" href="#/admin" data-close style="margin-top:10px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica</strong></a>` : ''}
+${adm ? `<p class="k mut" style="margin:20px 0 0;font-weight:400">Solo administradores</p><a class="cd lnk" href="#/avisos" data-close style="margin-top:10px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación</strong></a><a class="cd lnk" href="#/solicitudes" data-close style="margin-top:10px;align-items:center">${ic('cert','var(--lime)')}<strong>Solicitudes de proveedores</strong></a><a class="cd lnk" href="#/admin" data-close style="margin-top:10px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica</strong></a>` : ''}
 <button type="button" class="btn sec w" data-close style="margin-top:16px">Cerrar</button>`, m => { montarPerfil(); m.addEventListener('click', e => { if (e.target.closest('#pushBtn')) setTimeout(() => { if (document.body.contains(m)) { m.remove(); } }, 1500); }); });
   };
   const montarPerfil = () => {
