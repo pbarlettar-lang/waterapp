@@ -31,7 +31,7 @@ h1.t{margin:0;font-family:'Bowlby One',sans-serif;font-weight:400;font-size:26px
 .top{display:flex;align-items:center;gap:8px;padding:calc(16px + env(safe-area-inset-top)) 18px 12px}
 .ib{width:44px;height:44px;border-radius:50%;border:none;background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--sand);cursor:pointer;flex-shrink:0;text-decoration:none}
 .back{background:transparent;margin-left:-10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:none;background:var(--coral);color:#3a1e1f;font-family:'Bowlby One',sans-serif;font-size:13px;letter-spacing:.03em;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:none;background:var(--aqua);color:#10303d;font-family:'Bowlby One',sans-serif;font-size:13px;letter-spacing:.03em;cursor:pointer;text-decoration:none}
 .btn.w{width:100%}.btn.sec{background:transparent;border:1.5px solid var(--sand);color:var(--sand)}.btn.aq{background:var(--aqua);color:#10303d}.btn.dk{background:var(--ink);color:var(--sand)}
 .btn:disabled{opacity:.5}
 .ch{text-decoration:none;display:inline-flex;align-items:center;flex-shrink:0;border:1.5px solid #555;border-radius:999px;padding:0 14px;min-height:38px;font-size:14px;font-weight:600;background:transparent;color:var(--sand);cursor:pointer;white-space:nowrap}
@@ -372,6 +372,7 @@ V.login = () => `
 <form id="f2" class="hide" style="text-align:left">
 <p id="enviado" class="mut" style="margin-top:16px"></p>
 <label class="f">Código de 6 dígitos<input class="in" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required style="letter-spacing:6px;font-size:22px;text-align:center"></label>
+<p id="pistaApp" class="mut hide" style="font-size:13px;margin:8px 0 0">En la app del iPhone: copia el código del correo y vuelve aquí. El botón “Entrar con un toque” abre Safari, no esta app.</p>
 <button type="button" id="pegar" class="btn sec w hide" style="margin-top:10px">Pegar código copiado</button>
 <button class="btn w" style="margin-top:14px">Entrar</button>
 <button type="button" id="otro" class="btn sec w" style="margin-top:10px">Usar otro correo</button>
@@ -381,9 +382,11 @@ V.login = () => `
 V.login.mount = () => {
   let id = '';
   const qs = new URLSearchParams(location.search), pre = qs.get('id'), lu = qs.get('u'), lc = qs.get('c');
+  const pend = ls.get('wa_pend', null);
+  if (navigator.standalone === true) $('#pistaApp').classList.remove('hide');
   const solo6 = v => String(v || '').replace(/\D/g, '').slice(0, 6);
-  const otp = $('#f2').otp;
-  otp.addEventListener('input', () => { const v = solo6(otp.value); if (v !== otp.value) otp.value = v; if (v.length === 6) $('#f2').requestSubmit(); });
+  const otp = $('#f2').otp; let ultimo = ''; // no reenviar solo el mismo código fallido
+  otp.addEventListener('input', () => { const v = solo6(otp.value); if (v !== otp.value) otp.value = v; if (v.length === 6 && v !== ultimo) $('#f2').requestSubmit(); });
   if (navigator.clipboard && navigator.clipboard.readText) {
     $('#pegar').classList.remove('hide');
     $('#pegar').onclick = async () => { try { const v = solo6(await navigator.clipboard.readText()); if (v.length !== 6) throw 0; otp.value = v; $('#f2').requestSubmit(); } catch (_) { toast('No encontramos un código copiado. Escríbelo o mantén presionado para pegar.'); } };
@@ -393,14 +396,18 @@ V.login.mount = () => {
     id = lu; history.replaceState(null, '', location.pathname + location.hash);
     $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#enviado').textContent = 'Entrando con tu código…';
     otp.value = solo6(lc); setTimeout(() => $('#f2').requestSubmit(), 200);
+  } else if (pend && Date.now() - pend.t < 600000) {
+    // Volviste del correo (en iPhone la app se recarga): seguimos en la pantalla del código
+    id = pend.id; $('#f1').id.value = pend.id; $('#enviado').textContent = 'Te enviamos un código a ' + pend.correo + '. Escríbelo aquí o pégalo.';
+    $('#f1').classList.add('hide'); $('#f2').classList.remove('hide');
   } else if (pre) { $('#f1').id.value = pre; history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => $('#f1').requestSubmit(), 300); }
   $('#f1').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Enviando…';
-    try { id = e.target.id.value.trim(); const r = await api('appPedirCodigo', id); if (!r.ok) throw new Error(r.error); $('#enviado').textContent = 'Te enviamos un código a ' + r.correo + '. Revisa también la carpeta de spam.'; $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#f2').otp.focus(); }
+    try { id = e.target.id.value.trim(); const r = await api('appPedirCodigo', id); if (!r.ok) throw new Error(r.error); ls.set('wa_pend', { id, correo: r.correo, t: Date.now() }); $('#enviado').textContent = 'Te enviamos un código a ' + r.correo + '. Usa el del correo más reciente y revisa también la carpeta de spam.'; ultimo = ''; $('#f2').otp.value = ''; $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#f2').otp.focus(); }
     catch (err) { toast(err.message); } b.disabled = false; b.textContent = 'Enviarme el código'; };
   $('#f2').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button:not([type=button])'); if (b.disabled) return; b.disabled = true;
-    try { const r = await api('appVerificar', id, solo6(e.target.otp.value)); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); location.hash = '#/'; await render(); PUSH.sincronizar(); }
+    try { ultimo = solo6(e.target.otp.value); const r = await api('appVerificar', id, ultimo); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); ls.set('wa_pend', null); location.hash = '#/'; await render(); PUSH.sincronizar(); }
     catch (err) { toast(err.message); } b.disabled = false; };
-  $('#otro').onclick = () => { $('#f2').classList.add('hide'); $('#f1').classList.remove('hide'); };
+  $('#otro').onclick = () => { ls.set('wa_pend', null); $('#f2').classList.add('hide'); $('#f1').classList.remove('hide'); };
 };
 
 V.inicio = () => {
