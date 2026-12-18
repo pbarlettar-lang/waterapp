@@ -83,11 +83,21 @@ nav.tabs a.on{color:var(--aqua)}
 .wx .c p{margin:0}
 .hide{display:none!important}
 @media (prefers-reduced-motion: reduce){.sosbtn.hold .fill{transition:none}}
+#inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:536px;margin:0 auto;background:#10303d;border:1.5px solid var(--aqua);border-radius:18px;padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+nav.tabs:not([hidden]) ~ #inst{bottom:calc(78px + env(safe-area-inset-bottom))}
+#inst img{width:48px;height:48px;border-radius:12px;flex-shrink:0}
+#inst .tx{flex:1;font-size:14px;line-height:1.35}
+#inst .tx b{display:block;font-family:'Bowlby One',sans-serif;font-weight:400;font-size:14px;color:#fff}
+#inst .x{background:none;border:none;color:var(--muted);font-size:22px;line-height:1;padding:4px 6px;cursor:pointer;align-self:flex-start}
+#inst .btn{min-height:40px;padding:0 14px;font-size:12px}
+.ios-sh{display:inline-block;vertical-align:-4px}
+body.inst-on{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
 <div id="app" class="wrap"></div>
 <nav class="tabs" id="tabs" hidden><div class="wrap" id="tabsin"></div></nav>
+<div id="inst" hidden role="dialog" aria-label="Instalar Water App"></div>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
 const GC_WA = '573175765798'; // WhatsApp de Guardacostas publicado por la DIMAR — confirmar con la Armada
@@ -605,11 +615,11 @@ V.admin = () => `${cab('Analítica','inicio')}<div class="empty">Cargando…</di
 /* perfil */
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p></div>
 ${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a>` : ''}<a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
-<a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
+${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-top:12px;align-items:center">${ic('home','var(--lime)')}<strong>Instalar Water App en el celular</strong></a>` : ''}<a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
 <a class="cd lnk" href="https://fundacionwaterpro.org/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('wave','var(--aqua)')}<strong>Fundación Water Pro</strong></a>
 <p class="mut" style="font-size:13px;line-height:1.5;margin-top:16px">Tus datos se tratan según la Ley 1581 de 2012. Water App es operada por ILTS S.A.S. <a href="${API.replace('?api=1','?p=privacidad')}" target="_blank" rel="noopener">Política de privacidad</a>.</p>
 <button class="btn sec w" id="salir" style="margin-top:10px">Cerrar sesión</button></div>`; };
-V.perfil.mount = () => { $('#salir').onclick = salir; };
+V.perfil.mount = () => { $('#salir').onclick = salir; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
@@ -633,6 +643,34 @@ async function render() {
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
+/* ---------- instalar como app ---------- */
+const INST = (() => {
+  const box = $('#inst'), ua = navigator.userAgent;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const movil = ios || /Android/i.test(ua);
+  let ev = null;
+  const SH = '<svg class="ios-sh" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22b5e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Compartir"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+  const cerrado = () => Date.now() - (+localStorage.getItem('wa_inst_x') || 0) < 3 * 864e5;
+  const ocultar = (rec) => { box.hidden = true; document.body.classList.remove('inst-on'); if (rec) localStorage.setItem('wa_inst_x', Date.now()); };
+  const mostrar = (forzar) => {
+    if (standalone || (!forzar && cerrado())) return false;
+    if (ev) {
+      box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Tenla en tu celular como una app, con un toque.</div><button class="btn aq" id="instOk">Instalar</button><button class="x" id="instX" aria-label="Cerrar">×</button>`;
+      $('#instOk').onclick = async () => { const e = ev; ev = null; ocultar(); e.prompt(); try { await e.userChoice; } catch (_) {} };
+    } else if (ios) {
+      box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Toca ${SH} <strong>Compartir</strong> y luego <strong>“Agregar a inicio”</strong>.</div><button class="x" id="instX" aria-label="Cerrar">×</button>`;
+    } else if (forzar) {
+      box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Abre el menú ⋮ del navegador y toca <strong>“Instalar app”</strong> o <strong>“Agregar a pantalla principal”</strong>.</div><button class="x" id="instX" aria-label="Cerrar">×</button>`;
+    } else return false;
+    $('#instX').onclick = () => ocultar(true);
+    box.hidden = false; document.body.classList.add('inst-on'); return true;
+  };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; mostrar(false); });
+  addEventListener('appinstalled', () => { ev = null; ocultar(); });
+  if (ios && !standalone) setTimeout(() => mostrar(false), 1500);
+  return { mostrar, disponible: () => !standalone && (movil || !!ev) };
+})();
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 render();
 const sa = document.createElement('script'); sa.src = 'admin.js?v=1'; sa.onload = () => { if (/^#\/admin/.test(location.hash)) render(); }; document.body.appendChild(sa);
