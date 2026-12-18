@@ -360,12 +360,14 @@ async function analizarRuta(o, d, fecha, hora, vel) {
 /* ---------- vistas ---------- */
 const V = {};
 
+const PRONTO = (compacto) => `<div role="note" style="display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--ink2);border:1.5px solid var(--lime);border-radius:16px;padding:12px 14px;margin:${compacto?'0 0 14px':'18px 0 0'}"><span aria-hidden="true" style="font-size:20px;line-height:1">🚧</span><span><span class="k" style="display:block;color:var(--lime);font-size:12px">Próximamente gran lanzamiento</span><span style="font-size:14px;line-height:1.45;color:var(--sand)">Water App está en construcción. Algunas partes aún no están listas o pueden cambiar. Te avisaremos el día del gran lanzamiento.</span></span></div>`;
 V.login = () => `
 <div class="pad" style="padding-top:calc(40px + env(safe-area-inset-top));text-align:center">
 <img src="${LOGO}" alt="Water App by Water Pro" style="height:86px;width:auto">
 <img src="${CAP}" alt="" style="display:block;width:130px;height:130px;border-radius:50%;object-fit:cover;margin:22px auto 0;border:4px solid var(--aqua)">
 <h1 class="t" style="margin-top:18px">¡Buena mar, marinero!</h1>
 <p class="mut" style="line-height:1.5">Entra con el correo o celular con el que te afiliaste. Te enviamos un código a tu correo.</p>
+${PRONTO()}
 <form id="f1" style="text-align:left">
 <label class="f">Correo o celular<input class="in" name="id" autocomplete="username" required placeholder="tu@correo.com o 300 000 0000"></label>
 <button class="btn w" style="margin-top:14px">Enviarme el código</button>
@@ -418,7 +420,7 @@ V.inicio = () => {
   if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); if (falta <= 15) aviso = `<a class="alert" href="#/bitacora" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:var(--coral)">${ic('wrench','#3a1e1f')}</span><span><strong style="display:block">Aviso de mantenimiento</strong><span class="mut" style="font-size:14px">${falta <= 0 ? 'Ya te toca el cambio de aceite.' : 'Faltan ' + falta + ' horas de motor para el cambio de aceite.'}</span></span></a>`; }
   return `
 <header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:44px;width:auto"><span class="row" style="gap:8px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
-<div class="pad"><p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
+<div class="pad">${PRONTO(true)}<p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
 <div id="wx" style="margin-top:16px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 ${aviso}
 ${PUSH.tarjeta()}
