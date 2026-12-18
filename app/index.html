@@ -85,6 +85,13 @@ nav.tabs a.on{color:var(--aqua)}
 .wx{border-radius:20px;padding:16px;background:var(--aqua);color:#10303d}
 .wx .c{flex:1;background:rgba(255,255,255,.35);border-radius:12px;padding:10px}
 .wx .c p{margin:0}
+.wx .chg{background:#10303d;color:var(--sand);border:none;border-radius:99px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0}
+.dgbox{display:flex;gap:12px;align-items:center;margin-top:12px;background:rgba(255,255,255,.35);border-radius:14px;padding:10px 12px}
+.dgn{width:54px;height:54px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Bowlby One',sans-serif;font-size:28px;color:#10303d}
+.dgbar{display:flex;gap:3px;margin-top:10px}.dgbar i{flex:1;height:8px;border-radius:3px}
+.rp{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #4a4a4a;font-size:14px}
+.rp .dgs{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Bowlby One',sans-serif;color:#10303d;flex-shrink:0}
+.pick{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;min-height:52px;border-radius:12px;border:1.5px solid #555;background:var(--ink2);color:var(--sand);padding:10px 12px;font-size:16px;text-align:left;cursor:pointer}
 .hide{display:none!important}
 @media (prefers-reduced-motion: reduce){.sosbtn.hold .fill{transition:none}}
 #inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:536px;margin:0 auto;background:#10303d;border:1.5px solid var(--aqua);border-radius:18px;padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
@@ -218,28 +225,114 @@ function adCard(a) {
   return `<a class="ad" href="${esc(a.url)}" target="_blank" rel="noopener sponsored"><div class="row" style="justify-content:space-between"><strong style="letter-spacing:.12em">${esc(String(a.marca).toUpperCase())}</strong><span class="pat">${esc(a.etiqueta || 'Patrocinado')}</span></div><p style="margin:6px 0 0;font-size:17px;font-weight:700;line-height:1.2">${esc(a.titulo)}</p><p style="margin:4px 0 0;font-size:13px;color:#c8d9e8;line-height:1.35">${esc(a.texto)}</p>${a.boton ? `<span class="cta">${esc(a.boton)}</span>` : ''}</a>`;
 }
 
-/* ---------- clima (Open-Meteo) ---------- */
+/* ---------- clima (Open-Meteo) + escala Douglas ---------- */
+const DG = [
+  ['Calma', 'Mar como un espejo.'],
+  ['Mar rizada', 'Pequeñas ondas, sin espuma.'],
+  ['Marejadilla', 'Olas pequeñas, buen día para lanchas.'],
+  ['Marejada', 'Olas medianas con espuma. Incómodo para lanchas pequeñas.'],
+  ['Fuerte marejada', 'Olas grandes y salpicaduras. Peligroso para lanchas pequeñas.'],
+  ['Mar gruesa', 'Olas altas. No zarpes en embarcación recreativa.'],
+  ['Mar muy gruesa', 'Olas muy altas. Peligro.'],
+  ['Mar arbolada', 'Olas enormes. Peligro extremo.'],
+  ['Mar montañosa', 'Peligro extremo.'],
+  ['Mar enorme', 'Peligro extremo.']
+];
+const DGCOL = ['#bde682','#bde682','#bde682','#f5c451','#f39c3d','#e5484d','#e5484d','#b3262b','#b3262b','#b3262b'];
+const douglas = h => h == null ? null : h <= 0.02 ? 0 : h <= 0.1 ? 1 : h <= 0.5 ? 2 : h <= 1.25 ? 3 : h <= 2.5 ? 4 : h <= 4 ? 5 : h <= 6 ? 6 : h <= 9 ? 7 : h <= 14 ? 8 : 9;
+const douglasViento = k => k == null ? null : k < 1 ? 0 : k < 4 ? 1 : k < 11 ? 2 : k < 17 ? 3 : k < 22 ? 4 : k < 28 ? 5 : k < 34 ? 6 : k < 41 ? 7 : k < 48 ? 8 : 9;
+const veredicto = (d, raf) => { if (d == null && raf == null) return 'Sin datos'; d = d || 0; raf = raf || 0; return (d <= 2 && raf < 15) ? 'Favorable' : (d <= 3 && raf < 22) ? 'Precaución' : 'No recomendado'; };
+const VCOL = { 'Favorable': '#bde682', 'Precaución': '#f5c451', 'No recomendado': '#e5484d', 'Sin datos': '#c9c0b4' };
+const LUGARES = [
+  ['Cartagena (Bocagrande)', 10.40, -75.56], ['Islas del Rosario', 10.17, -75.75], ['Barú · Playa Blanca', 10.23, -75.61],
+  ['Barranquilla · Bocas de Ceniza', 11.10, -74.85], ['Puerto Velero', 10.94, -75.03], ['Santa Marta', 11.24, -74.22],
+  ['Taganga', 11.27, -74.19], ['Parque Tayrona', 11.33, -74.03], ['Riohacha', 11.55, -72.91], ['Coveñas', 9.41, -75.69],
+  ['Islas de San Bernardo', 9.78, -75.85], ['Isla Fuerte', 9.39, -76.18], ['Capurganá', 8.63, -77.35],
+  ['San Andrés', 12.58, -81.70], ['Providencia', 13.35, -81.37], ['Embalse de Guatapé', 6.23, -75.16]
+].map(x => ({ n: x[0], lat: x[1], lon: x[2] }));
+const arr = j => j == null ? [] : Array.isArray(j) ? j : [j];
+const OFF = [[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]];
+/* Oleaje para varios puntos: si un punto cae en tierra, busca el mar más cercano */
+async function mar(pts, extra) {
+  const cand = []; pts.forEach(p => OFF.forEach(o => cand.push([+(p.lat + o[0]).toFixed(3), +(p.lon + o[1]).toFixed(3)])));
+  const q = `latitude=${cand.map(c => c[0]).join(',')}&longitude=${cand.map(c => c[1]).join(',')}&timezone=auto&cell_selection=sea`;
+  const r = arr(await fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&${extra}`).then(x => x.json()).catch(() => null));
+  return pts.map((p, i) => { for (let k = 0; k < OFF.length; k++) { const m = r[i * OFF.length + k]; if (m && ((m.current && m.current.wave_height != null) || (m.hourly && m.hourly.wave_height && m.hourly.wave_height.some(v => v != null)))) return m; } return null; });
+}
+async function viento(pts, extra) {
+  const q = `latitude=${pts.map(p => p.lat).join(',')}&longitude=${pts.map(p => p.lon).join(',')}&timezone=auto&wind_speed_unit=kn`;
+  return arr(await fetch(`https://api.open-meteo.com/v1/forecast?${q}&${extra}`).then(x => x.json()).catch(() => null));
+}
+const lugarGuardado = () => ls.get('wa_lugar', null);
 async function clima(force) {
   if (S.wx && !force) return S.wx;
-  const p = S.pos || await posicion(6000) || { lat: 11.0, lon: -74.8, def: true };
-  const q = `latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
-  const [f, m] = await Promise.all([
-    fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=wind_speed_10m,wind_gusts_10m&forecast_days=2&wind_speed_unit=kn`).then(r => r.json()).catch(() => null),
-    fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&current=wave_height,wave_period,wave_direction,sea_surface_temperature&hourly=wave_height&forecast_days=2`).then(r => r.json()).catch(() => null)
+  const L = lugarGuardado();
+  const p = L || S.pos || await posicion(6000) || { lat: 11.0, lon: -74.8, def: true };
+  const [fs, ms] = await Promise.all([
+    viento([p], 'current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=wind_speed_10m,wind_gusts_10m&forecast_days=2'),
+    mar([p], 'current=wave_height,wave_period,wave_direction,sea_surface_temperature&hourly=wave_height&forecast_days=2')
   ]);
-  const c = f && f.current || {}, mc = m && m.current || {};
-  const w = { lugar: p.def ? 'Barranquilla (activa tu ubicación)' : 'Tu ubicación', lat: p.lat, lon: p.lon, viento: c.wind_speed_10m, rafaga: c.wind_gusts_10m, dir: c.wind_direction_10m, temp: c.temperature_2m, ola: mc.wave_height, periodo: mc.wave_period, agua: mc.sea_surface_temperature, horas: [] };
-  if (f && f.hourly) { const now = Date.now(); f.hourly.time.forEach((t, i) => { const ms = new Date(t).getTime(); if (ms > now - 36e5 && w.horas.length < 12) w.horas.push({ h: t.slice(11, 16), v: f.hourly.wind_speed_10m[i], g: f.hourly.wind_gusts_10m[i], o: m && m.hourly ? m.hourly.wave_height[m.hourly.time.indexOf(t)] : null }); }); }
-  const v = w.rafaga || w.viento || 0, o = w.ola || 0;
-  w.estado = (w.viento == null) ? 'Sin datos' : (v < 15 && o < 1.2) ? 'Favorable' : (v < 22 && o < 2) ? 'Precaución' : 'No recomendado';
+  const f = fs[0], m = ms[0], c = f && f.current || {}, mc = m && m.current || {};
+  const w = { lugar: L ? L.n : p.def ? 'Barranquilla (elige tu lugar)' : 'Mi ubicación actual', lat: p.lat, lon: p.lon, viento: c.wind_speed_10m, rafaga: c.wind_gusts_10m, dir: c.wind_direction_10m, temp: c.temperature_2m, ola: mc.wave_height, periodo: mc.wave_period, agua: mc.sea_surface_temperature, horas: [] };
+  if (f && f.hourly) { const now = Date.now(); f.hourly.time.forEach((t, i) => { const ms2 = new Date(t).getTime(); if (ms2 > now - 36e5 && w.horas.length < 12) { const o = m && m.hourly ? m.hourly.wave_height[m.hourly.time.indexOf(t)] : null; w.horas.push({ h: t.slice(11, 16), v: f.hourly.wind_speed_10m[i], g: f.hourly.wind_gusts_10m[i], o, d: o != null ? douglas(o) : douglasViento(f.hourly.wind_speed_10m[i]) }); } }); }
+  w.estimado = w.ola == null;
+  w.dg = w.ola != null ? douglas(w.ola) : douglasViento(w.viento);
+  w.estado = w.viento == null && w.ola == null ? 'Sin datos' : veredicto(w.dg, w.rafaga || w.viento);
   S.wx = w; return w;
 }
 const rumbo = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d / 45) % 8];
-function wxCard(w) {
-  const n = x => x == null ? '--' : Math.round(x * 10) / 10;
-  return `<div class="wx"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><p class="k" style="margin:0">Condiciones ahora</p><p style="margin:4px 0 0;font-size:14px;font-weight:600">${esc(w.lugar)}</p></div>${ic('sun','#10303d',30)}</div>
-  <div class="row" style="margin-top:12px;gap:8px"><div class="c"><p style="font-size:12px;font-weight:600">Viento</p><p style="font-size:18px;font-weight:800">${n(w.viento)} kn</p><p style="font-size:11px">${rumbo(w.dir)} · ráf. ${n(w.rafaga)}</p></div><div class="c"><p style="font-size:12px;font-weight:600">Oleaje</p><p style="font-size:18px;font-weight:800">${n(w.ola)} m</p><p style="font-size:11px">${w.periodo ? n(w.periodo)+' s' : ''}</p></div><div class="c"><p style="font-size:12px;font-weight:600">Estado</p><p style="font-size:16px;font-weight:800;line-height:1.15">${w.estado}</p></div></div>
+const nn = x => x == null ? '--' : Math.round(x * 10) / 10;
+const escala = d => `<div class="dgbar">${DGCOL.map((c, i) => `<i style="background:${c};${i === d ? 'outline:3px solid #10303d;transform:scaleY(1.6)' : 'opacity:.55'}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;font-size:10px;font-weight:700;margin-top:3px"><span>0 Calma</span><span>9 Enorme</span></div>`;
+function wxCard(w, acc) {
+  const d = w.dg;
+  return `<div class="wx"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><p class="k" style="margin:0">Condiciones ahora</p><p style="margin:4px 0 0;font-size:14px;font-weight:700">${ic('pin','#10303d',14)} ${esc(w.lugar)}</p></div>${acc ? `<button class="chg" id="cambiaLugar">Cambiar</button>` : ''}</div>
+  <div class="dgbox"><div class="dgn" style="background:${d == null ? '#c9c0b4' : DGCOL[d]}">${d == null ? '–' : d}</div><div style="flex:1;min-width:0"><p style="margin:0;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Escala Douglas${w.estimado && d != null ? ' · estimada por viento' : ''}</p><p style="margin:2px 0 0;font-family:'Bowlby One',sans-serif;font-size:19px;line-height:1.1">${d == null ? 'Sin datos' : DG[d][0]}</p><p style="margin:3px 0 0;font-size:13px;line-height:1.3">${d == null ? '' : DG[d][1]}</p></div></div>
+  ${d == null ? '' : escala(d)}
+  <div class="row" style="margin-top:12px;gap:8px"><div class="c"><p style="font-size:12px;font-weight:600">Viento</p><p style="font-size:18px;font-weight:800">${nn(w.viento)} kn</p><p style="font-size:11px">${rumbo(w.dir)} · ráf. ${nn(w.rafaga)}</p></div><div class="c"><p style="font-size:12px;font-weight:600">Oleaje</p><p style="font-size:18px;font-weight:800">${nn(w.ola)} m</p><p style="font-size:11px">${w.periodo ? nn(w.periodo) + ' s' : ''}</p></div><div class="c"><p style="font-size:12px;font-weight:600">Para lanchas</p><p style="font-size:15px;font-weight:800;line-height:1.15">${w.estado}</p></div></div>
+  ${acc ? `<div class="row" style="margin-top:12px;gap:8px"><a class="btn dk" href="#/ruta" style="flex:1;min-height:44px;font-size:12px">${ic('route','var(--aqua)',18)}Revisar mi ruta</a><a class="btn" href="#/clima" style="flex:1;min-height:44px;font-size:12px;background:rgba(255,255,255,.45);color:#10303d">Próximas horas</a></div>` : ''}
   <p style="margin:10px 0 0;font-size:11px">Pronóstico de Open-Meteo, solo orientativo. Antes de zarpar confirma con el boletín oficial de la DIMAR.</p></div>`;
+}
+/* Selector de lugar: ubicación actual, lugares frecuentes o búsqueda */
+function elegirLugar(titulo, conGps, cb) {
+  modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">${titulo}</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
+  ${conGps ? `<button class="btn aq w" id="lgGps" style="margin-top:14px">${ic('pin','#10303d')}Usar mi ubicación actual</button>` : ''}
+  <form id="lgF" class="row" style="margin-top:14px;gap:8px"><input class="in" id="lgQ" placeholder="Busca un lugar: marina, playa, ciudad…" style="margin:0;flex:1" autocomplete="off"><button class="btn" style="min-height:48px;padding:0 16px;background:var(--lime);color:#10303d">Buscar</button></form>
+  <div id="lgR" class="list" style="margin-top:10px"></div>
+  <p class="k mut" style="margin:16px 0 8px;font-weight:400">Lugares frecuentes</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">${LUGARES.map((l, i) => `<button class="ch" data-lg="${i}">${esc(l.n)}</button>`).join('')}</div>`, m => {
+    const fin = l => { m.remove(); cb(l); };
+    const g = m.querySelector('#lgGps'); if (g) g.onclick = async () => { g.textContent = 'Buscando tu ubicación…'; const p = await posicion(10000); if (!p) { g.textContent = 'Usar mi ubicación actual'; return toast('Activa el permiso de ubicación.'); } fin({ n: 'Mi ubicación actual', lat: p.lat, lon: p.lon, gps: true }); };
+    m.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => fin(LUGARES[+b.dataset.lg]));
+    m.querySelector('#lgF').onsubmit = async e => { e.preventDefault(); const q = m.querySelector('#lgQ').value.trim(); if (q.length < 2) return; const R = m.querySelector('#lgR'); R.innerHTML = '<p class="mut">Buscando…</p>';
+      const j = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=es`).then(r => r.json()).catch(() => null);
+      const rs = (j && j.results) || []; if (!rs.length) { R.innerHTML = '<p class="mut" style="margin:0">No encontramos ese lugar. Prueba con la ciudad o el pueblo más cercano.</p>'; return; }
+      R.innerHTML = rs.map((x, i) => `<button class="check" data-r="${i}">${ic('pin','var(--aqua)')}<span><strong>${esc(x.name)}</strong><span class="mut" style="display:block;font-size:13px">${esc([x.admin1, x.country].filter(Boolean).join(', '))}</span></span></button>`).join('');
+      R.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const x = rs[+b.dataset.r]; fin({ n: x.name + (x.admin1 ? ', ' + x.admin1 : ''), lat: +x.latitude.toFixed(4), lon: +x.longitude.toFixed(4) }); }); };
+  });
+}
+function montarCambio(pinta) {
+  const b = $('#cambiaLugar'); if (!b) return;
+  b.onclick = e => { e.preventDefault(); elegirLugar('¿Dónde quieres ver el mar?', true, async l => { ls.set('wa_lugar', l.gps ? null : l); if (l.gps) S.pos = { lat: l.lat, lon: l.lon }; try { pinta(await clima(true)); } catch (err) { toast('No pudimos cargar el clima.'); } }); };
+}
+/* Ruta: puntos intermedios y Douglas a lo largo del trayecto */
+const millas = (a, b) => { const R = 3440.065, t = x => x * Math.PI / 180, dLa = t(b.lat - a.lat), dLo = t(b.lon - a.lon); const h = Math.sin(dLa / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+async function analizarRuta(o, d, fecha, hora, vel) {
+  const dist = millas(o, d), horas = dist / Math.max(vel, 1), N = Math.min(8, Math.max(3, Math.ceil(dist / 8) + 1));
+  const pts = Array.from({ length: N }, (_, i) => ({ lat: o.lat + (d.lat - o.lat) * i / (N - 1), lon: o.lon + (d.lon - o.lon) * i / (N - 1) }));
+  const [fs, ms] = await Promise.all([viento(pts, 'hourly=wind_speed_10m,wind_gusts_10m&forecast_days=8'), mar(pts, 'hourly=wave_height&forecast_days=8')]);
+  const sal = new Date(`${fecha}T${hora}`).getTime();
+  const res = pts.map((p, i) => {
+    const t = sal + horas * 36e5 * i / (N - 1), f = fs[i], m = ms[i];
+    const idx = (h) => { if (!h || !h.time) return -1; let best = -1, bd = Infinity; h.time.forEach((x, k) => { const dd = Math.abs(new Date(x).getTime() - t); if (dd < bd) { bd = dd; best = k; } }); return bd <= 2 * 36e5 ? best : -1; };
+    const fi = idx(f && f.hourly), mi = idx(m && m.hourly);
+    const v = fi >= 0 ? f.hourly.wind_speed_10m[fi] : null, g = fi >= 0 ? f.hourly.wind_gusts_10m[fi] : null, ola = mi >= 0 ? m.hourly.wave_height[mi] : null;
+    const dg = ola != null ? douglas(ola) : douglasViento(v);
+    return { nombre: i === 0 ? 'Salida' : i === N - 1 ? 'Llegada' : 'Punto ' + i, hora: new Date(t).toTimeString().slice(0, 5), v, g, ola, dg, est: ola == null };
+  });
+  const val = res.filter(r => r.dg != null);
+  const peor = val.reduce((a, b) => (b.dg > (a ? a.dg : -1) ? b : a), null);
+  const rafMax = Math.max(0, ...res.map(r => r.g || 0));
+  return { dist, horas, res, peor, rafMax, estado: peor ? veredicto(peor.dg, rafMax) : 'Sin datos' };
 }
 
 /* ---------- vistas ---------- */
@@ -278,7 +371,7 @@ V.login.mount = () => {
 
 V.inicio = () => {
   const d = S.datos, u = d.usuario, b = d.bote;
-  const tools = [['Clima','wind','clima'],['Ruta y zarpe','route','ruta'],['Checklist','check','checklist'],['Seguridad','shield','seguridad'],['Bitácora','book','bitacora'],['Reservas','res','reservas']];
+  const tools = [['Clima','wind','clima'],['Revisar ruta','route','ruta'],['Checklist','check','checklist'],['Seguridad','shield','seguridad'],['Bitácora','book','bitacora'],['Reservas','res','reservas']];
   let aviso = '';
   if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); if (falta <= 15) aviso = `<a class="alert" href="#/bitacora" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:var(--coral)">${ic('wrench','#3a1e1f')}</span><span><strong style="display:block">Aviso de mantenimiento</strong><span class="mut" style="font-size:14px">${falta <= 0 ? 'Ya te toca el cambio de aceite.' : 'Faltan ' + falta + ' horas de motor para el cambio de aceite.'}</span></span></a>`; }
   return `
@@ -299,7 +392,8 @@ ${PUSH.tarjeta()}
 V.inicio.mount = async () => {
   $('#compartir').onclick = async () => { const u = S.datos.usuario; const t = '¡Súmate a Water App by Water Pro! Afíliate gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } };
   PUSH.montarTarjeta();
-  try { const w = await clima(); const el = $('#wx'); if (el) el.innerHTML = `<a href="#/clima" style="text-decoration:none">${wxCard(w)}</a>`; } catch (e) { const el = $('#wx'); if (el) el.innerHTML = ''; }
+  const pinta = w => { const el = $('#wx'); if (el) { el.innerHTML = wxCard(w, true); montarCambio(pinta); } };
+  try { pinta(await clima()); } catch (e) { const el = $('#wx'); if (el) el.innerHTML = ''; }
 };
 
 /* directorio */
@@ -374,31 +468,49 @@ V.herramientas = () => {
   const t = (i, ti, d, h, c) => `<a class="cd lnk" href="#/${h}" style="align-items:center"><span class="ico">${ic(i, c || 'var(--aqua)', 24)}</span><span style="flex:1"><strong style="display:block">${ti}</strong><span class="mut" style="font-size:14px">${d}</span></span></a>`;
   return `${cab('Herramientas')}<div class="pad list">
 ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
-${t('route','Ruta y zarpe','El Capitán Monkey te recomienda cuándo y cómo salir','ruta')}
+${t('route','Revisar mi ruta','Cómo va a estar el mar de la salida al destino (escala Douglas)','ruta')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
 ${t('book','Bitácora del bote','Zarpes, mantenimientos, arreglos y horas de motor','bitacora')}
 ${t('shield','Seguridad y botón de pánico','Recomendaciones y SOS a Guardacostas','seguridad','var(--coral)')}
 ${ad('checklist')}</div>`;
 };
 
-V.clima = () => `${cab('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="horas" style="margin-top:14px"></div><button class="btn sec w" id="gps" style="margin-top:14px">${ic('pin')}Usar mi ubicación actual</button></div>`;
+V.clima = () => `${cab('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="horas" style="margin-top:14px"></div>
+<div class="cd" style="margin-top:14px"><p class="k" style="margin:0 0 8px;color:var(--lime)">Escala Douglas</p>${DG.slice(0, 7).map((x, i) => `<div class="rp" style="padding:6px 0"><span class="dgs" style="background:${DGCOL[i]}">${i}</span><span><strong>${x[0]}</strong> <span class="mut" style="font-size:13px">· ${['0 m','hasta 0,1 m','0,1 a 0,5 m','0,5 a 1,25 m','1,25 a 2,5 m','2,5 a 4 m','4 a 6 m'][i]}</span></span></div>`).join('')}<p class="mut" style="font-size:13px;margin:8px 0 0">De 7 a 9: mar arbolada, montañosa y enorme (más de 6 m).</p></div></div>`;
 V.clima.mount = async () => {
-  const pinta = w => { $('#wx2').innerHTML = wxCard(w); $('#horas').innerHTML = w.horas.length ? `<div class="cd"><p class="k" style="margin:0 0 10px;color:var(--lime)">Próximas horas</p>${w.horas.map(h => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #4a4a4a;font-size:15px"><strong>${h.h}</strong><span>${ic('wind','var(--aqua)',16)} ${Math.round(h.v)} kn (ráf. ${Math.round(h.g)})</span><span>${ic('wave','var(--aqua)',16)} ${h.o == null ? '--' : h.o + ' m'}</span></div>`).join('')}</div>` : ''; };
+  const pinta = w => { $('#wx2').innerHTML = wxCard(w, true); montarCambio(pinta); $('#horas').innerHTML = w.horas.length ? `<div class="cd"><p class="k" style="margin:0 0 6px;color:var(--lime)">Próximas horas</p>${w.horas.map(h => `<div class="rp"><span class="dgs" style="background:${h.d == null ? '#c9c0b4' : DGCOL[h.d]}">${h.d == null ? '–' : h.d}</span><strong style="width:48px">${h.h}</strong><span style="flex:1">${ic('wind','var(--aqua)',16)} ${Math.round(h.v)} kn <span class="mut">(ráf. ${Math.round(h.g)})</span></span><span>${ic('wave','var(--aqua)',16)} ${h.o == null ? '--' : h.o + ' m'}</span></div>`).join('')}</div>` : ''; };
   try { pinta(await clima()); } catch (e) { toast('No pudimos cargar el clima.'); }
-  $('#gps').onclick = async () => { const p = await posicion(10000); if (!p) return toast('Activa el permiso de ubicación.'); pinta(await clima(true)); };
 };
 
-V.ruta = () => `${cab('Ruta y zarpe','herramientas')}<div class="pad">
-<div class="row cd" style="background:var(--sand);color:var(--ink)"><img src="${CAP}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><p style="margin:0;font-size:15px">Cuéntame tu plan y te recomiendo la mejor hora, la ruta y qué revisar antes del zarpe.</p></div>
-<form id="fruta"><label class="f">Salgo desde<input class="in" name="o" required placeholder="Ej. Marina de Barranquilla"></label><label class="f">Voy hacia<input class="in" name="d" required placeholder="Ej. Puerto Velero"></label>
-<label class="f">Fecha<input class="in" type="date" name="f" required></label><label class="f">Embarcación<input class="in" name="b" value="${esc(S.datos.bote ? [S.datos.bote.tipo, S.datos.bote.eslora, S.datos.bote.motores].filter(String).join(', ') : '')}" placeholder="Ej. Lancha de 24 pies, 2 motores fuera de borda"></label>
-<label class="f">Personas a bordo<input class="in" type="number" name="p" min="1" value="4"></label><button class="btn w" style="margin-top:14px">Pedir recomendación</button></form>
+const hoyISO = (d = 0) => { const x = new Date(Date.now() + d * 864e5); return new Date(x.getTime() - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const RT = { o: null, d: null };
+V.ruta = () => `${cab('Revisar mi ruta','herramientas')}<div class="pad">
+<div class="row cd" style="background:var(--sand);color:var(--ink)"><img src="${CAP}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><p style="margin:0;font-size:15px">Dime de dónde sales y a dónde vas. Te digo cómo va a estar el mar en todo el trayecto, según la escala Douglas.</p></div>
+<form id="fruta"><label class="f">Salgo desde</label><button type="button" class="pick" id="pO">${ic('pin','var(--aqua)')}<span id="tO">${RT.o ? esc(RT.o.n) : '<span class="mut">Elige el punto de salida</span>'}</span></button>
+<label class="f">Voy hacia</label><button type="button" class="pick" id="pD">${ic('pin','var(--lime)')}<span id="tD">${RT.d ? esc(RT.d.n) : '<span class="mut">Elige el destino</span>'}</span></button>
+<div class="grid2"><label class="f">Fecha<input class="in" type="date" name="f" required value="${hoyISO()}" min="${hoyISO()}" max="${hoyISO(6)}"></label><label class="f">Hora de salida<input class="in" type="time" name="h" required value="08:00"></label></div>
+<label class="f">Velocidad crucero (nudos)<input class="in" type="number" name="v" min="2" max="60" value="20"></label>
+<button class="btn w" style="margin-top:14px">Revisar ruta</button></form>
+<div id="rres" style="margin-top:16px"></div>
 <div class="cd" style="margin-top:16px"><p class="k" style="margin:0;color:var(--lime)">Zarpe</p><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.5">Cuando aplique, tramita el zarpe ante la Capitanía de Puerto de la DIMAR de tu jurisdicción, con los documentos de la embarcación y del capitán al día. Avisa a alguien en tierra tu ruta y tu hora de regreso.</p></div></div>`;
 V.ruta.mount = () => {
+  $('#pO').onclick = () => elegirLugar('¿De dónde sales?', true, l => { RT.o = l; $('#tO').textContent = l.n; });
+  $('#pD').onclick = () => elegirLugar('¿A dónde vas?', false, l => { RT.d = l; $('#tD').textContent = l.n; });
   $('#fruta').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
-    let w = ''; try { const c = await clima(); w = `Condiciones actuales en mi zona según Open-Meteo: viento ${c.viento} nudos (ráfagas ${c.rafaga}), oleaje ${c.ola} m.`; } catch (err) {}
-    const txt = `Quiero zarpar el ${f.f} desde ${f.o} hacia ${f.d}. Embarcación: ${f.b || 'no especificada'}. Personas a bordo: ${f.p}. ${w} ¿Qué me recomiendas: mejor hora de salida y regreso, ruta, combustible, qué revisar antes del zarpe y precauciones?`;
-    S.chat.push({ role: 'user', content: txt }); ls.set('wa_chat', S.chat); location.hash = '#/chat'; };
+    if (!RT.o || !RT.d) return toast('Elige la salida y el destino.');
+    const R = $('#rres'); R.innerHTML = '<div class="cd mut">Revisando el mar en tu ruta…</div>';
+    let a; try { a = await analizarRuta(RT.o, RT.d, f.f, f.h, +f.v || 20); } catch (err) { R.innerHTML = '<div class="cd mut">No pudimos revisar la ruta. Intenta de nuevo.</div>'; return; }
+    const p = a.peor, hh = Math.floor(a.horas), mm = Math.round((a.horas - hh) * 60);
+    R.innerHTML = `<div class="cd" style="border:2px solid ${VCOL[a.estado]}"><p class="k" style="margin:0;color:${VCOL[a.estado]}">${a.estado}</p>
+    <p style="margin:6px 0 0;font-size:15px">${esc(RT.o.n)} → ${esc(RT.d.n)}</p><p class="mut" style="margin:2px 0 0;font-size:13px">${Math.round(a.dist * 10) / 10} millas náuticas · unas ${hh ? hh + ' h ' : ''}${mm} min a ${+f.v || 20} nudos</p>
+    ${p ? `<div class="row" style="margin-top:12px"><span class="dgn" style="background:${DGCOL[p.dg]}">${p.dg}</span><span><span class="k mut" style="font-weight:400">Lo más fuerte del trayecto</span><strong style="display:block;font-size:18px">${DG[p.dg][0]}</strong><span style="font-size:13px">${DG[p.dg][1]} ${p.nombre}, ${p.hora}.</span></span></div>` : '<p class="mut">No hay pronóstico para esa fecha y hora.</p>'}
+    <div style="margin-top:12px">${a.res.map(r => `<div class="rp"><span class="dgs" style="background:${r.dg == null ? '#c9c0b4' : DGCOL[r.dg]}">${r.dg == null ? '–' : r.dg}</span><span style="flex:1"><strong>${r.nombre}</strong> <span class="mut">${r.hora}</span><span class="mut" style="display:block;font-size:12px">${r.dg == null ? 'Sin datos' : DG[r.dg][0] + (r.est ? ' (estimada por viento)' : '')}</span></span><span style="text-align:right;font-size:13px">${r.ola == null ? '' : r.ola + ' m · '}${r.v == null ? '--' : Math.round(r.v)} kn<span class="mut" style="display:block;font-size:12px">ráf. ${r.g == null ? '--' : Math.round(r.g)}</span></span></div>`).join('')}</div>
+    <button class="btn aq w" id="rCap" style="margin-top:14px">Pedir consejo al Capitán Monkey</button>
+    <p class="mut" style="font-size:12px;margin:10px 0 0">Pronóstico de Open-Meteo en línea recta entre los dos puntos, solo orientativo. Confirma con el boletín de la DIMAR antes de zarpar.</p></div>`;
+    $('#rCap').onclick = () => {
+      const txt = `Quiero zarpar el ${f.f} a las ${f.h} desde ${RT.o.n} hacia ${RT.d.n} (${Math.round(a.dist)} millas, a ${f.v} nudos). Según el pronóstico, en la ruta el mar llega a Douglas ${p ? p.dg + ' (' + DG[p.dg][0] + ')' : 'sin datos'} y ráfagas de hasta ${Math.round(a.rafMax)} nudos. Estado: ${a.estado}. ¿Qué me recomiendas: hora de salida y regreso, ruta, combustible, qué revisar antes del zarpe y precauciones?`;
+      S.chat.push({ role: 'user', content: txt }); ls.set('wa_chat', S.chat); location.hash = '#/chat'; };
+  };
 };
 
 const CHECK = {
