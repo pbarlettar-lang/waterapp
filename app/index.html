@@ -421,6 +421,7 @@ V.inicio = () => {
 <div id="wx" style="margin-top:16px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 ${aviso}
 ${PUSH.tarjeta()}
+${u.admin ? `<a class="cd lnk" href="#/solicitudes" style="margin-top:14px;align-items:center;border:1px solid var(--aqua)"><span class="ico">${ic('cert','var(--lime)')}</span><span style="flex:1"><strong style="display:block">Solicitudes de proveedores</strong><span class="mut" style="font-size:14px" id="solTxt">Aprobar o rechazar · solo administradores</span></span><span id="solN" style="display:none;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--lime);color:var(--ink);font-weight:700;align-items:center;justify-content:center"></span></a>` : ''}
 <div style="margin-top:14px">${ad('inicio')}</div>
 <h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Herramientas</h2>
 <div class="grid3">${tools.map(t => `<a class="tool" href="#/${t[2]}">${ic(t[1],'var(--aqua)',26)}<span>${t[0]}</span></a>`).join('')}</div>
@@ -434,6 +435,7 @@ V.inicio.mount = async () => {
   $('#compartir').onclick = async () => { const u = S.datos.usuario; const t = '¡Súmate a Water App by Water Pro! Afíliate gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } };
   PUSH.montarTarjeta();
   $('#campana').onclick = () => PUSH.ajustes();
+  if (S.datos.usuario.admin) (async () => { try { const r = await api('appPostulaciones', S.token); if (!r.ok) return; SOL = r.lista || []; const n = SOL.filter(solPend).length; const b = $('#solN'), t = $('#solTxt'); if (b && n) { b.textContent = n; b.style.display = 'inline-flex'; } if (t) t.textContent = n ? `${n} pendiente${n > 1 ? 's' : ''} por revisar` : 'No hay solicitudes pendientes'; } catch (e) {} })();
   const pinta = w => { const el = $('#wx'); if (el) { el.innerHTML = wxCard(w, true); montarCambio(pinta); } };
   try { pinta(await clima()); } catch (e) { const el = $('#wx'); if (el) el.innerHTML = ''; }
 };
