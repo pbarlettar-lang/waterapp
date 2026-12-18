@@ -1106,11 +1106,36 @@ const PUSH = (() => {
   };
   // pantalla completa la primera vez que entra (después de registrarse o al abrir la app instalada en iPhone)
   let pantallaVista = false;
+  // el celular ya las bloqueó: solo se pueden prender desde los ajustes del teléfono
+  const bloqueadas = () => {
+    const d = document.createElement('div'); d.id = 'pushFull'; d.className = 'llamada'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Activa los avisos');
+    const pasos = ios ? ['Abre <strong>Ajustes</strong> del iPhone', 'Baja y toca <strong>Water App</strong>', 'Toca <strong>Notificaciones</strong>', 'Activa <strong>Permitir notificaciones</strong>']
+      : ['Mantén presionado el ícono de <strong>Water App</strong>', 'Toca <strong>Información de la app</strong> (ⓘ)', 'Toca <strong>Notificaciones</strong>', 'Actívalas y vuelve a la app'];
+    d.innerHTML = `<span class="ico" style="width:96px;height:96px;border-radius:30px;background:var(--aqua)">${ic('bell','#10303d',52)}</span>
+<h2 class="t" style="font-size:26px;max-width:330px">Los avisos están apagados</h2>
+<p style="margin:0;max-width:330px;line-height:1.5">Tu celular los tiene bloqueados para Water App. Actívalos así:</p>
+<ol style="text-align:left;max-width:320px;margin:0;padding-left:22px;line-height:1.9;font-size:16px">${pasos.map(p => `<li>${p}</li>`).join('')}</ol>
+<button class="btn aq" id="pfOk" style="min-width:260px;min-height:54px;font-size:15px;margin-top:10px">Listo</button>
+<button id="pfNo" style="background:none;border:none;color:var(--muted);font:inherit;font-size:14px;padding:10px;cursor:pointer">Ahora no</button>`;
+    document.body.appendChild(d);
+    $('#pfOk').onclick = () => d.remove(); $('#pfNo').onclick = () => d.remove();
+  };
+  // al volver a la app después de un rato (sin recargar), se vuelve a mostrar
+  let ocultaDesde = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') ocultaDesde = Date.now();
+    else if (ocultaDesde && Date.now() - ocultaDesde > 10 * 60e3) { pantallaVista = false; pantalla(); }
+  });
   const pantalla = () => {
-    if (pantallaVista || !S.token || estado() !== 'default' || ls.get('wa_push_off', 0) || Date.now() < ls.get('wa_push_luego', 0) || $('#pushFull')) return;
+    // sale cada vez que se abre la app hasta que active los avisos ("Ahora no" solo la cierra por esta vez);
+    // si la persona los apagó a propósito en Mi perfil, no se le vuelve a insistir
+    const e0 = estado();
+    if (pantallaVista || !S.token || (e0 !== 'default' && e0 !== 'denied') || ls.get('wa_push_off', 0) || $('#pushFull')) return;
     pantallaVista = true;
     setTimeout(() => {
-      if (estado() !== 'default' || !S.token || S.sos) return;
+      if (!S.token || S.sos || $('#pushFull')) return;
+      if (estado() === 'denied') return bloqueadas();
+      if (estado() !== 'default') return;
       const d = document.createElement('div'); d.id = 'pushFull'; d.className = 'llamada'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Activa los avisos');
       d.innerHTML = `<span class="ico" style="width:96px;height:96px;border-radius:30px;background:var(--aqua)">${ic('bell','#10303d',52)}</span>
 <h2 class="t" style="font-size:28px;max-width:320px">Activa los avisos de Water App</h2>
@@ -1121,7 +1146,7 @@ const PUSH = (() => {
       document.body.appendChild(d);
       const cerrar = () => d.remove();
       $('#pfSi').onclick = async () => { const b = $('#pfSi'); b.disabled = true; try { await activar(); cerrar(); toast('¡Listo! Te llegarán los avisos de Water App.'); render(); } catch (e) { cerrar(); toast(e.message); } };
-      $('#pfNo').onclick = () => { ls.set('wa_push_luego', Date.now() + 3 * 864e5); cerrar(); };
+      $('#pfNo').onclick = cerrar;
     }, 1200);
   };
   const filaPerfil = () => {
