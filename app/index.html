@@ -532,7 +532,7 @@ V.sosActivo.mount = async () => {
   $('#fin').onclick = async () => { if (!confirm('¿Confirmas que todos están a salvo? Si llamaste al 146, avísales también.')) return; S.sos.chat.push({ role: 'user', content: 'Estoy a salvo. Cierro la alerta.' }); try { await api('appSOSChat', S.token, S.sos.id, S.sos.chat.slice(-20), S.sos.lat, S.sos.lon); } catch (e) {} S.sos = null; ls.set('wa_sos', null); toast('Alerta cerrada. ¡Qué bueno que estás bien!'); location.hash = '#/'; };
   abajo();
   const last = S.sos.chat[S.sos.chat.length - 1];
-  if (last && last.role === 'user' && S.sos.id) await enviar();
+  if (last && last.role === 'user' && S.sos.id && S._sosUlt !== S.sos.chat.length) { S._sosUlt = S.sos.chat.length; await enviar(); }
 };
 
 V.admin = () => `${cab('Analítica','inicio')}<div class="empty">Cargando…</div>`;
