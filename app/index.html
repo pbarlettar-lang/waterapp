@@ -409,7 +409,7 @@ V.inicio = () => {
   let aviso = '';
   if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); if (falta <= 15) aviso = `<a class="alert" href="#/bitacora" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:var(--coral)">${ic('wrench','#3a1e1f')}</span><span><strong style="display:block">Aviso de mantenimiento</strong><span class="mut" style="font-size:14px">${falta <= 0 ? 'Ya te toca el cambio de aceite.' : 'Faltan ' + falta + ' horas de motor para el cambio de aceite.'}</span></span></a>`; }
   return `
-<header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:44px;width:auto"><span class="row" style="gap:8px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a>${u.admin ? `<a class="ib" href="#/admin" aria-label="Analítica">${ic('chart')}</a>` : ''}<a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
+<header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:44px;width:auto"><span class="row" style="gap:8px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones">${ic('bell')}</button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
 <div class="pad"><p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
 <div id="wx" style="margin-top:16px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 ${aviso}
@@ -426,6 +426,7 @@ ${PUSH.tarjeta()}
 V.inicio.mount = async () => {
   $('#compartir').onclick = async () => { const u = S.datos.usuario; const t = '¡Súmate a Water App by Water Pro! Afíliate gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } };
   PUSH.montarTarjeta();
+  $('#campana').onclick = () => PUSH.ajustes();
   const pinta = w => { const el = $('#wx'); if (el) { el.innerHTML = wxCard(w, true); montarCambio(pinta); } };
   try { pinta(await clima()); } catch (e) { const el = $('#wx'); if (el) el.innerHTML = ''; }
 };
@@ -1029,6 +1030,13 @@ const PUSH = (() => {
     const btn = e === 'instalar' ? `<button class="btn aq" id="pushBtn" style="min-height:36px;padding:0 14px">Instalar</button>` : e === 'denied' ? '' : sw;
     return `<div class="cd row" style="margin-top:12px">${ic('bell','var(--aqua)')}<span style="flex:1"><strong style="display:block">Notificaciones</strong><span class="mut" style="font-size:13px">${sub}</span></span>${btn}</div>`;
   };
+  // hoja que abre la campana de Inicio: prender o apagar los avisos (y atajos del administrador)
+  const ajustes = () => {
+    const adm = S.datos && S.datos.usuario.admin;
+    modal(`<h2 class="t" style="font-size:22px">Notificaciones</h2><p class="mut" style="margin:6px 0 0;line-height:1.45">Avisos de clima, eventos y novedades de Water App.</p>${filaPerfil() || '<p class="mut">Este navegador no permite notificaciones.</p>'}
+${adm ? `<p class="k mut" style="margin:20px 0 0;font-weight:400">Solo administradores</p><a class="cd lnk" href="#/avisos" data-close style="margin-top:10px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación</strong></a><a class="cd lnk" href="#/admin" data-close style="margin-top:10px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica</strong></a>` : ''}
+<button type="button" class="btn sec w" data-close style="margin-top:16px">Cerrar</button>`, m => { montarPerfil(); m.addEventListener('click', e => { if (e.target.closest('#pushBtn')) setTimeout(() => { if (document.body.contains(m)) { m.remove(); } }, 1500); }); });
+  };
   const montarPerfil = () => {
     const b = $('#pushBtn'); if (!b) return;
     const e = estado();
@@ -1036,7 +1044,7 @@ const PUSH = (() => {
     else if (e === 'granted' && activo) b.onclick = () => boton(b, desactivar, 'Notificaciones apagadas en este celular.');
     else b.onclick = () => { ls.set('wa_push_off', 0); boton(b, activar, '¡Listo! Te llegarán las notificaciones de Water App.'); };
   };
-  return { estado, sincronizar, tarjeta, montarTarjeta, pantalla, filaPerfil, montarPerfil };
+  return { estado, sincronizar, tarjeta, montarTarjeta, pantalla, ajustes, filaPerfil, montarPerfil };
 })();
 const HIST = [location.hash || '#/'];
 window.addEventListener('hashchange', () => { const h = location.hash || '#/'; if (HIST.length > 1 && HIST[HIST.length - 2] === h) HIST.pop(); else if (HIST[HIST.length - 1] !== h) HIST.push(h); render(); window.scrollTo(0, 0); });
