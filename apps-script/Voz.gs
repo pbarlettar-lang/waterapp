@@ -6,6 +6,8 @@
  *   ELEVENLABS_API_KEY   (obligatoria) clave de ElevenLabs. Nunca va en la app ni en GitHub.
  *   ELEVENLABS_VOICE_ID  (obligatoria) voz del Capitán.
  *   ELEVENLABS_AGENT_ID  la crea crearAgenteCapitan(); no hace falta escribirla a mano.
+ *   ELEVENLABS_TOOL_ID   la crea crearAgenteCapitan(): herramienta consultar_mar (clima, Douglas y marea en vivo,
+ *                        la responde la app con Open-Meteo).
  *   LLAMADAS_POR_DIA     (opcional) llamadas por afiliado al día. Por defecto 5.
  *
  * Para crear o actualizar el agente (por ejemplo, después de cambiar PROMPT_CAPITAN o la voz):
@@ -22,20 +24,63 @@ ESTÁS EN UNA LLAMADA DE VOZ
 - Sin emojis, sin listas, sin viñetas, sin markdown y sin leer enlaces completos (di "en la página de la Fundación Water Pro").
 - Los números de emergencia dilos claros y despacio: "uno, cuatro, seis".
 - La persona se llama {{nombre}}. Llámala por su nombre de vez en cuando.
-- La llamada dura máximo cinco minutos. Si se acaba el tiempo, despídete con buena onda e invita a seguir por el chat.`;
+- La llamada dura máximo cinco minutos. Si se acaba el tiempo, despídete con buena onda e invita a seguir por el chat.
+
+CLIMA, MAR, MAREA Y RUTAS
+- Cada vez que pregunten por el clima, el mar, la marea, si pueden salir o cómo va a estar una ruta, usa SIEMPRE la herramienta consultar_mar antes de responder. Si dicen de dónde salen y a dónde van, pásale origen y destino; si dicen el día o la hora, pásalos también.
+- Antes de usarla di algo corto como "Déjame revisar el pronóstico".
+- Describe el mar con la escala Douglas (por ejemplo "Douglas tres, marejada"), di el viento en nudos y si es buen momento para salir en lancha.
+- Nunca inventes condiciones: usa solo lo que devuelve la herramienta. Si no hay datos, dilo.
+- Recuerda siempre que el aviso oficial es el boletín de la DIMAR.`;
+
+const HERRAMIENTA_MAR = {
+  type: 'client',
+  name: 'consultar_mar',
+  description: 'Consulta en vivo el pronóstico de Open-Meteo: estado del mar en escala Douglas, oleaje, viento, ráfagas y marea, en un lugar o a lo largo de una ruta entre dos lugares. Úsala siempre antes de hablar de clima, mar, marea o rutas.',
+  expects_response: true,
+  response_timeout_secs: 30,
+  parameters: {
+    type: 'object',
+    properties: {
+      origen: { type: 'string', description: 'Lugar de salida o lugar a consultar, por ejemplo "Cartagena" o "Puerto Velero". Vacío para usar la ubicación del afiliado.' },
+      destino: { type: 'string', description: 'Lugar de llegada si pregunta por una ruta. Vacío si solo pregunta por un lugar.' },
+      fecha: { type: 'string', description: 'Día: "hoy", "mañana", un día de la semana o AAAA-MM-DD. Vacío para hoy.' },
+      hora: { type: 'string', description: 'Hora de salida en formato HH:MM de 24 horas. Vacío para la hora actual.' },
+      velocidad: { type: 'number', description: 'Velocidad crucero en nudos si la dicen. Por defecto 20.' }
+    },
+    required: []
+  }
+};
+
+function crearHerramientaMar_(key, props) {
+  const id = props.getProperty('ELEVENLABS_TOOL_ID');
+  const res = UrlFetchApp.fetch(id ? 'https://api.elevenlabs.io/v1/convai/tools/' + encodeURIComponent(id) : 'https://api.elevenlabs.io/v1/convai/tools', {
+    method: id ? 'patch' : 'post', contentType: 'application/json',
+    headers: { 'xi-api-key': key }, payload: JSON.stringify({ tool_config: HERRAMIENTA_MAR }), muteHttpExceptions: true
+  });
+  const code = res.getResponseCode(), txt = res.getContentText();
+  if (code !== 200 && code !== 201) {
+    if (id) { props.deleteProperty('ELEVENLABS_TOOL_ID'); return crearHerramientaMar_(key, props); }
+    throw new Error('ElevenLabs herramienta ' + code + ': ' + txt.slice(0, 500));
+  }
+  const nuevo = id || JSON.parse(txt).id;
+  props.setProperty('ELEVENLABS_TOOL_ID', nuevo);
+  return nuevo;
+}
 
 function crearAgenteCapitan() {
   const props = PropertiesService.getScriptProperties();
   const key = props.getProperty('ELEVENLABS_API_KEY');
   const voz = props.getProperty('ELEVENLABS_VOICE_ID');
   if (!key || !voz) throw new Error('Faltan ELEVENLABS_API_KEY o ELEVENLABS_VOICE_ID en las propiedades del script.');
+  const herramienta = crearHerramientaMar_(key, props);
   const config = {
     name: 'Capitán Monkey – Water App',
     conversation_config: {
       agent: {
         first_message: '¡Buena mar, {{nombre}}! Habla el Capitán Monkey. ¿En qué te ayudo hoy?',
         language: 'es',
-        prompt: { prompt: PROMPT_CAPITAN + VOZ_REGLAS, llm: LLAMADA_LLM }
+        prompt: { prompt: PROMPT_CAPITAN + VOZ_REGLAS, llm: LLAMADA_LLM, tool_ids: [herramienta] }
       },
       tts: { voice_id: voz, model_id: 'eleven_flash_v2_5' },
       conversation: { max_duration_seconds: LLAMADA_MAX_SEGUNDOS }
