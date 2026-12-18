@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Water App by Water Pro</title>
+<meta name="theme-color" content="#2e2e2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Water App">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2e2e2e;--ink2:#262626;--card:#3a3a3a;--sea:#24404a;--sand:#ebe3d8;--muted:#c9c0b4;--aqua:#22b5e3;--coral:#f5797c;--lime:#bde682;--red:#e5484d;--gold:#f5c451}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--ink);color:var(--sand);font-family:Barlow,system-ui,sans-serif;font-size:16px}
+body{min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+a{color:var(--aqua)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto}
+.disp{font-family:'Bowlby One',sans-serif;font-weight:400}
+.k{font-family:'Bowlby One',sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.mut{color:var(--muted)}
+.cd{background:var(--card);border-radius:18px;padding:16px}
+.row{display:flex;gap:10px;align-items:center}
+.pad{padding:0 18px}
+h1.t{margin:0;font-family:'Bowlby One',sans-serif;font-weight:400;font-size:26px;line-height:1.1}
+.top{display:flex;align-items:center;gap:8px;padding:calc(16px + env(safe-area-inset-top)) 18px 12px}
+.ib{width:44px;height:44px;border-radius:50%;border:none;background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--sand);cursor:pointer;flex-shrink:0;text-decoration:none}
+.back{background:transparent;margin-left:-10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:none;background:var(--coral);color:#3a1e1f;font-family:'Bowlby One',sans-serif;font-size:13px;letter-spacing:.03em;cursor:pointer;text-decoration:none}
+.btn.w{width:100%}.btn.sec{background:transparent;border:1.5px solid var(--sand);color:var(--sand)}.btn.aq{background:var(--aqua);color:#10303d}.btn.dk{background:var(--ink);color:var(--sand)}
+.btn:disabled{opacity:.5}
+.ch{display:inline-flex;align-items:center;flex-shrink:0;border:1.5px solid #555;border-radius:999px;padding:0 14px;min-height:38px;font-size:14px;font-weight:600;background:transparent;color:var(--sand);cursor:pointer;white-space:nowrap}
+.ch.on{background:var(--aqua);border-color:var(--aqua);color:#10303d}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}
+.in{display:block;width:100%;margin-top:6px;min-height:48px;border-radius:12px;border:1.5px solid #555;background:var(--ink2);color:var(--sand);padding:10px 12px;font-size:16px}
+textarea.in{min-height:90px;resize:vertical}
+.in:focus{outline:2px solid var(--aqua);border-color:transparent}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tool{background:var(--card);border-radius:16px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--sand);text-decoration:none;font-size:13px;font-weight:600;text-align:center}
+.ico{width:44px;height:44px;border-radius:14px;background:var(--sea);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.list{display:flex;flex-direction:column;gap:12px}
+.lnk{color:var(--sand);text-decoration:none;display:flex;gap:12px}
+.star{color:var(--gold)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--aqua)}
+.empty{text-align:center;padding:26px 18px;color:var(--muted);line-height:1.5}
+.alert{background:#4a3434;border-radius:16px;padding:14px;display:flex;gap:12px}
+.ad{display:block;border-radius:18px;background:#0d2a45;border:1px solid #1f4a70;color:#fff;text-decoration:none;padding:12px 14px 14px}
+.ad .pat{font-size:11px;font-weight:600;color:#9fc3e0;border:1px solid #3d6b93;border-radius:99px;padding:2px 8px}
+.ad .cta{display:inline-flex;align-items:center;margin-top:10px;min-height:36px;padding:0 16px;border-radius:999px;background:#fff;color:#0d2a45;font-size:13px;font-weight:700}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--ink2);border-top:1px solid #444;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav.tabs .wrap{display:flex;padding:0 6px}
+nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 8px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:600}
+nav.tabs a.on{color:var(--aqua)}
+.sos{min-height:44px;padding:0 16px;border-radius:999px;background:var(--red);color:#fff;display:inline-flex;align-items:center;font-family:'Bowlby One',sans-serif;font-size:15px;text-decoration:none;border:none}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--sand);color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.msgs{display:flex;flex-direction:column;gap:10px;padding:0 18px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;line-height:1.45;white-space:pre-wrap;font-size:15px}
+.msg.u{align-self:flex-end;background:var(--aqua);color:#10303d;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--card);border-bottom-left-radius:4px}
+.composer{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--ink);padding:10px 0;z-index:15;border-top:1px solid #3a3a3a}
+.check{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:none;border-radius:14px;padding:12px 14px;min-height:52px;color:var(--sand);cursor:pointer;font-size:15px}
+.box{width:26px;height:26px;border-radius:8px;flex-shrink:0;border:2px solid #777;display:flex;align-items:center;justify-content:center}
+.check.on .box{background:var(--lime);border-color:var(--lime)}
+.bar{height:8px;border-radius:99px;background:#444;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);border-radius:99px}
+.sosbtn{margin:20px auto 0;width:210px;height:210px;border-radius:50%;border:10px solid #5a2427;background:var(--red);color:#fff;font-family:'Bowlby One',sans-serif;font-size:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 14px rgba(229,72,77,.18);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;position:relative;overflow:hidden}
+.sosbtn .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(255,255,255,.25)}
+.sosbtn.hold .fill{height:100%;transition:height 3s linear}
+.wx{border-radius:20px;padding:16px;background:var(--aqua);color:#10303d}
+.wx .c{flex:1;background:rgba(255,255,255,.35);border-radius:12px;padding:10px}
+.wx .c p{margin:0}
+.hide{display:none!important}
+@media (prefers-reduced-motion: reduce){.sosbtn.hold .fill{transition:none}}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<nav class="tabs" id="tabs" hidden><div class="wrap" id="tabsin"></div></nav>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
+const GC_WA = '573175765798'; // WhatsApp de Guardacostas publicado por la DIMAR — confirmar con la Armada
+const CAP = '/capitan_monkey.jpg';
+const LOGO = '/app/logo.svg';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const cop = n => n ? Number(n).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }) : '';
+let S = { token: ls.get('wa_token', ''), datos: null, carrito: ls.get('wa_carrito', {}), wx: null, pos: null, chat: ls.get('wa_chat', []), sos: ls.get('wa_sos', null) };
+
+/* ---------- íconos ---------- */
+const P = {
+ home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', dir:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ tools:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/>',
+ res:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', shop:'<path d="M5 7h14l-1 13H6z"/><path d="M9 7a3 3 0 016 0"/>',
+ wind:'<path d="M3 8h11a3 3 0 10-3-3"/><path d="M3 12h16a3 3 0 11-3 3"/><path d="M3 16h7"/>', wave:'<path d="M2 12c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/><path d="M2 17c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/>',
+ route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 000-6H9a3 3 0 010-6h7"/>', check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', book:'<path d="M4 4h11a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M4 17a3 3 0 013-3h11"/>',
+ wrench:'<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>', anchor:'<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13a7 7 0 0014 0M8 11h8"/>',
+ back:'<path d="M15 18l-6-6 6-6"/>', pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+ chat:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>', bell:'<path d="M18 16V11a6 6 0 10-12 0v5l-2 2h16z"/><path d="M10 21h4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>', cert:'<circle cx="12" cy="9" r="6"/><path d="M9 14l-2 7 5-3 5 3-2-7"/><path d="M9.5 9l1.8 1.8L15 7.5"/>',
+ phone:'<path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/>',
+ radio:'<rect x="4" y="8" width="16" height="13" rx="2"/><path d="M8 8l8-5M8 13h8M8 17h4"/>', ok:'<path d="M5 12l5 5 9-10"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+ send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',
+ wa:'<path d="M3 21l1.6-4.6A9 9 0 1112 21a9 9 0 01-4.4-1.1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 1c-1-.5-1.9-1.4-2.4-2.4l1-1-1-2z"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
+};
+const ic = (n, c, s) => `<svg width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
+const starsHtml = (n, size) => { let h=''; for (let i=1;i<=5;i++) h += `<svg width="${size||14}" height="${size||14}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${i<=Math.round(n||0)?'#f5c451':'#555'}"/></svg>`; return `<span style="display:inline-flex;gap:1px;vertical-align:middle">${h}</span>`; };
+const STAR1 = s => `<svg width="${s||14}" height="${s||14}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#f5c451"/></svg>`;
+const rating = p => p.votos ? `<span class="row" style="gap:4px;font-size:13px;font-weight:700">${STAR1(14)}${p.estrellas} <span class="mut" style="font-weight:500">(${p.votos})</span></span>` : `<span class="mut" style="font-size:12px">Sin calificaciones</span>`;
+
+/* ---------- utilidades ---------- */
+async function api(fn, ...args) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  const res = j.r;
+  if (res && res.sesion === false) { salir(); throw new Error(res.error); }
+  return res;
+}
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
+function salir() { S.token = ''; ls.set('wa_token', ''); S.datos = null; location.hash = '#/'; render(); }
+async function cargar(force) {
+  if (!S.token) return;
+  if (S.datos && !force) return;
+  S.datos = await api('appDatos', S.token);
+  ls.set('wa_cache', S.datos);
+}
+function posicion(timeout) {
+  return new Promise(res => {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(p => { S.pos = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }; res(S.pos); }, () => res(null), { enableHighAccuracy: true, timeout: timeout || 8000, maximumAge: 60000 });
+  });
+}
+function modal(html, onMount) {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.remove(); });
+  document.body.appendChild(m); onMount && onMount(m); const f = m.querySelector('input,select,textarea'); f && f.focus();
+  return m;
+}
+const top = (titulo, back, extra) => `<header class="top">${back ? `<a class="ib back" href="#/${back}" aria-label="Volver">${ic('back')}</a>` : ''}<h1 class="t" style="flex:1">${titulo}</h1>${extra||''}</header>`;
+
+/* ---------- pauta ---------- */
+function ad(espacio) {
+  const lista = (S.datos && S.datos.pauta || []).filter(a => a.espacio === espacio);
+  if (!lista.length) {
+    if (espacio !== 'inicio') return '';
+    return `<a class="ad" href="mailto:fundacionwaterpro@gmail.com?subject=Quiero%20pautar%20en%20Water%20App"><div class="row" style="justify-content:space-between"><strong style="letter-spacing:.08em">TU MARCA AQUÍ</strong><span class="pat">Pauta</span></div><p style="margin:6px 0 0;font-size:17px;font-weight:700">Anúnciate en Water App</p><p style="margin:4px 0 0;font-size:13px;color:#c8d9e8">Llega a navegantes, pescadores, surfistas y kiters de toda Colombia.</p><span class="cta">Quiero pautar</span></a>`;
+  }
+  const a = lista[Math.floor(Math.random() * lista.length)];
+  return `<a class="ad" href="${esc(a.url)}" target="_blank" rel="noopener sponsored"><div class="row" style="justify-content:space-between"><strong style="letter-spacing:.12em">${esc(String(a.marca).toUpperCase())}</strong><span class="pat">Patrocinado</span></div><p style="margin:6px 0 0;font-size:17px;font-weight:700;line-height:1.2">${esc(a.titulo)}</p><p style="margin:4px 0 0;font-size:13px;color:#c8d9e8;line-height:1.35">${esc(a.texto)}</p>${a.boton ? `<span class="cta">${esc(a.boton)}</span>` : ''}</a>`;
+}
+
+/* ---------- clima (Open-Meteo) ---------- */
+async function clima(force) {
+  if (S.wx && !force) return S.wx;
+  const p = S.pos || await posicion(6000) || { lat: 11.0, lon: -74.8, def: true };
+  const q = `latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
+  const [f, m] = await Promise.all([
+    fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=wind_speed_10m,wind_gusts_10m&forecast_days=2&wind_speed_unit=kn`).then(r => r.json()).catch(() => null),
+    fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&current=wave_height,wave_period,wave_direction,sea_surface_temperature&hourly=wave_height&forecast_days=2`).then(r => r.json()).catch(() => null)
+  ]);
+  const c = f && f.current || {}, mc = m && m.current || {};
+  const w = { lugar: p.def ? 'Barranquilla (activa tu ubicación)' : 'Tu ubicación', lat: p.lat, lon: p.lon, viento: c.wind_speed_10m, rafaga: c.wind_gusts_10m, dir: c.wind_direction_10m, temp: c.temperature_2m, ola: mc.wave_height, periodo: mc.wave_period, agua: mc.sea_surface_temperature, horas: [] };
+  if (f && f.hourly) { const now = Date.now(); f.hourly.time.forEach((t, i) => { const ms = new Date(t).getTime(); if (ms > now - 36e5 && w.horas.length < 12) w.horas.push({ h: t.slice(11, 16), v: f.hourly.wind_speed_10m[i], g: f.hourly.wind_gusts_10m[i], o: m && m.hourly ? m.hourly.wave_height[m.hourly.time.indexOf(t)] : null }); }); }
+  const v = w.rafaga || w.viento || 0, o = w.ola || 0;
+  w.estado = (w.viento == null) ? 'Sin datos' : (v < 15 && o < 1.2) ? 'Favorable' : (v < 22 && o < 2) ? 'Precaución' : 'No recomendado';
+  S.wx = w; return w;
+}
+const rumbo = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d / 45) % 8];
+function wxCard(w) {
+  const n = x => x == null ? '--' : Math.round(x * 10) / 10;
+  return `<div class="wx"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><p class="k" style="margin:0">Condiciones ahora</p><p style="margin:4px 0 0;font-size:14px;font-weight:600">${esc(w.lugar)}</p></div>${ic('sun','#10303d',30)}</div>
+  <div class="row" style="margin-top:12px;gap:8px"><div class="c"><p style="font-size:12px;font-weight:600">Viento</p><p style="font-size:18px;font-weight:800">${n(w.viento)} kn</p><p style="font-size:11px">${rumbo(w.dir)} · ráf. ${n(w.rafaga)}</p></div><div class="c"><p style="font-size:12px;font-weight:600">Oleaje</p><p style="font-size:18px;font-weight:800">${n(w.ola)} m</p><p style="font-size:11px">${w.periodo ? n(w.periodo)+' s' : ''}</p></div><div class="c"><p style="font-size:12px;font-weight:600">Estado</p><p style="font-size:16px;font-weight:800;line-height:1.15">${w.estado}</p></div></div>
+  <p style="margin:10px 0 0;font-size:11px">Pronóstico de Open-Meteo, solo orientativo. Antes de zarpar confirma con el boletín oficial de la DIMAR.</p></div>`;
+}
+
+/* ---------- vistas ---------- */
+const V = {};
+
+V.login = () => `
+<div class="pad" style="padding-top:calc(40px + env(safe-area-inset-top));text-align:center">
+<img src="${LOGO}" alt="Water App by Water Pro" style="height:86px;width:auto">
+<img src="${CAP}" alt="" style="display:block;width:130px;height:130px;border-radius:50%;object-fit:cover;margin:22px auto 0;border:4px solid var(--aqua)">
+<h1 class="t" style="margin-top:18px">¡Buena mar, marinero!</h1>
+<p class="mut" style="line-height:1.5">Entra con el correo o celular con el que te afiliaste. Te enviamos un código a tu correo.</p>
+<form id="f1" style="text-align:left">
+<label class="f">Correo o celular<input class="in" name="id" autocomplete="username" required placeholder="tu@correo.com o 300 000 0000"></label>
+<button class="btn w" style="margin-top:14px">Enviarme el código</button>
+</form>
+<form id="f2" class="hide" style="text-align:left">
+<p id="enviado" class="mut" style="margin-top:16px"></p>
+<label class="f">Código de 6 dígitos<input class="in" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required style="letter-spacing:6px;font-size:22px;text-align:center"></label>
+<button class="btn w" style="margin-top:14px">Entrar</button>
+<button type="button" id="otro" class="btn sec w" style="margin-top:10px">Usar otro correo</button>
+</form>
+<p style="margin-top:26px">¿Aún no eres afiliado? <a href="/#afiliate">Afíliate gratis</a></p>
+</div>`;
+V.login.mount = () => {
+  let id = '';
+  $('#f1').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Enviando…';
+    try { id = e.target.id.value.trim(); const r = await api('appPedirCodigo', id); if (!r.ok) throw new Error(r.error); $('#enviado').textContent = 'Te enviamos un código a ' + r.correo + '. Revisa también la carpeta de spam.'; $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#f2').otp.focus(); }
+    catch (err) { toast(err.message); } b.disabled = false; b.textContent = 'Enviarme el código'; };
+  $('#f2').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
+    try { const r = await api('appVerificar', id, e.target.otp.value); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); location.hash = '#/'; await render(); }
+    catch (err) { toast(err.message); } b.disabled = false; };
+  $('#otro').onclick = () => { $('#f2').classList.add('hide'); $('#f1').classList.remove('hide'); };
+};
+
+V.inicio = () => {
+  const d = S.datos, u = d.usuario, b = d.bote;
+  const tools = [['Clima','wind','clima'],['Ruta y zarpe','route','ruta'],['Checklist','check','checklist'],['Seguridad','shield','seguridad'],['Bitácora','book','bitacora'],['Reservas','res','reservas']];
+  let aviso = '';
+  if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); if (falta <= 15) aviso = `<a class="alert" href="#/bitacora" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:var(--coral)">${ic('wrench','#3a1e1f')}</span><span><strong style="display:block">Aviso de mantenimiento</strong><span class="mut" style="font-size:14px">${falta <= 0 ? 'Ya te toca el cambio de aceite.' : 'Faltan ' + falta + ' horas de motor para el cambio de aceite.'}</span></span></a>`; }
+  return `
+<header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:44px;width:auto"><span class="row" style="gap:8px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
+<div class="pad"><p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
+<div id="wx" style="margin-top:16px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
+${aviso}
+<div style="margin-top:14px">${ad('inicio')}</div>
+<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Herramientas</h2>
+<div class="grid3">${tools.map(t => `<a class="tool" href="#/${t[2]}">${ic(t[1],'var(--aqua)',26)}<span>${t[0]}</span></a>`).join('')}</div>
+<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Comunidad</h2>
+<a class="cd lnk" href="#/directorio" style="align-items:center"><span class="ico">${ic('cert','var(--aqua)')}</span><span style="flex:1"><strong style="display:block">Directorio Water Pro</strong><span class="mut" style="font-size:14px">Proveedores certificados, calificados por los afiliados</span></span></a>
+<a class="lnk" href="#/chat" style="margin-top:12px;align-items:center;background:var(--sand);color:var(--ink);border-radius:16px;padding:10px 14px 10px 10px"><img src="${CAP}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><span style="flex:1"><strong style="display:block">Pregúntale al Capitán Monkey</strong><span style="font-size:14px">Rutas, clima, seguridad y mantenimiento</span></span>${ic('chat','var(--ink)')}</a>
+<div class="cd" style="margin-top:12px"><p class="k" style="margin:0;color:var(--lime)">Afiliado fundador N° ${esc(u.numero)}</p><p style="margin:6px 0 0;font-size:14px" class="mut">Invita a tu tripulación. Llevas ${esc(u.referidos)} referido(s).</p><button class="btn aq" id="compartir" style="margin-top:10px;min-height:40px">Compartir mi enlace</button></div>
+</div>`;
+};
+V.inicio.mount = async () => {
+  $('#compartir').onclick = async () => { const u = S.datos.usuario; const t = '¡Súmate a Water App by Water Pro! Afíliate gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } };
+  try { const w = await clima(); const el = $('#wx'); if (el) el.innerHTML = `<a href="#/clima" style="text-decoration:none">${wxCard(w)}</a>`; } catch (e) { const el = $('#wx'); if (el) el.innerHTML = ''; }
+};
+
+/* directorio */
+let filtroTipo = 'Todos', filtroQ = '';
+V.directorio = () => {
+  const ps = S.datos.proveedores;
+  const tipos = ['Todos', ...new Set(ps.map(p => p.tipo).filter(String))];
+  const lista = ps.filter(p => (filtroTipo === 'Todos' || p.tipo === filtroTipo) && (!filtroQ || (p.nombre + ' ' + p.desc + ' ' + p.ciudad + ' ' + p.servicios.join(' ')).toLowerCase().includes(filtroQ.toLowerCase())))
+    .sort((a, b) => (b.cert - a.cert) || ((b.estrellas || 0) - (a.estrellas || 0)));
+  return `${top('Directorio')}
+<div class="pad"><label class="row cd" style="padding:0 14px;min-height:48px;border-radius:14px">${ic('dir','var(--muted)')}<input id="q" value="${esc(filtroQ)}" placeholder="Busca proveedor, servicio o ciudad" aria-label="Buscar" style="flex:1;border:none;background:transparent;outline:none;font-size:16px;min-height:46px"></label></div>
+<div class="chips" style="margin-top:10px">${tipos.map(t => `<button class="ch ${t === filtroTipo ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+<div class="pad">${ad('directorio') ? `<div style="margin-bottom:12px">${ad('directorio')}</div>` : ''}
+${lista.length ? `<div class="list">${lista.map(p => `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}"><span class="ico" style="width:54px;height:54px">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:54px;height:54px;border-radius:14px;object-fit:cover">` : ic('wrench','var(--aqua)',26)}</span><span style="flex:1;min-width:0"><span class="row" style="justify-content:space-between"><span class="k" style="color:var(--lime)">${esc(p.tipo)}</span>${rating(p)}</span><strong style="display:block;font-size:16px;margin-top:4px">${esc(p.nombre)}</strong><span class="mut" style="display:block;font-size:14px">${esc(p.desc)}</span><span class="row" style="gap:10px;margin-top:6px;font-size:12px">${p.cert ? `<span class="badge">${ic('cert','var(--aqua)',14)}Certificado Water Pro</span>` : ''}<span class="mut row" style="gap:3px">${ic('pin','var(--muted)',14)}${esc(p.ciudad)}</span></span></span></a>`).join('')}</div>`
+ : `<div class="empty">${ps.length ? 'No hay resultados con ese filtro.' : 'Estamos certificando a los primeros proveedores Water Pro. Muy pronto los verás aquí.'}</div>`}
+<div class="cd" style="margin-top:16px"><p class="k" style="margin:0;color:var(--lime)">¿Eres proveedor náutico?</p><p class="mut" style="margin:6px 0 10px;font-size:14px">Postúlate para la certificación Water Pro y aparece en el directorio.</p><button class="btn aq" id="postular" style="min-height:40px">Postularme</button></div></div>`;
+};
+V.directorio.mount = () => {
+  const q = $('#q'); q.oninput = () => { filtroQ = q.value; const pos = q.selectionStart; render().then(() => { const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); }); };
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { filtroTipo = b.dataset.t; render(); });
+  $('#postular').onclick = () => modal(`<h2 class="t" style="font-size:22px">Postúlate como proveedor</h2>
+<form id="fp"><label class="f">Tu nombre<input class="in" name="nombre" required></label><label class="f">Empresa<input class="in" name="empresa"></label>
+<label class="f">Tipo de servicio<select class="in" name="tipo"><option>Taller de motores</option><option>Marina</option><option>Capitán</option><option>Fibra y tapicería</option><option>Electrónica</option><option>Combustible</option><option>Escuela</option><option>Hotel</option><option>Beach club</option><option>Charter</option><option>Otro</option></select></label>
+<label class="f">Ciudad<input class="in" name="ciudad"></label><label class="f">Celular (WhatsApp)<input class="in" name="celular" inputmode="tel" required></label><label class="f">Correo<input class="in" name="correo" type="email"></label>
+<label class="f">Cuéntanos de tu servicio<textarea class="in" name="mensaje"></textarea></label><button class="btn w" style="margin-top:14px">Enviar postulación</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+    m.querySelector('#fp').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); try { const r = await api('appPostular', f); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Recibimos tu postulación! Te contactaremos.'); } catch (err) { toast(err.message); } };
+  });
+};
+
+/* proveedor */
+V.prov = id => {
+  const p = S.datos.proveedores.find(x => x.id === id);
+  if (!p) return `${top('Proveedor','directorio')}<div class="empty">No encontramos este proveedor.</div>`;
+  const mia = S.datos.misCalificaciones[p.id] || 0;
+  return `${top('Proveedor','directorio')}<div class="pad">
+${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:100%;height:170px;object-fit:cover;border-radius:20px">` : ''}
+<div class="row" style="justify-content:space-between;margin-top:14px"><span class="k" style="color:var(--lime)">${esc(p.tipo)}</span>${rating(p)}</div>
+<h2 class="disp" style="margin:6px 0 0;font-size:24px">${esc(p.nombre)}</h2>
+<p class="mut row" style="margin:6px 0 0;gap:6px">${ic('pin','var(--muted)',16)}${esc(p.ciudad)}</p>
+${p.cert ? `<div class="row" style="margin-top:12px;background:var(--sea);border-radius:12px;padding:10px 12px;color:var(--aqua);font-size:14px;font-weight:600;gap:8px">${ic('cert','var(--aqua)',18)}Certificado por Water Pro${p.vigencia ? ' · ' + esc(p.vigencia) : ''}</div>` : ''}
+<p style="line-height:1.5">${esc(p.desc)}</p>
+${p.servicios.length ? `<div class="row" style="flex-wrap:wrap;gap:8px">${p.servicios.map(s => `<span class="ch" style="cursor:default">${esc(s)}</span>`).join('')}</div>` : ''}
+${p.desde ? `<p style="font-weight:700;color:var(--lime)">Desde ${cop(p.desde)}</p>` : ''}
+<div class="row" style="margin-top:16px">${p.reservable ? `<button class="btn" id="reservar" style="flex:1">Reservar</button>` : ''}${p.wa ? `<a class="btn sec" style="flex:1" target="_blank" rel="noopener" href="https://wa.me/${esc(p.wa)}?text=${encodeURIComponent('Hola, te encontré en Water App by Water Pro.')}">${ic('wa')}WhatsApp</a>` : ''}</div>
+<div class="cd" style="margin-top:18px;text-align:center"><p class="k" style="margin:0;color:var(--lime)">${mia ? 'Tu calificación' : 'Califica tu experiencia'}</p>
+<div class="row" style="justify-content:center;gap:4px;margin-top:8px" id="estrellas">${[1,2,3,4,5].map(n => `<button data-n="${n}" aria-label="${n} estrellas" style="width:46px;height:46px;border:none;background:transparent;cursor:pointer">${starsHtml(n <= mia ? 5 : 0, 34).split('</svg>')[0]}</svg></button>`).join('')}</div>
+<p class="mut" style="font-size:14px;margin:6px 0 0">Las estrellas las ponen solo los afiliados.</p></div>
+${p.resenas.length ? `<h3 class="k mut" style="margin:20px 0 10px;font-weight:400">Lo que dicen los afiliados</h3><div class="list">${p.resenas.map(r => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between"><strong>${esc(r.nombre)}</strong>${starsHtml(r.estrellas)}</div><p class="mut" style="margin:6px 0 0;line-height:1.4">${esc(r.texto)}</p></div>`).join('')}</div>` : ''}
+</div>`;
+};
+V.prov.mount = id => {
+  const p = S.datos.proveedores.find(x => x.id === id); if (!p) return;
+  document.querySelectorAll('#estrellas button').forEach(b => b.onclick = () => {
+    const n = +b.dataset.n;
+    modal(`<h2 class="t" style="font-size:22px">Calificar a ${esc(p.nombre)}</h2><p style="font-size:20px">${starsHtml(n, 28)}</p><form id="fc"><label class="f">Cuéntale a la comunidad cómo te fue (opcional)<textarea class="in" name="c" maxlength="400"></textarea></label><button class="btn w" style="margin-top:14px">Guardar calificación</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+      m.querySelector('#fc').onsubmit = async e => { e.preventDefault(); try { await api('appCalificar', S.token, p.id, n, e.target.c.value); m.remove(); toast('¡Gracias por calificar!'); await cargar(true); render(); } catch (err) { toast(err.message); } };
+    });
+  });
+  const r = $('#reservar'); if (r) r.onclick = () => reservar(p);
+};
+function reservar(p) {
+  modal(`<h2 class="t" style="font-size:22px">Reservar: ${esc(p.nombre)}</h2><form id="fr"><label class="f">Fecha<input class="in" type="date" name="fecha" required></label><label class="f">Personas<input class="in" type="number" name="personas" min="1" max="100" value="2"></label><label class="f">Nota (hora, tipo de bote, lo que necesites)<textarea class="in" name="nota"></textarea></label><button class="btn w" style="margin-top:14px">Enviar solicitud</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button><p class="mut" style="font-size:13px;margin-top:10px">Water App te confirma la reserva por WhatsApp.</p></form>`, m => {
+    m.querySelector('#fr').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); try { const r = await api('appReservar', S.token, { id: p.id, lugar: p.nombre, fecha: f.fecha, personas: f.personas, nota: f.nota }); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Solicitud enviada! Te confirmamos pronto.'); } catch (err) { toast(err.message); } };
+  });
+}
+
+/* herramientas */
+V.herramientas = () => {
+  const t = (i, ti, d, h, c) => `<a class="cd lnk" href="#/${h}" style="align-items:center"><span class="ico">${ic(i, c || 'var(--aqua)', 24)}</span><span style="flex:1"><strong style="display:block">${ti}</strong><span class="mut" style="font-size:14px">${d}</span></span></a>`;
+  return `${top('Herramientas')}<div class="pad list">
+${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
+${t('route','Ruta y zarpe','El Capitán Monkey te recomienda cuándo y cómo salir','ruta')}
+${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
+${t('book','Bitácora del bote','Zarpes, mantenimientos, arreglos y horas de motor','bitacora')}
+${t('shield','Seguridad y botón de pánico','Recomendaciones y SOS a Guardacostas','seguridad','var(--coral)')}
+${ad('checklist')}</div>`;
+};
+
+V.clima = () => `${top('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="horas" style="margin-top:14px"></div><button class="btn sec w" id="gps" style="margin-top:14px">${ic('pin')}Usar mi ubicación actual</button></div>`;
+V.clima.mount = async () => {
+  const pinta = w => { $('#wx2').innerHTML = wxCard(w); $('#horas').innerHTML = w.horas.length ? `<div class="cd"><p class="k" style="margin:0 0 10px;color:var(--lime)">Próximas horas</p>${w.horas.map(h => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #4a4a4a;font-size:15px"><strong>${h.h}</strong><span>${ic('wind','var(--aqua)',16)} ${Math.round(h.v)} kn (ráf. ${Math.round(h.g)})</span><span>${ic('wave','var(--aqua)',16)} ${h.o == null ? '--' : h.o + ' m'}</span></div>`).join('')}</div>` : ''; };
+  try { pinta(await clima()); } catch (e) { toast('No pudimos cargar el clima.'); }
+  $('#gps').onclick = async () => { const p = await posicion(10000); if (!p) return toast('Activa el permiso de ubicación.'); pinta(await clima(true)); };
+};
+
+V.ruta = () => `${top('Ruta y zarpe','herramientas')}<div class="pad">
+<div class="row cd" style="background:var(--sand);color:var(--ink)"><img src="${CAP}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><p style="margin:0;font-size:15px">Cuéntame tu plan y te recomiendo la mejor hora, la ruta y qué revisar antes del zarpe.</p></div>
+<form id="fruta"><label class="f">Salgo desde<input class="in" name="o" required placeholder="Ej. Marina de Barranquilla"></label><label class="f">Voy hacia<input class="in" name="d" required placeholder="Ej. Puerto Velero"></label>
+<label class="f">Fecha<input class="in" type="date" name="f" required></label><label class="f">Embarcación<input class="in" name="b" value="${esc(S.datos.bote ? [S.datos.bote.tipo, S.datos.bote.eslora, S.datos.bote.motores].filter(String).join(', ') : '')}" placeholder="Ej. Lancha de 24 pies, 2 motores fuera de borda"></label>
+<label class="f">Personas a bordo<input class="in" type="number" name="p" min="1" value="4"></label><button class="btn w" style="margin-top:14px">Pedir recomendación</button></form>
+<div class="cd" style="margin-top:16px"><p class="k" style="margin:0;color:var(--lime)">Zarpe</p><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.5">Cuando aplique, tramita el zarpe ante la Capitanía de Puerto de la DIMAR de tu jurisdicción, con los documentos de la embarcación y del capitán al día. Avisa a alguien en tierra tu ruta y tu hora de regreso.</p></div></div>`;
+V.ruta.mount = () => {
+  $('#fruta').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
+    let w = ''; try { const c = await clima(); w = `Condiciones actuales en mi zona según Open-Meteo: viento ${c.viento} nudos (ráfagas ${c.rafaga}), oleaje ${c.ola} m.`; } catch (err) {}
+    const txt = `Quiero zarpar el ${f.f} desde ${f.o} hacia ${f.d}. Embarcación: ${f.b || 'no especificada'}. Personas a bordo: ${f.p}. ${w} ¿Qué me recomiendas: mejor hora de salida y regreso, ruta, combustible, qué revisar antes del zarpe y precauciones?`;
+    S.chat.push({ role: 'user', content: txt }); ls.set('wa_chat', S.chat); location.hash = '#/chat'; };
+};
+
+const CHECK = {
+  tec: ['Combustible suficiente (regla de los tercios)','Aceite del motor y de la cola','Batería cargada y bornes ajustados','Bomba de achique funcionando','Luces de navegación','Radio VHF probado en canal 16','Chalecos salvavidas, uno por persona','Ancla, cabo y defensas','Botiquín, bengalas y extintor','Documentos de la embarcación y del capitán','Pronóstico revisado y plan avisado en tierra'],
+  ame: ['Hielo y nevera','Agua potable de sobra','Protector solar y gorras','Toallas y ropa seca','Snacks y comida','Bolsas para la basura','Música y parlante cargado','Equipo de snorkel o pesca']
+};
+let tabCheck = 'tec';
+V.checklist = () => {
+  const on = ls.get('wa_check', {}), propios = ls.get('wa_check_propios', { tec: [], ame: [] });
+  const items = [...CHECK[tabCheck], ...(propios[tabCheck] || [])];
+  const done = items.filter((x, i) => on[tabCheck + ':' + x]).length, pct = items.length ? Math.round(done * 100 / items.length) : 0;
+  return `${top('Checklist de zarpe','herramientas')}<div class="pad">
+<div role="tablist" class="row" style="background:var(--card);border-radius:999px;padding:4px;gap:0"><button role="tab" aria-selected="${tabCheck==='tec'}" class="ch ${tabCheck==='tec'?'on':''}" data-tab="tec" style="flex:1;justify-content:center;border:none">Técnico</button><button role="tab" aria-selected="${tabCheck==='ame'}" class="ch ${tabCheck==='ame'?'on':''}" data-tab="ame" style="flex:1;justify-content:center;border:none">Amenidades</button></div>
+<div class="row mut" style="justify-content:space-between;margin-top:14px;font-size:14px"><span>${done} de ${items.length} listos</span><span>${pct}%</span></div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div>
+<div class="list" style="gap:8px;margin-top:14px">${items.map(x => `<button class="check ${on[tabCheck+':'+x]?'on':''}" data-x="${esc(x)}" aria-pressed="${!!on[tabCheck+':'+x]}"><span class="box">${on[tabCheck+':'+x] ? ic('ok','#1f3510',16) : ''}</span><span style="flex:1">${esc(x)}</span></button>`).join('')}</div>
+<form id="fprop" class="row" style="margin-top:12px"><input class="in" name="x" placeholder="Agregar ítem propio" style="margin:0;flex:1"><button class="ib" aria-label="Agregar">${ic('plus')}</button></form>
+<div class="row" style="margin-top:12px"><button class="btn sec" id="reset" style="flex:1">Reiniciar lista</button></div>
+<div style="margin-top:14px">${ad('checklist')}</div></div>`;
+};
+V.checklist.mount = () => {
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tabCheck = b.dataset.tab; render(); });
+  document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const on = ls.get('wa_check', {}), k = tabCheck + ':' + b.dataset.x; on[k] = !on[k]; ls.set('wa_check', on); render(); });
+  $('#fprop').onsubmit = e => { e.preventDefault(); const v = e.target.x.value.trim(); if (!v) return; const p = ls.get('wa_check_propios', { tec: [], ame: [] }); (p[tabCheck] = p[tabCheck] || []).push(v); ls.set('wa_check_propios', p); render(); };
+  $('#reset').onclick = () => { const on = ls.get('wa_check', {}); Object.keys(on).filter(k => k.startsWith(tabCheck + ':')).forEach(k => delete on[k]); ls.set('wa_check', on); render(); };
+};
+
+V.seguridad = () => {
+  const tips = [['Revisa el pronóstico','Consulta el boletín meteomarino oficial de la DIMAR y las condiciones de viento y oleaje. Si el mar no está para salir, no se sale.'],['Avisa tu plan','Cuéntale a alguien en tierra tu ruta, cuántos van a bordo y a qué hora regresas.'],['Chaleco para todos','Uno de la talla correcta por persona, a la mano. Los niños, siempre puesto.'],['Regla de los tercios','Un tercio del combustible para ir, uno para volver y uno de reserva.'],['Equipo de seguridad','Radio VHF, luces, bengalas, botiquín, ancla con suficiente cabo, agua y linterna.'],['Respeta a los demás','Baja la velocidad cerca de bañistas, kayaks y zonas de buceo. Nada de alcohol para quien lleva el timón.'],['Ancla con cuidado','Nunca sobre coral ni pastos marinos.'],['Deja el mar mejor','Lleva bolsa para tu basura y recoge lo que encuentres flotando.']];
+  return `${top('Seguridad','herramientas')}<div class="pad">
+<a class="btn w" href="#/sos" style="background:var(--red);color:#fff;font-size:16px;min-height:56px">SOS · Botón de pánico</a>
+<div class="cd" style="margin-top:14px"><p class="k" style="margin:0 0 8px;color:var(--lime)">Líneas de emergencia</p>
+<a class="row" href="tel:146" style="color:var(--sand);text-decoration:none;padding:8px 0">${ic('phone','var(--coral)')}<span><strong>146</strong> · Guardacostas, Armada de Colombia (24 h)</span></a>
+<div class="row" style="padding:8px 0">${ic('radio','var(--aqua)')}<span><strong>VHF canal 16</strong> · llamada de socorro "MAYDAY"</span></div>
+<a class="row" href="tel:112" style="color:var(--sand);text-decoration:none;padding:8px 0">${ic('phone','var(--muted)')}<span><strong>112</strong> · Policía Nacional</span></a>
+<a class="row" href="tel:123" style="color:var(--sand);text-decoration:none;padding:8px 0">${ic('phone','var(--muted)')}<span><strong>123</strong> · Línea de emergencias</span></a></div>
+<h2 class="k mut" style="margin:20px 0 10px;font-weight:400">Antes y durante la navegación</h2>
+<div class="list" style="gap:8px">${tips.map((t, i) => `<div class="cd" style="padding:14px"><strong>${i + 1}. ${t[0]}</strong><p class="mut" style="margin:4px 0 0;font-size:14px;line-height:1.45">${t[1]}</p></div>`).join('')}</div></div>`;
+};
+
+/* bitácora */
+V.bitacora = () => {
+  const d = S.datos, b = d.bote;
+  let alerta = '';
+  if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); alerta = `<div class="alert" style="margin-top:14px;${falta > 15 ? 'background:var(--card)' : ''}"><span class="ico" style="background:${falta > 15 ? 'var(--sea)' : 'var(--coral)'}">${ic('bell', falta > 15 ? 'var(--aqua)' : '#3a1e1f')}</span><div><strong>Próximo cambio de aceite</strong><p class="mut" style="margin:2px 0 6px;font-size:14px">${falta <= 0 ? 'Ya se pasó por ' + (-falta) + ' horas. ¡Agéndalo!' : 'Faltan ' + falta + ' horas de motor (cada ' + b.intervalo + ' h).'}</p><a href="#/directorio" style="font-size:14px;font-weight:700">Buscar taller certificado</a></div></div>`; }
+  return `${top('Bitácora','herramientas')}<div class="pad">
+${b ? `<div class="wx"><div class="row" style="justify-content:space-between"><p class="k" style="margin:0">Mi bote</p><button class="ib" id="editbote" aria-label="Editar bote" style="width:36px;height:36px;background:rgba(255,255,255,.35);color:#10303d">${ic('wrench','#10303d',18)}</button></div><p class="disp" style="margin:2px 0 0;font-size:22px">${esc(b.nombre || 'Mi bote')}</p><p style="margin:2px 0 0;font-size:14px;font-weight:600">${esc([b.tipo, b.eslora, b.motores].filter(String).join(' · '))}</p>
+<div class="row" style="margin-top:12px;gap:8px"><div class="c"><p style="font-size:12px;font-weight:600">Horas de motor</p><p style="font-size:20px;font-weight:800">${b.horas} h</p></div><div class="c"><p style="font-size:12px;font-weight:600">Registros</p><p style="font-size:20px;font-weight:800">${d.bitacora.length}</p></div></div></div>${alerta}`
+ : `<div class="cd"><p class="k" style="margin:0;color:var(--lime)">Registra tu bote</p><p class="mut" style="font-size:14px">Con los datos de tu bote llevamos las horas de motor y te avisamos el mantenimiento.</p><button class="btn aq" id="editbote">Registrar mi bote</button></div>`}
+<div style="margin-top:12px">${ad('bitacora')}</div>
+<div class="row" style="justify-content:space-between;margin:20px 0 12px"><h2 class="k mut" style="margin:0;font-weight:400">Historial</h2><button class="btn" id="nuevo" style="min-height:42px">${ic('plus','#3a1e1f',16)}Registrar</button></div>
+${d.bitacora.length ? `<div class="list">${d.bitacora.map(r => `<div class="row" style="align-items:flex-start"><span class="ico" style="width:38px;height:38px">${ic(/zarpe/i.test(r.tipo) ? 'anchor' : /combus/i.test(r.tipo) ? 'route' : 'wrench', /arreglo/i.test(r.tipo) ? 'var(--coral)' : /manten/i.test(r.tipo) ? 'var(--lime)' : 'var(--aqua)', 20)}</span><div style="flex:1;border-bottom:1px solid #444;padding-bottom:12px"><div class="row" style="justify-content:space-between"><strong>${esc(r.tipo)}</strong><span class="mut" style="font-size:13px">${esc(String(r.fecha).slice(0,10))}</span></div><p class="mut" style="margin:3px 0 0;font-size:14px">${esc(r.detalle)}${r.horas ? ' · ' + esc(r.horas) + ' h' : ''}${r.costo ? ' · ' + cop(r.costo) : ''}${r.proveedor ? ' · ' + esc(r.proveedor) : ''}</p></div></div>`).join('')}</div>` : `<div class="empty">Aún no hay registros. Anota tu próximo zarpe o mantenimiento.</div>`}</div>`;
+};
+V.bitacora.mount = () => {
+  const b = S.datos.bote || {};
+  $('#editbote').onclick = () => modal(`<h2 class="t" style="font-size:22px">Mi bote</h2><form id="fb"><label class="f">Nombre del bote<input class="in" name="nombre" value="${esc(b.nombre||'')}" required></label><label class="f">Tipo<input class="in" name="tipo" value="${esc(b.tipo||'')}" placeholder="Lancha, velero, jet ski…"></label><label class="f">Eslora<input class="in" name="eslora" value="${esc(b.eslora||'')}" placeholder="Ej. 24 pies"></label><label class="f">Motores<input class="in" name="motores" value="${esc(b.motores||'')}" placeholder="Ej. 2 x 150 HP fuera de borda"></label>
+<label class="f">Horas de motor actuales<input class="in" type="number" name="horas" min="0" value="${esc(b.horas||0)}"></label><label class="f">Cambio de aceite cada (horas)<input class="in" type="number" name="intervalo" min="10" value="${esc(b.intervalo||100)}"></label><label class="f">Horas en el último cambio de aceite<input class="in" type="number" name="ultimoAceite" min="0" value="${esc(b.ultimoAceite||0)}"></label>
+<label class="f">Contacto de emergencia<input class="in" name="contacto" value="${esc(b.contacto||'')}"></label><label class="f">Celular del contacto<input class="in" name="contactoCel" inputmode="tel" value="${esc(b.contactoCel||'')}"></label>
+<button class="btn w" style="margin-top:14px">Guardar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+    m.querySelector('#fb').onsubmit = async e => { e.preventDefault(); try { await api('appBote', S.token, Object.fromEntries(new FormData(e.target))); m.remove(); toast('Bote guardado'); await cargar(true); render(); } catch (err) { toast(err.message); } };
+  });
+  $('#nuevo').onclick = () => modal(`<h2 class="t" style="font-size:22px">Nuevo registro</h2><form id="fn"><label class="f">Tipo<select class="in" name="tipo"><option>Zarpe</option><option>Mantenimiento</option><option>Arreglo</option><option>Combustible</option><option>Otro</option></select></label><label class="f">Fecha<input class="in" type="date" name="fecha" value="${new Date().toISOString().slice(0,10)}" required></label><label class="f">Detalle<input class="in" name="detalle" placeholder="Ej. Salida a Puerto Velero / cambio de filtros"></label><label class="f">Horas de motor al terminar<input class="in" type="number" name="horas" min="0" value="${esc(b.horas||'')}"></label><label class="f row" style="gap:10px"><input type="checkbox" name="aceite" style="width:22px;height:22px"> Incluyó cambio de aceite</label><label class="f">Costo (COP)<input class="in" type="number" name="costo" min="0"></label><label class="f">Proveedor<input class="in" name="proveedor"></label><button class="btn w" style="margin-top:14px">Guardar en la bitácora</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+    m.querySelector('#fn').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); f.aceite = !!f.aceite; try { const r = await api('appBitacora', S.token, f); if (!r.ok) throw new Error(r.error); m.remove(); toast('Guardado en la bitácora'); await cargar(true); render(); } catch (err) { toast(err.message); } };
+  });
+};
+
+/* reservas */
+const CAT_RES = [['Hoteles', /hotel/i], ['Marinas', /marina/i], ['Beach clubs', /beach|playa|club/i], ['Capitanes', /capit/i]];
+let tabRes = 0;
+V.reservas = () => {
+  const lista = S.datos.proveedores.filter(p => p.reservable && CAT_RES[tabRes][1].test(p.tipo));
+  return `${top('Reservas')}<div class="chips">${CAT_RES.map((c, i) => `<button class="ch ${i === tabRes ? 'on' : ''}" data-r="${i}">${c[0]}</button>`).join('')}</div><div class="pad">
+${lista.length ? `<div class="list">${lista.map(p => `<div class="cd" style="padding:0;overflow:hidden">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:100%;height:120px;object-fit:cover;display:block">` : ''}<div style="padding:12px 14px"><div class="row" style="justify-content:space-between"><strong style="font-size:16px">${esc(p.nombre)}</strong>${rating(p)}</div><p class="mut" style="margin:3px 0 0;font-size:14px">${esc(p.desc)} · ${esc(p.ciudad)}</p><div class="row" style="justify-content:space-between;margin-top:10px"><span style="font-weight:700;color:var(--lime)">${p.desde ? 'Desde ' + cop(p.desde) : ''}</span><button class="btn" data-res="${esc(p.id)}" style="min-height:40px">Reservar</button></div></div></div>`).join('')}</div>`
+ : `<div class="empty">Pronto podrás reservar ${CAT_RES[tabRes][0].toLowerCase()} aliados de Water Pro desde aquí.</div>`}</div>`;
+};
+V.reservas.mount = () => {
+  document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { tabRes = +b.dataset.r; render(); });
+  document.querySelectorAll('[data-res]').forEach(b => b.onclick = () => reservar(S.datos.proveedores.find(p => p.id === b.dataset.res)));
+};
+
+/* tienda */
+V.tienda = () => {
+  const ps = S.datos.productos, n = Object.values(S.carrito).reduce((a, b) => a + b, 0);
+  return `${top('Tienda', null, `<button class="ib" id="vercarrito" aria-label="Carrito, ${n} productos" style="position:relative">${ic('shop')}${n ? `<span style="position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--coral);color:#3a1e1f;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">${n}</span>` : ''}</button>`)}<div class="pad">
+${ad('tienda') ? `<div style="margin-bottom:14px">${ad('tienda')}</div>` : ''}
+${ps.length ? `<div class="grid2">${ps.map(p => `<div class="cd" style="padding:10px;display:flex;flex-direction:column;gap:8px">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px">` : `<div style="aspect-ratio:1;border-radius:12px;background:var(--sea);display:flex;align-items:center;justify-content:center">${ic('shop','var(--aqua)',40)}</div>`}<strong style="font-size:14px;line-height:1.2">${esc(p.nombre)}</strong>${p.vendedor ? `<span class="mut" style="font-size:12px">${esc(p.vendedor)}</span>` : ''}<div class="row" style="justify-content:space-between;margin-top:auto"><span style="font-weight:700;color:var(--lime);font-size:14px">${cop(p.precio)}</span><button class="ib" data-add="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)}" style="width:38px;height:38px;background:var(--coral);color:#3a1e1f">${ic('plus','#3a1e1f',18)}</button></div></div>`).join('')}</div>`
+ : `<div class="empty">La tienda de Water App abre muy pronto, con productos de seguridad, repuestos y artículos Water Pro.</div>`}</div>`;
+};
+V.tienda.mount = () => {
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { S.carrito[b.dataset.add] = (S.carrito[b.dataset.add] || 0) + 1; ls.set('wa_carrito', S.carrito); toast('Agregado al carrito'); render(); });
+  $('#vercarrito').onclick = () => {
+    const items = Object.entries(S.carrito).map(([id, c]) => ({ p: S.datos.productos.find(x => x.id === id), c })).filter(x => x.p);
+    const total = items.reduce((a, x) => a + x.p.precio * x.c, 0);
+    modal(`<h2 class="t" style="font-size:22px">Tu carrito</h2>${items.length ? items.map(x => `<div class="row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid #444"><span>${x.c} × ${esc(x.p.nombre)}</span><span class="row">${cop(x.p.precio * x.c)}<button class="ib" data-del="${esc(x.p.id)}" aria-label="Quitar" style="width:36px;height:36px">${ic('trash','var(--sand)',16)}</button></span></div>`).join('') + `<p style="font-weight:800;font-size:18px;text-align:right">Total: ${cop(total)}</p><button class="btn w" id="pedir">Hacer pedido</button><p class="mut" style="font-size:13px">Te contactamos por WhatsApp para coordinar el pago y la entrega.</p>` : '<p class="mut">Tu carrito está vacío.</p>'}<button class="btn sec w" data-close style="margin-top:10px">Seguir comprando</button>`, m => {
+      m.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { delete S.carrito[b.dataset.del]; ls.set('wa_carrito', S.carrito); m.remove(); render().then(() => $('#vercarrito').click()); });
+      const p = m.querySelector('#pedir'); if (p) p.onclick = async () => { p.disabled = true; try { const r = await api('appPedido', S.token, items.map(x => ({ id: x.p.id, cant: x.c }))); if (!r.ok) throw new Error(r.error); S.carrito = {}; ls.set('wa_carrito', {}); m.remove(); toast('¡Pedido enviado! Te contactamos pronto.'); render(); } catch (err) { toast(err.message); p.disabled = false; } };
+    });
+  };
+};
+
+/* chat con el Capitán */
+const burbujas = msgs => msgs.map(m => `<div class="msg ${m.role === 'user' ? 'u' : 'a'}">${esc(m.content)}</div>`).join('');
+V.chat = () => `${top('Capitán Monkey', 'inicio', `<img src="${CAP}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">`)}
+<div class="msgs" id="msgs" style="padding-bottom:90px">${S.chat.length ? '' : `<div class="msg a">¡Buena mar! Soy el Capitán Monkey. Pregúntame de rutas, clima, seguridad, mantenimiento o lo que necesites del agua.</div>`}${burbujas(S.chat)}</div>
+<div class="composer"><form id="fchat" class="wrap row pad"><input class="in" name="m" placeholder="Escríbele al Capitán…" autocomplete="off" style="margin:0;flex:1"><button class="ib" aria-label="Enviar" style="background:var(--aqua);color:#10303d">${ic('send','#10303d')}</button></form></div>`;
+V.chat.mount = async () => {
+  const box = $('#msgs'); const abajo = () => window.scrollTo(0, document.body.scrollHeight);
+  async function responder() {
+    const t = document.createElement('div'); t.className = 'msg a mut'; t.textContent = 'El Capitán está escribiendo…'; box.appendChild(t); abajo();
+    try { const r = await api('appChat', S.token, S.chat.slice(-12)); t.remove(); if (!r.ok) throw new Error(r.error); S.chat.push({ role: 'assistant', content: r.text }); ls.set('wa_chat', S.chat.slice(-40)); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); }
+    catch (err) { t.textContent = err.message; }
+    abajo();
+  }
+  $('#fchat').onsubmit = async e => { e.preventDefault(); const v = e.target.m.value.trim(); if (!v) return; e.target.m.value = ''; S.chat.push({ role: 'user', content: v }); ls.set('wa_chat', S.chat); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); await responder(); };
+  abajo();
+  if (S.chat.length && S.chat[S.chat.length - 1].role === 'user') await responder();
+};
+
+/* SOS */
+V.sos = () => {
+  if (S.sos) return V.sosActivo();
+  const b = S.datos.bote;
+  return `${top('Emergencia', 'inicio')}<div class="pad" style="text-align:center">
+<p class="mut" style="margin:0;line-height:1.45">Mantén presionado el botón <strong>3 segundos</strong> para pedir ayuda.</p>
+<button class="sosbtn" id="sosbtn" aria-label="Mantén presionado 3 segundos para activar el SOS"><span class="fill"></span><span style="position:relative">SOS</span><span style="position:relative;font-family:Barlow;font-size:14px;font-weight:700">Mantén 3 s</span></button>
+<label class="f" style="text-align:left;margin-top:26px">Personas a bordo<input class="in" id="personas" type="number" min="1" value="${esc(ls.get('wa_personas', 2))}"></label>
+<div class="list" style="gap:8px;text-align:left;margin-top:16px">
+<div class="cd row" style="padding:12px 14px">${ic('phone','var(--red)')}<span style="font-size:14px"><strong>Llama al 146</strong>, Guardacostas de la Armada (24 h)</span></div>
+<div class="cd row" style="padding:12px 14px"><img src="${CAP}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover"><span style="font-size:14px"><strong>El Capitán Monkey te guía paso a paso</strong> y todo queda registrado con tu ubicación</span></div>
+<div class="cd row" style="padding:12px 14px">${ic('wa','var(--lime)')}<span style="font-size:14px"><strong>Mensaje a Guardacostas por WhatsApp</strong> con tu ubicación GPS${b && b.contacto ? ', y aviso a ' + esc(b.contacto) : ''}</span></div></div>
+<div class="row cd" style="margin-top:14px;background:var(--sea);text-align:left">${ic('radio','var(--aqua)',26)}<span style="font-size:14px">¿Sin señal? Usa el <strong>radio VHF, canal 16</strong>: di "MAYDAY" tres veces y tu posición.</span></div></div>`;
+};
+V.sos.mount = () => {
+  if (S.sos) return V.sosActivo.mount();
+  const btn = $('#sosbtn'); let t = null;
+  const start = e => { e.preventDefault(); btn.classList.add('hold'); if (navigator.vibrate) navigator.vibrate(50); t = setTimeout(activarSOS, 3000); };
+  const stop = () => { btn.classList.remove('hold'); clearTimeout(t); };
+  btn.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+  btn.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !t) start(e); }); btn.addEventListener('keyup', () => { stop(); t = null; });
+};
+async function activarSOS() {
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  const personas = +($('#personas') && $('#personas').value) || '';
+  ls.set('wa_personas', personas);
+  const b = S.datos.bote || {};
+  S.sos = { id: '', inicio: new Date().toISOString(), personas, bote: b.nombre || '', chat: [], lat: null, lon: null };
+  ls.set('wa_sos', S.sos); render();
+  const p = await posicion(8000); if (p) { S.sos.lat = p.lat; S.sos.lon = p.lon; }
+  try { const r = await api('appSOS', S.token, { lat: S.sos.lat, lon: S.sos.lon, bote: S.sos.bote, personas }); S.sos.id = r.id; } catch (e) { S.sos.id = 'SIN-RED-' + Date.now(); }
+  ls.set('wa_sos', S.sos);
+  S.sos.chat.push({ role: 'user', content: `Activé el SOS. ${S.sos.bote ? 'Bote: ' + S.sos.bote + '. ' : ''}Personas a bordo: ${personas || 'sin dato'}.${S.sos.lat ? ' Ubicación: ' + S.sos.lat + ', ' + S.sos.lon + '.' : ' No tengo ubicación GPS.'}` });
+  render();
+}
+const mensajeGC = () => { const s = S.sos, u = S.datos.usuario, b = S.datos.bote || {}; return `🚨 EMERGENCIA EN EL MAR – reportada desde Water App\nNombre: ${u.nombre}\nBote: ${s.bote || 'sin dato'}${b.eslora ? ' (' + b.eslora + ')' : ''}\nPersonas a bordo: ${s.personas || 'sin dato'}\nUbicación: ${s.lat ? 'https://maps.google.com/?q=' + s.lat + ',' + s.lon : 'sin GPS'}\nHora: ${new Date().toLocaleString('es-CO')}`; };
+V.sosActivo = () => {
+  const s = S.sos, b = S.datos.bote || {};
+  return `<header class="top" style="background:var(--red);color:#fff;margin-bottom:12px"><h1 class="t" style="flex:1;font-size:22px">SOS activo</h1><button class="btn" id="fin" style="background:#fff;color:var(--red);min-height:40px">Estoy a salvo</button></header>
+<div class="pad"><div class="grid2" style="gap:8px"><a class="btn" href="tel:146" style="background:#fff;color:var(--ink)">${ic('phone','var(--ink)',18)}Llamar al 146</a><a class="btn aq" target="_blank" rel="noopener" href="https://wa.me/${GC_WA}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','#10303d',18)}WhatsApp GC</a></div>
+${b.contactoCel ? `<a class="btn sec w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/57${esc(String(b.contactoCel).replace(/\D/g,'').slice(-10))}?text=${encodeURIComponent(mensajeGC())}">Avisar a ${esc(b.contacto || 'mi contacto')}</a>` : ''}
+<p class="mut" style="font-size:12px;margin:8px 0 0">${s.lat ? 'Ubicación: ' + s.lat + ', ' + s.lon : 'Buscando tu ubicación…'} · Registro ${esc(s.id || '…')}</p></div>
+<div class="msgs" id="msgs" style="margin-top:12px;padding-bottom:140px">${burbujas(s.chat)}</div>
+<div class="composer"><div class="wrap"><div class="chips" style="padding-top:0">${['Ya llamé al 146','Alguien cayó al agua','Entra agua al bote','Hay un herido','Se dañó el motor','Hay fuego'].map(q => `<button class="ch" data-q="${q}">${q}</button>`).join('')}</div><form id="fsos" class="row pad"><input class="in" name="m" placeholder="Cuéntale al Capitán qué pasa…" autocomplete="off" style="margin:0;flex:1"><button class="ib" aria-label="Enviar" style="background:var(--red)">${ic('send','#fff')}</button></form></div></div>`;
+};
+V.sosActivo.mount = async () => {
+  const box = $('#msgs'); const abajo = () => window.scrollTo(0, document.body.scrollHeight);
+  async function enviar(v) {
+    if (v) { S.sos.chat.push({ role: 'user', content: v }); box.insertAdjacentHTML('beforeend', burbujas([S.sos.chat[S.sos.chat.length - 1]])); }
+    ls.set('wa_sos', S.sos);
+    const t = document.createElement('div'); t.className = 'msg a mut'; t.textContent = 'El Capitán está respondiendo…'; box.appendChild(t); abajo();
+    posicion(5000).then(p => { if (p) { S.sos.lat = p.lat; S.sos.lon = p.lon; ls.set('wa_sos', S.sos); } });
+    let texto;
+    try { const r = await api('appSOSChat', S.token, S.sos.id, S.sos.chat.slice(-20), S.sos.lat, S.sos.lon); texto = r.ok ? r.text : null; } catch (e) {}
+    texto = texto || 'No tengo señal para responderte bien. Ponte el chaleco, llama al 146 o usa el VHF canal 16 (di MAYDAY tres veces y tu posición) y quédate con el bote.';
+    t.remove(); S.sos.chat.push({ role: 'assistant', content: texto }); ls.set('wa_sos', S.sos); box.insertAdjacentHTML('beforeend', burbujas([S.sos.chat[S.sos.chat.length - 1]])); abajo();
+  }
+  $('#fsos').onsubmit = e => { e.preventDefault(); const v = e.target.m.value.trim(); if (!v) return; e.target.m.value = ''; enviar(v); };
+  document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => enviar(b.dataset.q));
+  $('#fin').onclick = async () => { if (!confirm('¿Confirmas que todos están a salvo? Si llamaste al 146, avísales también.')) return; S.sos.chat.push({ role: 'user', content: 'Estoy a salvo. Cierro la alerta.' }); try { await api('appSOSChat', S.token, S.sos.id, S.sos.chat.slice(-20), S.sos.lat, S.sos.lon); } catch (e) {} S.sos = null; ls.set('wa_sos', null); toast('Alerta cerrada. ¡Qué bueno que estás bien!'); location.hash = '#/'; };
+  abajo();
+  const last = S.sos.chat[S.sos.chat.length - 1];
+  if (last && last.role === 'user' && S.sos.id) await enviar();
+};
+
+/* perfil */
+V.perfil = () => { const u = S.datos.usuario; return `${top('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p></div>
+<a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
+<a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
+<a class="cd lnk" href="https://fundacionwaterpro.org/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('wave','var(--aqua)')}<strong>Fundación Water Pro</strong></a>
+<p class="mut" style="font-size:13px;line-height:1.5;margin-top:16px">Tus datos se tratan según la Ley 1581 de 2012. Water App es operada por ILTS S.A.S. <a href="${API.replace('?api=1','?p=privacidad')}" target="_blank" rel="noopener">Política de privacidad</a>.</p>
+<button class="btn sec w" id="salir" style="margin-top:10px">Cerrar sesión</button></div>`; };
+V.perfil.mount = () => { $('#salir').onclick = salir; };
+
+/* ---------- router ---------- */
+const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
+const GRUPO = { clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', chat: '', perfil: '' };
+async function render() {
+  const app = $('#app'), tabs = $('#tabs');
+  if (!S.token) { tabs.hidden = true; app.innerHTML = V.login(); V.login.mount(); return; }
+  if (!S.datos) {
+    const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
+    if (!S.datos) app.innerHTML = `<div class="empty" style="padding-top:40vh">Cargando Water App…</div>`;
+    try { await cargar(true); } catch (e) { if (!S.datos) { app.innerHTML = `<div class="empty" style="padding-top:30vh">No pudimos conectarnos.<br><button class="btn" onclick="render()" style="margin-top:14px">Reintentar</button></div>`; return; } }
+    if (!S.token) return;
+  }
+  const [r, arg] = location.hash.replace(/^#\/?/, '').split('/');
+  const ruta = r;
+  const view = ruta === 'p' ? 'prov' : (V[ruta] ? ruta : 'inicio');
+  const g = GRUPO[ruta] != null ? GRUPO[ruta] : ruta;
+  tabs.hidden = false;
+  $('#tabsin').innerHTML = TABS.map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join('');
+  app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
+  V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
+}
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
