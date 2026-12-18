@@ -260,11 +260,13 @@ V.inicio.mount = async () => {
 };
 
 /* directorio */
+const SERVICIOS = ['Taller de motores','Mecánica diésel','Tapicería','Fibra de vidrio','Pintura y pulido','Electricidad y electrónica','Soldadura y acero','Mantenimiento general','Limpieza y detailing','Marina y amarre','Varadero','Capitán','Charter y alquiler','Escuela náutica','Combustible','Repuestos y accesorios','Remolque y transporte','Buceo','Hotel','Beach club','Seguros','Otro'];
 let filtroTipo = 'Todos', filtroQ = '';
 V.directorio = () => {
   const ps = S.datos.proveedores;
-  const tipos = ['Todos', ...new Set(ps.map(p => p.tipo).filter(String))];
-  const lista = ps.filter(p => (filtroTipo === 'Todos' || p.tipo === filtroTipo) && (!filtroQ || (p.nombre + ' ' + p.desc + ' ' + p.ciudad + ' ' + p.servicios.join(' ')).toLowerCase().includes(filtroQ.toLowerCase())))
+  const cats = p => [...String(p.tipo).split(/\s*,\s*/), ...p.servicios].filter(String);
+  const tipos = ['Todos', ...new Set(ps.flatMap(cats))];
+  const lista = ps.filter(p => (filtroTipo === 'Todos' || cats(p).includes(filtroTipo)) && (!filtroQ || (p.nombre + ' ' + p.desc + ' ' + p.ciudad + ' ' + p.servicios.join(' ')).toLowerCase().includes(filtroQ.toLowerCase())))
     .sort((a, b) => (b.cert - a.cert) || ((b.estrellas || 0) - (a.estrellas || 0)));
   return `${cab('Directorio')}
 <div class="pad"><label class="row cd" style="padding:0 14px;min-height:48px;border-radius:14px">${ic('dir','var(--muted)')}<input id="q" value="${esc(filtroQ)}" placeholder="Busca proveedor, servicio o ciudad" aria-label="Buscar" style="flex:1;border:none;background:transparent;outline:none;font-size:16px;min-height:46px"></label></div>
@@ -279,10 +281,11 @@ V.directorio.mount = () => {
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { filtroTipo = b.dataset.t; render(); });
   $('#postular').onclick = () => modal(`<h2 class="t" style="font-size:22px">Postúlate como proveedor</h2>
 <form id="fp"><label class="f">Tu nombre<input class="in" name="nombre" required></label><label class="f">Empresa<input class="in" name="empresa"></label>
-<label class="f">Tipo de servicio<select class="in" name="tipo"><option>Taller de motores</option><option>Marina</option><option>Capitán</option><option>Fibra y tapicería</option><option>Electrónica</option><option>Combustible</option><option>Escuela</option><option>Hotel</option><option>Beach club</option><option>Charter</option><option>Otro</option></select></label>
+<fieldset style="border:none;padding:0;margin:12px 0 0"><legend style="font-size:14px;font-weight:600">¿Qué servicios ofreces? Marca todos los que apliquen</legend><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">${SERVICIOS.map(x => `<label class="row cd" style="padding:10px;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" name="serv" value="${x}" style="width:20px;height:20px;flex-shrink:0">${x}</label>`).join('')}</div></fieldset>
+<label class="f">Otros servicios (opcional)<input class="in" name="otros" placeholder="Ej. instalación de T-top, pulido de acero"></label>
 <label class="f">Ciudad<input class="in" name="ciudad"></label><label class="f">Celular (WhatsApp)<input class="in" name="celular" inputmode="tel" required></label><label class="f">Correo<input class="in" name="correo" type="email"></label>
 <label class="f">Cuéntanos de tu servicio<textarea class="in" name="mensaje"></textarea></label><button class="btn w" style="margin-top:14px">Enviar postulación</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
-    m.querySelector('#fp').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); try { const r = await api('appPostular', f); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Recibimos tu postulación! Te contactaremos.'); } catch (err) { toast(err.message); } };
+    m.querySelector('#fp').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target); const serv = fd.getAll('serv'); if (fd.get('otros')) serv.push(String(fd.get('otros'))); if (!serv.length) return toast('Marca al menos un servicio.'); const f = Object.fromEntries(fd); delete f.serv; delete f.otros; f.tipo = serv.length > 1 ? serv[0] + ' +' + (serv.length - 1) : serv[0]; f.mensaje = 'Servicios: ' + serv.join(', ') + (f.mensaje ? '\n' + f.mensaje : ''); try { const r = await api('appPostular', f); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Recibimos tu postulación! Te contactaremos.'); } catch (err) { toast(err.message); } };
   });
 };
 
