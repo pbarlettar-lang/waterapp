@@ -7,10 +7,10 @@
  * r es la fila de la pestaña Postulaciones (Nombre en r[1], Empresa r[2], Correo r[6]).
  *
  * Le pide al proveedor lo que falta para completar su perfil en el Directorio.
- * Las respuestas llegan a PROV_RESPONDER_A. Si existen las propiedades RESEND_API_KEY y
+ * Las respuestas llegan a ADMIN_CORREO (Paolo). Si existen las propiedades RESEND_API_KEY y
  * CORREO_REMITENTE, sale por Resend desde el dominio propio; si no, por MailApp.
  */
-const PROV_RESPONDER_A = 'fundacionwaterpro@gmail.com';
+const provResponderA_ = () => ADMIN_CORREO;   // las respuestas de los proveedores le llegan a Paolo
 
 function correoProveedorAprobado_(r, idProv) {
   const correo = String(r[6] || '').trim();
@@ -54,12 +54,12 @@ function correoProveedorAprobado_(r, idProv) {
     if (key && de) {
       const res = UrlFetchApp.fetch('https://api.resend.com/emails', {
         method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + key },
-        payload: JSON.stringify({ from: de, to: [correo], reply_to: PROV_RESPONDER_A, subject: asunto, text: texto, html: html })
+        payload: JSON.stringify({ from: de, to: [correo], reply_to: provResponderA_(), subject: asunto, text: texto, html: html })
       });
       if (res.getResponseCode() < 300) return true;
       console.warn('Resend ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
     }
-    MailApp.sendEmail({ to: correo, subject: asunto, body: texto, htmlBody: html, name: 'Water App by Water Pro', replyTo: PROV_RESPONDER_A });
+    MailApp.sendEmail({ to: correo, subject: asunto, body: texto, htmlBody: html, name: 'Water App by Water Pro', replyTo: provResponderA_() });
     return true;
   } catch (err) { console.error(err); return false; }
 }
