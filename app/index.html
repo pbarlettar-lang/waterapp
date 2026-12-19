@@ -1310,6 +1310,14 @@ window.addEventListener('hashchange', () => { const h = location.hash || '#/'; i
 document.addEventListener('click', e => { const a = e.target.closest('a.back'); if (a && HIST.length > 1) { e.preventDefault(); history.back(); } });
 render();
 const sa = document.createElement('script'); sa.src = 'admin.js?v=4'; sa.onload = () => { if (/^#\/admin/.test(location.hash)) render(); }; document.body.appendChild(sa);
+/* Versión nueva publicada: se instala sola y la app se recarga en cuanto no haya un formulario abierto. */
+if ('serviceWorker' in navigator) {
+  let recargar = false;
+  const intentar = () => { if (recargar && !document.querySelector('.modal')) location.reload(); };
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { recargar = true; intentar(); });
+  new MutationObserver(intentar).observe(document.body, { childList: true });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { intentar(); navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); } });
+}
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => setTimeout(() => PUSH.sincronizar().then(() => { if (/^#\/perfil/.test(location.hash)) render(); }), 2500)).catch(() => {});
 </script>
 <script src="/historia/historia.js"></script>
