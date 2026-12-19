@@ -128,11 +128,11 @@ function enviarAviso_(u, titulo, texto, url, prueba) {
 /** Texto del aviso "Nuevo proveedor Water Pro Certified". Al tocarlo abre el perfil del proveedor. */
 function avisoCertificado_(p) {
   const nombre = String(p.r[2]).trim();
-  const capitan = /capit/i.test(String(p.r[1])) || /^(Licencia|Disponible en):/m.test(String(p.r[3]));
+  const capitan = /^(Licencia|Disponible en):/m.test(String(p.r[3]));   // igual que esCapitan() en la app
   return {
     titulo: capitan ? 'Nuevo capitán Water Pro Certified' : 'Nuevo proveedor Water Pro Certified',
     texto: (capitan ? 'El capitán ' + nombre : nombre) + ' ya tiene el sello Water Pro Certified. Toca para ver su perfil.',
-    url: '/app/#/p/' + String(p.r[0])
+    url: '/app/?inst=1#/p/' + String(p.r[0])
   };
 }
 
