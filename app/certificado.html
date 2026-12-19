@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ancla Water Pro · Certificado</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0c2a3a; --ink:#10303d; --gold:#e3b64a; --gold2:#fff1b0; --sand:#ebe3d8; --aqua:#22b5e3; --lime:#bde682; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#202020; color:var(--sand); font-family:Barlow,Arial,sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:18px; }
+  #app { width:100%; display:flex; flex-direction:column; align-items:center; }
+  .hoja { width:min(1100px,100%); aspect-ratio:1.414; background:radial-gradient(120% 90% at 30% 40%,#123b50 0%,#0c2a3a 55%,#081d28 100%); border-radius:18px; position:relative; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.5); container-type:inline-size; }
+  .marco { position:absolute; inset:2.2cqw; border:0.35cqw solid var(--gold); border-radius:1.4cqw; }
+  .marco::after { content:''; position:absolute; inset:0.8cqw; border:0.12cqw solid rgba(227,182,74,.55); border-radius:1cqw; }
+  .ola { position:absolute; left:0; right:0; bottom:0; height:16cqw; opacity:.18; background:repeating-radial-gradient(circle at 50% 160%,transparent 0 2.2cqw,var(--aqua) 2.2cqw 2.4cqw); }
+  .cont { position:absolute; inset:5cqw 6cqw; display:grid; grid-template-columns:34cqw 1fr; gap:4cqw; align-items:center; }
+  .ancla { width:100%; filter:drop-shadow(0 1.5cqw 2cqw rgba(0,0,0,.45)); }
+  .k { font-family:'Bowlby One',Impact,sans-serif; letter-spacing:.3cqw; color:var(--gold); font-size:1.6cqw; margin:0; }
+  h1 { font-family:'Bowlby One',Impact,sans-serif; font-weight:400; margin:.8cqw 0 0; font-size:4.9cqw; line-height:1; white-space:nowrap; background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#b8862a); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .otorga { margin:2.6cqw 0 0; font-size:1.8cqw; color:#c9c0b4; }
+  .nombre { font-family:'Bowlby One',Impact,sans-serif; font-size:4.2cqw; line-height:1.05; margin:.6cqw 0 0; color:#fff; word-break:break-word; }
+  .ciudad { margin:.6cqw 0 0; font-size:1.8cqw; color:var(--aqua); font-weight:600; }
+  .texto { margin:2cqw 0 0; font-size:1.75cqw; line-height:1.45; max-width:52cqw; }
+  .pie { margin-top:3cqw; display:flex; gap:3cqw; align-items:flex-end; flex-wrap:wrap; }
+  .pie div { border-top:0.15cqw solid var(--gold); padding-top:.6cqw; min-width:16cqw; }
+  .pie strong { display:block; font-size:1.9cqw; color:#fff; }
+  .pie span { font-size:1.45cqw; color:#c9c0b4; }
+  .barra { width:min(1100px,100%); display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+  .btn { font:700 16px Barlow,Arial,sans-serif; border:0; border-radius:999px; padding:12px 22px; cursor:pointer; text-decoration:none; }
+  .aq { background:var(--aqua); color:var(--ink); } .sec { background:transparent; color:var(--sand); border:2px solid var(--sand); }
+  .msg { text-align:center; padding:60px 20px; font-size:18px; }
+  @media (max-width:640px) { .cont { grid-template-columns:30cqw 1fr; gap:3cqw; } }
+  @page { size:A4 landscape; margin:0; }
+  @media print { body { background:#fff; padding:0; } .barra { display:none; } .hoja { width:297mm; height:210mm; aspect-ratio:auto; border-radius:0; box-shadow:none; -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style>
+</head>
+<body>
+<div id="app"><p class="msg">Cargando el certificado…</p></div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const id = new URLSearchParams(location.search).get('id') || '';
+const app = document.getElementById('app');
+(async () => {
+  let c = null;
+  try {
+    const r = await fetch(API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ fn:'appCertificado', args:[id] }) }).then(r => r.json());
+    c = r && r.r;
+  } catch (e) {}
+  if (!c || !c.ok) { app.innerHTML = `<p class="msg">${esc((c && c.error) || 'No pudimos cargar el certificado. Revisa el enlace o intenta de nuevo.')}</p>`; return; }
+  document.title = 'Ancla Water Pro · ' + c.nombre;
+  app.innerHTML = `
+<div class="hoja" id="hoja">
+  <div class="ola"></div><div class="marco"></div>
+  <div class="cont">
+    <img class="ancla" src="ancla.webp" alt="Ancla Water Pro con el sello Water Pro Certified">
+    <div>
+      <p class="k">WATER PRO CERTIFIED</p>
+      <h1>Ancla Water Pro</h1>
+      <p class="otorga">Se otorga a</p>
+      <p class="nombre">${esc(c.nombre)}</p>
+      ${c.ciudad ? `<p class="ciudad">${esc(c.tipo ? c.tipo + ' · ' : '')}${esc(c.ciudad)}</p>` : ''}
+      <p class="texto">Por completar el proceso de certificación Water Pro y unirse a la familia de proveedores de confianza que cuidan el agua y a quienes navegan en ella.</p>
+      <div class="pie">
+        <div><strong>${esc(c.fecha)}</strong><span>Fecha de certificación</span></div>
+        <div><strong>${esc(c.id)}</strong><span>Código de proveedor</span></div>
+        <div><strong>Water Pro</strong><span>Fundación Water Pro · waterpro.com.co</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="barra"><button class="btn aq" id="pdf">Descargar en PDF</button><a class="btn sec" href="/app/#/p/${encodeURIComponent(c.id)}">Ver perfil en Water App</a></div>`;
+  document.getElementById('pdf').onclick = () => window.print();
+})();
+</script>
+</body>
+</html>
