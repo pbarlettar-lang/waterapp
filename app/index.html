@@ -726,6 +726,7 @@ const capPerfil = (p, mia) => {
 <div class="row" style="justify-content:center;margin-top:6px">${rating(p)}</div></div>
 ${p.cert ? `<a class="row" href="certificado.html?id=${encodeURIComponent(p.id)}" style="margin-top:12px;background:var(--sea);border:1px solid #e3b64a;border-radius:14px;padding:10px 12px;gap:12px;text-decoration:none;color:inherit"><img src="sello.webp" alt="" style="width:50px;height:auto;flex:none"><span style="flex:1"><strong style="display:block;color:#f2cf63">Water Pro Certified</strong><span class="mut" style="font-size:13px">Licencia verificada · Ver certificado</span></span></a>` : `<div class="row" style="margin-top:12px;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;gap:8px">${ic('cert','var(--muted)',18)}<span class="mut">Licencia en verificación por Water Pro</span></div>`}
 ${S.datos.usuario.admin && !p.cert ? `<button class="btn w" id="certificar" style="margin-top:10px;background:#e3b64a;color:var(--ink)">Certificar con el sello Water Pro</button>` : ''}
+${S.datos.usuario.admin && p.cert ? `<button class="btn sec w" id="avisoCert" style="margin-top:10px;border-color:#e3b64a">${ic('bell','#f2cf63',18)}Avisar a todos de este certificado</button>` : ''}
 ${p.ocupado ? `<div class="cd" style="margin-top:14px;border:1.5px solid #555;text-align:center"><p style="margin:0;font-size:28px">🔒</p><strong style="display:block;margin-top:4px">Capitán con contrato · no disponible</strong><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.45">Está trabajando con otro propietario, así que por ahora no recibe contactos. Cuando vuelva a estar disponible, aquí aparecerá su WhatsApp.</p></div>` : ''}${p.wa && !p.ocupado ? `<a class="btn aq w" style="margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(p.wa))}?text=${encodeURIComponent('Hola capitán ' + nom + ', te encontré en Water App by Water Pro. Quiero contratarte para ')}">${ic('wa')}Contratar por WhatsApp</a>` : ''}
 ${filas.length ? `<div class="cd" style="margin-top:14px;padding:6px 14px">${filas.map(([k, i]) => `<div class="row" style="gap:12px;padding:10px 0;border-bottom:1px solid #4a4a4a;align-items:flex-start"><span style="flex:none;margin-top:2px">${ic(i, 'var(--aqua)', 18)}</span><span style="flex:1"><span class="k mut" style="display:block;font-weight:400">${esc(k)}</span><span style="font-size:15px">${esc(f[k])}</span></span></div>`).join('')}</div>` : ''}
 ${bio ? `<p style="line-height:1.5;margin-top:14px">${esc(bio)}</p>` : ''}
@@ -774,6 +775,7 @@ ${esCapitan(p) ? capPerfil(p) : `${p.foto ? (/^data:image/.test(p.foto) ? `<div 
 <p class="mut row" style="margin:6px 0 0;gap:6px">${ic('pin','var(--muted)',16)}${esc(p.ciudad)}</p>
 ${p.cert ? `<a class="row" href="certificado.html?id=${encodeURIComponent(p.id)}" style="margin-top:12px;background:var(--sea);border:1px solid #e3b64a;border-radius:14px;padding:10px 12px;gap:12px;text-decoration:none;color:inherit"><img src="sello.webp" alt="" style="width:50px;height:auto;flex:none"><span style="flex:1"><strong style="display:block;color:#f2cf63">Water Pro Certified</strong><span class="mut" style="font-size:13px">${p.vigencia ? esc(p.vigencia.replace(/^desde/i, 'Desde')) + ' · ' : ''}Ver certificado</span></span></a>` : `<div class="row" style="margin-top:12px;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;gap:8px">${ic('cert','var(--muted)',18)}<span class="mut">En proceso de certificación Water Pro</span></div>`}
 ${S.datos.usuario.admin && !p.cert ? `<button class="btn w" id="certificar" style="margin-top:10px;background:#e3b64a;color:var(--ink)">Certificar con el sello Water Pro</button>` : ''}
+${S.datos.usuario.admin && p.cert ? `<button class="btn sec w" id="avisoCert" style="margin-top:10px;border-color:#e3b64a">${ic('bell','#f2cf63',18)}Avisar a todos de este certificado</button>` : ''}
 <p style="line-height:1.5">${esc(p.desc)}</p>
 ${servEmpresa(p).length ? `<div class="row" style="flex-wrap:wrap;gap:8px">${servEmpresa(p).map(s => `<span class="ch" style="cursor:default">${esc(s)}</span>`).join('')}</div>` : ''}
 ${p.desde ? `<p style="font-weight:700;color:var(--lime)">Desde ${cop(p.desde)}</p>` : ''}
@@ -785,14 +787,33 @@ ${contactos(p)}`}
 ${p.resenas.length ? `<h3 class="k mut" style="margin:20px 0 10px;font-weight:400">Lo que dicen los afiliados</h3><div class="list">${p.resenas.map(r => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between"><strong>${esc(r.nombre)}</strong>${starsHtml(r.estrellas)}</div><p class="mut" style="margin:6px 0 0;line-height:1.4">${esc(r.texto)}</p></div>`).join('')}</div>` : ''}
 </div>`;
 };
+/* aviso push "Nuevo proveedor Water Pro Certified" (solo administradores) */
+const probarAvisoCert = async (b, p) => {
+  const t = b.textContent; b.disabled = true; b.textContent = 'Enviando prueba…';
+  try { const r = await api('appPushCertificado', S.token, p.id, true); if (!r.ok) throw new Error(r.error); toast('Prueba enviada a tu celular. Revisa cómo se ve.'); }
+  catch (e) { toast(e.message); } finally { b.disabled = false; b.textContent = t; }
+};
 V.prov.mount = id => {
   const p = S.datos.proveedores.find(x => x.id === id); if (!p) return;
+  const av = $('#avisoCert');
+  if (av) av.onclick = () => modal(`<h2 class="t" style="font-size:22px">Avisar a todos</h2><p class="mut" style="margin:6px 0 0;line-height:1.45">Les llega a todos los que tienen activadas las notificaciones. Al tocarla abre este perfil.</p>
+<div class="cd" style="margin-top:14px;padding:12px"><strong style="display:block">Nuevo ${esCapitan(p) ? 'capitán' : 'proveedor'} Water Pro Certified</strong><span class="mut" style="font-size:14px">${esCapitan(p) ? 'El capitán ' : ''}${esc(p.nombre)} ya tiene el sello Water Pro Certified. Toca para ver su perfil.</span></div>
+<button type="button" class="btn sec w" id="probarAviso" style="margin-top:12px">Probar solo en mi celular</button>
+<button type="button" class="btn w" id="enviarAviso" style="margin-top:10px;background:#e3b64a;color:var(--ink)">Enviar a todos</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button>`, m => {
+    m.querySelector('#probarAviso').onclick = () => probarAvisoCert(m.querySelector('#probarAviso'), p);
+    m.querySelector('#enviarAviso').onclick = async () => { const b = m.querySelector('#enviarAviso'); b.disabled = true; b.textContent = 'Enviando…';
+      try { const r = await api('appPushCertificado', S.token, p.id, false); if (!r.ok) throw new Error(r.error); m.remove(); toast('Aviso enviado a ' + r.enviados + (r.enviados === 1 ? ' celular.' : ' celulares.')); }
+      catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Enviar a todos'; } };
+  });
   const cb = $('#certificar');
   if (cb) cb.onclick = () => modal(`<div style="text-align:center"><img src="sello.webp" alt="" style="width:130px;height:auto"></div><h2 class="t" style="font-size:22px;text-align:center">Certificar a ${esc(p.nombre)}</h2><p class="mut" style="margin:6px 0 0;line-height:1.45;text-align:center">Recibe el sello Water Pro Certified en el Directorio y su certificado para descargar.</p>
 <form id="fcert">${p.correo ? `<label class="row cd" style="margin-top:14px;padding:12px;gap:10px;cursor:pointer"><input type="checkbox" name="correo" checked style="width:22px;height:22px">Enviarle el correo de felicitación con el sello y el certificado (${esc(p.correo)})</label>` : '<p class="mut" style="font-size:13px;margin:12px 0 0">No tiene correo guardado: compártele el certificado por WhatsApp desde su perfil.</p>'}
+<label class="row cd" style="margin-top:10px;padding:12px;gap:10px;cursor:pointer"><input type="checkbox" name="avisar" checked style="width:22px;height:22px"><span>Avisar a todos con una notificación: <strong>Nuevo ${esCapitan(p) ? 'capitán' : 'proveedor'} Water Pro Certified</strong></span></label>
+<button type="button" class="btn sec w" id="probarAviso" style="margin-top:8px;min-height:40px;font-size:14px">Probar la notificación solo en mi celular</button>
 <button class="btn w" data-ok style="margin-top:14px;background:#e3b64a;color:var(--ink)">Certificar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+    m.querySelector('#probarAviso').onclick = () => probarAvisoCert(m.querySelector('#probarAviso'), p);
     m.querySelector('#fcert').onsubmit = async e => { e.preventDefault(); const b = m.querySelector('[data-ok]'); b.disabled = true; b.textContent = 'Certificando…';
-      try { const f = e.target; const r = await api('appCertificar', S.token, p.id, f.correo ? f.correo.checked : false); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Certificado!' + (r.correo ? ' Le enviamos el correo con su sello.' : '')); await cargar(true); render(); }
+      try { const f = e.target; const r = await api('appCertificar', S.token, p.id, f.correo ? f.correo.checked : false, f.avisar.checked); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Certificado!' + (r.correo ? ' Le enviamos el correo con su sello.' : '') + (r.push ? ' Aviso enviado a ' + r.push + (r.push === 1 ? ' celular.' : ' celulares.') : '')); await cargar(true); render(); }
       catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Certificar'; } };
   });
   document.querySelectorAll('#estrellas button').forEach(b => b.onclick = () => {
@@ -1464,7 +1485,7 @@ const PUSH = (() => {
   }
   const boton = async (b, fn, ok) => { b.disabled = true; try { await fn(); toast(ok); render(); } catch (e) { toast(e.message); b.disabled = false; } };
   // tarjeta en Inicio: se pide el permiso solo cuando la persona toca "Activar"
-  const tarjeta = () => (estado() === 'default' && Date.now() > ls.get('wa_push_luego', 0)) ? `<div class="cd" id="pushCard" style="margin-top:14px;background:var(--sea);display:flex;gap:12px;align-items:flex-start"><span class="ico" style="background:var(--aqua)">${ic('bell','#10303d')}</span><span style="flex:1"><strong style="display:block">¿Te avisamos?</strong><span style="font-size:14px;line-height:1.4">Recibe avisos de clima, eventos y novedades de Water App en tu celular.</span><span class="row" style="gap:8px;margin-top:10px"><button class="btn aq" id="pushSi" style="min-height:38px;padding:0 16px">Activar</button><button class="btn sec" id="pushNo" style="min-height:38px;padding:0 14px;border-color:#5b7883">Ahora no</button></span></span></div>` : '';
+  const tarjeta = () => (estado() === 'default' && Date.now() > ls.get('wa_push_luego', 0)) ? `<div class="cd" id="pushCard" style="margin-top:14px;background:var(--sea);display:flex;gap:12px;align-items:flex-start"><span class="ico" style="background:var(--aqua)">${ic('bell','#10303d')}</span><span style="flex:1"><strong style="display:block">¿Te avisamos?</strong><span style="font-size:14px;line-height:1.4">Recibe avisos de clima, de nuevos proveedores Water Pro Certified, eventos y novedades de Water App en tu celular.</span><span class="row" style="gap:8px;margin-top:10px"><button class="btn aq" id="pushSi" style="min-height:38px;padding:0 16px">Activar</button><button class="btn sec" id="pushNo" style="min-height:38px;padding:0 14px;border-color:#5b7883">Ahora no</button></span></span></div>` : '';
   const montarTarjeta = () => {
     const si = $('#pushSi'); if (!si) return;
     si.onclick = () => boton(si, activar, '¡Listo! Te llegarán las notificaciones de Water App.');
@@ -1505,7 +1526,7 @@ const PUSH = (() => {
       const d = document.createElement('div'); d.id = 'pushFull'; d.className = 'llamada'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Activa los avisos');
       d.innerHTML = `<span class="ico" style="width:96px;height:96px;border-radius:30px;background:var(--aqua)">${ic('bell','#10303d',52)}</span>
 <h2 class="t" style="font-size:28px;max-width:320px">Activa los avisos de Water App</h2>
-<p style="margin:0;max-width:330px;line-height:1.5;font-size:16px">Te contamos cuando el mar esté bueno para zarpar, de eventos, de promociones de los proveedores y de lo nuevo en la app.</p>
+<p style="margin:0;max-width:330px;line-height:1.5;font-size:16px">Te contamos cuando el mar esté bueno para zarpar, cuando llega un nuevo proveedor Water Pro Certified, de eventos, de promociones y de lo nuevo en la app.</p>
 <p class="mut" style="margin:0;max-width:330px;font-size:13px">Tu celular te va a preguntar: toca <strong>Permitir</strong>. Las puedes apagar cuando quieras en Mi perfil.</p>
 <button class="btn aq" id="pfSi" style="min-width:260px;min-height:54px;font-size:15px;margin-top:10px">Activar avisos</button>
 <button id="pfNo" style="background:none;border:none;color:var(--muted);font:inherit;font-size:14px;padding:10px;cursor:pointer">Ahora no</button>`;
@@ -1527,7 +1548,7 @@ const PUSH = (() => {
   // hoja que abre la campana de Inicio: prender o apagar los avisos (y atajos del administrador)
   const ajustes = () => {
     const adm = S.datos && S.datos.usuario.admin;
-    modal(`<h2 class="t" style="font-size:22px">Notificaciones</h2>${adm && SOLN ? `<a class="cd lnk" href="#/solicitudes" data-close style="margin-top:12px;align-items:center;border:1px solid var(--lime)">${ic('cert','var(--lime)')}<span style="flex:1"><strong style="display:block">${SOLN === 1 ? 'Hay 1 proveedor nuevo' : `Hay ${SOLN} proveedores nuevos`} por revisar</strong><span class="mut" style="font-size:14px">Toca para aprobar o rechazar</span></span></a>` : ''}<p class="mut" style="margin:6px 0 0;line-height:1.45">Avisos de clima, eventos y novedades de Water App.</p>${filaPerfil() || '<p class="mut">Este navegador no permite notificaciones.</p>'}
+    modal(`<h2 class="t" style="font-size:22px">Notificaciones</h2>${adm && SOLN ? `<a class="cd lnk" href="#/solicitudes" data-close style="margin-top:12px;align-items:center;border:1px solid var(--lime)">${ic('cert','var(--lime)')}<span style="flex:1"><strong style="display:block">${SOLN === 1 ? 'Hay 1 proveedor nuevo' : `Hay ${SOLN} proveedores nuevos`} por revisar</strong><span class="mut" style="font-size:14px">Toca para aprobar o rechazar</span></span></a>` : ''}<p class="mut" style="margin:6px 0 0;line-height:1.45">Avisos de clima, nuevos proveedores certificados, eventos y novedades de Water App.</p>${filaPerfil() || '<p class="mut">Este navegador no permite notificaciones.</p>'}
 ${adm ? `<p class="k mut" style="margin:20px 0 0;font-weight:400">Solo administradores</p><a class="cd lnk" href="#/avisos" data-close style="margin-top:10px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación</strong></a><a class="cd lnk" href="#/solicitudes" data-close style="margin-top:10px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores</strong><span class="solBadge" style="display:${SOLN ? 'inline-flex' : 'none'}">${SOLN}</span></a><a class="cd lnk" href="#/admin" data-close style="margin-top:10px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica</strong></a>` : ''}
 <button type="button" class="btn sec w" data-close style="margin-top:16px">Cerrar</button>`, m => { montarPerfil(); m.addEventListener('click', e => { if (e.target.closest('#pushBtn')) setTimeout(() => { if (document.body.contains(m)) { m.remove(); } }, 1500); }); });
   };
