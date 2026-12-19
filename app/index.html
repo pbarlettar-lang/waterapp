@@ -1267,7 +1267,18 @@ V.buzon.mount = async () => {
 };
 /* notificaciones: panel de envío (solo administrador) */
 const DESTINOS = [['/app/', 'Inicio'], ['/app/#/clima', 'Clima'], ['/app/#/directorio', 'Directorio'], ['/app/#/chat', 'Chat con el Capitán'], ['/app/#/herramientas', 'Herramientas'], ['/app/#/reservas', 'Reservas'], ['/app/#/tienda', 'Tienda']];
-let AV = null;
+let AV = null, AVL = null;
+/* cuántas personas recibieron y abrieron cada aviso (pestaña "Lecturas avisos") */
+const lecturaAviso = a => {
+  const l = AVL && AVL.avisos.find(x => x.fecha === a.fecha && x.titulo === a.titulo);
+  if (!l) return AVL ? '' : `<p class="mut" style="margin:6px 0 0;font-size:12px">Cargando lecturas…</p>`;
+  if (!l.medido) return `<p class="mut" style="margin:6px 0 0;font-size:12px">Sin medición: se envió antes de empezar a medir.</p>`;
+  const solo = l.quienRecibio.filter(n => !l.quienAbrio.includes(n));
+  const nombres = (l.quienAbrio.length ? `<p style="margin:6px 0 0">${ic('check','var(--lime)',14)} <strong>Lo abrieron:</strong> ${esc(l.quienAbrio.join(', '))}</p>` : '') +
+    (solo.length ? `<p style="margin:6px 0 0">${ic('bell','var(--aqua)',14)} <strong>Les llegó, no lo tocaron:</strong> ${esc(solo.join(', '))}</p>` : '') +
+    (!l.quienRecibio.length ? `<p class="mut" style="margin:6px 0 0">Todavía no hay confirmación de ningún celular.</p>` : '');
+  return `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px"><strong style="color:var(--aqua)">${l.recibieron}</strong> lo recibieron · <strong style="color:var(--lime)">${l.abrieron}</strong> lo abrieron</summary><div style="font-size:13px;line-height:1.45">${nombres}</div></details>`;
+};
 V.avisos = () => {
   if (!S.datos.usuario.admin) return `${cab('Notificaciones','perfil')}<div class="empty">Solo el administrador puede enviar notificaciones.</div>`;
   const b = ls.get('wa_av_borrador', null) || { titulo: '', texto: '', url: '/app/' };
@@ -1285,7 +1296,7 @@ ${AV && !AV.mios ? `<div class="cd row" style="margin-top:12px;background:var(--
 <div class="grid2" style="margin-top:16px;gap:10px"><button type="button" class="btn sec" id="avPrueba">Enviarme prueba</button><button class="btn aq" id="avTodos">Enviar a todos</button></div>
 </form>
 <p class="mut" style="font-size:12px;line-height:1.5;margin-top:12px">Les llega a quienes aceptaron las notificaciones. En iPhone, solo a quienes agregaron Water App a la pantalla de inicio. Úsalas con moderación: si llegan muchas, la gente las apaga.</p>
-${AV && AV.avisos.length ? `<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Últimas enviadas</h2><div class="list">${AV.avisos.map(a => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between"><strong>${esc(a.titulo)}</strong><span class="mut" style="font-size:12px">${esc(a.fecha)}</span></div><p class="mut" style="margin:4px 0 0;font-size:14px;line-height:1.4">${esc(a.texto)}</p><p style="margin:6px 0 0;font-size:12px;color:var(--lime)">${a.tipo === 'Prueba' ? 'Prueba · ' : ''}${esc(a.enviados)} entregadas${+a.fallidos ? ' · ' + esc(a.fallidos) + ' fallidas' : ''}</p></div>`).join('')}</div>` : ''}
+${AV && AV.avisos.length ? `<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Últimas enviadas</h2><div class="list">${AV.avisos.map(a => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between"><strong>${esc(a.titulo)}</strong><span class="mut" style="font-size:12px">${esc(a.fecha)}</span></div><p class="mut" style="margin:4px 0 0;font-size:14px;line-height:1.4">${esc(a.texto)}</p><p style="margin:6px 0 0;font-size:12px;color:var(--lime)">${a.tipo === 'Prueba' ? 'Prueba · ' : a.tipo === 'Administradores' ? 'Solo administradores · ' : ''}${esc(a.enviados)} enviadas${+a.fallidos ? ' · ' + esc(a.fallidos) + ' fallidas' : ''}</p>${lecturaAviso(a)}</div>`).join('')}</div><p class="mut" style="font-size:12px;line-height:1.5;margin-top:10px"><strong>Lo recibieron</strong>: el aviso llegó a su celular. <strong>Lo abrieron</strong>: lo tocaron. Si alguien lo vio en la pantalla pero no lo tocó, eso no se puede saber.</p>` : ''}
 </div>`;
 };
 V.avisos.mount = async () => {
@@ -1300,7 +1311,7 @@ V.avisos.mount = async () => {
       if (!r.ok) throw new Error(r.error);
       toast(prueba ? 'Prueba enviada. Revisa tu celular.' : `¡Enviada! Llegó a ${r.enviados} de ${r.total} celulares.`);
       if (!prueba) { ls.set('wa_av_borrador', null); }
-      AV = null; render();
+      AV = null; AVL = null; render();
     } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = t; }
   };
   $('#avPrueba').onclick = e => enviar(true, e.currentTarget);
@@ -1309,7 +1320,15 @@ V.avisos.mount = async () => {
       m.querySelector('#avSi').onclick = () => { m.remove(); enviar(false, $('#avTodos')); };
     });
   };
-  if (!AV) { try { const r = await api('appPushEstado', S.token); if (!r.ok) throw new Error(r.error); AV = r; if (location.hash === '#/avisos') render(); } catch (err) { toast(err.message); } }
+  if (!AV && !V.avisos.cargando) {
+    V.avisos.cargando = true;
+    try {
+      const [r, l] = await Promise.all([api('appPushEstado', S.token), api('appPushLecturas', S.token).catch(() => null)]);
+      if (!r.ok) throw new Error(r.error);
+      AV = r; AVL = l && l.ok ? l : { avisos: [] };
+      if (location.hash === '#/avisos') render();
+    } catch (err) { toast(err.message); } finally { V.avisos.cargando = false; }
+  }
 };
 /* perfil */
 /* Mi perfil: la persona primero; luego su perfil de capitán y sus empresas (puede inscribir varias) */
@@ -1594,7 +1613,7 @@ const PTR = (() => {
     ocupado = true; el.className = 'carga'; el.innerHTML = GIRO; pos(56, true);
     try {
       if (await versionNueva()) { location.reload(); return; }
-      S.wx = null; SOL = null; SUG = null; AV = null;
+      S.wx = null; SOL = null; SUG = null; AV = null; AVL = null;
       await cargar(true);
       await render();
       toast('¡Listo, todo al día!');
