@@ -35,7 +35,7 @@
     const sel = (id, opts, val, todos) => `<select class="in" id="${id}" style="margin:0;min-height:42px;flex:1;min-width:120px"><option value="">${todos}</option>${opts.map(o => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
     const refs = cuenta(D.afiliados.filter(a => a.ref), a => a.ref).map(([c, n]) => { const p = D.afiliados.find(x => x.c === c); return [(p ? p.nom : c) + ' · ' + c, n]; });
     return `${cab('Analítica','inicio', `<span class="row" style="gap:8px"><a class="ib" href="#/avisos" aria-label="Enviar notificación">${ic('bell')}</a><button class="ib" id="recargar" aria-label="Actualizar">${ic('wave')}</button></span>`)}<div class="pad">
-<p class="mut" style="margin:0 0 10px;font-size:13px">Privado · datos al ${esc(D.generado)}</p>
+<div class="row" style="gap:8px;align-items:center;margin:0 0 10px"><p class="mut" style="margin:0;font-size:13px;flex:1">Privado · datos del ${esc(D.generado)} a las ${esc(D.hora || '')}</p><button class="btn sec" id="recargar2" style="min-height:36px;padding:0 14px;font-size:14px;width:auto">Actualizar</button></div>
 <div class="row" style="flex-wrap:wrap;gap:8px"><select class="in" id="rango" style="margin:0;min-height:42px;flex:1;min-width:120px">${[['7','Últimos 7 días'],['30','Últimos 30 días'],['90','Últimos 90 días'],['todo','Todo']].map(([v,t]) => `<option value="${v}" ${F.rango===v?'selected':''}>${t}</option>`).join('')}</select>${sel('ciudad', ciudades, F.ciudad, 'Todas las ciudades')}${sel('perfil', perfiles, F.perfil, 'Todos los perfiles')}</div>
 <div class="grid2" style="margin-top:14px;gap:10px">${tile('Afiliados', afAll.length, 'total con estos filtros')}${tile('Nuevos', af.length, 'en el rango')}${tile('Usuarios activos', activos, 'abrieron la app')}${tile('Visitas a secciones', ev.filter(e => !/-/.test(e.s)).length)}${tile('Mensajes al Capitán', otros.chats)}${tile('SOS activados', otros.sos, otros.sos ? 'revisa la pestaña SOS – Registro' : '')}</div>
 ${panel('Registros por día', '<div style="height:220px"><canvas id="cReg" role="img" aria-label="Registros por día"></canvas></div>')}
@@ -55,13 +55,17 @@ ${panel('Afiliados (' + afAll.length + ')', `<div style="overflow-x:auto;max-hei
 <p class="mut" style="font-size:12px;margin-top:12px">Los datos completos (celulares y correos) están en tu hoja «Water App – Afiliados».</p></div>`;
   };
 
+  // Siempre datos frescos: al salir de Analítica se olvidan, y al volver a la app (estaba en segundo plano) se recargan.
+  addEventListener('hashchange', () => { if (!/^#\/admin/.test(location.hash)) D = null; });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && /^#\/admin/.test(location.hash) && D) { D = null; render(); } });
+
   V.admin.mount = async () => {
     if (!S.datos.usuario.admin) return;
     if (!D) {
-      try { const r = await api('appAdmin', S.token); if (!r.ok) throw new Error(r.error); D = r; } catch (e) { toast(e.message); return; }
+      try { const r = await api('appAdmin', S.token); if (!r.ok) throw new Error(r.error); D = r; D.hora = new Date().toLocaleTimeString('es-CO', { timeZone: 'America/Bogota', hour: 'numeric', minute: '2-digit' }); } catch (e) { toast(e.message); return; }
       return render();
     }
-    $('#recargar').onclick = async () => { D = null; render(); };
+    $('#recargar').onclick = $('#recargar2').onclick = () => { D = null; render(); };
     ['rango', 'ciudad', 'perfil'].forEach(id => { $('#' + id).onchange = e => { F[id] = e.target.value; render(); }; });
     const { afAll, af, ev, d0 } = filtrados();
     $('#xAf').onclick = () => csv('water-app-afiliados.csv', [['N° fundador','Fecha','Código','Nombre','País','Ciudad','Perfil','Embarcación','Tipo','Fuente','Invitado por','Novedades','Voluntario'], ...afAll.map(a => [a.n, a.f, a.c, a.nom, a.pais, a.ciudad, a.perfil, a.bote, a.tipo, a.fuente, a.ref, a.nov, a.vol])]);
