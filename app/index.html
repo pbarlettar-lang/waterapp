@@ -114,6 +114,18 @@ html,body{overscroll-behavior-y:contain}
 #ptr.anim{transition:transform .25s ease,opacity .25s ease}
 #ptr.carga svg{animation:ptrGira .8s linear infinite}
 @keyframes ptrGira{to{transform:rotate(360deg)}}
+/* Capitán flotante: burbuja siempre a mano, como un asistente */
+#capFab{position:fixed;right:max(14px,calc((100vw - 560px)/2 + 14px));bottom:calc(80px + env(safe-area-inset-bottom));z-index:30;width:64px;height:64px;border-radius:50%;padding:0;border:2.5px solid var(--aqua);background:#10303d;box-shadow:0 8px 22px rgba(0,0,0,.5);cursor:pointer;animation:capFlota 3.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+#capFab[hidden]{display:none}
+#capFab img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+#capFab .on{position:absolute;right:1px;bottom:3px;width:15px;height:15px;border-radius:50%;background:var(--lime);border:2.5px solid #10303d}
+#capFab:active{transform:scale(.93)}
+#capFab .tip{position:absolute;right:74px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--sand);color:var(--ink);font:700 14px/1.2 Barlow,sans-serif;padding:9px 12px;border-radius:14px 14px 4px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s}
+#capFab.tipOn .tip{opacity:1}
+body.inst-on #capFab{bottom:calc(178px + env(safe-area-inset-bottom))}
+body.fab-on{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+@keyframes capFlota{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@media (prefers-reduced-motion: reduce){#capFab{animation:none}}
 </style>
 </head>
 <body>
@@ -121,6 +133,7 @@ html,body{overscroll-behavior-y:contain}
 <nav class="tabs" id="tabs" hidden><div class="wrap" id="tabsin"></div></nav>
 <div id="inst" hidden role="dialog" aria-label="Instalar Water App"></div>
 <div id="ptr" aria-hidden="true"></div>
+<button type="button" id="capFab" hidden aria-label="Hablar con el Capitán Monkey"><img src="/capitan.jpg" alt=""><span class="on"></span><span class="tip">¿Te ayudo, marinero?</span></button>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
 const GC_WA = '573175765798'; // WhatsApp de Guardacostas publicado por la DIMAR — confirmar con la Armada
@@ -1269,7 +1282,7 @@ const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['her
 const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
-  if (!S.token) { tabs.hidden = true; app.innerHTML = V.login(); V.login.mount(); return; }
+  if (!S.token) { tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
     if (!S.datos) app.innerHTML = `<div class="empty" style="padding-top:40vh">Cargando Water App…</div>`;
@@ -1285,8 +1298,20 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
+  CAPFAB.ver(view !== 'chat' && view !== 'sos');
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
+/* ---------- Capitán flotante ---------- */
+const CAPFAB = (() => {
+  const b = $('#capFab');
+  b.onclick = () => { track('capitan-flotante'); location.hash = '#/chat'; };
+  let saludo = 0;
+  const ver = on => {
+    b.hidden = !on; document.body.classList.toggle('fab-on', on);
+    if (on && !saludo && !sessionStorage.getItem('wa_fab_tip')) { sessionStorage.setItem('wa_fab_tip', '1'); saludo = setTimeout(() => { b.classList.add('tipOn'); setTimeout(() => b.classList.remove('tipOn'), 4500); }, 1200); }
+  };
+  return { ver };
+})();
 /* ---------- instalar como app ---------- */
 const INST = (() => {
   const box = $('#inst'), ua = navigator.userAgent;
