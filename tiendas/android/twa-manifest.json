@@ -1,0 +1,65 @@
+{
+  "packageId": "co.com.waterpro.app",
+  "host": "www.waterpro.com.co",
+  "name": "Water App by Water Pro",
+  "launcherName": "Water App",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#2E2E2E",
+  "themeColorDark": "#2E2E2E",
+  "navigationColor": "#2E2E2E",
+  "navigationColorDark": "#2E2E2E",
+  "navigationDividerColor": "#2E2E2E",
+  "navigationDividerColorDark": "#2E2E2E",
+  "backgroundColor": "#2E2E2E",
+  "enableNotifications": true,
+  "startUrl": "/app/",
+  "iconUrl": "https://www.waterpro.com.co/icon-512.png",
+  "maskableIconUrl": "https://www.waterpro.com.co/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./waterapp-upload.keystore",
+    "alias": "waterapp"
+  },
+  "appVersionName": "1.0.0",
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "SOS · Botón de pánico",
+      "shortName": "SOS",
+      "url": "/app/#/sos",
+      "chosenIconUrl": "https://www.waterpro.com.co/icon-192.png"
+    },
+    {
+      "name": "Clima y estado del mar",
+      "shortName": "Clima",
+      "url": "/app/#/clima",
+      "chosenIconUrl": "https://www.waterpro.com.co/icon-192.png"
+    },
+    {
+      "name": "Hablar con el Capitán Monkey",
+      "shortName": "Capitán",
+      "url": "/app/#/chat",
+      "chosenIconUrl": "https://www.waterpro.com.co/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://www.waterpro.com.co/app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "minSdkVersion": 24,
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}

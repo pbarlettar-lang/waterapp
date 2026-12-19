@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "co.com.waterpro.app",
+      "sha256_cert_fingerprints": [
+        "C3:0F:89:80:5B:D7:D3:2D:0C:D7:F8:7B:2C:5B:E5:1D:90:88:BA:C7:49:21:00:DC:DA:D6:E8:0F:85:B0:45:7A"
+      ]
+    }
+  }
+]
