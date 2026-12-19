@@ -449,17 +449,6 @@ const provCarrusel = () => {
 <span class="mut" style="display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tipoEmpresa(p))}</span>
 <span style="display:block;margin-top:6px">${rating(p)}</span></a>`).join('')}</div>`;
 };
-// capitanes en Inicio: su propio carrusel, disponibles primero
-const capCarrusel = () => {
-  const l = (S.datos.proveedores || []).filter(esCapitan).sort((a, b) => (!!a.ocupado - !!b.ocupado) || provOrden(a, b)).slice(0, 8);
-  return `<div class="row" style="justify-content:space-between;margin:22px 0 10px"><h2 class="k" style="margin:0;color:#f2cf63">⚓ Capitanes Water Pro</h2><a href="#/capitanes" style="font-size:14px;font-weight:700;color:var(--aqua)">Buscar por ciudad →</a></div>
-<div style="display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:8px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch">${l.map(p => { const { f } = capFicha(p.desc); return `<a href="#/p/${encodeURIComponent(p.id)}" style="flex:none;width:132px;background:var(--card);border-radius:18px;padding:14px 10px 12px;text-decoration:none;color:inherit;text-align:center;border:1px solid ${p.cert ? '#e3b64a' : 'transparent'}">
-${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid ${p.cert ? '#e3b64a' : 'var(--aqua)'}">` : `<span class="ico" style="width:74px;height:74px;border-radius:50%;margin:0 auto">${ic('anchor','var(--aqua)',30)}</span>`}
-<strong style="display:block;font-size:14px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.nombre)}</strong>
-<span class="mut" style="display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ic('pin','var(--muted)',11)} ${esc(capCiudades(p)[0] || p.ciudad)}</span>
-<span style="display:block;margin-top:6px;font-size:11px;font-weight:700;color:${p.ocupado ? 'var(--muted)' : 'var(--lime)'}">${p.ocupado ? '🔒 Con contrato' : '● Disponible'}</span></a>`; }).join('')}
-<button id="capUneteC" style="flex:none;width:132px;border-radius:18px;padding:14px 10px;border:1.5px dashed #e3b64a;background:transparent;color:var(--sand);cursor:pointer;font:inherit"><span style="display:flex;width:74px;height:74px;border-radius:50%;margin:0 auto;align-items:center;justify-content:center;background:#e3b64a;color:#10303d;font-size:34px;font-weight:700">+</span><strong style="display:block;font-size:14px;margin-top:8px">¿Eres capitán?</strong><span class="mut" style="display:block;font-size:12px">Únete a la flota</span></button></div>`;
-};
 // talleres recomendados cuando se acerca el cambio de aceite (Bitácora)
 const talleresAceite = () => {
   const l = (S.datos.proveedores || []).filter(p => !esCapitan(p) && /taller|motor|mec[aá]nic|mantenim/i.test(p.tipo + ' ' + (p.servicios || []).join(' '))).sort(provOrden).slice(0, 2);
@@ -484,13 +473,12 @@ ${aviso}
 ${PUSH.tarjeta()}
 ${u.admin ? `<a class="cd lnk" href="#/solicitudes" style="margin-top:14px;align-items:center;border:1px solid var(--aqua)"><span class="ico">${ic('cert','var(--lime)')}</span><span style="flex:1"><strong style="display:block">Registro de proveedores</strong><span class="mut" style="font-size:14px" id="solTxt">Aprobar o rechazar · solo administradores</span></span><span id="solN" style="display:none;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--lime);color:var(--ink);font-weight:700;align-items:center;justify-content:center"></span></a>` : ''}
 <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px">${tools.map(t => `<a class="tool" href="#/${t[2]}" style="padding:12px 4px;font-size:12px">${ic(t[1],'var(--aqua)',24)}<span>${t[0]}</span></a>`).join('')}</div>
-${capCarrusel()}
+<a href="#/capitanes" class="row" style="margin-top:14px;gap:12px;text-decoration:none;color:var(--sand);background:var(--card);border:1.5px solid #e3b64a;border-radius:18px;padding:14px"><span class="ico" style="background:#e3b64a;flex:none">${ic('anchor','#10303d')}</span><span style="flex:1"><strong style="display:block;font-size:16px">Necesito un capitán</strong><span class="mut" style="font-size:13px">Capitanes con licencia verificada, por ciudad</span></span><span style="color:#f2cf63;font-size:22px;font-weight:700" aria-hidden="true">→</span></a>
 ${ad('inicio') ? `<div style="margin-top:20px">${ad('inicio')}</div>` : ''}
 <div class="cd" style="margin-top:20px;display:flex;align-items:center;gap:10px;border:1px solid #4a5a3a"><span style="flex:1;min-width:0"><span class="k" style="display:block;color:var(--lime);white-space:nowrap">Fundador N° ${esc(u.numero)}</span><span class="mut" style="font-size:13px">${esc(u.referidos)} referido${u.referidos == 1 ? '' : 's'} · invita a tu tripulación</span></span><button class="btn" id="historia" style="min-height:38px;padding:0 12px;font-size:12px;background:var(--lime);color:var(--ink)">📸 Historia</button><button class="btn aq" id="compartir" style="min-height:38px;padding:0 12px;font-size:12px">Invitar</button></div>
 </div>`;
 };
 V.inicio.mount = async () => {
-  { const cu = $("#capUneteC"); if (cu) cu.onclick = capFormulario; }
   capBannerMount();
   $('#compartir').onclick = async () => { const u = S.datos.usuario; const t = '¡Súmate a Water App by Water Pro! Afíliate gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } };
   $('#historia').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); };
