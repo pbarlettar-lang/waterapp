@@ -519,7 +519,7 @@ V.directorio.mount = () => {
 <label class="f">Otros servicios (opcional)<input class="in" name="otros" placeholder="Ej. instalación de T-top, pulido de acero"></label>
 <label class="f">Ciudad *<input class="in" name="ciudad" required></label><label class="f">Marina, puerto o zona donde trabajas<input class="in" name="zona" placeholder="Ej. Club Náutico Manga, Cartagena"></label>
 <label class="f">Celular (WhatsApp) *<input class="in" name="celular" inputmode="tel" required autocomplete="tel"></label><label class="f">Correo *<input class="in" name="correo" type="email" required autocomplete="email" placeholder="Te escribimos aquí los siguientes pasos"></label>
-<label class="f">Página web<input class="in" name="web" type="url" inputmode="url" placeholder="https://"></label><label class="f">Instagram u otra red<input class="in" name="ig" placeholder="@tuempresa"></label>
+<label class="f">Página web<input class="in" name="web" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ej. www.tuempresa.co"></label><label class="f">Instagram u otra red<input class="in" name="ig" placeholder="@tuempresa"></label>
 <label class="f">Años de experiencia<select class="in" name="exp"><option value="">Elige</option><option>Menos de 2</option><option>2 a 5</option><option>5 a 10</option><option>Más de 10</option></select></label>
 <label class="f">Cuéntanos de tu servicio<textarea class="in" name="mensaje" maxlength="600" placeholder="Qué haces, qué te diferencia, precios de referencia"></textarea></label>
 <button class="btn aq w" style="margin-top:14px">Enviar postulación</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
@@ -532,7 +532,7 @@ V.directorio.mount = () => {
       const g = k => String(fd.get(k) || '').trim();
       const f = { nombre: g('nombre'), empresa: g('empresa'), ciudad: g('ciudad'), celular: g('celular'), correo: g('correo'), tipo: serv.length > 1 ? serv[0] + ' +' + (serv.length - 1) : serv[0] };
       if (logo) f.logo = logo;
-      f.mensaje = ['Servicios: ' + serv.join(', '), g('zona') && 'Zona: ' + g('zona'), g('web') && 'Web: ' + g('web'), g('ig') && 'Redes: ' + g('ig'), g('exp') && 'Experiencia: ' + g('exp') + ' años', g('mensaje')].filter(Boolean).join('\n');
+      f.mensaje = ['Servicios: ' + serv.join(', '), g('zona') && 'Zona: ' + g('zona'), g('web') && 'Web: ' + (/^https?:\/\//i.test(g('web')) ? g('web') : 'https://' + g('web')), g('ig') && 'Redes: ' + g('ig'), g('exp') && 'Experiencia: ' + g('exp') + ' años', g('mensaje')].filter(Boolean).join('\n');
       const b = e.target.querySelector('button.aq'); b.disabled = true;
       try { const r = await api('appPostular', f, S.token); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Recibimos tu postulación! Te escribimos pronto.'); } catch (err) { toast(err.message); b.disabled = false; }
     };
