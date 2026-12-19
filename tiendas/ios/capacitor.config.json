@@ -1,0 +1,18 @@
+{
+  "appId": "co.com.waterpro.app",
+  "appName": "Water App",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.waterpro.com.co/app/",
+    "allowNavigation": ["www.waterpro.com.co", "waterpro.com.co", "script.google.com", "script.googleusercontent.com"]
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#2e2e2e",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#2e2e2e", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#2e2e2e" }
+  }
+}

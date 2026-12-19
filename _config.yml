@@ -1,0 +1,7 @@
+# GitHub Pages: publicar la carpeta .well-known (assetlinks.json para la app de Android)
+# y no publicar los proyectos de las tiendas.
+include:
+  - .well-known
+exclude:
+  - tiendas
+  - .github
