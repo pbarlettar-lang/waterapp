@@ -107,6 +107,11 @@ nav.tabs:not([hidden]) ~ #inst{bottom:calc(78px + env(safe-area-inset-bottom))}
 #inst .btn{min-height:40px;padding:0 14px;font-size:12px}
 .ios-sh{display:inline-block;vertical-align:-4px}
 body.inst-on{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+body.inst-mini{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+#inst.mini{padding:0;border:none;background:none;box-shadow:none;left:max(12px,calc((100vw - 560px)/2 + 12px));right:auto;margin:0;width:auto;max-width:calc(100vw - 110px)}
+.instmini{display:flex;align-items:center;gap:8px;background:#10303d;border:1.5px solid var(--aqua);border-radius:99px;padding:5px 6px 5px 5px;color:#fff;font:700 13px Barlow,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);white-space:nowrap}
+.instmini img{width:26px;height:26px;border-radius:7px}
+.instmini span{background:var(--aqua);color:#10303d;border-radius:99px;padding:4px 10px;font-size:12px}
 .solBadge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--lime);color:var(--ink);font:700 12px/1 Barlow,sans-serif;align-items:center;justify-content:center}
 html,body{overscroll-behavior-y:contain}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) - 52px);width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#10303d;border:1.5px solid var(--aqua);box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:45;pointer-events:none;opacity:0;will-change:transform}
@@ -1429,40 +1434,51 @@ const CAPFAB = (() => {
   };
   return { ver };
 })();
-/* ---------- instalar como app ---------- */
+/* ---------- instalar como app: aviso fijo hasta que la instalen ---------- */
 const INST = (() => {
   const box = $('#inst'), ua = navigator.userAgent;
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const movil = ios || /Android/i.test(ua);
-  let ev = null;
+  const android = /Android/i.test(ua), movil = ios || android;
+  const enApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Snapchat|LinkedInApp|Twitter|TikTok|musical_ly|GSA\//i.test(ua) || (android && /; wv\)/.test(ua)) || (ios && !/Safari\//.test(ua));
+  const iosOtro = ios && /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  let ev = null, modo = 'grande';
   const SH = '<svg class="ios-sh" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22b5e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Compartir"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
   const yaInst = () => localStorage.getItem('wa_inst_ok') === '1';
   if (standalone) localStorage.setItem('wa_inst_ok', '1');
-  const cerrado = () => sessionStorage.getItem('wa_inst_x') === '1';
-  let tAuto = 0;
-  const ocultar = (rec) => { clearTimeout(tAuto); box.hidden = true; document.body.classList.remove('inst-on'); if (rec) sessionStorage.setItem('wa_inst_x', '1'); };
-  const hecho = () => { localStorage.setItem('wa_inst_ok', '1'); ocultar(); };
-  const mostrar = (forzar) => {
-    if (standalone || (!forzar && (cerrado() || yaInst()))) return false;
-    if (ev) {
-      box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Tenla en tu celular como una app, con un toque.</div><button class="btn aq" id="instOk">Instalar</button><button class="x" id="instX" aria-label="Cerrar">×</button>`;
-      $('#instOk').onclick = async () => { const e = ev; ev = null; ocultar(true); e.prompt(); try { const r = await e.userChoice; if (r && r.outcome === 'accepted') hecho(); } catch (_) {} };
-    } else if (ios) {
-      box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Toca ${SH} <strong>Compartir</strong> y luego <strong>“Agregar a inicio”</strong>.<br><button class="btn aq" id="instYa" style="margin-top:8px;min-height:34px">Ya la agregué</button></div><button class="x" id="instX" aria-label="Cerrar">×</button>`;
-      $('#instYa').onclick = hecho;
-    } else if (forzar) {
-      box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Abre el menú ⋮ del navegador y toca <strong>“Instalar app”</strong> o <strong>“Agregar a pantalla principal”</strong>.</div><button class="x" id="instX" aria-label="Cerrar">×</button>`;
-    } else return false;
-    $('#instX').onclick = () => ocultar(true);
-    box.hidden = false; document.body.classList.add('inst-on');
-    clearTimeout(tAuto); if (!forzar) tAuto = setTimeout(() => ocultar(true), 20000);
-    return true;
+  if (sessionStorage.getItem('wa_inst_x') === '1') modo = 'mini';
+  const quitar = () => { box.hidden = true; document.body.classList.remove('inst-on', 'inst-mini'); };
+  const hecho = () => { localStorage.setItem('wa_inst_ok', '1'); quitar(); };
+  const copiar = async () => { const u = location.origin + '/app/'; try { await navigator.clipboard.writeText(u); toast('Enlace copiado. Pégalo en ' + (ios ? 'Safari' : 'Chrome') + '.'); } catch (e) { prompt('Copia este enlace y ábrelo en ' + (ios ? 'Safari' : 'Chrome') + ':', u); } };
+  const pasos = () => {
+    if (ev) return { t: 'Tenla en tu celular como una app, con un toque.', b: `<button class="btn aq" id="instOk">Instalar</button>` };
+    if (enApp) return { t: `Estás dentro de otra app. Toca <strong>${ios ? '⋯ o el ícono de brújula' : '⋮'}</strong> y elige <strong>“Abrir en ${ios ? 'Safari' : 'Chrome'}”</strong> para poder instalarla.`, b: `<button class="btn aq" id="instCopia">Copiar enlace</button>` };
+    if (ios) return { t: `Toca ${SH} <strong>Compartir</strong>${iosOtro ? ' (arriba o abajo)' : ''} y luego <strong>“Agregar a inicio”</strong>.`, b: `<button class="btn sec" id="instYa" style="font-size:11px">Ya la agregué</button>` };
+    return { t: 'Toca el menú <strong>⋮</strong> del navegador y elige <strong>“Instalar app”</strong> o <strong>“Agregar a pantalla principal”</strong>.', b: '' };
   };
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; localStorage.removeItem('wa_inst_ok'); mostrar(false); });
+  const pinta = () => {
+    if (standalone || yaInst() || !movil) return quitar();
+    if (modo === 'mini') {
+      box.className = 'mini';
+      box.innerHTML = `<button id="instAbre" class="instmini"><img src="/icon-192.png" alt="">Instala la app<span>Ver cómo</span></button>`;
+      $('#instAbre').onclick = () => { modo = 'grande'; pinta(); };
+      document.body.classList.remove('inst-on'); document.body.classList.add('inst-mini');
+    } else {
+      const p = pasos(); box.className = '';
+      box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>${p.t}${p.b ? `<div class="row" style="margin-top:8px;gap:8px">${p.b}</div>` : ''}</div><button class="x" id="instX" aria-label="Minimizar">×</button>`;
+      const ok = $('#instOk'); if (ok) ok.onclick = async () => { const e = ev; ev = null; e.prompt(); try { const r = await e.userChoice; if (r && r.outcome === 'accepted') return hecho(); } catch (_) {} pinta(); };
+      const cp = $('#instCopia'); if (cp) cp.onclick = copiar;
+      const ya = $('#instYa'); if (ya) ya.onclick = hecho;
+      $('#instX').onclick = () => { modo = 'mini'; sessionStorage.setItem('wa_inst_x', '1'); pinta(); };
+      document.body.classList.remove('inst-mini'); document.body.classList.add('inst-on');
+    }
+    box.hidden = false;
+  };
+  const mostrar = (forzar) => { if (forzar) { localStorage.removeItem('wa_inst_ok'); modo = 'grande'; if (!movil && !ev) { box.className = ''; box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Ábrela desde tu celular para instalarla como app.</div><button class="x" id="instX" aria-label="Cerrar">×</button>`; $('#instX').onclick = quitar; box.hidden = false; return true; } } pinta(); return !box.hidden; };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; localStorage.removeItem('wa_inst_ok'); pinta(); });
   addEventListener('appinstalled', () => { ev = null; hecho(); });
   if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(l => { if (l && l.length) hecho(); }).catch(() => {});
-  if (ios && !standalone) setTimeout(() => mostrar(false), 1500);
+  setTimeout(pinta, 1200);
   return { mostrar, disponible: () => !standalone && (movil || !!ev) };
 })();
 /* ---------- notificaciones push ---------- */
