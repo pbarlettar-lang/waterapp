@@ -84,12 +84,41 @@ const LOGO_OK_ = s => typeof s === 'string' && /^data:image\/(png|jpeg|webp);bas
 const urlOk_ = s => { s = String(s || '').trim(); if (!s) return ''; if (!/^https?:\/\//i.test(s)) s = 'https://' + s; return /^https?:\/\/[^\s"<>]+\.[^\s"<>]+$/i.test(s) ? s.slice(0, 200) : ''; };
 const lineaDe_ = (txt, k) => { const m = String(txt || '').match(new RegExp('^' + k + ':\\s*(.*)$', 'm')); return m ? m[1].trim() : ''; };
 
-/** appPostular la llama después de guardar la fila: guarda el logo en la columna O. */
+/** appPostular la llama después de guardar la fila: guarda el logo en la columna O
+ *  y, si es un capitán, le manda al administrador las fotos de la licencia. */
 function guardarExtrasPostulacion_(d) {
+  if (d && d.licencia) { try { correoLicenciaCapitan_(d); } catch (err) { console.error(err); } delete d.licencia; }
   if (!d || !LOGO_OK_(d.logo)) return;
   const sh = H('postulaciones'); const n = sh.getLastRow();
   if (sh.getRange(1, 15).getValue() !== 'Logo') sh.getRange(1, 15).setValue('Logo').setFontWeight('bold');
   sh.getRange(n, 15).setValue(d.logo);
+}
+
+/* ---------- Capitanes: fotos de la licencia ----------
+ * El formulario "Inscríbete como capitán" manda en d.licencia 1 o 2 fotos (frente y reverso) como data URL JPEG.
+ * No se guardan en la hoja ni se publican: le llegan al administrador por correo, adjuntas, con la ficha del capitán.
+ * Se borran de d antes del aviso general para que ese correo no traiga el texto de las imágenes.
+ */
+const DOC_OK_ = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s) && s.length < 800000;
+function correoLicenciaCapitan_(d) {
+  const fotos = (Array.isArray(d.licencia) ? d.licencia : [d.licencia]).filter(DOC_OK_).slice(0, 2);
+  if (!fotos.length) return false;
+  const nombre = limpio_(d.nombre, 60), lados = ['frente', 'reverso'];
+  const adj = fotos.map((f, i) => {
+    const m = f.match(/^data:image\/(\w+);base64,(.*)$/);
+    return Utilities.newBlob(Utilities.base64Decode(m[2]), 'image/' + m[1], 'Licencia ' + lados[i] + ' - ' + nombre + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]));
+  });
+  const e = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ficha = String(d.mensaje || '');
+  const asunto = 'Licencia del capitán ' + nombre + ' (por verificar)';
+  const texto = 'Nueva inscripción de capitán en Water App.\n\n' + nombre + '\nCelular: ' + (d.celular || '') + '\nCorreo: ' + (d.correo || '') + '\nCiudad: ' + (d.ciudad || '') + '\n\n' + ficha +
+    '\n\nAdjuntamos la foto de la licencia. Verifícala antes de aprobarlo en Registro de proveedores: https://www.waterpro.com.co/app/#/solicitudes';
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px"><h2 style="margin:0 0 8px">Capitán por verificar: ' + e(nombre) + '</h2>' +
+    '<p>Celular: ' + e(d.celular || '') + '<br>Correo: ' + e(d.correo || '') + '<br>Ciudad: ' + e(d.ciudad || '') + '</p>' +
+    '<pre style="white-space:pre-wrap;font-family:inherit;background:#f3f3f3;padding:12px;border-radius:8px">' + e(ficha) + '</pre>' +
+    '<p>La foto de la licencia va adjunta. Verifícala antes de aprobarlo en <a href="https://www.waterpro.com.co/app/#/solicitudes">Registro de proveedores</a>.</p></div>';
+  MailApp.sendEmail({ to: ADMIN_CORREO, subject: asunto, body: texto, htmlBody: html, name: 'Water App by Water Pro', attachments: adj });
+  return true;
 }
 
 /** appRevisarPostulacion la llama al aprobar, después de agregar la fila del proveedor. */
