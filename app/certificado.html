@@ -81,7 +81,7 @@ const app = document.getElementById('app');
   </div>
 </div>
 <div class="barra"><button class="btn aq" id="pdf">Descargar en PDF</button><a class="btn sec" href="/app/#/p/${encodeURIComponent(c.id)}">Ver perfil en Water App</a></div>
-<section class="redes">
+<section class="redes" id="redes">
   <p class="k2">PARA TUS REDES</p>
   <h2>Cuéntale al mundo que eres Water Pro Certified</h2>
   <p class="mut2">Imágenes listas para publicar, con tu logo. Toca una para guardarla o compartirla.</p>
@@ -90,6 +90,7 @@ const app = document.getElementById('app');
     <button class="previa" data-f="historia"><img alt="Imagen para historia"><span>Historia (9:16)</span></button>
   </div>
 </section>`;
+  if (location.hash === '#redes') setTimeout(() => document.getElementById('redes').scrollIntoView({ behavior: 'smooth' }), 400);
   const base = String(c.nombre).replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g, '_').replace(/^_|_$/g, '');
   const imgs = {};
   document.querySelectorAll('.previa').forEach(b => {
@@ -232,15 +233,28 @@ async function crearImagen(c, formato) {
   let tamNom = 7 * u; x.font = BOW(tamNom); let nom = lineas(c.nombre, ANCHO);
   while ((nom.length > 2 || nom.some(l => x.measureText(l).width > ANCHO)) && tamNom > 4 * u) { tamNom -= .3 * u; x.font = BOW(tamNom); nom = lineas(c.nombre, ANCHO); }
   const sub = [c.tipo, c.ciudad].filter(Boolean).join(' · ');
-  const e = historia ? 1.12 : 1, tit = 10.5 * u, cardW = 64 * e * u, cardH = logo ? Math.min(36 * e * u, cardW * .56) : 0, selloW = (logo ? 30 : 46) * e * u;
-  const solape = logo ? selloW * .42 : 0;
+  const e = historia ? 1.12 : 1, tit = (historia ? 10.5 : 8.6) * u;
+  // el logo manda: la tarjeta toma su forma para que se vea lo más grande posible
+  let selloW = (logo ? 24 : 46) * e * u, pad = 2.5 * u, lw = 0, lh = 0, cardW = 0, cardH = 0;
+  if (logo) {
+    const k = Math.min(72 * u / logo.naturalWidth, (historia ? 52 : 40) * u / logo.naturalHeight);
+    lw = logo.naturalWidth * k; lh = logo.naturalHeight * k;
+    cardW = Math.max(lw + 2 * pad, 46 * u); cardH = lh + pad + selloW * .3 + 1.5 * u;
+  }
+  x.font = BAR(600, 3.6 * u); const subL = sub ? lineas(sub, ANCHO) : [];
   const altos = {
-    kick: 3.4 * u, gap1: 2.2 * u, tit: tit * 2 * .98, gap2: (historia ? 8 : 5) * u,
-    vis: logo ? cardH + selloW - solape : selloW, gap3: (historia ? 6 : 4) * u,
-    nom: nom.length * tamNom * 1.08, gap4: sub ? 1.6 * u : 0, sub: sub ? 3.6 * u : 0, gap5: (historia ? 8 : 5) * u, pie: 6.2 * u
+    kick: 3.4 * u, gap1: 2.2 * u, tit: tit * 2 * .98, gap2: (historia ? 8 : 3.5) * u,
+    vis: 0, gap3: (historia ? 6 : 2.5) * u,
+    nom: nom.length * tamNom * 1.08, gap4: sub ? 1.6 * u : 0, sub: subL.length * 4.3 * u, gap5: (historia ? 8 : 3.5) * u, pie: 6.2 * u
   };
-  const total = Object.values(altos).reduce((a, b) => a + b, 0);
-  const top = historia ? 15 * u : 7 * u, bottom = historia ? H - 15 * u : H - 7 * u;
+  const top = historia ? 15 * u : 6.5 * u, bottom = historia ? H - 15 * u : H - 6.5 * u;
+  const resto = Object.values(altos).reduce((a, b) => a + b, 0);
+  const visDe = () => logo ? cardH + selloW * .7 : selloW;
+  const f = Math.min(1, (bottom - top - resto) / visDe());
+  if (f < 1) { lw *= f; lh *= f; selloW *= f; if (logo) { cardW = Math.max(lw + 2 * pad, 46 * u); cardH = lh + pad + selloW * .3 + 1.5 * u; } }
+  const solape = logo ? selloW * .3 : 0;
+  altos.vis = visDe();
+  const total = resto + altos.vis;
   let y = Math.max(top, top + (bottom - top - total) / 2);
   // encabezado
   x.fillStyle = '#e3b64a'; x.font = BOW(3.2 * u); centro('¡YA SOMOS!', y + 3 * u, .6 * u); y += altos.kick + altos.gap1;
@@ -255,9 +269,7 @@ async function crearImagen(c, formato) {
   if (logo) {
     const cx = (W - cardW) / 2;
     x.save(); sombra(3 * u, 1.5 * u); x.fillStyle = '#fff'; rr(cx, y, cardW, cardH, 3 * u); x.fill(); x.restore();
-    const pad = 3.5 * u, bw = cardW - 2 * pad, bh = cardH - 2 * pad - solape * .85, k = Math.min(bw / logo.naturalWidth, bh / logo.naturalHeight);
-    const lw = logo.naturalWidth * k, lh = logo.naturalHeight * k;
-    x.save(); rr(cx, y, cardW, cardH, 3 * u); x.clip(); x.drawImage(logo, (W - lw) / 2, y + pad + (bh - lh) / 2, lw, lh); x.restore();
+    x.save(); rr(cx, y, cardW, cardH, 3 * u); x.clip(); x.drawImage(logo, (W - lw) / 2, y + pad, lw, lh); x.restore();
     y += cardH - solape;
   }
   const sh = selloW * sello.naturalHeight / sello.naturalWidth;
@@ -266,7 +278,7 @@ async function crearImagen(c, formato) {
   // nombre y tipo · ciudad
   x.fillStyle = '#fff'; x.font = BOW(tamNom);
   nom.forEach(l => { centro(l, y + tamNom * .9); y += tamNom * 1.08; });
-  if (sub) { y += altos.gap4; x.fillStyle = '#22b5e3'; x.font = BAR(600, 3.6 * u); centro(sub, y + 3 * u); y += altos.sub; }
+  if (sub) { y += altos.gap4; x.fillStyle = '#22b5e3'; x.font = BAR(600, 3.6 * u); subL.forEach(l => { centro(l, y + 3 * u); y += 4.3 * u; }); }
   y += altos.gap5;
   // pie
   x.fillStyle = '#e3b64a'; x.fillRect(W / 2 - 8 * u, y, 16 * u, .3 * u);
