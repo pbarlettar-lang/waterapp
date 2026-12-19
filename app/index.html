@@ -470,30 +470,23 @@ ${l.map(p => `<div class="row" style="gap:10px;background:var(--ink2);border-rad
 };
 V.inicio = () => {
   const d = S.datos, u = d.usuario, b = d.bote;
-  const tools = [['Clima','wind','clima'],['Revisar ruta','route','ruta'],['Checklist','check','checklist'],['Seguridad','shield','seguridad'],['Bitácora','book','bitacora'],['Reservas','res','reservas']];
+  // Inicio limpio: una cosa de cada tipo. Directorio, Capitán y Reservas ya están en las pestañas y en la burbuja flotante.
+  const tools = [['Revisar ruta','route','ruta'],['Checklist','check','checklist'],['Bitácora','book','bitacora'],['Seguridad','shield','seguridad']];
   let aviso = '';
   if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); if (falta <= 15) aviso = `<a class="alert" href="#/bitacora" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:var(--coral)">${ic('wrench','#3a1e1f')}</span><span><strong style="display:block">Aviso de mantenimiento</strong><span class="mut" style="font-size:14px">${falta <= 0 ? 'Ya te toca el cambio de aceite.' : 'Faltan ' + falta + ' horas de motor para el cambio de aceite.'}</span></span></a>`; }
   return `
 <header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:44px;width:auto"><span class="row" style="gap:8px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
-<div class="pad">${PRONTO(true)}<p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
+<div class="pad"><a href="#/buzon" class="row" style="gap:8px;text-decoration:none;color:var(--sand);background:var(--ink2);border:1px solid #4a5a3a;border-radius:99px;padding:7px 12px;font-size:13px;margin-bottom:14px"><span aria-hidden="true">🚧</span><span style="flex:1">Prelanzamiento: ¿qué te hace falta?</span><strong style="color:var(--lime);white-space:nowrap">Cuéntanos →</strong></a>
+<p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
 ${provCarrusel()}
-${capCarrusel()}
-<div class="cd" style="margin-top:16px;border:1.5px solid var(--lime)"><p class="k" style="margin:0;color:var(--lime)">Afiliado fundador N° ${esc(u.numero)}</p><p style="margin:6px 0 0;font-size:14px" class="mut">Comparte tu historia de fundador en Instagram e invita a tu tripulación. Llevas ${esc(u.referidos)} referido(s).</p><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="historia" style="min-height:40px;background:var(--lime);color:var(--ink)">📸 Compartir en mi historia</button><button class="btn aq" id="compartir" style="min-height:40px">Compartir mi enlace</button></div></div>
-<div id="wx" style="margin-top:16px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
+<div id="wx" style="margin-top:20px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 ${aviso}
 ${PUSH.tarjeta()}
 ${u.admin ? `<a class="cd lnk" href="#/solicitudes" style="margin-top:14px;align-items:center;border:1px solid var(--aqua)"><span class="ico">${ic('cert','var(--lime)')}</span><span style="flex:1"><strong style="display:block">Registro de proveedores</strong><span class="mut" style="font-size:14px" id="solTxt">Aprobar o rechazar · solo administradores</span></span><span id="solN" style="display:none;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--lime);color:var(--ink);font-weight:700;align-items:center;justify-content:center"></span></a>` : ''}
-<div style="margin-top:14px">${ad('inicio')}</div>
-<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Herramientas</h2>
-<div class="grid3">${tools.map(t => `<a class="tool" href="#/${t[2]}">${ic(t[1],'var(--aqua)',26)}<span>${t[0]}</span></a>`).join('')}</div>
-<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Comunidad</h2>
-<a class="cd lnk" href="#/directorio" style="align-items:center"><span class="ico">${ic('cert','var(--aqua)')}</span><span style="flex:1"><strong style="display:block">Directorio Water Pro</strong><span class="mut" style="font-size:14px">Proveedores certificados, calificados por los afiliados</span></span></a>
-<a class="cd lnk" href="#/capitanes" style="margin-top:12px;align-items:center"><span class="ico">${ic('anchor','#f2cf63')}</span><span style="flex:1"><strong style="display:block">Capitanes Water Pro</strong><span class="mut" style="font-size:14px">Contrata un capitán con licencia verificada</span></span></a>
-${capBanner()}
-<a class="lnk" href="#/chat" style="margin-top:12px;align-items:center;background:var(--sand);color:var(--ink);border-radius:16px;padding:10px 14px 10px 10px"><img src="${CAP}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><span style="flex:1"><strong style="display:block">Pregúntale al Capitán Monkey</strong><span style="font-size:14px">Rutas, clima, seguridad y mantenimiento</span></span>${ic('chat','var(--ink)')}</a>
-<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center;border:1.5px solid var(--lime)"><span class="ico" style="background:var(--lime)">${ic('idea','var(--ink)')}</span><span style="flex:1"><strong style="display:block">Buzón de sugerencias</strong><span class="mut" style="font-size:14px">¿Qué te hace falta para hacer más fácil la vida en el agua?</span></span>${ic('send','var(--lime)',18)}</a>
-<a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center"><span class="ico">${ic('ig','var(--aqua)')}</span><span style="flex:1"><strong style="display:block">Síguenos en Instagram</strong><span class="mut" style="font-size:14px">@waterprofest · novedades y el gran lanzamiento</span></span></a>
-
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px">${tools.map(t => `<a class="tool" href="#/${t[2]}" style="padding:12px 4px;font-size:12px">${ic(t[1],'var(--aqua)',24)}<span>${t[0]}</span></a>`).join('')}</div>
+${capCarrusel()}
+${ad('inicio') ? `<div style="margin-top:20px">${ad('inicio')}</div>` : ''}
+<div class="cd" style="margin-top:20px;display:flex;align-items:center;gap:10px;border:1px solid #4a5a3a"><span style="flex:1;min-width:0"><span class="k" style="display:block;color:var(--lime);white-space:nowrap">Fundador N° ${esc(u.numero)}</span><span class="mut" style="font-size:13px">${esc(u.referidos)} referido${u.referidos == 1 ? '' : 's'} · invita a tu tripulación</span></span><button class="btn" id="historia" style="min-height:38px;padding:0 12px;font-size:12px;background:var(--lime);color:var(--ink)">📸 Historia</button><button class="btn aq" id="compartir" style="min-height:38px;padding:0 12px;font-size:12px">Invitar</button></div>
 </div>`;
 };
 V.inicio.mount = async () => {
@@ -549,8 +542,10 @@ let filtroTipo = 'Todos', filtroQ = '';
 V.directorio = () => {
   const ps = S.datos.proveedores;
   const cats = p => [...String(p.tipo).split(/\s*,\s*/), ...p.servicios].filter(String);
-  const tipos = ['Todos', 'Capitanes', ...new Set(ps.flatMap(cats).filter(t => !/capit/i.test(t)))];
-  const lista = ps.filter(p => (filtroTipo === 'Todos' || (filtroTipo === 'Capitanes' ? esCapitan(p) : cats(p).includes(filtroTipo))) && (!filtroQ || (p.nombre + ' ' + p.desc + ' ' + p.ciudad + ' ' + p.servicios.join(' ')).toLowerCase().includes(filtroQ.toLowerCase())))
+  const tipos = ['Todos', ...new Set(ps.filter(p => !esCapitan(p)).flatMap(cats).filter(t => !/capit/i.test(t)))];
+  if (filtroTipo === 'Capitanes') filtroTipo = 'Todos';
+  // los capitanes tienen su propia pantalla (#/capitanes); aquí solo salen si alguien busca su nombre
+  const lista = ps.filter(p => (filtroQ || !esCapitan(p)) && (filtroTipo === 'Todos' || cats(p).includes(filtroTipo)) && (!filtroQ || (p.nombre + ' ' + p.desc + ' ' + p.ciudad + ' ' + p.servicios.join(' ')).toLowerCase().includes(filtroQ.toLowerCase())))
     .sort((a, b) => (b.cert - a.cert) || ((b.estrellas || 0) - (a.estrellas || 0)));
   return `${cab('Directorio')}
 <div class="pad" style="padding-bottom:0"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button data-t="Todos" class="cd" style="text-align:left;cursor:pointer;border:1.5px solid ${filtroTipo !== 'Capitanes' ? 'var(--lime)' : 'transparent'};font:inherit;color:inherit;padding:14px"><span style="font-size:24px">🛠️</span><strong style="display:block;margin-top:4px">Proveedores</strong><span class="mut" style="font-size:12px">Talleres, marinas, charters…</span></button><a href="#/capitanes" class="cd" style="text-decoration:none;color:inherit;border:1.5px solid #e3b64a;padding:14px"><span style="font-size:24px">⚓</span><strong style="display:block;margin-top:4px">Capitanes</strong><span class="mut" style="font-size:12px">Busca por ciudad</span></a></div></div>
@@ -559,8 +554,7 @@ V.directorio = () => {
 <div class="pad">${ad('directorio') ? `<div style="margin-bottom:12px">${ad('directorio')}</div>` : ''}
 ${lista.length ? `<div class="list">${lista.map(p => esCapitan(p) ? capTarjeta(p) : `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}"><span class="ico" style="width:54px;height:54px">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:54px;height:54px;border-radius:14px;object-fit:${/^data:image/.test(p.foto) ? 'contain;background:#fff;padding:4px' : 'cover'}">` : ic('wrench','var(--aqua)',26)}</span><span style="flex:1;min-width:0"><span class="row" style="justify-content:space-between"><span class="k" style="color:var(--lime)">${esc(tipoEmpresa(p))}</span>${rating(p)}</span><strong style="display:block;font-size:16px;margin-top:4px">${esc(p.nombre)}</strong><span class="mut" style="display:block;font-size:14px">${esc(p.desc)}</span><span class="row" style="gap:10px;margin-top:6px;font-size:12px">${p.cert ? `<span class="badge" style="color:#f2cf63"><img src="sello.webp" alt="" style="width:14px;height:auto">Certificado Water Pro</span>` : ''}<span class="mut row" style="gap:3px">${ic('pin','var(--muted)',14)}${esc(p.ciudad)}</span></span></span></a>`).join('')}</div>`
  : `<div class="empty">${ps.length ? 'No hay resultados con ese filtro.' : 'Estamos certificando a los primeros proveedores Water Pro. Muy pronto los verás aquí.'}</div>`}
-${capBanner()}
-<div class="cd" style="margin-top:16px"><p class="k" style="margin:0;color:var(--lime)">¿Tienes una empresa náutica?</p><p class="mut" style="margin:6px 0 10px;font-size:14px">Inscríbela, inicia su certificación Water Pro y aparece en el Directorio. Puedes inscribir varias.</p><button class="btn aq" id="postular" style="min-height:40px">Inscribir mi empresa</button></div></div>`;
+<div class="cd" style="margin-top:20px"><p class="k" style="margin:0;color:var(--lime)">¿Quieres aparecer aquí?</p><p class="mut" style="margin:6px 0 12px;font-size:14px">Inscribe tu empresa náutica o tu perfil de capitán y empieza tu certificación Water Pro.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn aq" id="postular" style="min-height:40px;flex:1">Mi empresa</button><button class="btn" id="capUnete" style="min-height:40px;flex:1;background:#e3b64a;color:#10303d">Soy capitán</button></div></div></div>`;
 };
 V.directorio.mount = arg => {
   const q = $('#q'); q.oninput = () => { filtroQ = q.value; const pos = q.selectionStart; render().then(() => { const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); }); };
@@ -946,8 +940,9 @@ V.bitacora.mount = () => {
 
 /* reservas */
 const CAT_RES = [['Hoteles', /hotel/i], ['Marinas', /marina/i], ['Beach clubs', /beach|playa|club/i], ['Capitanes', /capit/i]];
-let tabRes = 0;
+let tabRes = null;
 V.reservas = () => {
+  if (tabRes == null) { const i = CAT_RES.findIndex(c => S.datos.proveedores.some(p => p.reservable && c[1].test(p.tipo))); tabRes = i < 0 ? 0 : i; }
   const lista = S.datos.proveedores.filter(p => p.reservable && CAT_RES[tabRes][1].test(p.tipo));
   return `${cab('Reservas')}<div class="chips">${CAT_RES.map((c, i) => `<button class="ch ${i === tabRes ? 'on' : ''}" data-r="${i}">${c[0]}</button>`).join('')}</div><div class="pad">
 ${lista.length ? `<div class="list">${lista.map(p => `<div class="cd" style="padding:0;overflow:hidden">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:100%;height:120px;object-fit:cover;display:block">` : ''}<div style="padding:12px 14px"><div class="row" style="justify-content:space-between"><strong style="font-size:16px">${esc(p.nombre)}</strong>${rating(p)}</div><p class="mut" style="margin:3px 0 0;font-size:14px">${esc(p.desc)} · ${esc(p.ciudad)}</p><div class="row" style="justify-content:space-between;margin-top:10px"><span style="font-weight:700;color:var(--lime)">${p.desde ? 'Desde ' + cop(p.desde) : ''}</span><button class="btn" data-res="${esc(p.id)}" style="min-height:40px">Reservar</button></div></div></div>`).join('')}</div>`
@@ -1385,7 +1380,7 @@ async function render() {
   const view = ruta === 'p' ? 'prov' : (V[ruta] ? ruta : 'inicio');
   const g = GRUPO[ruta] != null ? GRUPO[ruta] : ruta;
   tabs.hidden = false;
-  $('#tabsin').innerHTML = TABS.map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join('');
+  $('#tabsin').innerHTML = TABS.filter(t => t[0] !== 'tienda' || (S.datos.productos || []).length || g === 'tienda').map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join('');
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
