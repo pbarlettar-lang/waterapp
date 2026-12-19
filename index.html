@@ -287,6 +287,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px}
         <div class="num" id="exNum"></div>
         <p>Tu código: <strong id="exCod"></strong>. Comparte tu enlace e invita a tu tripulación: <span id="exRef"></span></p>
         <div class="share"><input id="exLink" readonly aria-label="Tu enlace para invitar"><button class="btn" id="bCopiar" type="button">Copiar enlace</button></div>
+        <div class="share"><button class="btn" id="bHistoria" type="button" style="background:oklch(87.9% .163 137.5);color:#1f2a2f;border-color:oklch(87.9% .163 137.5);font-size:16px">📸 Compártelo en tu historia</button></div>
         <div class="share"><a class="btn" id="bApp" href="/app/" style="background:#22b5e3;color:#10303d;border-color:#22b5e3;font-size:16px">Entrar a la app ahora →</a></div>
         <p style="font-size:15px">Síguenos en Instagram para enterarte primero del gran lanzamiento: <a href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="font-weight:700">@waterprofest</a></p>
         <p id="exAuto" style="font-size:14px;opacity:.85"></p>
@@ -625,8 +626,15 @@ function mostrarExito(r){
   $('exito').scrollIntoView({block:'center'});
   const url = '/app/?id=' + encodeURIComponent(r.correo || '');
   $('bApp').href = url;
-  let n = 6; const tick = () => { $('exAuto').textContent = 'Te llevamos a la app en ' + n + ' s… allá te llega un código a tu correo para entrar.'; if (n-- <= 0) location.href = url; else setTimeout(tick, 1000); }; tick();
+  let n = 6; clearTimeout(tReg);
+  const tick = () => { $('exAuto').textContent = 'Te llevamos a la app en ' + n + ' s… allá te llega un código a tu correo para entrar.'; if (n-- <= 0) location.href = url; else tReg = setTimeout(tick, 1000); }; tick();
+  $('bHistoria').onclick = () => {
+    // mientras comparte su historia no lo mandamos a la app
+    clearTimeout(tReg); $('exAuto').textContent = 'Cuando termines, toca "Entrar a la app ahora". Allá te llega un código a tu correo para entrar.';
+    if (window.HISTORIA) HISTORIA.abrir({ nombre: r.nombre, numero: r.numero, link: r.link });
+  };
 }
+let tReg = 0;
 $('bCopiar').addEventListener('click', () => {
   navigator.clipboard?.writeText($('exLink').value).then(() => { $('bCopiar').textContent = '¡Copiado!'; }, () => { $('exLink').select(); });
 });
@@ -697,5 +705,6 @@ if (guardado && guardado.codigo) {
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script src="/historia/historia.js" defer></script>
 </body>
 </html>
