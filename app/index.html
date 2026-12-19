@@ -548,11 +548,12 @@ ${lista.length ? `<div class="list">${lista.map(p => esCapitan(p) ? capTarjeta(p
 ${capBanner()}
 <div class="cd" style="margin-top:16px"><p class="k" style="margin:0;color:var(--lime)">¿Tienes una empresa náutica?</p><p class="mut" style="margin:6px 0 10px;font-size:14px">Inscríbela, inicia su certificación Water Pro y aparece en el Directorio. Puedes inscribir varias.</p><button class="btn aq" id="postular" style="min-height:40px">Inscribir mi empresa</button></div></div>`;
 };
-V.directorio.mount = () => {
+V.directorio.mount = arg => {
   const q = $('#q'); q.oninput = () => { filtroQ = q.value; const pos = q.selectionStart; render().then(() => { const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); }); };
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { filtroTipo = b.dataset.t; render(); });
   capBannerMount();
   $('#postular').onclick = formEmpresa;
+  if (arg === 'inscribir') { history.replaceState(null, '', '#/directorio'); formEmpresa(); }
 };
 
 /* ---------- capitanes: inscripción, perfil y filtro del Directorio ----------

@@ -243,6 +243,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--soft)}
 .check input{width:20px;height:20px;min-height:0;margin-top:2px;accent-color:var(--coral);flex:none}
 .err{color:#b8323d;font-size:14px;min-height:1em;margin:0}
+.persona-nota{background:#eaf7fb;border:1px solid #22b5e3;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;color:#10303d}
 #exito{background:var(--deep);color:#fff;border-radius:20px;padding:clamp(20px,4vw,34px)}
 #exito h3{font-size:clamp(26px,4vw,36px);margin-bottom:10px}
 #exito .num{font:400 clamp(44px,8vw,72px) "Bowlby One",sans-serif;color:var(--cyan);line-height:1}
@@ -261,6 +262,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px}
     </div>
     <div>
       <form id="fReg" novalidate>
+        <div class="full persona-nota" role="note"><b>👤 Tu cuenta es personal.</b> Escribe tu nombre y apellido, no el de tu empresa. ¿Tienes un negocio? Lo inscribes después, desde la app, con <b>“Inscribir mi empresa”</b>, y puedes inscribir varios.</div>
         <label>Nombre<input id="nombre" name="nombre" autocomplete="given-name" required></label>
         <label>Apellido<input id="apellido" name="apellido" autocomplete="family-name" required></label>
         <label>Celular (WhatsApp)<input id="celular" name="celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="+57 300 000 0000" required></label>
@@ -288,6 +290,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px}
         <p>Tu código: <strong id="exCod"></strong>. Comparte tu enlace e invita a tu tripulación: <span id="exRef"></span></p>
         <div class="share"><input id="exLink" readonly aria-label="Tu enlace para invitar"><button class="btn" id="bCopiar" type="button">Copiar enlace</button></div>
         <div class="share"><button class="btn" id="bHistoria" type="button" style="background:oklch(87.9% .163 137.5);color:#1f2a2f;border-color:oklch(87.9% .163 137.5);font-size:16px">📸 Compártelo en tu historia</button></div>
+        <div class="persona-nota" style="margin-top:16px"><b>🏢 ¿Tienes un negocio?</b> Ya con tu cuenta, inscríbelo como proveedor: <a href="/app/#/directorio/inscribir" style="font-weight:700;color:#0b6f93">Inscribir mi empresa →</a></div>
         <div class="share"><a class="btn" id="bApp" href="/app/" style="background:#22b5e3;color:#10303d;border-color:#22b5e3;font-size:16px">Entrar a la app ahora →</a></div>
         <p style="font-size:15px">Síguenos en Instagram para enterarte primero del gran lanzamiento: <a href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="font-weight:700">@waterprofest</a></p>
         <p id="exAuto" style="font-size:14px;opacity:.85"></p>
@@ -594,6 +597,7 @@ $('fReg').addEventListener('submit', async e => {
   const d = {nombre:v('nombre'), apellido:v('apellido'), celular:v('celular'), correo:v('correo'), pais:v('pais'), ciudad:v('ciudad'), perfiles: perfiles.join(', '), embarcacion:v('embarcacion'), tipoEmb:v('tipoEmb'), fuente:v('fuente'), okNoticias:$('okNoticias').checked, okVoluntario:$('okVoluntario').checked, ref: refDe};
   let err = '';
   if (!d.nombre || !d.apellido) err = 'Escribe tu nombre y apellido.';
+  else if (/\b(s\.?\s?a\.?\s?s\.?|sas|ltda|s\.?a\.?|inc|llc|corp|boats?|marine|nautic[ao]?s?|n[aá]utica|tours?|concierge|group|grupo|club|charters?|yachts?|servicios|empresa|company|store|tienda)\b/i.test(d.nombre + ' ' + d.apellido)) err = 'Parece el nombre de una empresa. Tu cuenta es personal: escribe tu nombre y apellido. Tu negocio lo inscribes después en la app con “Inscribir mi empresa”.';
   else if (digits(d.celular).length < 7) err = 'Revisa tu número de celular.';
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)) err = 'Revisa tu correo.';
   else if (!d.ciudad) err = 'Escribe tu ciudad.';
