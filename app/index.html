@@ -436,6 +436,27 @@ V.login.mount = () => {
   $('#otro').onclick = () => { ls.set('wa_pend', null); $('#f2').classList.add('hide'); $('#f1').classList.remove('hide'); };
 };
 
+// proveedores destacados: certificados primero, luego por estrellas (sin capitanes, que tienen su propia sección)
+const provOrden = (a, b) => (b.cert - a.cert) || ((b.estrellas || 0) - (a.estrellas || 0));
+const provLogo = (p, s, r) => p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:${s}px;height:${s}px;border-radius:${r}px;flex:none;${/^data:image/.test(p.foto) ? 'object-fit:contain;background:#fff;padding:4px' : 'object-fit:cover'}">` : `<span class="ico" style="width:${s}px;height:${s}px;border-radius:${r}px;flex:none">${ic('wrench','var(--aqua)',Math.round(s / 2))}</span>`;
+const provCarrusel = () => {
+  const l = (S.datos.proveedores || []).filter(p => !esCapitan(p)).sort(provOrden).slice(0, 8);
+  if (!l.length) return '';
+  return `<div class="row" style="justify-content:space-between;margin:20px 0 10px"><h2 class="k" style="margin:0;color:var(--lime)">Proveedores Water Pro</h2><a href="#/directorio" style="font-size:14px;font-weight:700;color:var(--aqua)">Ver todos →</a></div>
+<div style="display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:8px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch">${l.map(p => `<a href="#/p/${encodeURIComponent(p.id)}" style="flex:none;width:150px;background:var(--card);border-radius:18px;padding:12px;text-decoration:none;color:inherit;border:1px solid ${p.cert ? '#e3b64a' : 'transparent'}">
+<span style="display:flex;background:${p.foto && !/^data:image/.test(p.foto) ? 'var(--sea)' : '#fff'};border-radius:14px;height:86px;align-items:center;justify-content:center;position:relative">${p.foto ? (/^data:image/.test(p.foto) ? `<img src="${esc(p.foto)}" alt="" style="max-width:88%;max-height:70px;object-fit:contain">` : `<img src="${esc(p.foto)}" alt="" style="width:100%;height:86px;object-fit:cover;border-radius:14px">`) : `<strong style="color:#10303d;font-size:15px;text-align:center;padding:0 8px">${esc(p.nombre)}</strong>`}${p.cert ? `<img src="sello.webp" alt="Certificado Water Pro" style="position:absolute;right:-6px;top:-8px;width:34px;height:auto">` : ''}</span>
+<strong style="display:block;font-size:15px;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.nombre)}</strong>
+<span class="mut" style="display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.tipo)}</span>
+<span style="display:block;margin-top:6px">${rating(p)}</span></a>`).join('')}</div>`;
+};
+// talleres recomendados cuando se acerca el cambio de aceite (Bitácora)
+const talleresAceite = () => {
+  const l = (S.datos.proveedores || []).filter(p => !esCapitan(p) && /taller|motor|mec[aá]nic|mantenim/i.test(p.tipo + ' ' + (p.servicios || []).join(' '))).sort(provOrden).slice(0, 2);
+  if (!l.length) return '';
+  const msg = encodeURIComponent('Hola, te encontré en Water App by Water Pro. Quiero agendar el cambio de aceite de mi bote.');
+  return `<div class="cd" style="margin-top:10px;border:1px solid #e3b64a"><div class="row" style="justify-content:space-between"><span class="k" style="font-size:13px;color:#f2cf63">${l.some(p => p.cert) ? 'Talleres certificados' : 'Talleres en Water App'}</span><a href="#/directorio" style="font-size:13px;font-weight:700;color:var(--aqua)">Ver más</a></div>
+${l.map(p => `<div class="row" style="gap:10px;background:var(--ink2);border-radius:14px;padding:10px;margin-top:8px"><a href="#/p/${encodeURIComponent(p.id)}" class="row" style="gap:10px;flex:1;min-width:0;text-decoration:none;color:inherit">${provLogo(p, 46, 12)}<span style="flex:1;min-width:0"><strong style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.nombre)}</strong><span class="row" style="gap:8px;font-size:12px">${rating(p)}${p.cert ? `<img src="sello.webp" alt="Certificado Water Pro" style="width:20px;height:auto">` : ''}</span></span></a>${p.wa ? `<a class="btn aq" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(p.wa))}?text=${msg}" style="flex:none;min-height:38px;padding:0 12px;font-size:13px;gap:4px">${ic('wa','currentColor',16)}Agendar</a>` : `<a class="btn sec" href="#/p/${encodeURIComponent(p.id)}" style="flex:none;min-height:38px;padding:0 12px;font-size:13px">Ver</a>`}</div>`).join('')}</div>`;
+};
 V.inicio = () => {
   const d = S.datos, u = d.usuario, b = d.bote;
   const tools = [['Clima','wind','clima'],['Revisar ruta','route','ruta'],['Checklist','check','checklist'],['Seguridad','shield','seguridad'],['Bitácora','book','bitacora'],['Reservas','res','reservas']];
@@ -444,6 +465,7 @@ V.inicio = () => {
   return `
 <header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:44px;width:auto"><span class="row" style="gap:8px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
 <div class="pad">${PRONTO(true)}<p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
+${provCarrusel()}
 <div class="cd" style="margin-top:16px;border:1.5px solid var(--lime)"><p class="k" style="margin:0;color:var(--lime)">Afiliado fundador N° ${esc(u.numero)}</p><p style="margin:6px 0 0;font-size:14px" class="mut">Comparte tu historia de fundador en Instagram e invita a tu tripulación. Llevas ${esc(u.referidos)} referido(s).</p><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="historia" style="min-height:40px;background:var(--lime);color:var(--ink)">📸 Compartir en mi historia</button><button class="btn aq" id="compartir" style="min-height:40px">Compartir mi enlace</button></div></div>
 <div id="wx" style="margin-top:16px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 ${aviso}
@@ -872,7 +894,7 @@ V.seguridad = () => {
 V.bitacora = () => {
   const d = S.datos, b = d.bote;
   let alerta = '';
-  if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); alerta = `<div class="alert" style="margin-top:14px;${falta > 15 ? 'background:var(--card)' : ''}"><span class="ico" style="background:${falta > 15 ? 'var(--sea)' : 'var(--coral)'}">${ic('bell', falta > 15 ? 'var(--aqua)' : '#3a1e1f')}</span><div><strong>Próximo cambio de aceite</strong><p class="mut" style="margin:2px 0 6px;font-size:14px">${falta <= 0 ? 'Ya se pasó por ' + (-falta) + ' horas. ¡Agéndalo!' : 'Faltan ' + falta + ' horas de motor (cada ' + b.intervalo + ' h).'}</p><a href="#/directorio" style="font-size:14px;font-weight:700">Buscar taller certificado</a></div></div>`; }
+  if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); alerta = `<div class="alert" style="margin-top:14px;${falta > 15 ? 'background:var(--card)' : ''}"><span class="ico" style="background:${falta > 15 ? 'var(--sea)' : 'var(--coral)'}">${ic('bell', falta > 15 ? 'var(--aqua)' : '#3a1e1f')}</span><div><strong>Próximo cambio de aceite</strong><p class="mut" style="margin:2px 0 6px;font-size:14px">${falta <= 0 ? 'Ya se pasó por ' + (-falta) + ' horas. ¡Agéndalo!' : 'Faltan ' + falta + ' horas de motor (cada ' + b.intervalo + ' h).'}</p>${falta > 15 ? '<a href="#/directorio" style="font-size:14px;font-weight:700">Buscar taller certificado</a>' : ''}</div></div>${falta <= 15 ? talleresAceite() || '<a href="#/directorio" style="display:block;margin-top:8px;font-size:14px;font-weight:700">Buscar taller certificado</a>' : ''}`; }
   return `${cab('Bitácora','herramientas')}<div class="pad">
 ${b ? `<div class="wx"><div class="row" style="justify-content:space-between"><p class="k" style="margin:0">Mi bote</p><button class="ib" id="editbote" aria-label="Editar bote" style="width:36px;height:36px;background:rgba(255,255,255,.35);color:#10303d">${ic('wrench','#10303d',18)}</button></div><p class="disp" style="margin:2px 0 0;font-size:22px">${esc(b.nombre || 'Mi bote')}</p><p style="margin:2px 0 0;font-size:14px;font-weight:600">${esc([b.tipo, b.eslora, b.motores].filter(String).join(' · '))}</p>
 <div class="row" style="margin-top:12px;gap:8px"><div class="c"><p style="font-size:12px;font-weight:600">Horas de motor</p><p style="font-size:20px;font-weight:800">${b.horas} h</p></div><div class="c"><p style="font-size:12px;font-weight:600">Registros</p><p style="font-size:20px;font-weight:800">${d.bitacora.length}</p></div></div></div>${alerta}`
