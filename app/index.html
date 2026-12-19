@@ -524,7 +524,7 @@ V.directorio.mount = () => {
 <label class="f">Otros servicios (opcional)<input class="in" name="otros" placeholder="Ej. instalación de T-top, pulido de acero"></label>
 <label class="f">Ciudad *<input class="in" name="ciudad" required></label><label class="f">Marina, puerto o zona donde trabajas<input class="in" name="zona" placeholder="Ej. Club Náutico Manga, Cartagena"></label>
 <label class="f">Celular (WhatsApp) *<input class="in" name="celular" inputmode="tel" required autocomplete="tel"></label><label class="f">Correo *<input class="in" name="correo" type="email" required autocomplete="email" placeholder="Te escribimos aquí los siguientes pasos"></label>
-<label class="f">Página web<input class="in" name="web" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ej. www.tuempresa.co"></label><label class="f">Instagram u otra red<input class="in" name="ig" placeholder="@tuempresa"></label>
+<label class="f">Página web<input class="in" name="web" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ej. www.tuempresa.co"></label><label class="f">Instagram u otra red social *<input class="in" name="ig" required autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@tuempresa o facebook.com/tuempresa"></label>
 <label class="f">Años de experiencia<select class="in" name="exp"><option value="">Elige</option><option>Menos de 2</option><option>2 a 5</option><option>5 a 10</option><option>Más de 10</option></select></label>
 <label class="f">Cuéntanos de tu servicio<textarea class="in" name="mensaje" maxlength="600" placeholder="Qué haces, qué te diferencia, precios de referencia"></textarea></label>
 <button class="btn aq w" style="margin-top:14px">Enviar postulación</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
@@ -626,7 +626,7 @@ function capFormulario() {
 <p class="k mut" style="margin:20px 0 0;font-weight:400">Contacto</p>
 <label class="f">Celular (WhatsApp) *<input class="in" name="celular" inputmode="tel" required autocomplete="tel" placeholder="Aquí te escriben para contratarte"></label>
 <label class="f">Correo *<input class="in" name="correo" type="email" required autocomplete="email"></label>
-<label class="f">Instagram u otra red<input class="in" name="ig" placeholder="@tucuenta"></label>
+<label class="f">Instagram u otra red social *<input class="in" name="ig" required autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@tucuenta"></label>
 <label class="f">Cuéntanos de ti<textarea class="in" name="bio" maxlength="300" placeholder="Tu historia en el mar, rutas que conoces, lo que te diferencia"></textarea></label>
 <label class="row cd" style="margin-top:14px;padding:12px;gap:10px;cursor:pointer;font-size:14px;line-height:1.4;align-items:flex-start"><input type="checkbox" name="ok" required style="width:22px;height:22px;flex-shrink:0">Confirmo que mis datos y mi licencia son reales y autorizo a Water Pro a verificarlos y a publicar mi perfil de capitán en el Directorio.</label>
 <button class="btn aq w" style="margin-top:14px">Enviar mi inscripción</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
@@ -1122,7 +1122,7 @@ V.solicitudes = () => {
 <p style="margin:8px 0 0;font-size:14px;line-height:1.45;white-space:pre-wrap">${esc(p.mensaje)}</p>
 <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px">${p.celular ? `<a href="https://wa.me/57${esc(String(p.celular).replace(/\D/g,'').slice(-10))}" target="_blank" rel="noopener" class="row" style="gap:4px">${ic('wa','var(--aqua)',16)}${esc(p.celular)}</a>` : ''}${p.correo ? `<a href="mailto:${esc(p.correo)}">${esc(p.correo)}</a>` : ''}</div>
 ${solRedes(p)}
-${solPend(p) ? `<div class="grid2" style="margin-top:12px;gap:8px"><button class="btn sec" data-rech="${p.fila}">Rechazar</button><button class="btn aq" data-apr="${p.fila}">Aprobar</button></div>`
+${solPend(p) ? `<button class="btn sec w" data-pedir="${p.fila}" style="margin-top:12px;border-color:var(--lime);color:var(--lime)">Pedir información</button><div class="grid2" style="margin-top:8px;gap:8px"><button class="btn sec" data-rech="${p.fila}">Rechazar</button><button class="btn aq" data-apr="${p.fila}">Aprobar</button></div>`
  : `<p style="margin:10px 0 0;font-size:13px;color:${/aprob/i.test(p.estado) ? 'var(--lime)' : 'var(--muted)'}">${esc(p.estado)}${p.por ? ' por ' + esc(p.por) : ''}${p.fRev ? ' · ' + esc(p.fRev) : ''}${p.nota ? '<br>Nota: ' + esc(p.nota) : ''}</p>`}</div>`;
   return `${cab('Registro de proveedores','perfil')}<div class="chips"><button class="ch ${solVer === 'pend' ? 'on' : ''}" data-ver="pend">Pendientes (${pend.length})</button><button class="ch ${solVer === 'rev' ? 'on' : ''}" data-ver="rev">Revisadas (${rev.length})</button></div>
 <div class="pad">${lista.length ? `<div class="list">${lista.map(tarjeta).join('')}</div>` : `<div class="empty">${solVer === 'pend' ? 'No hay solicitudes pendientes.' : 'Todavía no se ha revisado ninguna.'}</div>`}
@@ -1143,11 +1143,30 @@ V.solicitudes.mount = async () => {
     modal(`<h2 class="t" style="font-size:22px">Aprobar a ${esc(p.empresa || p.nombre)}</h2><p class="mut" style="margin:6px 0 0">Así va a aparecer en el Directorio. Puedes ajustar el texto.</p>
 ${solRedes(p)}
 <form id="fapr"><label class="f">Servicios (separados por coma)<input class="in" name="servicios" value="${esc(serv)}"></label><label class="f">Descripción<textarea class="in" name="descripcion" maxlength="400">${esc(desc)}</textarea></label>
-<label class="f">Página web<input class="in" name="web" value="${esc(linea(p.mensaje, 'Web'))}" placeholder="https://"></label><label class="f">Redes (separadas por coma)<input class="in" name="redes" value="${esc(linea(p.mensaje, 'Redes'))}" placeholder="@empresa, https://facebook.com/empresa"></label>
+<label class="f">Página web<input class="in" name="web" value="${esc(linea(p.mensaje, 'Web'))}" placeholder="https://"></label><label class="f">Redes sociales * (separadas por coma)<input class="in" name="redes" required value="${esc(linea(p.mensaje, 'Redes'))}" placeholder="@empresa, https://facebook.com/empresa"></label>${linea(p.mensaje, 'Redes') ? '' : '<p class="mut" style="font-size:13px;margin:6px 0 0;color:var(--lime)">No dejó redes. Sin redes no se puede aprobar: usa «Pedir información» o escríbelas aquí si ya las tienes.</p>'}
 <p class="mut" style="font-size:13px;margin:12px 0 0;line-height:1.45">Entra al Directorio como "En proceso de certificación". Cuando complete su perfil, certifícalo desde su perfil con el sello Water Pro.</p>
 ${p.correo ? `<label class="row cd" style="margin-top:8px;padding:12px;gap:10px;cursor:pointer"><input type="checkbox" name="correo" checked style="width:22px;height:22px">Enviarle el correo de bienvenida: inicia su certificación y le pedimos logo, fotos, brochure y web</label>` : '<p class="mut" style="font-size:13px;margin:8px 0 0">No dejó correo: escríbele por WhatsApp para pedirle fotos, logo y brochure.</p>'}
 <button class="btn aq w" data-ok style="margin-top:14px">Aprobar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
       m.querySelector('#fapr').onsubmit = e => { e.preventDefault(); const f = e.target; revisar(p.fila, 'aprobar', { servicios: f.servicios.value, descripcion: f.descripcion.value, certificado: false, web: f.web.value, redes: f.redes.value, correo: f.correo ? f.correo.checked : false }, m); };
+    });
+  });
+  document.querySelectorAll('[data-pedir]').forEach(b => b.onclick = () => {
+    const p = SOL.find(x => x.fila === +b.dataset.pedir); if (!p) return;
+    const nom = String(p.nombre || p.empresa || '').split(' ')[0], sinRedes = !linea(p.mensaje, 'Redes');
+    const OPC = [['redes', 'Sus redes sociales (Instagram, Facebook o TikTok)', sinRedes], ['web', 'Su página web', false], ['fotos', 'Fotos de sus trabajos', false], ['brochure', 'Brochure o portafolio de servicios', false]];
+    const TXT = { redes: 'el enlace a tus redes sociales (Instagram, Facebook o TikTok)', web: 'tu página web, si tienes', fotos: 'algunas fotos de tus trabajos', brochure: 'tu brochure o portafolio de servicios' };
+    modal(`<h2 class="t" style="font-size:22px">Pedir información a ${esc(p.empresa || p.nombre)}</h2><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.45">Marca lo que le falta. Se abre WhatsApp o tu correo con el mensaje listo; tú lo envías. La solicitud sigue pendiente.</p>
+<form id="fped">${OPC.map(([k, t, on]) => `<label class="row cd" style="margin-top:8px;padding:10px;gap:10px;cursor:pointer;font-size:14px"><input type="checkbox" name="${k}" ${on ? 'checked' : ''} style="width:20px;height:20px;flex-shrink:0">${t}</label>`).join('')}
+<label class="f">Mensaje<textarea class="in" name="msg" rows="7"></textarea></label>
+<div class="grid2" style="margin-top:14px;gap:8px">${p.celular ? `<button type="button" class="btn aq" data-via="wa">${ic('wa','currentColor',18)}&nbsp;WhatsApp</button>` : ''}${p.correo ? `<button type="button" class="btn aq" data-via="mail">${ic('send','currentColor',18)}&nbsp;Correo</button>` : ''}</div><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+      const f = m.querySelector('#fped');
+      const armar = () => { const l = OPC.filter(([k]) => f[k].checked).map(([k]) => '• ' + TXT[k]); f.msg.value = `Hola${nom ? ' ' + nom : ''}, gracias por postularte a Water App by Water Pro. Para revisar y aprobar tu perfil en el Directorio necesitamos:\n${l.join('\n') || '• '}\n\nRespóndenos por aquí y te aprobamos. ¡Gracias!\nEquipo Water Pro`; };
+      armar(); OPC.forEach(([k]) => f[k].onchange = armar);
+      m.querySelectorAll('[data-via]').forEach(x => x.onclick = () => {
+        const t = f.msg.value.trim(); if (!t) return toast('Escribe el mensaje.');
+        const url = x.dataset.via === 'wa' ? `https://wa.me/${waNum(p.celular)}?text=${encodeURIComponent(t)}` : `mailto:${p.correo}?subject=${encodeURIComponent('Water App: nos falta información para aprobarte')}&body=${encodeURIComponent(t)}`;
+        window.open(url, '_blank', 'noopener'); m.remove(); toast('Listo. Cuando te responda, apruébalo con sus redes.');
+      });
     });
   });
   document.querySelectorAll('[data-rech]').forEach(b => b.onclick = () => {
