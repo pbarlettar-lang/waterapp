@@ -114,6 +114,18 @@ html,body{overscroll-behavior-y:contain}
 #ptr.anim{transition:transform .25s ease,opacity .25s ease}
 #ptr.carga svg{animation:ptrGira .8s linear infinite}
 @keyframes ptrGira{to{transform:rotate(360deg)}}
+/* Capitán flotante: burbuja siempre a mano, como un asistente */
+#capFab{position:fixed;right:max(14px,calc((100vw - 560px)/2 + 14px));bottom:calc(80px + env(safe-area-inset-bottom));z-index:30;width:64px;height:64px;border-radius:50%;padding:0;border:2.5px solid var(--aqua);background:#10303d;box-shadow:0 8px 22px rgba(0,0,0,.5);cursor:pointer;animation:capFlota 3.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+#capFab[hidden]{display:none}
+#capFab img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+#capFab .on{position:absolute;right:1px;bottom:3px;width:15px;height:15px;border-radius:50%;background:var(--lime);border:2.5px solid #10303d}
+#capFab:active{transform:scale(.93)}
+#capFab .tip{position:absolute;right:74px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--sand);color:var(--ink);font:700 14px/1.2 Barlow,sans-serif;padding:9px 12px;border-radius:14px 14px 4px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s}
+#capFab.tipOn .tip{opacity:1}
+body.inst-on #capFab{bottom:calc(178px + env(safe-area-inset-bottom))}
+body.fab-on{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+@keyframes capFlota{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@media (prefers-reduced-motion: reduce){#capFab{animation:none}}
 </style>
 </head>
 <body>
@@ -121,6 +133,7 @@ html,body{overscroll-behavior-y:contain}
 <nav class="tabs" id="tabs" hidden><div class="wrap" id="tabsin"></div></nav>
 <div id="inst" hidden role="dialog" aria-label="Instalar Water App"></div>
 <div id="ptr" aria-hidden="true"></div>
+<button type="button" id="capFab" hidden aria-label="Hablar con el Capitán Monkey"><img src="/capitan.jpg" alt=""><span class="on"></span><span class="tip">¿Te ayudo, marinero?</span></button>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
 const GC_WA = '573175765798'; // WhatsApp de Guardacostas publicado por la DIMAR — confirmar con la Armada
@@ -156,8 +169,9 @@ const P = {
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
 };
 const ic = (n, c, s) => `<svg width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
-const starsHtml = (n, size) => { let h=''; for (let i=1;i<=5;i++) h += `<svg width="${size||14}" height="${size||14}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${i<=Math.round(n||0)?'#f5c451':'#555'}"/></svg>`; return `<span style="display:inline-flex;gap:1px;vertical-align:middle">${h}</span>`; };
-const STAR1 = s => `<svg width="${s||14}" height="${s||14}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#f5c451"/></svg>`;
+const ANCLA = (s, c) => `<svg width="${s||14}" height="${s||14}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.6" r="2.1"/><path d="M12 6.7V21M7.5 10h9M4 13.2c0 4.3 3.6 7.8 8 7.8s8-3.5 8-7.8M2.6 15.2L4 13.2l2 1.4M21.4 15.2L20 13.2l-2 1.4"/></svg>`;
+const starsHtml = (n, size) => { let h=''; for (let i=1;i<=5;i++) h += ANCLA(size, i<=Math.round(n||0)?'#f5c451':'#555'); return `<span style="display:inline-flex;gap:2px;vertical-align:middle">${h}</span>`; };
+const STAR1 = s => ANCLA(s, '#f5c451');
 const rating = p => p.votos ? `<span class="row" style="gap:4px;font-size:13px;font-weight:700">${STAR1(14)}${p.estrellas} <span class="mut" style="font-weight:500">(${p.votos})</span></span>` : `<span class="mut" style="font-size:12px">Sin calificaciones</span>`;
 
 /* ---------- utilidades ---------- */
@@ -738,8 +752,8 @@ ${p.desde ? `<p style="font-weight:700;color:var(--lime)">Desde ${cop(p.desde)}<
 <div class="row" style="margin-top:16px">${p.reservable ? `<button class="btn aq" id="reservar" style="flex:1">Reservar</button>` : ''}${p.wa ? `<a class="btn ${p.reservable ? 'sec' : 'aq'}" style="flex:1" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(p.wa))}?text=${encodeURIComponent('Hola, te encontré en Water App by Water Pro.')}">${ic('wa')}WhatsApp</a>` : ''}</div>
 ${contactos(p)}`}
 <div class="cd" style="margin-top:18px;text-align:center"><p class="k" style="margin:0;color:var(--lime)">${mia ? 'Tu calificación' : 'Califica tu experiencia'}</p>
-<div class="row" style="justify-content:center;gap:4px;margin-top:8px" id="estrellas">${[1,2,3,4,5].map(n => `<button data-n="${n}" aria-label="${n} estrellas" style="width:46px;height:46px;border:none;background:transparent;cursor:pointer">${starsHtml(n <= mia ? 5 : 0, 34).split('</svg>')[0]}</svg></button>`).join('')}</div>
-<p class="mut" style="font-size:14px;margin:6px 0 0">Las estrellas las ponen solo los afiliados.</p></div>
+<div class="row" style="justify-content:center;gap:4px;margin-top:8px" id="estrellas">${[1,2,3,4,5].map(n => `<button data-n="${n}" aria-label="${n} ${n === 1 ? 'ancla' : 'anclas'}" style="width:46px;height:46px;border:none;background:transparent;cursor:pointer">${starsHtml(n <= mia ? 5 : 0, 34).split('</svg>')[0]}</svg></button>`).join('')}</div>
+<p class="mut" style="font-size:14px;margin:6px 0 0">Las anclas las ponen solo los afiliados.</p></div>
 ${p.resenas.length ? `<h3 class="k mut" style="margin:20px 0 10px;font-weight:400">Lo que dicen los afiliados</h3><div class="list">${p.resenas.map(r => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between"><strong>${esc(r.nombre)}</strong>${starsHtml(r.estrellas)}</div><p class="mut" style="margin:6px 0 0;line-height:1.4">${esc(r.texto)}</p></div>`).join('')}</div>` : ''}
 </div>`;
 };
@@ -1300,7 +1314,7 @@ const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['her
 const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
-  if (!S.token) { tabs.hidden = true; app.innerHTML = V.login(); V.login.mount(); return; }
+  if (!S.token) { tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
     if (!S.datos) app.innerHTML = `<div class="empty" style="padding-top:40vh">Cargando Water App…</div>`;
@@ -1316,8 +1330,20 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
+  CAPFAB.ver(view !== 'chat' && view !== 'sos');
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
+/* ---------- Capitán flotante ---------- */
+const CAPFAB = (() => {
+  const b = $('#capFab');
+  b.onclick = () => { track('capitan-flotante'); location.hash = '#/chat'; };
+  let saludo = 0;
+  const ver = on => {
+    b.hidden = !on; document.body.classList.toggle('fab-on', on);
+    if (on && !saludo && !sessionStorage.getItem('wa_fab_tip')) { sessionStorage.setItem('wa_fab_tip', '1'); saludo = setTimeout(() => { b.classList.add('tipOn'); setTimeout(() => b.classList.remove('tipOn'), 4500); }, 1200); }
+  };
+  return { ver };
+})();
 /* ---------- instalar como app ---------- */
 const INST = (() => {
   const box = $('#inst'), ua = navigator.userAgent;
