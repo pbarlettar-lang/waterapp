@@ -81,7 +81,7 @@ const app = document.getElementById('app');
   </div>
 </div>
 <div class="barra"><button class="btn aq" id="pdf">Descargar en PDF</button><a class="btn sec" href="/app/#/p/${encodeURIComponent(c.id)}">Ver perfil en Water App</a></div>
-<section class="redes">
+<section class="redes" id="redes">
   <p class="k2">PARA TUS REDES</p>
   <h2>Cuéntale al mundo que eres Water Pro Certified</h2>
   <p class="mut2">Imágenes listas para publicar, con tu logo. Toca una para guardarla o compartirla.</p>
@@ -90,6 +90,7 @@ const app = document.getElementById('app');
     <button class="previa" data-f="historia"><img alt="Imagen para historia"><span>Historia (9:16)</span></button>
   </div>
 </section>`;
+  if (location.hash === '#redes') setTimeout(() => document.getElementById('redes').scrollIntoView({ behavior: 'smooth' }), 400);
   const base = String(c.nombre).replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g, '_').replace(/^_|_$/g, '');
   const imgs = {};
   document.querySelectorAll('.previa').forEach(b => {
