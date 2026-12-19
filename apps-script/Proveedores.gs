@@ -79,7 +79,8 @@ function enviarCorreoProv_(correo, asunto, texto, html, adjuntos) {
  * El logo se guarda en "Foto (URL)" como imagen pequeña (data URL, < 45 KB), sin usar Drive.
  * En Postulaciones, el logo queda en la columna O (15).
  */
-const PROV_EXTRA_COLS = ['Página web', 'Redes', 'Correo'];
+const PROV_EXTRA_COLS = ['Página web', 'Redes', 'Correo', 'Disponibilidad'];   // Disponibilidad: solo capitanes (Disponible / Ocupado)
+const ocupado_ = v => /ocup|contrat|no disp/i.test(String(v || ''));
 const LOGO_OK_ = s => typeof s === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(s) && s.length < 45000;
 const urlOk_ = s => { s = String(s || '').trim(); if (!s) return ''; if (!/^https?:\/\//i.test(s)) s = 'https://' + s; return /^https?:\/\/[^\s"<>]+\.[^\s"<>]+$/i.test(s) ? s.slice(0, 200) : ''; };
 const lineaDe_ = (txt, k) => { const m = String(txt || '').match(new RegExp('^' + k + ':\\s*(.*)$', 'm')); return m ? m[1].trim() : ''; };
@@ -132,7 +133,9 @@ function completarProveedor_(idProv, filaPost, r, opt) {
   if (LOGO_OK_(logo)) ps.getRange(n, 10).setValue(logo);
   const web = urlOk_(opt.web != null ? opt.web : lineaDe_(r[7], 'Web'));
   const redes = limpio_(opt.redes != null ? opt.redes : lineaDe_(r[7], 'Redes'), 200);
-  ps.getRange(n, cols + 1, 1, 3).setValues([[web, redes, limpio_(r[6], 120)]]);
+  if (ps.getRange(1, cols + 4).getValue() !== PROV_EXTRA_COLS[3]) ps.getRange(1, cols + 4).setValue(PROV_EXTRA_COLS[3]).setFontWeight('bold');
+  const disp = /^Licencia:/m.test(String(r[7])) ? (ocupado_(lineaDe_(r[7], 'Disponibilidad')) ? 'Ocupado' : 'Disponible') : '';
+  ps.getRange(n, cols + 1, 1, 4).setValues([[web, redes, limpio_(r[6], 120), disp]]);
   CacheService.getScriptCache().remove('prov_extras');
 }
 
@@ -142,14 +145,14 @@ function extrasProveedores_() {
   if (c) return JSON.parse(c);
   const sh = H('proveedores'), n = sh.getLastRow(), cols = T.proveedores.length, out = {};
   if (n >= 2 && sh.getLastColumn() > cols) {
-    sh.getRange(2, 1, n - 1, cols + 3).getValues().forEach(r => {
+    sh.getRange(2, 1, n - 1, cols + 4).getValues().forEach(r => {
       if (!r[0]) return;
       const redes = String(r[cols + 1] || '').split(/[,\s]+/).filter(String).slice(0, 4).map(x => {
         if (/^https?:\/\//i.test(x)) return x;
         if (/^@/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x.slice(1));
         return urlOk_(x);
       }).filter(String);
-      out[String(r[0])] = { web: urlOk_(r[cols]), redes: redes, correo: String(r[cols + 2] || '') };
+      out[String(r[0])] = { web: urlOk_(r[cols]), redes: redes, correo: String(r[cols + 2] || ''), ocupado: ocupado_(r[cols + 3]) };
     });
   }
   try { cache.put('prov_extras', JSON.stringify(out), 600); } catch (e) {}
@@ -230,4 +233,25 @@ function correoCertificado_(correo, empresa, id, fecha) {
   const adj = [];
   try { adj.push(UrlFetchApp.fetch(CERT_BASE + 'sello_water_pro.png').getBlob().setName('Sello Water Pro Certified.png')); } catch (err) { console.warn('sello: ' + err); }
   return enviarCorreoProv_(correo, asunto, texto, html, adj);
+}
+
+
+/* ---------- Capitanes: disponibilidad ----------
+ * El capitán se marca "Ocupado" (con contrato fijo) o "Disponible" desde Mi perfil.
+ * Ocupado: sigue en el registro con su certificación, pero appDatos no entrega su WhatsApp, correo ni redes,
+ * y no se puede reservar. Columna "Disponibilidad" (la 4.ª extra) de la pestaña Proveedores.
+ */
+function appMiDisponibilidad(token, ocupado) {
+  return conSesion_(token, u => {
+    const c = norm_(u.correo);
+    const ids = filasPost_().map(postObj_).filter(p => /aprob/i.test(p.estado) && p.idProv && /^Licencia:/m.test(String(p.mensaje))
+      && ((p.codigo && p.codigo === u.codigo) || (c && norm_(p.correo) === c))).map(p => String(p.idProv));
+    if (!ids.length) return { ok: false, error: 'No encontramos tu perfil de capitán publicado.' };
+    const sh = H('proveedores'), cols = T.proveedores.length, n = sh.getLastRow();
+    if (sh.getRange(1, cols + 4).getValue() !== PROV_EXTRA_COLS[3]) sh.getRange(1, cols + 4).setValue(PROV_EXTRA_COLS[3]).setFontWeight('bold');
+    const idsHoja = sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]));
+    idsHoja.forEach((id, i) => { if (ids.indexOf(id) >= 0) sh.getRange(i + 2, cols + 4).setValue(ocupado ? 'Ocupado' : 'Disponible'); });
+    CacheService.getScriptCache().remove('prov_extras');
+    return { ok: true, ocupado: !!ocupado };
+  });
 }
