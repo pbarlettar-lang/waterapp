@@ -403,7 +403,7 @@ function appSOSChat(token, idSOS, mensajes, lat, lon) {
       const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
         method: 'post', contentType: 'application/json', muteHttpExceptions: true,
         headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-        payload: JSON.stringify({ model: MODELO, max_tokens: 300, system: PROMPT_SOS + '\n\nLa persona se llama ' + u.nombre + '.', messages: msgs })
+        payload: JSON.stringify({ model: MODELO, max_tokens: 1500, output_config: { effort: 'low' }, system: PROMPT_SOS + '\n\nLa persona se llama ' + u.nombre + '.', messages: msgs })
       });
       if (res.getResponseCode() === 200) {
         const t = (JSON.parse(res.getContentText()).content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();

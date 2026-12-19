@@ -1202,7 +1202,7 @@ ${/aprob/i.test(p.estado) ? '' : `<div class="grid2" style="margin-top:16px;gap:
 }
 const solEsp = p => /rechaz|espera/i.test(p.estado);
 /* Links a la web y redes que dejó el proveedor, para revisarlo antes de aprobar. Si no dejó, búsqueda rápida en Google. */
-const solUrl = x => { x = String(x || '').trim().replace(/[.;]+$/, ''); if (!x) return ''; if (/^https?:\/\//i.test(x)) return urlSegura(x); if (/^@/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x.slice(1)); if (/^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(x)) return 'https://' + x; if (/^[\w.]{2,30}$/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x); return ''; };
+const solUrl = x => { x = String(x || '').trim().replace(/[.;]+$/, ''); if (!x) return ''; if (/^https?:\/\//i.test(x)) return urlSegura(x); if (/^@/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x.slice(1)); if (/^[\w.-]+\.(com|co|net|org|io|app|me|tv)(\.[a-z]{2})?(\/\S*)?$/i.test(x) || /\//.test(x)) return urlSegura('https://' + x); if (/^[\w.]{2,30}$/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x); return ''; };
 const solRedes = p => {
   const l = [], web = solUrl(linea(p.mensaje, 'Web'));
   if (web) l.push(`<a class="ch" href="${esc(web)}" target="_blank" rel="noopener">${ic('home','currentColor',16)}&nbsp;Página web</a>`);
