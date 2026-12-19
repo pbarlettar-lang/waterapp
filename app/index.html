@@ -213,7 +213,7 @@ function ad(espacio) {
     return `<a class="ad" href="mailto:fundacionwaterpro@gmail.com?subject=Quiero%20pautar%20en%20Water%20App"><div class="row" style="justify-content:space-between"><strong style="letter-spacing:.08em">TU MARCA AQUÍ</strong><span class="pat">Pauta</span></div><p style="margin:6px 0 0;font-size:17px;font-weight:700">Anúnciate en Water App</p><p style="margin:4px 0 0;font-size:13px;color:#c8d9e8">Llega a navegantes, pescadores, surfistas y kiters de toda Colombia.</p><span class="cta">Quiero pautar</span></a>`;
   }
   if (lista.length > 1) {
-    const ini = Math.floor(Math.random() * lista.length), orden = lista.slice(ini).concat(lista.slice(0, ini));
+    const orden = lista; // mismo orden de la hoja "Pauta": el primero de la lista sale primero
     return `<div class="adcar-wrap"><div class="adcar" onscroll="adDots(this)">${orden.map(adCard).join('')}</div><div class="addots">${orden.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>`;
   }
   return adCard(lista[0]);
