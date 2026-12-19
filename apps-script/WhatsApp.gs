@@ -490,7 +490,9 @@ const postObj_ = (r, i) => ({ fila: i + 2, f: fmtF_(r[0]), nombre: r[1], empresa
 function appPostulaciones(token) {
   return conSesion_(token, u => {
     if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden aprobar proveedores.' };
-    return { ok: true, lista: filasPost_().map(postObj_).filter(p => p.nombre).reverse() };
+    // Incluye el logo o foto (columna O) para revisar la solicitud antes de aprobarla.
+    const sh = H('postulaciones'), n = sh.getLastRow(), logos = n < 2 || sh.getMaxColumns() < 15 ? [] : sh.getRange(2, 15, n - 1, 1).getValues();
+    return { ok: true, lista: filasPost_().map((r, i) => Object.assign(postObj_(r, i), { logo: String((logos[i] || [])[0] || '') })).filter(p => p.nombre).reverse() };
   });
 }
 

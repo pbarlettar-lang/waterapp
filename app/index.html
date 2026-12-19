@@ -667,6 +667,8 @@ function capFormulario() {
       if (!all('botes').length) return toast('Marca las embarcaciones que manejas.');
       if (!all('serv').length) return toast('Marca al menos un servicio.');
       if (!all('idiomas').length) return toast('Marca tus idiomas.');
+      const tarifa = +g('tarifa').replace(/\D/g, '');
+      if (g('tarifa') && (tarifa < 20000 || tarifa > 20000000)) { e.target.tarifa.focus(); return toast('Revisa la tarifa por día: escribe solo el valor en pesos, por ejemplo 600.000.'); }
       const serv = ['Capitán o patrón', ...all('serv')], anios = g('anios') + (g('anios') === '1' ? ' año' : ' años');
       const venc = g('licV') ? g('licV').split('-').reverse().join('/') : '';
       const lineas = [
@@ -681,7 +683,7 @@ function capFormulario() {
         g('eslora') && 'Eslora máx.: ' + g('eslora') + ' pies',
         'Idiomas: ' + all('idiomas').join(', '),
         all('cert').length && 'Certificaciones: ' + all('cert').join(', '),
-        g('tarifa') && 'Tarifa: desde $' + g('tarifa').replace(/[^\d.]/g, '') + ' por día',
+        tarifa && 'Tarifa: desde $' + tarifa.toLocaleString('es-CO') + ' por día',
         g('ig') && 'Redes: ' + g('ig'),
         'Disponibilidad: ' + (g('disp') || 'Disponible'),
         g('bio')
@@ -1162,6 +1164,42 @@ async function cargarSol() { try { const r = await api('appPostulaciones', S.tok
 function marcarSol() { document.querySelectorAll('.solBadge').forEach(el => { el.textContent = SOLN; el.style.display = SOLN ? 'inline-flex' : 'none'; }); }
 const linea = (t, k) => { const m = String(t || '').match(new RegExp('^' + k + ':\\s*(.*)$', 'm')); return m ? m[1].trim() : ''; };
 const solPend = p => !/aprob|rechaz|espera/i.test(p.estado);
+const solCap = p => /^Licencia:/m.test(String(p.mensaje || '')) || /^capit/i.test(String(p.tipo || ''));
+const solFoto = (p, t) => p.logo ? (solCap(p) ? `<img src="${esc(p.logo)}" alt="" style="width:${t}px;height:${t}px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--aqua)">` : `<span style="width:${t}px;height:${t}px;flex:none;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center"><img src="${esc(p.logo)}" alt="" style="max-width:86%;max-height:86%;object-fit:contain"></span>`)
+  : `<span style="width:${t}px;height:${t}px;flex:none;border-radius:${solCap(p) ? '50%' : '14px'};border:2px dashed #e3b64a;display:flex;align-items:center;justify-content:center;font-size:11px;color:#f2cf63;text-align:center;line-height:1.2">${p.logo === undefined ? '' : 'Sin ' + (solCap(p) ? 'foto' : 'logo')}</span>`;
+// La solicitud tal como quedaría en el Directorio (mismos datos que usa Aprobar)
+const solComoProv = p => {
+  const mm = String(p.mensaje || '').match(/^Servicios:\s*(.*)$/m), serv = mm ? mm[1] : p.tipo, cap = solCap(p);
+  const desc = cap ? String(p.mensaje || '').replace(/^(Servicios|Web|Redes|N° licencia):.*\n?/gm, '').trim().slice(0, 400) : String(p.mensaje || '').replace(/^(Servicios|Zona|Web|Redes|Experiencia):.*\n?/gm, '').trim();
+  return { id: '', nombre: p.empresa || p.nombre, tipo: String(serv).split(',')[0].trim(), servicios: String(serv).split(',').map(x => x.trim()).filter(Boolean), desc, ciudad: p.ciudad, foto: p.logo || '', wa: String(p.celular || '').replace(/\D/g, ''), correo: p.correo,
+    web: solUrl(linea(p.mensaje, 'Web')), redes: linea(p.mensaje, 'Redes').split(/[,\s]+/).map(solUrl).filter(Boolean).slice(0, 4), cert: false, ocupado: false, votos: 0, estrellas: 0, resenas: [] };
+};
+const solVista = p => {
+  const v = solComoProv(p);
+  if (solCap(p)) return capPerfil(v).replace(/<button class="btn w" id="certificar"[^>]*>[^<]*<\/button>/, '');
+  return `${v.foto ? `<div style="background:#fff;border-radius:20px;height:150px;display:flex;align-items:center;justify-content:center;padding:16px"><img src="${esc(v.foto)}" alt="" style="max-width:100%;max-height:118px;object-fit:contain"></div>` : ''}
+<div class="row" style="justify-content:space-between;margin-top:14px"><span class="k" style="color:var(--lime)">${esc(v.tipo)}</span>${rating(v)}</div>
+<h2 class="disp" style="margin:6px 0 0;font-size:24px">${esc(v.nombre)}</h2><p class="mut row" style="margin:6px 0 0;gap:6px">${ic('pin','var(--muted)',16)}${esc(v.ciudad)}</p>
+<p style="line-height:1.5">${esc(v.desc)}</p>${servEmpresa(v).length ? `<div class="row" style="flex-wrap:wrap;gap:8px">${servEmpresa(v).map(x => `<span class="ch" style="cursor:default">${esc(x)}</span>`).join('')}</div>` : ''}${contactos(v)}`;
+};
+function solDetalle(p) {
+  const cap = solCap(p), falta = [!p.logo && (cap ? 'foto de su cara' : 'logo'), !linea(p.mensaje, 'Redes') && 'redes sociales'].filter(Boolean);
+  const lic = cap ? `<div class="cd" style="margin-top:12px;padding:12px;border:1px solid #e3b64a"><strong style="color:#f2cf63">Fotos de la licencia</strong><p class="mut" style="margin:4px 0 0;font-size:13px;line-height:1.45">No se guardan en la app: llegan al correo del administrador principal con el asunto «Licencia del capitán ${esc(p.nombre)} (por verificar)».</p><a class="ch" style="margin-top:8px" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/0/#search/${encodeURIComponent('"Licencia del capitán ' + p.nombre + '"')}">${ic('send','currentColor',16)}&nbsp;Buscarla en Gmail</a></div>` : '';
+  modal(`<h2 class="t" style="font-size:22px">${esc(p.empresa || p.nombre)}</h2><p class="mut" style="margin:4px 0 0;font-size:14px">${esc(p.tipo)} · llegó el ${esc(p.f)}</p>
+${falta.length ? `<p style="margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(227,182,74,.12);color:#f2cf63;font-size:14px">Le falta: ${falta.join(' y ')}.</p>` : ''}
+<p class="k mut" style="margin:16px 0 8px;font-weight:400">${cap ? 'Foto que subió' : 'Logo que subió'}</p>
+<div style="text-align:center">${p.logo ? (cap ? `<img src="${esc(p.logo)}" alt="" style="width:220px;max-width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid var(--aqua)">` : `<div style="background:#fff;border-radius:18px;padding:16px"><img src="${esc(p.logo)}" alt="" style="max-width:100%;max-height:220px;object-fit:contain"></div>`) : `<p class="mut">No subió ${cap ? 'foto' : 'logo'}.</p>`}</div>
+${lic}
+<p class="k mut" style="margin:18px 0 8px;font-weight:400">Así se verá en el Directorio</p>
+<div style="border:1.5px dashed var(--aqua);border-radius:20px;padding:14px">${solVista(p)}</div>
+<p class="k mut" style="margin:18px 0 8px;font-weight:400">Todo lo que escribió</p>
+<div class="cd" style="padding:12px"><p style="margin:0;font-size:14px;line-height:1.5;white-space:pre-wrap">${esc(p.mensaje)}</p><p class="mut" style="margin:10px 0 0;font-size:14px">Nombre: ${esc(p.nombre)}<br>Ciudad: ${esc(p.ciudad || '—')}<br>Celular: ${esc(p.celular || '—')}<br>Correo: ${esc(p.correo || '—')}</p></div>
+${solRedes(p)}
+${/aprob/i.test(p.estado) ? '' : `<div class="grid2" style="margin-top:16px;gap:8px">${/rechaz/i.test(p.estado) ? '<span></span>' : `<button type="button" class="btn sec" data-ir="rech">Rechazar</button>`}<button type="button" class="btn aq" data-ir="apr">Aprobar</button></div><button type="button" class="btn sec w" data-ir="pedir" style="margin-top:8px;border-color:var(--lime);color:var(--lime)">Pedir información</button>`}
+<button type="button" class="btn sec w" data-close style="margin-top:8px">Cerrar</button>`, m => {
+    m.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { m.remove(); const t = document.querySelector(`[data-${b.dataset.ir}="${p.fila}"]`); if (t) t.click(); });
+  });
+}
 const solEsp = p => /rechaz|espera/i.test(p.estado);
 /* Links a la web y redes que dejó el proveedor, para revisarlo antes de aprobar. Si no dejó, búsqueda rápida en Google. */
 const solUrl = x => { x = String(x || '').trim().replace(/[.;]+$/, ''); if (!x) return ''; if (/^https?:\/\//i.test(x)) return urlSegura(x); if (/^@/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x.slice(1)); if (/^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(x)) return 'https://' + x; if (/^[\w.]{2,30}$/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x); return ''; };
@@ -1179,8 +1217,7 @@ V.solicitudes = () => {
   const pend = SOL.filter(solPend), esp = SOL.filter(solEsp), rev = SOL.filter(p => /aprob/i.test(p.estado)), lista = solVer === 'pend' ? pend : solVer === 'esp' ? esp : rev;
   const tarjeta = p => `<div class="cd" style="padding:14px">
 <div class="row" style="justify-content:space-between;align-items:flex-start"><span class="k" style="color:var(--lime)">${esc(p.tipo)}</span><span class="mut" style="font-size:12px">${esc(p.f)}</span></div>
-<strong style="display:block;font-size:17px;margin-top:6px">${esc(p.empresa || p.nombre)}</strong>
-<p class="mut" style="margin:2px 0 0;font-size:14px">${esc(p.nombre)}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}</p>
+<button type="button" data-det="${p.fila}" class="row" style="margin-top:8px;gap:12px;width:100%;background:none;border:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer">${solFoto(p, 64)}<span style="flex:1;min-width:0"><strong style="display:block;font-size:17px">${esc(p.empresa || p.nombre)}</strong><span class="mut" style="display:block;margin-top:2px;font-size:14px">${esc(p.nombre)}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}</span><span style="display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--aqua)">Ver todo y cómo queda su perfil ›</span></span></button>
 <p style="margin:8px 0 0;font-size:14px;line-height:1.45;white-space:pre-wrap">${esc(p.mensaje)}</p>
 <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px">${p.celular ? `<a href="https://wa.me/57${esc(String(p.celular).replace(/\D/g,'').slice(-10))}" target="_blank" rel="noopener" class="row" style="gap:4px">${ic('wa','var(--aqua)',16)}${esc(p.celular)}</a>` : ''}${p.correo ? `<a href="mailto:${esc(p.correo)}">${esc(p.correo)}</a>` : ''}</div>
 ${solRedes(p)}
@@ -1213,6 +1250,7 @@ ${p.correo ? `<label class="row cd" style="margin-top:8px;padding:12px;gap:10px;
       m.querySelector('#fapr').onsubmit = e => { e.preventDefault(); const f = e.target; revisar(p.fila, 'aprobar', { servicios: f.servicios.value, descripcion: f.descripcion.value, certificado: false, web: f.web.value, redes: f.redes.value, correo: f.correo ? f.correo.checked : false }, m); };
     });
   });
+  document.querySelectorAll('[data-det]').forEach(b => b.onclick = () => { const p = SOL.find(x => x.fila === +b.dataset.det); if (p) solDetalle(p); });
   document.querySelectorAll('[data-pedir]').forEach(b => b.onclick = () => {
     const p = SOL.find(x => x.fila === +b.dataset.pedir); if (!p) return;
     const nom = String(p.nombre || p.empresa || '').split(' ')[0], sinRedes = !linea(p.mensaje, 'Redes');
