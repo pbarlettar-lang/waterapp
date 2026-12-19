@@ -73,8 +73,118 @@ const app = document.getElementById('app');
   </div>
 </div>
 <div class="barra"><button class="btn aq" id="pdf">Descargar en PDF</button><a class="btn sec" href="/app/#/p/${encodeURIComponent(c.id)}">Ver perfil en Water App</a></div>`;
-  document.getElementById('pdf').onclick = () => window.print();
+  const boton = document.getElementById('pdf');
+  const archivoNombre = 'Certificado_Water_Pro_' + String(c.nombre).replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g, '_').replace(/^_|_$/g, '') + '.pdf';
+  let listo = null;
+  const preparar = () => listo || (listo = crearPdf(c).catch(e => { listo = null; throw e; }));
+  setTimeout(preparar, 300);
+  boton.onclick = async () => {
+    const txt = boton.textContent; boton.disabled = true; boton.textContent = 'Preparando PDF…';
+    try {
+      const blob = await preparar();
+      const archivo = new File([blob], archivoNombre, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+        try { await navigator.share({ files: [archivo], title: 'Certificado Water Pro' }); }
+        catch (e) { if (e && e.name === 'NotAllowedError') descargar(blob, archivoNombre); }
+      } else descargar(blob, archivoNombre);
+    } catch (e) { alert('No pudimos crear el PDF. Intenta de nuevo.'); }
+    boton.disabled = false; boton.textContent = txt;
+  };
 })();
+
+function descargar(blob, nombre) {
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+
+/* Dibuja el certificado en un lienzo A4 horizontal y lo guarda como PDF (sin depender de "Imprimir", que no funciona en la app instalada del iPhone). */
+async function crearPdf(c) {
+  try { await Promise.all([document.fonts.load('80px "Bowlby One"'), document.fonts.load('600 40px Barlow'), document.fonts.load('700 40px Barlow'), document.fonts.load('400 40px Barlow')]); } catch (e) {}
+  const sello = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'sello.webp'; });
+  const W = 2400, H = Math.round(W / 1.414), u = W / 100;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const BOW = s => `${s}px "Bowlby One", Impact, sans-serif`, BAR = (w, s) => `${w} ${s}px Barlow, Arial, sans-serif`;
+  // fondo
+  const g = x.createRadialGradient(.3 * W, .4 * H, 0, .3 * W, .4 * H, 1.05 * W);
+  g.addColorStop(0, '#123b50'); g.addColorStop(.55, '#0c2a3a'); g.addColorStop(1, '#081d28');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // olas
+  x.save(); x.beginPath(); x.rect(0, H - 16 * u, W, 16 * u); x.clip();
+  x.globalAlpha = .18; x.strokeStyle = '#22b5e3'; x.lineWidth = .2 * u;
+  for (let r = 2.3 * u; r < 80 * u; r += 2.4 * u) { x.beginPath(); x.arc(W / 2, H + 9.6 * u, r, 0, Math.PI * 2); x.stroke(); }
+  x.restore();
+  // marco
+  const rr = (i, rad) => { x.beginPath(); x.roundRect ? x.roundRect(i, i, W - 2 * i, H - 2 * i, rad) : x.rect(i, i, W - 2 * i, H - 2 * i); };
+  x.strokeStyle = '#e3b64a'; x.lineWidth = .35 * u; rr(2.2 * u + .175 * u, 1.4 * u); x.stroke();
+  x.strokeStyle = 'rgba(227,182,74,.55)'; x.lineWidth = .12 * u; rr(3.35 * u + .06 * u, 1 * u); x.stroke();
+  // texto: primero se mide, luego se centra verticalmente
+  const X = 44 * u, ANCHO = W - 6 * u - X;
+  const lineas = (txt, ancho) => { const out = []; let l = ''; String(txt).split(/\s+/).forEach(p => { const t = l ? l + ' ' + p : p; if (x.measureText(t).width > ancho && l) { out.push(l); l = p; } else l = t; }); if (l) out.push(l); return out; };
+  const B = [];
+  B.push({ m: 0, f: BOW(1.6 * u), lh: 1.6 * u * 1.25, c: '#e3b64a', t: ['WATER PRO CERTIFIED'], esp: .3 * u });
+  B.push({ m: .8 * u, f: BOW(4.9 * u), lh: 4.9 * u, c: 'oro', t: ['Certificado'] });
+  B.push({ m: 2.6 * u, f: BAR(400, 1.8 * u), lh: 1.8 * u * 1.25, c: '#c9c0b4', t: ['Se otorga a'] });
+  x.font = BOW(4.2 * u); B.push({ m: .6 * u, f: BOW(4.2 * u), lh: 4.2 * u * 1.05, c: '#fff', t: lineas(c.nombre, ANCHO) });
+  if (c.ciudad) { x.font = BAR(600, 1.8 * u); B.push({ m: .6 * u, f: BAR(600, 1.8 * u), lh: 1.8 * u * 1.25, c: '#22b5e3', t: lineas((c.tipo ? c.tipo + ' · ' : '') + c.ciudad, ANCHO) }); }
+  x.font = BAR(400, 1.75 * u); B.push({ m: 2 * u, f: BAR(400, 1.75 * u), lh: 1.75 * u * 1.45, c: '#ebe3d8', t: lineas('Por completar el proceso de certificación Water Pro y unirse a la familia de proveedores de confianza que cuidan el agua y a quienes navegan en ella.', ANCHO) });
+  // pie en filas
+  const pie = [[c.fecha, 'Fecha de certificación'], [c.id, 'Código de proveedor'], ['Water Pro', 'Fundación Water Pro · waterpro.com.co']].map(([a, b]) => {
+    x.font = BAR(700, 1.9 * u); const wa = x.measureText(String(a)).width; x.font = BAR(400, 1.45 * u); const wb = x.measureText(b).width;
+    return { a: String(a), b, w: Math.max(16 * u, wa, wb) };
+  });
+  const filas = []; let fila = [], ancho = 0;
+  pie.forEach(p => { const n = ancho + (fila.length ? 3 * u : 0) + p.w; if (fila.length && n > ANCHO) { filas.push(fila); fila = [p]; ancho = p.w; } else { fila.push(p); ancho = n; } });
+  filas.push(fila);
+  const altoPie = 1.9 * u * 1.25 + 1.45 * u * 1.3 + .75 * u;
+  let alto = 0; B.forEach(b => alto += b.m + b.lh * b.t.length); alto += 3 * u + filas.length * altoPie + (filas.length - 1) * 1.5 * u;
+  let y = Math.max(5 * u, (H - alto) / 2);
+  x.textBaseline = 'alphabetic';
+  B.forEach(b => {
+    y += b.m; x.font = b.f;
+    b.t.forEach(t => {
+      const base = y + b.lh * .8;
+      if (b.c === 'oro') { const og = x.createLinearGradient(0, y, 0, y + b.lh); og.addColorStop(0, '#fff1b0'); og.addColorStop(.55, '#e3b64a'); og.addColorStop(1, '#b8862a'); x.fillStyle = og; } else x.fillStyle = b.c;
+      if (b.esp) { let cx = X; for (const ch of t) { x.fillText(ch, cx, base); cx += x.measureText(ch).width + b.esp; } } else x.fillText(t, X, base);
+      y += b.lh;
+    });
+  });
+  y += 3 * u;
+  filas.forEach((f, i) => {
+    let cx = X;
+    f.forEach(p => {
+      x.fillStyle = '#e3b64a'; x.fillRect(cx, y, p.w, .15 * u);
+      x.font = BAR(700, 1.9 * u); x.fillStyle = '#fff'; x.fillText(p.a, cx, y + .75 * u + 1.9 * u * .95);
+      x.font = BAR(400, 1.45 * u); x.fillStyle = '#c9c0b4'; x.fillText(p.b, cx, y + .75 * u + 1.9 * u * 1.25 + 1.45 * u);
+      cx += p.w + 3 * u;
+    });
+    y += altoPie + 1.5 * u;
+  });
+  // sello centrado en su columna
+  x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 2 * u; x.shadowOffsetY = 1.5 * u;
+  const sw = 34 * u, sh = sw * sello.naturalHeight / sello.naturalWidth;
+  x.drawImage(sello, 6 * u, (H - sh) / 2, sw, sh); x.restore();
+  const jpg = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9));
+  return pdfDeJpeg(new Uint8Array(await jpg.arrayBuffer()), W, H);
+}
+
+/* PDF mínimo de una página A4 horizontal con la imagen a página completa. */
+function pdfDeJpeg(img, iw, ih) {
+  const PW = 842, PH = 595, enc = new TextEncoder(), partes = [], pos = [];
+  let n = 0; const add = p => { const b = typeof p === 'string' ? enc.encode(p) : p; partes.push(b); n += b.length; };
+  const obj = (i, s) => { pos[i] = n; add(`${i} 0 obj\n${s}\nendobj\n`); };
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>`);
+  pos[4] = n; add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`); add(img); add('\nendstream\nendobj\n');
+  const cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im1 Do Q`;
+  obj(5, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  const xref = n;
+  add(`xref\n0 6\n0000000000 65535 f \n${[1, 2, 3, 4, 5].map(i => String(pos[i]).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(partes, { type: 'application/pdf' });
+}
 </script>
 </body>
 </html>
