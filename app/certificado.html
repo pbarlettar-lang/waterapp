@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ancla Water Pro · Certificado</title>
+<title>Certificado Water Pro</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -51,15 +51,15 @@ const app = document.getElementById('app');
     c = r && r.r;
   } catch (e) {}
   if (!c || !c.ok) { app.innerHTML = `<p class="msg">${esc((c && c.error) || 'No pudimos cargar el certificado. Revisa el enlace o intenta de nuevo.')}</p>`; return; }
-  document.title = 'Ancla Water Pro · ' + c.nombre;
+  document.title = 'Certificado Water Pro · ' + c.nombre;
   app.innerHTML = `
 <div class="hoja" id="hoja">
   <div class="ola"></div><div class="marco"></div>
   <div class="cont">
-    <img class="ancla" src="ancla.webp" alt="Ancla Water Pro con el sello Water Pro Certified">
+    <img class="ancla" src="sello.webp" alt="Sello Water Pro Certified">
     <div>
       <p class="k">WATER PRO CERTIFIED</p>
-      <h1>Ancla Water Pro</h1>
+      <h1>Certificado</h1>
       <p class="otorga">Se otorga a</p>
       <p class="nombre">${esc(c.nombre)}</p>
       ${c.ciudad ? `<p class="ciudad">${esc(c.tipo ? c.tipo + ' · ' : '')}${esc(c.ciudad)}</p>` : ''}
