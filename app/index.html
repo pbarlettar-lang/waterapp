@@ -448,15 +448,15 @@ const provLogo = (p, s, r) => p.foto ? `<img src="${esc(p.foto)}" alt="" style="
 const buscarBotones = () => {
   const ps = S.datos.proveedores || [], prov = ps.filter(p => !esCapitan(p)), caps = ps.filter(esCapitan);
   const nCert = prov.filter(p => p.cert).length, nDisp = caps.filter(p => !p.ocupado).length;
-  const datoP = nCert ? `${nCert} certificado${nCert === 1 ? '' : 's'}` : prov.length ? `${prov.length} en Water App` : 'Talleres, marinas y más';
+  const datoP = nCert ? `${nCert} con sello Water Pro` : prov.length ? `${prov.length} en Water App` : 'Talleres, marinas y más';
   const datoC = nDisp ? `${nDisp} disponible${nDisp === 1 ? '' : 's'}` : 'Busca por ciudad';
   const tile = (href, bg, borde, icono, titulo, sub, dato, colDato, extra) => `<a href="${href}" style="position:relative;display:flex;flex-direction:column;min-height:150px;padding:16px 14px 14px;border-radius:22px;text-decoration:none;color:#fff;background:${bg};border:1.5px solid ${borde};box-shadow:0 10px 24px rgba(0,0,0,.35);overflow:hidden">${extra || ''}
-<span style="width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center">${icono}</span>
+${/^<img/.test(icono) ? icono : `<span style="width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center">${icono}</span>`}
 <strong class="disp" style="display:block;margin-top:auto;padding-top:14px;font-size:18px;line-height:1.1">${titulo}</strong>
 <span style="display:block;font-size:13px;color:rgba(255,255,255,.8);margin-top:4px">${sub}</span>
 <span style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:700;color:${colDato}">${dato} →</span></a>`;
   return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px">
-${tile('#/directorio', 'linear-gradient(150deg,#1ea7e1 0%,#14607f 55%,#10303d 100%)', '#5fd0f3', ic('wrench', '#fff', 26), 'Busco proveedor', 'Talleres, marinas, charters', datoP, '#d8f3ff', `<img src="sello.webp" alt="" style="position:absolute;right:-14px;top:-14px;width:78px;height:auto;opacity:.95;transform:rotate(12deg)">`)}
+${tile('#/directorio', 'linear-gradient(150deg,#1ea7e1 0%,#14607f 55%,#10303d 100%)', '#5fd0f3', `<img src="sello.webp" alt="Sello Water Pro Certified" style="width:74px;height:auto;margin:-6px 0 0 -4px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))">`, 'Proveedores certificados', 'Talleres, marinas, charters', datoP, '#d8f3ff')}
 ${tile('#/capitanes', 'linear-gradient(150deg,#d9a93a 0%,#9a6d1f 50%,#3d2b0c 100%)', '#f7dc85', ic('anchor', '#fff', 26), 'Necesito un capitán', 'Con licencia verificada', datoC, '#fff3cf', `<span style="position:absolute;right:-18px;top:-18px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.12)"></span>`)}
 </div>`;
 };
