@@ -1101,6 +1101,16 @@ async function cargarSol() { try { const r = await api('appPostulaciones', S.tok
 function marcarSol() { document.querySelectorAll('.solBadge').forEach(el => { el.textContent = SOLN; el.style.display = SOLN ? 'inline-flex' : 'none'; }); }
 const linea = (t, k) => { const m = String(t || '').match(new RegExp('^' + k + ':\\s*(.*)$', 'm')); return m ? m[1].trim() : ''; };
 const solPend = p => !/aprob|rechaz/i.test(p.estado);
+/* Links a la web y redes que dejó el proveedor, para revisarlo antes de aprobar. Si no dejó, búsqueda rápida en Google. */
+const solUrl = x => { x = String(x || '').trim().replace(/[.;]+$/, ''); if (!x) return ''; if (/^https?:\/\//i.test(x)) return urlSegura(x); if (/^@/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x.slice(1)); if (/^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(x)) return 'https://' + x; if (/^[\w.]{2,30}$/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x); return ''; };
+const solRedes = p => {
+  const l = [], web = solUrl(linea(p.mensaje, 'Web'));
+  if (web) l.push(`<a class="ch" href="${esc(web)}" target="_blank" rel="noopener">${ic('home','currentColor',16)}&nbsp;Página web</a>`);
+  linea(p.mensaje, 'Redes').split(/[,\s]+/).map(solUrl).filter(Boolean).slice(0, 4).forEach(r => l.push(`<a class="ch" href="${esc(r)}" target="_blank" rel="noopener">${ic('ig','currentColor',16)}&nbsp;${esc(redNombre(r))}</a>`));
+  const q = encodeURIComponent([p.empresa || p.nombre, p.ciudad].filter(Boolean).join(' '));
+  const buscar = `<a class="ch" href="https://www.google.com/search?q=${q}+instagram" target="_blank" rel="noopener">${ic('ig','currentColor',16)}&nbsp;Buscar en Instagram</a><a class="ch" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">${ic('home','currentColor',16)}&nbsp;Buscar en Google</a>`;
+  return `<div style="margin-top:10px"><span class="k mut" style="font-size:12px">${l.length ? 'Redes y web para revisar' : 'No dejó redes ni web · búscalo'}</span><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:6px">${l.length ? l.join('') : buscar}</div></div>`;
+};
 V.solicitudes = () => {
   if (!S.datos.usuario.admin) return `${cab('Solicitudes','perfil')}<div class="empty">Solo los administradores pueden ver las solicitudes de proveedores.</div>`;
   if (!SOL) return `${cab('Registro de proveedores','perfil')}<div class="empty">Cargando las solicitudes…</div>`;
@@ -1111,6 +1121,7 @@ V.solicitudes = () => {
 <p class="mut" style="margin:2px 0 0;font-size:14px">${esc(p.nombre)}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}</p>
 <p style="margin:8px 0 0;font-size:14px;line-height:1.45;white-space:pre-wrap">${esc(p.mensaje)}</p>
 <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px">${p.celular ? `<a href="https://wa.me/57${esc(String(p.celular).replace(/\D/g,'').slice(-10))}" target="_blank" rel="noopener" class="row" style="gap:4px">${ic('wa','var(--aqua)',16)}${esc(p.celular)}</a>` : ''}${p.correo ? `<a href="mailto:${esc(p.correo)}">${esc(p.correo)}</a>` : ''}</div>
+${solRedes(p)}
 ${solPend(p) ? `<div class="grid2" style="margin-top:12px;gap:8px"><button class="btn sec" data-rech="${p.fila}">Rechazar</button><button class="btn aq" data-apr="${p.fila}">Aprobar</button></div>`
  : `<p style="margin:10px 0 0;font-size:13px;color:${/aprob/i.test(p.estado) ? 'var(--lime)' : 'var(--muted)'}">${esc(p.estado)}${p.por ? ' por ' + esc(p.por) : ''}${p.fRev ? ' · ' + esc(p.fRev) : ''}${p.nota ? '<br>Nota: ' + esc(p.nota) : ''}</p>`}</div>`;
   return `${cab('Registro de proveedores','perfil')}<div class="chips"><button class="ch ${solVer === 'pend' ? 'on' : ''}" data-ver="pend">Pendientes (${pend.length})</button><button class="ch ${solVer === 'rev' ? 'on' : ''}" data-ver="rev">Revisadas (${rev.length})</button></div>
@@ -1130,6 +1141,7 @@ V.solicitudes.mount = async () => {
     const p = SOL.find(x => x.fila === +b.dataset.apr); if (!p) return;
     const mm = String(p.mensaje || '').match(/^Servicios:\s*(.*)$/m), serv = mm ? mm[1] : p.tipo, desc = esCapitan({ tipo: p.tipo, servicios: [serv] }) ? String(p.mensaje || '').replace(/^(Servicios|Web|Redes|N° licencia):.*\n?/gm, '').trim().slice(0, 400) : String(p.mensaje || '').replace(/^(Servicios|Zona|Web|Redes|Experiencia):.*\n?/gm, '').trim();
     modal(`<h2 class="t" style="font-size:22px">Aprobar a ${esc(p.empresa || p.nombre)}</h2><p class="mut" style="margin:6px 0 0">Así va a aparecer en el Directorio. Puedes ajustar el texto.</p>
+${solRedes(p)}
 <form id="fapr"><label class="f">Servicios (separados por coma)<input class="in" name="servicios" value="${esc(serv)}"></label><label class="f">Descripción<textarea class="in" name="descripcion" maxlength="400">${esc(desc)}</textarea></label>
 <label class="f">Página web<input class="in" name="web" value="${esc(linea(p.mensaje, 'Web'))}" placeholder="https://"></label><label class="f">Redes (separadas por coma)<input class="in" name="redes" value="${esc(linea(p.mensaje, 'Redes'))}" placeholder="@empresa, https://facebook.com/empresa"></label>
 <p class="mut" style="font-size:13px;margin:12px 0 0;line-height:1.45">Entra al Directorio como "En proceso de certificación". Cuando complete su perfil, certifícalo desde su perfil con el sello Water Pro.</p>
