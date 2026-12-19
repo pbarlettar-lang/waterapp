@@ -131,7 +131,7 @@ const REGLA_NUEVA_PROVEEDORES_ = '- NUNCA inventes nombres de proveedores, talle
 /** Prueba en el editor (no toca a los usuarios): lo que respondería el Capitán con los datos en vivo. */
 function probarCapitanEnVivo() {
   CacheService.getScriptCache().remove('cap_ctx');
-  const preguntas = ['Capi, ¿dónde puedo comprar repuestos para mi motor?', '¿Qué proveedores tienes?', 'Qué proovedores tienes?',
+  const preguntas = ['Capi, ¿dónde puedo comprar repuestos para mi motor?', '¿Qué proveedores tienes?', 'Necesito alquilar un bote en Cartagena',
     'Necesito un capitán en Barranquilla para el sábado', 'Se me dañó el motor intraborda en Cartagena, ¿a quién llamo?',
     '¿Dónde consigo chalecos salvavidas?', '¿Cómo reviso si puedo salir mañana a Islas del Rosario?', '¿Qué puedo hacer en la app?'];
   const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
@@ -140,7 +140,7 @@ function probarCapitanEnVivo() {
     const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      payload: JSON.stringify({ model: MODELO, max_tokens: 2000, output_config: { effort: 'low' }, system: system, messages: [{ role: 'user', content: q }] })
+      payload: JSON.stringify({ model: MODELO, max_tokens: 2000, output_config: { effort: 'medium' }, system: system, messages: [{ role: 'user', content: q }] })
     });
     const d = JSON.parse(res.getContentText());
     return '>>> ' + q + ' [' + d.stop_reason + ' ' + JSON.stringify(d.usage && d.usage.output_tokens) + ']\n' + ((d.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n') || res.getContentText().slice(0, 300));
