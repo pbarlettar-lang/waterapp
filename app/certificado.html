@@ -31,6 +31,14 @@
   .barra { width:min(1100px,100%); display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
   .btn { font:700 16px Barlow,Arial,sans-serif; border:0; border-radius:999px; padding:12px 22px; cursor:pointer; text-decoration:none; }
   .aq { background:var(--aqua); color:var(--ink); } .sec { background:transparent; color:var(--sand); border:2px solid var(--sand); }
+  .redes { width:min(1100px,100%); margin:34px 0 20px; text-align:center; }
+  .k2 { font-family:'Bowlby One',Impact,sans-serif; color:var(--gold); letter-spacing:2px; font-size:13px; margin:0; }
+  .redes h2 { font-family:'Bowlby One',Impact,sans-serif; font-weight:400; font-size:clamp(20px,4vw,28px); margin:8px 0 0; color:#fff; }
+  .mut2 { color:#c9c0b4; margin:8px 0 0; }
+  .previas { display:flex; gap:16px; justify-content:center; align-items:flex-start; margin-top:18px; flex-wrap:wrap; }
+  .previa { background:none; border:0; padding:0; cursor:pointer; color:var(--sand); font:600 15px Barlow,Arial,sans-serif; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .previa img { width:min(260px,42vw); border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.5); background:#0c2a3a; min-height:120px; }
+  .previa[data-f="historia"] img { width:min(200px,32vw); }
   .msg { text-align:center; padding:60px 20px; font-size:18px; }
   @media (max-width:640px) { .cont { grid-template-columns:30cqw 1fr; gap:3cqw; } }
   @page { size:A4 landscape; margin:0; }
@@ -72,7 +80,34 @@ const app = document.getElementById('app');
     </div>
   </div>
 </div>
-<div class="barra"><button class="btn aq" id="pdf">Descargar en PDF</button><a class="btn sec" href="/app/#/p/${encodeURIComponent(c.id)}">Ver perfil en Water App</a></div>`;
+<div class="barra"><button class="btn aq" id="pdf">Descargar en PDF</button><a class="btn sec" href="/app/#/p/${encodeURIComponent(c.id)}">Ver perfil en Water App</a></div>
+<section class="redes">
+  <p class="k2">PARA TUS REDES</p>
+  <h2>Cuéntale al mundo que eres Water Pro Certified</h2>
+  <p class="mut2">Imágenes listas para publicar, con tu logo. Toca una para guardarla o compartirla.</p>
+  <div class="previas">
+    <button class="previa" data-f="post"><img alt="Imagen para publicación"><span>Publicación (4:5)</span></button>
+    <button class="previa" data-f="historia"><img alt="Imagen para historia"><span>Historia (9:16)</span></button>
+  </div>
+</section>`;
+  const base = String(c.nombre).replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g, '_').replace(/^_|_$/g, '');
+  const imgs = {};
+  document.querySelectorAll('.previa').forEach(b => {
+    const f = b.dataset.f;
+    imgs[f] = crearImagen(c, f).then(blob => { b.querySelector('img').src = URL.createObjectURL(blob); return blob; });
+    imgs[f].catch(() => { b.querySelector('span').textContent = 'No pudimos crear la imagen'; });
+    b.onclick = async () => {
+      try {
+        const blob = await imgs[f];
+        const nombre = 'Water_Pro_Certified_' + base + (f === 'historia' ? '_historia' : '') + '.png';
+        const archivo = new File([blob], nombre, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+          try { await navigator.share({ files: [archivo], title: 'Water Pro Certified', text: '¡Somos Water Pro Certified! 🌊 #WaterProCertified' }); }
+          catch (e) { if (e && e.name === 'NotAllowedError') descargar(blob, nombre); }
+        } else descargar(blob, nombre);
+      } catch (e) {}
+    };
+  });
   const boton = document.getElementById('pdf');
   const archivoNombre = 'Certificado_Water_Pro_' + String(c.nombre).replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g, '_').replace(/^_|_$/g, '') + '.pdf';
   let listo = null;
@@ -167,6 +202,77 @@ async function crearPdf(c) {
   x.drawImage(sello, 6 * u, (H - sh) / 2, sw, sh); x.restore();
   const jpg = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9));
   return pdfDeJpeg(new Uint8Array(await jpg.arrayBuffer()), W, H);
+}
+
+/* Imagen para redes (post 4:5 o historia 9:16) con el logo del proveedor y el sello. */
+async function crearImagen(c, formato) {
+  try { await Promise.all([document.fonts.load('80px "Bowlby One"'), document.fonts.load('600 40px Barlow'), document.fonts.load('700 40px Barlow')]); } catch (e) {}
+  const carga = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  const sello = await carga('sello.webp');
+  let logo = null; if (c.logo) { try { logo = await carga(c.logo); } catch (e) {} }
+  const historia = formato === 'historia', W = 1080, H = historia ? 1920 : 1350, u = W / 100;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const BOW = s => `${s}px "Bowlby One", Impact, sans-serif`, BAR = (w, s) => `${w} ${s}px Barlow, Arial, sans-serif`;
+  // fondo, olas y marco como el certificado
+  const g = x.createRadialGradient(.5 * W, .38 * H, 0, .5 * W, .38 * H, .95 * H);
+  g.addColorStop(0, '#15445c'); g.addColorStop(.5, '#0c2a3a'); g.addColorStop(1, '#071a24');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.save(); x.beginPath(); x.rect(0, H - 34 * u, W, 34 * u); x.clip();
+  x.globalAlpha = .16; x.strokeStyle = '#22b5e3'; x.lineWidth = .35 * u;
+  for (let r = 4 * u; r < 140 * u; r += 4.2 * u) { x.beginPath(); x.arc(W / 2, H + 22 * u, r, 0, Math.PI * 2); x.stroke(); }
+  x.restore();
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
+  x.strokeStyle = '#e3b64a'; x.lineWidth = .6 * u; rr(3 * u, 3 * u, W - 6 * u, H - 6 * u, 2.5 * u); x.stroke();
+  x.strokeStyle = 'rgba(227,182,74,.5)'; x.lineWidth = .2 * u; rr(4.6 * u, 4.6 * u, W - 9.2 * u, H - 9.2 * u, 1.8 * u); x.stroke();
+  const lineas = (txt, ancho) => { const out = []; let l = ''; String(txt).split(/\s+/).forEach(p => { const t = l ? l + ' ' + p : p; if (x.measureText(t).width > ancho && l) { out.push(l); l = p; } else l = t; }); if (l) out.push(l); return out; };
+  const centro = (t, y, esp) => { if (!esp) { x.textAlign = 'center'; x.fillText(t, W / 2, y); x.textAlign = 'left'; return; } let w = 0; for (const ch of t) w += x.measureText(ch).width + esp; let cx = (W - w + esp) / 2; for (const ch of t) { x.fillText(ch, cx, y); cx += x.measureText(ch).width + esp; } };
+  // medidas
+  const ANCHO = 80 * u;
+  let tamNom = 7 * u; x.font = BOW(tamNom); let nom = lineas(c.nombre, ANCHO);
+  while ((nom.length > 2 || nom.some(l => x.measureText(l).width > ANCHO)) && tamNom > 4 * u) { tamNom -= .3 * u; x.font = BOW(tamNom); nom = lineas(c.nombre, ANCHO); }
+  const sub = [c.tipo, c.ciudad].filter(Boolean).join(' · ');
+  const e = historia ? 1.12 : 1, tit = 10.5 * u, cardW = 64 * e * u, cardH = logo ? Math.min(36 * e * u, cardW * .56) : 0, selloW = (logo ? 30 : 46) * e * u;
+  const solape = logo ? selloW * .42 : 0;
+  const altos = {
+    kick: 3.4 * u, gap1: 2.2 * u, tit: tit * 2 * .98, gap2: (historia ? 8 : 5) * u,
+    vis: logo ? cardH + selloW - solape : selloW, gap3: (historia ? 6 : 4) * u,
+    nom: nom.length * tamNom * 1.08, gap4: sub ? 1.6 * u : 0, sub: sub ? 3.6 * u : 0, gap5: (historia ? 8 : 5) * u, pie: 6.2 * u
+  };
+  const total = Object.values(altos).reduce((a, b) => a + b, 0);
+  const top = historia ? 15 * u : 7 * u, bottom = historia ? H - 15 * u : H - 7 * u;
+  let y = Math.max(top, top + (bottom - top - total) / 2);
+  // encabezado
+  x.fillStyle = '#e3b64a'; x.font = BOW(3.2 * u); centro('¡YA SOMOS!', y + 3 * u, .6 * u); y += altos.kick + altos.gap1;
+  x.font = BOW(tit);
+  ['WATER PRO', 'CERTIFIED'].forEach(t => {
+    const og = x.createLinearGradient(0, y, 0, y + tit); og.addColorStop(0, '#fff1b0'); og.addColorStop(.55, '#e3b64a'); og.addColorStop(1, '#b8862a');
+    x.fillStyle = og; centro(t, y + tit * .86); y += tit * .98;
+  });
+  y += altos.gap2;
+  // logo en tarjeta blanca + sello
+  const sombra = (b, oy) => { x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = b; x.shadowOffsetY = oy; };
+  if (logo) {
+    const cx = (W - cardW) / 2;
+    x.save(); sombra(3 * u, 1.5 * u); x.fillStyle = '#fff'; rr(cx, y, cardW, cardH, 3 * u); x.fill(); x.restore();
+    const pad = 3.5 * u, bw = cardW - 2 * pad, bh = cardH - 2 * pad - solape * .85, k = Math.min(bw / logo.naturalWidth, bh / logo.naturalHeight);
+    const lw = logo.naturalWidth * k, lh = logo.naturalHeight * k;
+    x.save(); rr(cx, y, cardW, cardH, 3 * u); x.clip(); x.drawImage(logo, (W - lw) / 2, y + pad + (bh - lh) / 2, lw, lh); x.restore();
+    y += cardH - solape;
+  }
+  const sh = selloW * sello.naturalHeight / sello.naturalWidth;
+  x.save(); sombra(2.5 * u, 1.2 * u); x.drawImage(sello, (W - selloW) / 2, y, selloW, sh); x.restore();
+  y += selloW + altos.gap3;
+  // nombre y tipo · ciudad
+  x.fillStyle = '#fff'; x.font = BOW(tamNom);
+  nom.forEach(l => { centro(l, y + tamNom * .9); y += tamNom * 1.08; });
+  if (sub) { y += altos.gap4; x.fillStyle = '#22b5e3'; x.font = BAR(600, 3.6 * u); centro(sub, y + 3 * u); y += altos.sub; }
+  y += altos.gap5;
+  // pie
+  x.fillStyle = '#e3b64a'; x.fillRect(W / 2 - 8 * u, y, 16 * u, .3 * u);
+  x.fillStyle = '#ebe3d8'; x.font = BAR(600, 2.9 * u); centro('Proveedor de confianza en Water App', y + 3.4 * u);
+  x.fillStyle = '#c9c0b4'; x.font = BAR(400, 2.5 * u); centro('waterpro.com.co · Trusted on the water', y + 6.2 * u);
+  return new Promise(ok => cv.toBlob(ok, 'image/png'));
 }
 
 /* PDF mínimo de una página A4 horizontal con la imagen a página completa. */
