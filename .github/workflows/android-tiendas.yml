@@ -60,7 +60,7 @@ jobs:
             --out ../../salida/WaterApp-$VER.apk /tmp/aligned.apk
           rm -f /tmp/upload.keystore
           keytool -printcert -jarfile ../../salida/WaterApp-$VER.aab | grep SHA256 || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: WaterApp-android
           path: salida/
