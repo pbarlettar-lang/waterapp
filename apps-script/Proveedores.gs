@@ -28,38 +28,48 @@ function correoProveedorAprobado_(r, idProv) {
     ['Zona y horario', 'de atención (ciudad, marina o puerto).'],
     ['Si eres capitán o alquilas botes', ': licencia de la DIMAR, matrícula del bote y seguro vigente.']
   ];
-  const asunto = '¡Bienvenido a Water App, ' + empresa + '! Completa tu perfil';
+  const asunto = '¡Bienvenido a la familia Water Pro, ' + empresa + '! Inicia tu certificación';
   const texto =
     '¡Buena mar, ' + nombre + '!\n\n' +
-    'Ya aprobamos a ' + empresa + ' como proveedor de Water App by Water Pro. Muy pronto los afiliados te van a encontrar en el Directorio de la app.\n\n' +
-    'Para que tu perfil quede completo y atraiga más clientes, respóndenos este correo con:\n' +
+    'Con esta bienvenida, ' + empresa + ' inicia su proceso de certificación Water Pro. Ya apareces en el Directorio de Water App como proveedor en proceso de certificación.\n\n' +
+    'Para completar tu perfil y recibir tu Ancla Water Pro, respóndenos este correo con:\n' +
     pide.map(p => '- ' + p[0] + ' ' + p[1]).join('\n') + '\n\n' +
-    'Con eso armamos tu perfil y te avisamos cuando esté listo.\n\n' +
+    'Con eso completamos tu perfil y, cuando cumplas el proceso, te enviamos tu Ancla Water Pro: el sello y el certificado de proveedor certificado.\n\n' +
     '— El equipo de Water App by Water Pro\nhttps://www.waterpro.com.co/app/#/directorio\n(Código de proveedor: ' + idProv + ')';
   const html =
     '<div style="background:#2e2e2e;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">' +
     '<div style="max-width:560px;margin:0 auto;background:#3a3a3a;border-radius:18px;padding:24px;color:#ebe3d8">' +
     '<p style="margin:0;color:#bde682;font-weight:bold;letter-spacing:1px;font-size:12px">WATER APP BY WATER PRO</p>' +
     '<h1 style="margin:8px 0 0;font-size:24px;color:#ffffff">¡Buena mar, ' + e(nombre) + '!</h1>' +
-    '<p style="font-size:16px;line-height:1.5">Ya aprobamos a <strong>' + e(empresa) + '</strong> como proveedor de Water App. Muy pronto los afiliados te van a encontrar en el Directorio de la app.</p>' +
-    '<p style="font-size:16px;line-height:1.5">Para que tu perfil quede completo y atraiga más clientes, <strong>respóndenos este correo</strong> con:</p>' +
+    '<p style="font-size:16px;line-height:1.5">Con esta bienvenida, <strong>' + e(empresa) + '</strong> inicia su proceso de certificación Water Pro. Ya apareces en el Directorio de Water App como proveedor en proceso de certificación.</p>' +
+    '<p style="font-size:16px;line-height:1.5">Para completar tu perfil y recibir tu <strong>Ancla Water Pro</strong>, <strong>respóndenos este correo</strong> con:</p>' +
     '<ul style="font-size:15px;line-height:1.6;padding-left:20px">' + pide.map(p => '<li><strong>' + e(p[0]) + '</strong> ' + e(p[1]) + '</li>').join('') + '</ul>' +
-    '<p style="font-size:16px;line-height:1.5">Con eso armamos tu perfil y te avisamos cuando esté listo.</p>' +
+    '<p style="font-size:16px;line-height:1.5">Con eso completamos tu perfil y, cuando cumplas el proceso, te enviamos tu Ancla Water Pro: el sello y el certificado de proveedor certificado.</p>' +
     '<p style="margin:22px 0 0"><a href="https://www.waterpro.com.co/app/#/directorio" style="display:inline-block;background:#22b5e3;color:#10303d;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Ver el Directorio</a></p>' +
     '<p style="margin:22px 0 0;font-size:12px;color:#c9c0b4">Código de proveedor: ' + e(idProv) + '. Recibes este correo porque te postulaste como proveedor en Water App.</p>' +
     '</div></div>';
+  return enviarCorreoProv_(correo, asunto, texto, html);
+}
+
+/** Envía un correo a un proveedor (Resend si está configurado, si no MailApp). adjuntos: [Blob]. Las respuestas llegan a Paolo. */
+function enviarCorreoProv_(correo, asunto, texto, html, adjuntos) {
+  adjuntos = adjuntos || [];
   try {
     const props = PropertiesService.getScriptProperties();
     const key = props.getProperty('RESEND_API_KEY'), de = props.getProperty('CORREO_REMITENTE');
     if (key && de) {
+      const payload = { from: de, to: [correo], reply_to: provResponderA_(), subject: asunto, text: texto, html: html };
+      if (adjuntos.length) payload.attachments = adjuntos.map(b => ({ filename: b.getName(), content: Utilities.base64Encode(b.getBytes()) }));
       const res = UrlFetchApp.fetch('https://api.resend.com/emails', {
         method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + key },
-        payload: JSON.stringify({ from: de, to: [correo], reply_to: provResponderA_(), subject: asunto, text: texto, html: html })
+        payload: JSON.stringify(payload)
       });
       if (res.getResponseCode() < 300) return true;
       console.warn('Resend ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
     }
-    MailApp.sendEmail({ to: correo, subject: asunto, body: texto, htmlBody: html, name: 'Water App by Water Pro', replyTo: provResponderA_() });
+    const m = { to: correo, subject: asunto, body: texto, htmlBody: html, name: 'Water App by Water Pro', replyTo: provResponderA_() };
+    if (adjuntos.length) m.attachments = adjuntos;
+    MailApp.sendEmail(m);
     return true;
   } catch (err) { console.error(err); return false; }
 }
@@ -115,4 +125,78 @@ function extrasProveedores_() {
   }
   try { cache.put('prov_extras', JSON.stringify(out), 600); } catch (e) {}
   return out;
+}
+
+
+/* ---------- Ancla Water Pro: certificación del proveedor ----------
+ * Un administrador toca "Certificar con el Ancla Water Pro" en el perfil del proveedor (appCertificar).
+ * Queda "Sí" en Certificado (G) y "desde el <fecha>" en Vigencia (H), y le llega un correo de felicitación
+ * con el ancla, el sello adjunto y el enlace a su certificado (/app/certificado.html?id=PV-…), que se puede
+ * descargar en PDF. appCertificado es pública: sirve para ver y verificar el certificado.
+ */
+const CERT_BASE = 'https://www.waterpro.com.co/app/';
+const MESES_ = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const fechaLarga_ = d => d.getDate() + ' de ' + MESES_[d.getMonth()] + ' de ' + d.getFullYear();
+
+function filaProveedor_(id) {
+  const sh = H('proveedores'), n = sh.getLastRow();
+  if (n < 2 || !/^PV-\w+$/.test(String(id || ''))) return null;
+  const filas = sh.getRange(2, 1, n - 1, T.proveedores.length).getValues();
+  const i = filas.findIndex(r => String(r[0]) === String(id));
+  return i < 0 ? null : { fila: i + 2, r: filas[i] };
+}
+
+/** Pública: datos del certificado, solo si el proveedor está activo y certificado. */
+function appCertificado(id) {
+  const p = filaProveedor_(id);
+  if (!p || !si_(p.r[12]) || !si_(p.r[6])) return { ok: false, error: 'Este certificado no existe o ya no está vigente.' };
+  const fecha = String(p.r[7] || '').replace(/^desde (el )?/i, '');
+  return { ok: true, id: String(p.r[0]), nombre: String(p.r[2]), tipo: String(p.r[1] || ''), ciudad: String(p.r[4] || '').trim(), fecha: fecha };
+}
+
+/** Administradores: certifica al proveedor y le envía el correo con el Ancla Water Pro. */
+function appCertificar(token, id, enviar) {
+  return conSesion_(token, u => {
+    if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden certificar proveedores.' };
+    const p = filaProveedor_(id);
+    if (!p) return { ok: false, error: 'No encontramos ese proveedor.' };
+    const fecha = fechaLarga_(new Date());
+    const sh = H('proveedores');
+    sh.getRange(p.fila, 7, 1, 2).setValues([['Sí', 'desde el ' + fecha]]);
+    const extra = sh.getLastColumn() >= T.proveedores.length + 3 ? sh.getRange(p.fila, T.proveedores.length + 3).getValue() : '';
+    const correo = enviar === false ? false : correoCertificado_(String(extra || ''), String(p.r[2]), String(p.r[0]), fecha);
+    avisar_('Proveedor CERTIFICADO: ' + p.r[2], 'Certificado por ' + u.correo + ' el ' + fecha + '\nCertificado: ' + CERT_BASE + 'certificado.html?id=' + p.r[0] + '\nCorreo enviado: ' + (correo ? 'sí' : 'no'));
+    return { ok: true, correo: correo, fecha: fecha };
+  });
+}
+
+function correoCertificado_(correo, empresa, id, fecha) {
+  correo = String(correo || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return false;
+  const e = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const url = CERT_BASE + 'certificado.html?id=' + encodeURIComponent(id);
+  const asunto = '¡Felicitaciones, ' + empresa + '! Recibiste tu Ancla Water Pro';
+  const texto =
+    '¡Felicitaciones, ' + empresa + '!\n\n' +
+    'Completaste el proceso de certificación Water Pro y hoy recibes tu Ancla Water Pro. Ya eres proveedor certificado de la familia Water Pro.\n\n' +
+    'Tu certificado: ' + url + ' (puedes descargarlo en PDF).\n' +
+    'Te adjuntamos el sello Water Pro Certified para que lo uses en tus redes, tu página y tu punto de atención.\n' +
+    'En el Directorio de Water App tu perfil ya muestra el sello de proveedor certificado.\n\n' +
+    '— El equipo de Water App by Water Pro\n(Código de proveedor: ' + id + ' · certificado el ' + fecha + ')';
+  const html =
+    '<div style="background:#2e2e2e;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">' +
+    '<div style="max-width:560px;margin:0 auto;background:#0c2a3a;border:2px solid #e3b64a;border-radius:18px;padding:28px 24px;color:#ebe3d8;text-align:center">' +
+    '<p style="margin:0;color:#e3b64a;font-weight:bold;letter-spacing:2px;font-size:12px">WATER PRO CERTIFIED</p>' +
+    '<h1 style="margin:8px 0 0;font-size:28px;color:#f2cf63">¡Felicitaciones, ' + e(empresa) + '!</h1>' +
+    '<p style="font-size:16px;line-height:1.5;margin:10px 0 0">Completaste el proceso de certificación y hoy recibes tu</p>' +
+    '<img src="' + CERT_BASE + 'ancla.jpg" width="240" alt="Ancla Water Pro" style="display:block;margin:16px auto 6px;width:240px;max-width:70%;height:auto">' +
+    '<p style="margin:0;font-size:22px;font-weight:bold;color:#ffffff">Ancla Water Pro</p>' +
+    '<p style="font-size:16px;line-height:1.5">Ya eres proveedor certificado de la familia Water Pro. En el Directorio de Water App tu perfil ya muestra el sello.</p>' +
+    '<p style="margin:20px 0 0"><a href="' + url + '" style="display:inline-block;background:#e3b64a;color:#10303d;text-decoration:none;font-weight:bold;padding:13px 24px;border-radius:999px">Ver y descargar mi certificado</a></p>' +
+    '<p style="font-size:14px;line-height:1.5;color:#c9c0b4;margin:18px 0 0">Te adjuntamos el sello <strong>Water Pro Certified</strong> para que lo uses en tus redes, tu página y tu punto de atención.</p>' +
+    '<p style="margin:22px 0 0;font-size:12px;color:#c9c0b4">Código de proveedor: ' + e(id) + ' · Certificado el ' + e(fecha) + '</p>' +
+    '</div></div>';
+  const adj = [];
+  try { adj.push(UrlFetchApp.fetch(CERT_BASE + 'sello_water_pro.png').getBlob().setName('Sello Water Pro Certified.png')); } catch (err) { console.warn('sello: ' + err); }
+  return enviarCorreoProv_(correo, asunto, texto, html, adj);
 }
