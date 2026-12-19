@@ -165,10 +165,9 @@ function enviarPush_(endpoints) {
     const reqs = lote.map(ep => {
       const aud = ep.match(/^https:\/\/[^\/]+/)[0];
       jwts[aud] = jwts[aud] || jwtVapid_(aud, k);
-      return {
-        url: ep, method: 'post', muteHttpExceptions: true, followRedirects: false,
-        headers: { Authorization: 'vapid t=' + jwts[aud] + ', k=' + k.publica, TTL: '86400', Urgency: 'normal', Topic: 'aviso' }
-      };
+      const headers = { Authorization: 'vapid t=' + jwts[aud] + ', k=' + k.publica, TTL: '86400', Urgency: 'normal' };
+      if (!/push\.apple\.com/i.test(aud)) headers.Topic = 'aviso';   // Apple rechaza el Topic (400 BadWebPushTopic): sin esto no les llegaba nada a los iPhone
+      return { url: ep, method: 'post', muteHttpExceptions: true, followRedirects: false, headers: headers };
     });
     let resp;
     try { resp = UrlFetchApp.fetchAll(reqs); }

@@ -17,7 +17,7 @@
  */
 
 const CORREO_NOV_COLS = ['Fecha', 'Lote', 'Código', 'Correo', 'Estado'];
-const APP_URL_ = 'https://www.waterpro.com.co/app/';
+const URL_APP_CORREO_ = 'https://www.waterpro.com.co/app/';
 
 function pruebaCorreoCertificados() {
   const provs = certificadosNuevos_();
@@ -82,10 +82,10 @@ function certificadosNuevos_() {
 
 function correoCertificadosA_(correo, nombre, provs) {
   const e = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const enlace = h => APP_URL_ + '?inst=1' + h;
+  const enlace = h => URL_APP_CORREO_ + '?inst=1' + h;
   const adj = [];
   const tarjetas = provs.map((p, i) => {
-    let img = '<img src="' + APP_URL_ + 'sello.jpg" width="96" alt="Water Pro Certified" style="display:block;margin:0 auto;width:96px;height:auto">';
+    let img = '<img src="' + URL_APP_CORREO_ + 'sello.jpg" width="96" alt="Water Pro Certified" style="display:block;margin:0 auto;width:96px;height:auto">';
     if (p.logo) {
       const m = p.logo.match(/^data:image\/(png|jpeg|webp);base64,(.+)$/);
       const cid = 'logo' + i;
@@ -106,7 +106,7 @@ function correoCertificadosA_(correo, nombre, provs) {
   const html =
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0a2230" style="background:#0a2230"><tr><td align="center" style="padding:24px 12px;font-family:Arial,Helvetica,sans-serif">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0c2a3a" style="max-width:560px;background:#0c2a3a;border:2px solid #e3b64a;border-radius:18px"><tr><td align="center" style="padding:26px 20px;color:#ebe3d8">' +
-    '<img src="' + APP_URL_ + 'sello.jpg" width="150" alt="Sello Water Pro Certified" style="display:block;margin:0 auto 6px;width:150px;height:auto">' +
+    '<img src="' + URL_APP_CORREO_ + 'sello.jpg" width="150" alt="Sello Water Pro Certified" style="display:block;margin:0 auto 6px;width:150px;height:auto">' +
     '<p style="margin:0;color:#e3b64a;font-weight:bold;letter-spacing:2px;font-size:12px">WATER PRO CERTIFIED</p>' +
     '<h1 style="margin:8px 0 0;font-size:26px;line-height:1.2;color:#f2cf63">' + (provs.length === 1 ? 'Nuevo proveedor certificado' : 'Nuevos proveedores certificados') + '</h1>' +
     '<p style="font-size:16px;line-height:1.5;margin:12px 0 18px">' + hola + ' ' + (provs.length === 1 ? 'Este proveedor ya tiene' : 'Estos proveedores ya tienen') + ' el sello <strong style="color:#ffffff">Water Pro Certified</strong>: son de confianza en el agua. Encuéntralos en el Directorio de Water App.</p>' +
