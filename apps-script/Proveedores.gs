@@ -220,7 +220,7 @@ function correoCertificado_(correo, empresa, id, fecha) {
   correo = String(correo || '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return false;
   const e = escH_;
-  const url = CERT_BASE + 'certificado.html?id=' + encodeURIComponent(id);
+  const url = CERT_BASE + 'certificado.html?id=' + encodeURIComponent(id) + '&v=' + Date.now().toString(36);   // v= evita que el celular muestre una versión vieja guardada
   const asunto = '¡Felicitaciones, ' + empresa + '! Ya eres Water Pro Certified';
   const texto =
     '¡Felicitaciones, ' + empresa + '!\n\n' +
@@ -247,7 +247,7 @@ function correoCertificado_(correo, empresa, id, fecha) {
 
 /** Correo "ya puedes publicar tu imagen para redes" para proveedores ya certificados. */
 function correoRedes_(correo, empresa, id, sinLogo) {
-  const url = CERT_BASE + 'certificado.html?id=' + encodeURIComponent(id);
+  const url = CERT_BASE + 'certificado.html?id=' + encodeURIComponent(id) + '&v=' + Date.now().toString(36);   // v= evita que el celular muestre una versión vieja guardada
   const asunto = empresa + ', ya puedes publicar que eres Water Pro Certified';
   const texto = '¡Hola, ' + empresa + '!\n\nComo proveedor Water Pro Certified, ya tienes lista tu imagen para redes' + (sinLogo ? '' : ', con tu logo') + ' y el sello dorado. Súbela a tu Instagram, Facebook y estados de WhatsApp.\n\n' +
     'Viene en dos formatos: publicación para tu feed e historia para historias y estados. Bájala aquí: ' + url + '\n\n' +
@@ -268,7 +268,27 @@ function correoRedes_(correo, empresa, id, sinLogo) {
 
 /** PRUEBA: manda los dos correos (certificación y redes) solo a ADMIN_CORREO, para revisarlos antes de enviar a proveedores. */
 function pruebaCorreosCertificado() {
-  correoCertificado_(ADMIN_CORREO, 'LP BOATS', 'PV-261218203635', '18 de diciembre de 2026');
   correoRedes_(ADMIN_CORREO, 'LP BOATS', 'PV-261218203635', false);
-  correoRedes_(ADMIN_CORREO, 'Boat fixer', 'PV-261218190648', true);
+}
+
+/** Muestra a Juan Camilo (admin) los correos que ahora reciben los proveedores. */
+function muestraCorreosJuanCamilo() {
+  const jc = 'gerencia.snapideas@gmail.com';
+  correoCertificado_(jc, 'LP BOATS', 'PV-261218203635', '18 de diciembre de 2026');
+  correoRedes_(jc, 'LP BOATS', 'PV-261218203635', false);
+}
+
+/** Envío único (19 dic 2026): correo de imagen para redes a los 4 ya certificados, con copia a ADMIN_CORREO. */
+function reenviarRedesCertificados() {
+  const lista = [
+    ['luchopuello@hotmail.com', 'LP BOATS', 'PV-261218203635', false],
+    ['jdavidlb@outlook.com', 'Audioboa Marine & Car', 'PV-261218221419', false],
+    ['schmidandres97@gmail.com', 'KROBi', 'PV-261218222437', false],
+    ['boatfixer247@gmail.com', 'Boat fixer', 'PV-261218190648', true]
+  ];
+  lista.forEach(p => {
+    const ok = correoRedes_(p[0], p[1], p[2], p[3]);
+    correoRedes_(ADMIN_CORREO, p[1], p[2], p[3]);
+    console.log(p[1] + ' -> ' + p[0] + ': ' + ok);
+  });
 }
