@@ -261,6 +261,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px}
 <div class="pronto-box" role="note"><div aria-hidden="true" style="font-size:22px;flex:none;line-height:1.2">🚧</div><div><b>Próximamente gran lanzamiento</b>Water App todavía se está construyendo, pero como tú eres de la familia Water Pro, ¡por eso ya estás aquí! Al afiliarte quedas como fundador, entras antes que nadie y nos ayudas a construirla con tus ideas.</div></div>
     </div>
     <div>
+      <div id="notaCapitan" hidden style="background:#0b2533;color:#fff;border:2px solid #e3b64a;border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:16px;line-height:1.45"><b style="color:#f2cf63;font-size:18px">⚓ ¡Capitán, bienvenido!</b><br><b>Paso 1:</b> crea tu cuenta aquí (1 minuto).<br><b>Paso 2:</b> te llevamos directo a tu perfil de capitán para subir tu foto y tu licencia.<br><a href="/app/#/capitanes/unirme" style="color:#22b5e3;font-weight:700">¿Ya tienes cuenta? Entra aquí →</a></div>
       <form id="fReg" novalidate>
         <div class="full persona-nota" role="note"><b>👤 Tu cuenta es personal.</b> Escribe tu nombre y apellido, no el de tu empresa. ¿Tienes un negocio? Lo inscribes después, desde la app, con <b>“Inscribir mi empresa”</b>, y puedes inscribir varios.</div>
         <label>Nombre<input id="nombre" name="nombre" autocomplete="given-name" required></label>
@@ -544,6 +545,9 @@ const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retur
 const norm = s => String(s||'').trim().toLowerCase();
 const digits = s => String(s||'').replace(/\D/g,'').slice(-10);
 let sample = null, refDe = '';
+// enlace para capitanes (waterpro.com.co/capitan): después de crear la cuenta va directo al formulario de capitán
+const MODO_CAPITAN = /[?&]capitan\b/.test(location.search) || location.hash === '#capitan';
+if (MODO_CAPITAN) { const nc = document.getElementById('notaCapitan'); if (nc) nc.hidden = false; if (location.hash === '#capitan') history.replaceState(null, '', location.pathname + location.search + '#afiliate'); setTimeout(() => document.getElementById('notaCapitan')?.scrollIntoView({block:'start'}), 300); }
 
 async function cargarCapitan(){
   try{
@@ -628,7 +632,8 @@ function mostrarExito(r){
   $('exRef').textContent = r.repetido ? 'ya estabas afiliado, aquí tienes tus datos.' : (r.referidos ? 'ya has invitado a ' + r.referidos + '.' : 'cada amigo que se afilie con tu enlace cuenta para ti.');
   $('exLink').value = r.link || '';
   $('exito').scrollIntoView({block:'center'});
-  const url = '/app/?id=' + encodeURIComponent(r.correo || '');
+  const url = '/app/?id=' + encodeURIComponent(r.correo || '') + (MODO_CAPITAN ? '#/capitanes/unirme' : '');
+  if (MODO_CAPITAN) $('bApp').textContent = 'Seguir: mi perfil de capitán →';
   $('bApp').href = url;
   let n = 6; clearTimeout(tReg);
   const tick = () => { $('exAuto').textContent = 'Te llevamos a la app en ' + n + ' s… allá te llega un código a tu correo para entrar.'; if (n-- <= 0) location.href = url; else tReg = setTimeout(tick, 1000); }; tick();
