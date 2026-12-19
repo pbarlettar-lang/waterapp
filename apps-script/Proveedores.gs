@@ -180,7 +180,8 @@ function appCertificado(id) {
   const p = filaProveedor_(id);
   if (!p || !si_(p.r[12]) || !si_(p.r[6])) return { ok: false, error: 'Este certificado no existe o ya no está vigente.' };
   const fecha = String(p.r[7] || '').replace(/^desde (el )?/i, '');
-  return { ok: true, id: String(p.r[0]), nombre: String(p.r[2]), tipo: String(p.r[1] || ''), ciudad: String(p.r[4] || '').trim(), fecha: fecha };
+  const logo = String(p.r[9] || '');
+  return { ok: true, id: String(p.r[0]), nombre: String(p.r[2]), tipo: String(p.r[1] || ''), ciudad: String(p.r[4] || '').trim(), fecha: fecha, logo: LOGO_OK_(logo) ? logo : '' };
 }
 
 /** Administradores: certifica al proveedor y le envía el correo con el sello Water Pro Certified. */
@@ -208,7 +209,7 @@ function correoCertificado_(correo, empresa, id, fecha) {
   const texto =
     '¡Felicitaciones, ' + empresa + '!\n\n' +
     'Completaste el proceso de certificación Water Pro y hoy recibes tu sello Water Pro Certified. Ya eres proveedor certificado de la familia Water Pro.\n\n' +
-    'Tu certificado: ' + url + ' (puedes descargarlo en PDF).\n' +
+    'Tu certificado: ' + url + ' (puedes descargarlo en PDF y bajar tu imagen para redes, con tu logo, lista para publicar).\n' +
     'Te adjuntamos el sello Water Pro Certified para que lo uses en tus redes, tu página y tu punto de atención.\n' +
     'En el Directorio de Water App tu perfil ya muestra el sello de proveedor certificado.\n\n' +
     '— El equipo de Water App by Water Pro\n(Código de proveedor: ' + id + ' · certificado el ' + fecha + ')';
@@ -222,6 +223,7 @@ function correoCertificado_(correo, empresa, id, fecha) {
     '<p style="margin:0;font-size:22px;font-weight:bold;color:#ffffff">Water Pro Certified</p>' +
     '<p style="font-size:16px;line-height:1.5">Ya eres proveedor certificado de la familia Water Pro. En el Directorio de Water App tu perfil ya muestra el sello.</p>' +
     '<p style="margin:20px 0 0"><a href="' + url + '" style="display:inline-block;background:#e3b64a;color:#10303d;text-decoration:none;font-weight:bold;padding:13px 24px;border-radius:999px">Ver y descargar mi certificado</a></p>' +
+    '<p style="font-size:14px;line-height:1.5;margin:12px 0 0">En la misma página bajas tu <strong>imagen para redes</strong> con tu logo, lista para publicar en Instagram (post e historia).</p>' +
     '<p style="font-size:14px;line-height:1.5;color:#c9c0b4;margin:18px 0 0">Te adjuntamos el sello <strong>Water Pro Certified</strong> para que lo uses en tus redes, tu página y tu punto de atención.</p>' +
     '<p style="margin:22px 0 0;font-size:12px;color:#c9c0b4">Código de proveedor: ' + e(id) + ' · Certificado el ' + e(fecha) + '</p>' +
     '</div></div>';
