@@ -490,7 +490,7 @@ const contactos = p => {
   return l.length ? `<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px">${l.join('')}</div>` : '';
 };
 const GRUPOS_SERV = [
-  ['Capitanes, alquiler y paseos', ['Capitán o patrón', 'Alquiler de botes y charters', 'Paseos y tours', 'Escuela náutica', 'Buceo', 'Deportes náuticos (surf, kite, wing, paddle)']],
+  ['Alquiler y paseos', ['Alquiler de botes y charters', 'Paseos y tours', 'Escuela náutica', 'Buceo', 'Deportes náuticos (surf, kite, wing, paddle)']],
   ['Taller y mantenimiento', ['Taller de motores', 'Mecánica diésel', 'Electricidad y electrónica', 'Fibra de vidrio', 'Pintura y pulido', 'Tapicería', 'Soldadura y acero', 'Mantenimiento general', 'Limpieza y detailing']],
   ['Marinas y servicios', ['Marina y amarre', 'Varadero', 'Combustible', 'Remolque y transporte', 'Seguros', 'Trámites y documentos']],
   ['Tiendas y turismo', ['Repuestos y accesorios', 'Venta de botes', 'Hotel', 'Beach club', 'Restaurante', 'Otro']]
@@ -507,42 +507,16 @@ V.directorio = () => {
 <div class="pad"><label class="row cd" style="padding:0 14px;min-height:48px;border-radius:14px">${ic('dir','var(--muted)')}<input id="q" value="${esc(filtroQ)}" placeholder="Busca proveedor, servicio o ciudad" aria-label="Buscar" style="flex:1;border:none;background:transparent;outline:none;font-size:16px;min-height:46px"></label></div>
 <div class="chips" style="margin-top:10px">${tipos.map(t => `<button class="ch ${t === filtroTipo ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
 <div class="pad">${ad('directorio') ? `<div style="margin-bottom:12px">${ad('directorio')}</div>` : ''}
-${lista.length ? `<div class="list">${lista.map(p => esCapitan(p) ? capTarjeta(p) : `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}"><span class="ico" style="width:54px;height:54px">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:54px;height:54px;border-radius:14px;object-fit:${/^data:image/.test(p.foto) ? 'contain;background:#fff;padding:4px' : 'cover'}">` : ic('wrench','var(--aqua)',26)}</span><span style="flex:1;min-width:0"><span class="row" style="justify-content:space-between"><span class="k" style="color:var(--lime)">${esc(p.tipo)}</span>${rating(p)}</span><strong style="display:block;font-size:16px;margin-top:4px">${esc(p.nombre)}</strong><span class="mut" style="display:block;font-size:14px">${esc(p.desc)}</span><span class="row" style="gap:10px;margin-top:6px;font-size:12px">${p.cert ? `<span class="badge" style="color:#f2cf63"><img src="sello.webp" alt="" style="width:14px;height:auto">Certificado Water Pro</span>` : ''}<span class="mut row" style="gap:3px">${ic('pin','var(--muted)',14)}${esc(p.ciudad)}</span></span></span></a>`).join('')}</div>`
+${lista.length ? `<div class="list">${lista.map(p => esCapitan(p) ? capTarjeta(p) : `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}"><span class="ico" style="width:54px;height:54px">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:54px;height:54px;border-radius:14px;object-fit:${/^data:image/.test(p.foto) ? 'contain;background:#fff;padding:4px' : 'cover'}">` : ic('wrench','var(--aqua)',26)}</span><span style="flex:1;min-width:0"><span class="row" style="justify-content:space-between"><span class="k" style="color:var(--lime)">${esc(tipoEmpresa(p))}</span>${rating(p)}</span><strong style="display:block;font-size:16px;margin-top:4px">${esc(p.nombre)}</strong><span class="mut" style="display:block;font-size:14px">${esc(p.desc)}</span><span class="row" style="gap:10px;margin-top:6px;font-size:12px">${p.cert ? `<span class="badge" style="color:#f2cf63"><img src="sello.webp" alt="" style="width:14px;height:auto">Certificado Water Pro</span>` : ''}<span class="mut row" style="gap:3px">${ic('pin','var(--muted)',14)}${esc(p.ciudad)}</span></span></span></a>`).join('')}</div>`
  : `<div class="empty">${ps.length ? 'No hay resultados con ese filtro.' : 'Estamos certificando a los primeros proveedores Water Pro. Muy pronto los verás aquí.'}</div>`}
 ${capBanner()}
-<div class="cd" style="margin-top:16px"><p class="k" style="margin:0;color:var(--lime)">¿Eres proveedor náutico?</p><p class="mut" style="margin:6px 0 10px;font-size:14px">Postúlate para la certificación Water Pro y aparece en el directorio.</p><button class="btn aq" id="postular" style="min-height:40px">Postularme</button></div></div>`;
+<div class="cd" style="margin-top:16px"><p class="k" style="margin:0;color:var(--lime)">¿Tienes una empresa náutica?</p><p class="mut" style="margin:6px 0 10px;font-size:14px">Inscríbela, inicia su certificación Water Pro y aparece en el Directorio. Puedes inscribir varias.</p><button class="btn aq" id="postular" style="min-height:40px">Inscribir mi empresa</button></div></div>`;
 };
 V.directorio.mount = () => {
   const q = $('#q'); q.oninput = () => { filtroQ = q.value; const pos = q.selectionStart; render().then(() => { const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); }); };
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { filtroTipo = b.dataset.t; render(); });
   capBannerMount();
-  $('#postular').onclick = () => modal(`<h2 class="t" style="font-size:22px">Postúlate como proveedor</h2>
-<p class="mut" style="margin:6px 0 0;line-height:1.45;font-size:14px">Talleres, alquiler de botes, marinas, tiendas y todo lo náutico. Revisamos tu solicitud y te escribimos.</p><button type="button" id="aCap" class="row cd" style="margin-top:10px;width:100%;gap:10px;border:1px solid #e3b64a;color:var(--sand);font:inherit;font-size:14px;text-align:left;cursor:pointer">${ic('anchor','#f2cf63',20)}<span style="flex:1">¿Eres capitán? Usa la <strong style="color:#f2cf63">inscripción de capitanes</strong>, con tu licencia y experiencia.</span></button>
-<form id="fp"><label class="f">Tu nombre *<input class="in" name="nombre" required autocomplete="name"></label><label class="f">Empresa o nombre comercial<input class="in" name="empresa" placeholder="Si trabajas solo, deja tu nombre"></label>
-<p style="margin:12px 0 0;font-size:14px;font-weight:600">Logo de tu empresa *</p><label id="logoBox" style="margin-top:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;border:2px dashed var(--aqua);border-radius:16px;background:var(--ink2);cursor:pointer;padding:12px;text-align:center"><input type="file" name="logo" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"><span id="logoTxt" style="display:flex;flex-direction:column;align-items:center;gap:6px">${ic('plus','var(--aqua)',30)}<strong style="color:var(--aqua)">Sube aquí tu logo</strong><span class="mut" style="font-size:13px">Foto o imagen (JPG o PNG)</span></span><span id="logoPrev" class="hide" style="background:#fff;border-radius:12px;width:100%;height:96px;display:flex;align-items:center;justify-content:center"><img alt="Vista previa del logo" style="max-height:80px;max-width:90%"></span><span id="logoCambiar" class="hide mut" style="font-size:13px">Toca para cambiarlo</span></label>
-<fieldset style="border:none;padding:0;margin:14px 0 0"><legend style="font-size:14px;font-weight:600">¿Qué ofreces? * Marca todo lo que aplique</legend>${GRUPOS_SERV.map(([g, l]) => `<p class="k mut" style="margin:12px 0 6px;font-weight:400">${g}</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${l.map(x => `<label class="row cd" style="padding:10px;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" name="serv" value="${x}" style="width:20px;height:20px;flex-shrink:0">${x}</label>`).join('')}</div>`).join('')}</fieldset>
-<label class="f">Otros servicios (opcional)<input class="in" name="otros" placeholder="Ej. instalación de T-top, pulido de acero"></label>
-<label class="f">Ciudad *<input class="in" name="ciudad" required></label><label class="f">Marina, puerto o zona donde trabajas<input class="in" name="zona" placeholder="Ej. Club Náutico Manga, Cartagena"></label>
-<label class="f">Celular (WhatsApp) *<input class="in" name="celular" inputmode="tel" required autocomplete="tel"></label><label class="f">Correo *<input class="in" name="correo" type="email" required autocomplete="email" placeholder="Te escribimos aquí los siguientes pasos"></label>
-<label class="f">Página web<input class="in" name="web" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ej. www.tuempresa.co"></label><label class="f">Instagram u otra red social *<input class="in" name="ig" required autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@tuempresa o facebook.com/tuempresa"></label>
-<label class="f">Años de experiencia<select class="in" name="exp"><option value="">Elige</option><option>Menos de 2</option><option>2 a 5</option><option>5 a 10</option><option>Más de 10</option></select></label>
-<label class="f">Cuéntanos de tu servicio<textarea class="in" name="mensaje" maxlength="600" placeholder="Qué haces, qué te diferencia, precios de referencia"></textarea></label>
-<button class="btn aq w" style="margin-top:14px">Enviar postulación</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
-    let logo = '';
-    m.querySelector('#aCap').onclick = () => { m.remove(); capFormulario(); };
-    m.querySelector('[name=logo]').onchange = async ev => { logo = ''; const fl = ev.target.files[0]; const pv = m.querySelector('#logoPrev'), tx = m.querySelector('#logoTxt'), cb = m.querySelector('#logoCambiar'); pv.classList.add('hide'); cb.classList.add('hide'); tx.classList.remove('hide'); if (!fl) return; try { logo = await logoChico(fl); pv.querySelector('img').src = logo; pv.classList.remove('hide'); cb.classList.remove('hide'); tx.classList.add('hide'); m.querySelector('#logoBox').style.borderStyle = 'solid'; } catch (err) { toast('No pudimos leer esa imagen. Prueba con otra.'); ev.target.value = ''; } };
-    m.querySelector('#fp').onsubmit = async e => {
-      e.preventDefault(); const fd = new FormData(e.target); const serv = fd.getAll('serv'); if (fd.get('otros')) serv.push(String(fd.get('otros')).trim());
-      if (!logo) { m.querySelector('#logoBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('Sube el logo de tu empresa.'); }
-      if (!serv.length) return toast('Marca al menos un servicio.');
-      const g = k => String(fd.get(k) || '').trim();
-      const f = { nombre: g('nombre'), empresa: g('empresa'), ciudad: g('ciudad'), celular: g('celular'), correo: g('correo'), tipo: serv.length > 1 ? serv[0] + ' +' + (serv.length - 1) : serv[0] };
-      if (logo) f.logo = logo;
-      f.mensaje = ['Servicios: ' + serv.join(', '), g('zona') && 'Zona: ' + g('zona'), g('web') && 'Web: ' + (/^https?:\/\//i.test(g('web')) ? g('web') : 'https://' + g('web')), g('ig') && 'Redes: ' + g('ig'), g('exp') && 'Experiencia: ' + g('exp') + ' años', g('mensaje')].filter(Boolean).join('\n');
-      const b = e.target.querySelector('button.aq'); b.disabled = true;
-      try { const r = await api('appPostular', f, S.token); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Recibimos tu postulación! Te escribimos pronto.'); } catch (err) { toast(err.message); b.disabled = false; }
-    };
-  });
+  $('#postular').onclick = formEmpresa;
 };
 
 /* ---------- capitanes: inscripción, perfil y filtro del Directorio ----------
@@ -550,7 +524,12 @@ V.directorio.mount = () => {
  * y las fotos de la licencia viajan en d.licencia: el backend se las manda por correo al administrador.
  * Los datos del capitán quedan como líneas "Clave: valor" en el mensaje y, al aprobar, en la descripción.
  */
-const esCapitan = p => /capit/i.test(String(p.tipo || '')) || (p.servicios || []).some(s => /capit/i.test(s));
+/* Capitán = se inscribió con el formulario de capitanes (su ficha trae licencia o países disponibles).
+   Una empresa que solo marcó "Capitán o patrón" sigue siendo empresa, aunque su dueño sea capitán. */
+const esCapitan = p => /^(Licencia|Disponible en):/m.test(String(p.desc || ''));
+// a una empresa no se le muestra "Capitán o patrón" como su servicio: se muestra lo que vende
+const servEmpresa = p => (p.servicios || []).filter(s => !/capit/i.test(s));
+const tipoEmpresa = p => /capit/i.test(String(p.tipo || '')) ? (servEmpresa(p)[0] || 'Proveedor náutico') : p.tipo;
 const CAP_CAMPOS = ['Disponible en', 'Base', 'Zona', 'Experiencia', 'Licencia', 'Embarcaciones', 'Eslora máx.', 'Idiomas', 'Certificaciones', 'Tarifa'];
 const capFicha = desc => {
   const f = {}; let bio = String(desc || '');
@@ -670,7 +649,7 @@ function capFormulario() {
       const f = { nombre: g('nombre'), empresa: '', ciudad: g('ciudad') + ', ' + g('pais'), celular: g('celular'), correo: g('correo'), tipo: 'Capitán', logo: fotos.cara,
         mensaje: lineas.join('\n'), capitan: true, licencia: [fotos.lic1, fotos.lic2].filter(Boolean) };
       const b = e.target.querySelector('button.aq'); b.disabled = true; b.textContent = 'Enviando…';
-      try { const r = await api('appPostular', f, S.token); if (!r.ok) throw new Error(r.error); m.remove();
+      try { const r = await api('appPostular', f, S.token); if (!r.ok) throw new Error(r.error); m.remove(); MIS = null;
         modal(`<div style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:2px solid var(--lime)"><h2 class="t" style="font-size:22px;margin-top:12px">¡Bienvenido a bordo, capitán!</h2><p class="mut" style="line-height:1.5">Recibimos tu inscripción. El equipo Water Pro verifica tu licencia y te escribe al correo y al WhatsApp. Cuando quedes aprobado, tu perfil aparece en el Directorio de capitanes.</p><button class="btn aq w" data-close style="margin-top:8px">¡Buena mar!</button></div>`);
       } catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Enviar mi inscripción'; }
     };
@@ -711,6 +690,36 @@ ${bio ? `<p style="line-height:1.5;margin-top:14px">${esc(bio)}</p>` : ''}
 ${p.servicios.filter(s => !/capit/i.test(s)).length ? `<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${p.servicios.filter(s => !/capit/i.test(s)).map(s => `<span class="ch" style="cursor:default">${esc(s)}</span>`).join('')}</div>` : ''}
 ${contactos(p)}`;
 };
+/* inscribir una empresa (desde el Directorio o desde Mi perfil › Mis empresas). Una persona puede inscribir varias. */
+function formEmpresa() {
+  modal(`<h2 class="t" style="font-size:22px">Inscribe tu empresa</h2>
+<p class="mut" style="margin:6px 0 0;line-height:1.45;font-size:14px">Talleres, alquiler de botes, marinas, tiendas y todo lo náutico. Revisamos tu solicitud y te escribimos.</p><button type="button" id="aCap" class="row cd" style="margin-top:10px;width:100%;gap:10px;border:1px solid #e3b64a;color:var(--sand);font:inherit;font-size:14px;text-align:left;cursor:pointer">${ic('anchor','#f2cf63',20)}<span style="flex:1">¿Eres capitán? Usa la <strong style="color:#f2cf63">inscripción de capitanes</strong>, con tu licencia y experiencia.</span></button>
+<form id="fp"><label class="f">Tu nombre *<input class="in" name="nombre" required autocomplete="name"></label><label class="f">Empresa o nombre comercial<input class="in" name="empresa" placeholder="Si trabajas solo, deja tu nombre"></label>
+<p style="margin:12px 0 0;font-size:14px;font-weight:600">Logo de tu empresa *</p><label id="logoBox" style="margin-top:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;border:2px dashed var(--aqua);border-radius:16px;background:var(--ink2);cursor:pointer;padding:12px;text-align:center"><input type="file" name="logo" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"><span id="logoTxt" style="display:flex;flex-direction:column;align-items:center;gap:6px">${ic('plus','var(--aqua)',30)}<strong style="color:var(--aqua)">Sube aquí tu logo</strong><span class="mut" style="font-size:13px">Foto o imagen (JPG o PNG)</span></span><span id="logoPrev" class="hide" style="background:#fff;border-radius:12px;width:100%;height:96px;display:flex;align-items:center;justify-content:center"><img alt="Vista previa del logo" style="max-height:80px;max-width:90%"></span><span id="logoCambiar" class="hide mut" style="font-size:13px">Toca para cambiarlo</span></label>
+<fieldset style="border:none;padding:0;margin:14px 0 0"><legend style="font-size:14px;font-weight:600">¿Qué ofreces? * Marca todo lo que aplique</legend>${GRUPOS_SERV.map(([g, l]) => `<p class="k mut" style="margin:12px 0 6px;font-weight:400">${g}</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${l.map(x => `<label class="row cd" style="padding:10px;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" name="serv" value="${x}" style="width:20px;height:20px;flex-shrink:0">${x}</label>`).join('')}</div>`).join('')}</fieldset>
+<label class="f">Otros servicios (opcional)<input class="in" name="otros" placeholder="Ej. instalación de T-top, pulido de acero"></label>
+<label class="f">Ciudad *<input class="in" name="ciudad" required></label><label class="f">Marina, puerto o zona donde trabajas<input class="in" name="zona" placeholder="Ej. Club Náutico Manga, Cartagena"></label>
+<label class="f">Celular (WhatsApp) *<input class="in" name="celular" inputmode="tel" required autocomplete="tel"></label><label class="f">Correo *<input class="in" name="correo" type="email" required autocomplete="email" placeholder="Te escribimos aquí los siguientes pasos"></label>
+<label class="f">Página web<input class="in" name="web" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ej. www.tuempresa.co"></label><label class="f">Instagram u otra red social *<input class="in" name="ig" required autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@tuempresa o facebook.com/tuempresa"></label>
+<label class="f">Años de experiencia<select class="in" name="exp"><option value="">Elige</option><option>Menos de 2</option><option>2 a 5</option><option>5 a 10</option><option>Más de 10</option></select></label>
+<label class="f">Cuéntanos de tu servicio<textarea class="in" name="mensaje" maxlength="600" placeholder="Qué haces, qué te diferencia, precios de referencia"></textarea></label>
+<button class="btn aq w" style="margin-top:14px">Enviar postulación</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+    let logo = '';
+    m.querySelector('#aCap').onclick = () => { m.remove(); capFormulario(); };
+    m.querySelector('[name=logo]').onchange = async ev => { logo = ''; const fl = ev.target.files[0]; const pv = m.querySelector('#logoPrev'), tx = m.querySelector('#logoTxt'), cb = m.querySelector('#logoCambiar'); pv.classList.add('hide'); cb.classList.add('hide'); tx.classList.remove('hide'); if (!fl) return; try { logo = await logoChico(fl); pv.querySelector('img').src = logo; pv.classList.remove('hide'); cb.classList.remove('hide'); tx.classList.add('hide'); m.querySelector('#logoBox').style.borderStyle = 'solid'; } catch (err) { toast('No pudimos leer esa imagen. Prueba con otra.'); ev.target.value = ''; } };
+    m.querySelector('#fp').onsubmit = async e => {
+      e.preventDefault(); const fd = new FormData(e.target); const serv = fd.getAll('serv'); if (fd.get('otros')) serv.push(String(fd.get('otros')).trim());
+      if (!logo) { m.querySelector('#logoBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('Sube el logo de tu empresa.'); }
+      if (!serv.length) return toast('Marca al menos un servicio.');
+      const g = k => String(fd.get(k) || '').trim();
+      const f = { nombre: g('nombre'), empresa: g('empresa'), ciudad: g('ciudad'), celular: g('celular'), correo: g('correo'), tipo: serv.length > 1 ? serv[0] + ' +' + (serv.length - 1) : serv[0] };
+      if (logo) f.logo = logo;
+      f.mensaje = ['Servicios: ' + serv.join(', '), g('zona') && 'Zona: ' + g('zona'), g('web') && 'Web: ' + (/^https?:\/\//i.test(g('web')) ? g('web') : 'https://' + g('web')), g('ig') && 'Redes: ' + g('ig'), g('exp') && 'Experiencia: ' + g('exp') + ' años', g('mensaje')].filter(Boolean).join('\n');
+      const b = e.target.querySelector('button.aq'); b.disabled = true;
+      try { const r = await api('appPostular', f, S.token); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Recibimos tu empresa! Te escribimos pronto.'); if (/^#\/perfil/.test(location.hash)) { MIS = null; render(); } } catch (err) { toast(err.message); b.disabled = false; }
+    };
+  });
+}
 /* proveedor */
 V.prov = id => {
   const p = S.datos.proveedores.find(x => x.id === id);
@@ -718,13 +727,13 @@ V.prov = id => {
   const mia = S.datos.misCalificaciones[p.id] || 0;
   return `${cab(esCapitan(p) ? 'Capitán' : 'Proveedor', esCapitan(p) ? 'capitanes' : 'directorio')}<div class="pad">
 ${esCapitan(p) ? capPerfil(p) : `${p.foto ? (/^data:image/.test(p.foto) ? `<div style="background:#fff;border-radius:20px;height:150px;display:flex;align-items:center;justify-content:center;padding:16px"><img src="${esc(p.foto)}" alt="Logo de ${esc(p.nombre)}" style="max-width:100%;max-height:118px;object-fit:contain"></div>` : `<img src="${esc(p.foto)}" alt="" style="width:100%;height:170px;object-fit:cover;border-radius:20px">`) : ''}
-<div class="row" style="justify-content:space-between;margin-top:14px"><span class="k" style="color:var(--lime)">${esc(p.tipo)}</span>${rating(p)}</div>
+<div class="row" style="justify-content:space-between;margin-top:14px"><span class="k" style="color:var(--lime)">${esc(tipoEmpresa(p))}</span>${rating(p)}</div>
 <h2 class="disp" style="margin:6px 0 0;font-size:24px">${esc(p.nombre)}</h2>
 <p class="mut row" style="margin:6px 0 0;gap:6px">${ic('pin','var(--muted)',16)}${esc(p.ciudad)}</p>
 ${p.cert ? `<a class="row" href="certificado.html?id=${encodeURIComponent(p.id)}" style="margin-top:12px;background:var(--sea);border:1px solid #e3b64a;border-radius:14px;padding:10px 12px;gap:12px;text-decoration:none;color:inherit"><img src="sello.webp" alt="" style="width:50px;height:auto;flex:none"><span style="flex:1"><strong style="display:block;color:#f2cf63">Water Pro Certified</strong><span class="mut" style="font-size:13px">${p.vigencia ? esc(p.vigencia.replace(/^desde/i, 'Desde')) + ' · ' : ''}Ver certificado</span></span></a>` : `<div class="row" style="margin-top:12px;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;gap:8px">${ic('cert','var(--muted)',18)}<span class="mut">En proceso de certificación Water Pro</span></div>`}
 ${S.datos.usuario.admin && !p.cert ? `<button class="btn w" id="certificar" style="margin-top:10px;background:#e3b64a;color:var(--ink)">Certificar con el sello Water Pro</button>` : ''}
 <p style="line-height:1.5">${esc(p.desc)}</p>
-${p.servicios.length ? `<div class="row" style="flex-wrap:wrap;gap:8px">${p.servicios.map(s => `<span class="ch" style="cursor:default">${esc(s)}</span>`).join('')}</div>` : ''}
+${servEmpresa(p).length ? `<div class="row" style="flex-wrap:wrap;gap:8px">${servEmpresa(p).map(s => `<span class="ch" style="cursor:default">${esc(s)}</span>`).join('')}</div>` : ''}
 ${p.desde ? `<p style="font-weight:700;color:var(--lime)">Desde ${cop(p.desde)}</p>` : ''}
 <div class="row" style="margin-top:16px">${p.reservable ? `<button class="btn aq" id="reservar" style="flex:1">Reservar</button>` : ''}${p.wa ? `<a class="btn ${p.reservable ? 'sec' : 'aq'}" style="flex:1" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(p.wa))}?text=${encodeURIComponent('Hola, te encontré en Water App by Water Pro.')}">${ic('wa')}WhatsApp</a>` : ''}</div>
 ${contactos(p)}`}
@@ -1139,7 +1148,7 @@ V.solicitudes.mount = async () => {
   };
   document.querySelectorAll('[data-apr]').forEach(b => b.onclick = () => {
     const p = SOL.find(x => x.fila === +b.dataset.apr); if (!p) return;
-    const mm = String(p.mensaje || '').match(/^Servicios:\s*(.*)$/m), serv = mm ? mm[1] : p.tipo, desc = esCapitan({ tipo: p.tipo, servicios: [serv] }) ? String(p.mensaje || '').replace(/^(Servicios|Web|Redes|N° licencia):.*\n?/gm, '').trim().slice(0, 400) : String(p.mensaje || '').replace(/^(Servicios|Zona|Web|Redes|Experiencia):.*\n?/gm, '').trim();
+    const mm = String(p.mensaje || '').match(/^Servicios:\s*(.*)$/m), serv = mm ? mm[1] : p.tipo, desc = /^Licencia:/m.test(String(p.mensaje || '')) ? String(p.mensaje || '').replace(/^(Servicios|Web|Redes|N° licencia):.*\n?/gm, '').trim().slice(0, 400) : String(p.mensaje || '').replace(/^(Servicios|Zona|Web|Redes|Experiencia):.*\n?/gm, '').trim();
     modal(`<h2 class="t" style="font-size:22px">Aprobar a ${esc(p.empresa || p.nombre)}</h2><p class="mut" style="margin:6px 0 0">Así va a aparecer en el Directorio. Puedes ajustar el texto.</p>
 ${solRedes(p)}
 <form id="fapr"><label class="f">Servicios (separados por coma)<input class="in" name="servicios" value="${esc(serv)}"></label><label class="f">Descripción<textarea class="in" name="descripcion" maxlength="400">${esc(desc)}</textarea></label>
@@ -1255,13 +1264,36 @@ V.avisos.mount = async () => {
   if (!AV) { try { const r = await api('appPushEstado', S.token); if (!r.ok) throw new Error(r.error); AV = r; if (location.hash === '#/avisos') render(); } catch (err) { toast(err.message); } }
 };
 /* perfil */
+/* Mi perfil: la persona primero; luego su perfil de capitán y sus empresas (puede inscribir varias) */
+let MIS = null;
+const estadoChip = e => { const ap = /aprob/i.test(e), re = /rechaz/i.test(e); return `<span style="flex:none;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;background:${ap ? 'rgba(189,230,130,.15)' : re ? 'rgba(229,72,77,.15)' : 'rgba(34,181,227,.15)'};color:${ap ? 'var(--lime)' : re ? 'var(--coral)' : 'var(--aqua)'}">${ap ? 'Publicada' : re ? 'No aprobada' : 'En verificación'}</span>`; };
+function misEmpresas() {
+  if (!MIS) return `<p class="k mut" style="margin:22px 0 10px;font-weight:400">Mi perfil de capitán</p><div class="cd mut" style="font-size:14px">Cargando…</div><p class="k mut" style="margin:22px 0 10px;font-weight:400">Mis empresas</p><div class="cd mut" style="font-size:14px">Cargando…</div>`;
+  const ps = S.datos.proveedores, enDir = nom => ps.find(p => String(p.nombre).trim().toLowerCase() === String(nom).trim().toLowerCase());
+  const cap = MIS.find(x => /capit/i.test(x.tipo)), emps = MIS.filter(x => !/capit/i.test(x.tipo));
+  const capP = cap && /aprob/i.test(cap.estado) ? ps.find(p => esCapitan(p) && String(p.nombre).trim().toLowerCase() === String(cap.empresa).trim().toLowerCase()) : null;
+  const capCard = cap
+    ? `<${capP ? `a href="#/p/${encodeURIComponent(capP.id)}"` : 'div'} class="cd lnk" style="align-items:center;border:1.5px solid #e3b64a">${capP && capP.foto ? `<img src="${esc(capP.foto)}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none">` : `<span class="ico" style="background:#e3b64a;flex:none">${ic('anchor','#10303d')}</span>`}<span style="flex:1;min-width:0"><strong style="display:block">Capitán ${esc(cap.empresa)}</strong><span class="mut" style="font-size:13px">${capP ? 'Ver mi perfil de capitán' : /rechaz/i.test(cap.estado) ? (cap.nota ? esc(cap.nota) : 'Escríbenos si quieres revisarlo') : 'Estamos verificando tu licencia'}</span></span>${estadoChip(cap.estado)}</${capP ? 'a' : 'div'}>`
+    : `<button class="lnk" id="capUneteP" style="width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;border:1.5px dashed #e3b64a;background:transparent;color:var(--sand);border-radius:16px;padding:14px;font:inherit"><span class="ico" style="background:#e3b64a;flex:none">${ic('anchor','#10303d')}</span><span style="flex:1"><strong style="display:block">¿Eres capitán?</strong><span class="mut" style="font-size:13px">Crea tu perfil de capitán para que te contraten</span></span>${ic('plus','#f2cf63',22)}</button>`;
+  const empCard = x => { const d = /aprob/i.test(x.estado) ? enDir(x.empresa) : null; return `<${d ? `a href="#/p/${encodeURIComponent(d.id)}"` : 'div'} class="cd lnk" style="align-items:center">${d && d.foto ? `<img src="${esc(d.foto)}" alt="" style="width:52px;height:52px;border-radius:14px;object-fit:contain;background:#fff;padding:3px;flex:none">` : `<span class="ico" style="flex:none">${ic('wrench','var(--aqua)')}</span>`}<span style="flex:1;min-width:0"><strong style="display:block">${esc(x.empresa)}</strong><span class="mut" style="font-size:13px">${esc(x.tipo)}${d ? ' · Ver en el Directorio' : ''}${/rechaz/i.test(x.estado) && x.nota ? ' · ' + esc(x.nota) : ''}</span></span>${estadoChip(x.estado)}</${d ? 'a' : 'div'}>`; };
+  return `<p class="k mut" style="margin:22px 0 10px;font-weight:400">Mi perfil de capitán</p>${capCard}
+<p class="k mut" style="margin:22px 0 4px;font-weight:400">Mis empresas</p><p class="mut" style="margin:0 0 10px;font-size:13px">Cada empresa que manejas tiene su propia ficha en el Directorio. Puedes inscribir varias.</p>
+${emps.length ? `<div class="list">${emps.map(empCard).join('')}</div>` : ''}
+<button class="lnk" id="nuevaEmp" style="margin-top:${emps.length ? 12 : 0}px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--aqua);background:transparent;color:var(--aqua);border-radius:16px;padding:14px;font:inherit;font-weight:700">${ic('plus','var(--aqua)',20)}${emps.length ? 'Inscribir otra empresa' : 'Inscribir mi empresa'}</button>`;
+}
+async function montarMisEmpresas() {
+  const pinta = () => { const el = $('#misEmp'); if (!el) return; el.innerHTML = misEmpresas(); const n = $('#nuevaEmp'); if (n) n.onclick = formEmpresa; const c = $('#capUneteP'); if (c) c.onclick = capFormulario; };
+  pinta();
+  if (!MIS) { try { const r = await api('appMisPostulaciones', S.token); MIS = r && r.ok ? r.lista || [] : []; } catch (e) { MIS = []; } pinta(); }
+}
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
+<div id="misEmp">${misEmpresas()}</div>
 ${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a><a class="cd lnk" href="#/solicitudes" style="margin-top:12px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores (solo administrador)</strong><span class="solBadge" style="display:none"></span></a>` : ''}${PUSH.filaPerfil()}<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center">${ic('idea','var(--lime)')}<strong>Buzón de sugerencias${u.admin ? ' · ver respuestas' : ''}</strong></a><a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('ig','var(--aqua)')}<strong>Instagram de Water Pro · @waterprofest</strong></a><a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
 ${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-top:12px;align-items:center">${ic('home','var(--lime)')}<strong>Instalar Water App en el celular</strong></a>` : ''}<a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
 <a class="cd lnk" href="https://fundacionwaterpro.org/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('wave','var(--aqua)')}<strong>Fundación Water Pro</strong></a>
 <p class="mut" style="font-size:13px;line-height:1.5;margin-top:16px">Tus datos se tratan según la Ley 1581 de 2012. Water App es operada por ILTS S.A.S. <a href="${API.replace('?api=1','?p=privacidad')}" target="_blank" rel="noopener">Política de privacidad</a>.</p>
 <button class="btn sec w" id="salir" style="margin-top:10px">Cerrar sesión</button></div>`; };
-V.perfil.mount = () => { $('#salir').onclick = salir; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil(); $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
+V.perfil.mount = () => { montarMisEmpresas(); $('#salir').onclick = salir; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil(); $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
