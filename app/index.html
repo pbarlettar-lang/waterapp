@@ -431,7 +431,7 @@ V.login.mount = () => {
     try { id = e.target.id.value.trim(); const r = await api('appPedirCodigo', id); if (!r.ok) throw new Error(r.error); ls.set('wa_pend', { id, correo: r.correo, t: Date.now() }); $('#enviado').textContent = 'Te enviamos un código a ' + r.correo + '. Usa el del correo más reciente y revisa también la carpeta de spam.'; ultimo = ''; $('#f2').otp.value = ''; $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#f2').otp.focus(); }
     catch (err) { toast(err.message); } b.disabled = false; b.textContent = 'Enviarme el código'; };
   $('#f2').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button:not([type=button])'); if (b.disabled) return; b.disabled = true;
-    try { ultimo = solo6(e.target.otp.value); const r = await api('appVerificar', id, ultimo); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); ls.set('wa_pend', null); location.hash = '#/'; await render(); PUSH.sincronizar(); }
+    try { ultimo = solo6(e.target.otp.value); const r = await api('appVerificar', id, ultimo); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); ls.set('wa_pend', null); { const dd = ls.get('wa_dest', null); ls.set('wa_dest', null); location.hash = dd && Date.now() - dd.t < 864e5 ? dd.h : '#/'; } await render(); PUSH.sincronizar(); }
     catch (err) { toast(err.message); } b.disabled = false; };
   $('#otro').onclick = () => { ls.set('wa_pend', null); $('#f2').classList.add('hide'); $('#f1').classList.remove('hide'); };
 };
@@ -439,15 +439,21 @@ V.login.mount = () => {
 // proveedores destacados: certificados primero, luego por estrellas (sin capitanes, que tienen su propia sección)
 const provOrden = (a, b) => (b.cert - a.cert) || ((b.estrellas || 0) - (a.estrellas || 0));
 const provLogo = (p, s, r) => p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:${s}px;height:${s}px;border-radius:${r}px;flex:none;${/^data:image/.test(p.foto) ? 'object-fit:contain;background:#fff;padding:4px' : 'object-fit:cover'}">` : `<span class="ico" style="width:${s}px;height:${s}px;border-radius:${r}px;flex:none">${ic('wrench','var(--aqua)',Math.round(s / 2))}</span>`;
-const provCarrusel = () => {
-  const l = (S.datos.proveedores || []).filter(p => !esCapitan(p)).sort(provOrden).slice(0, 8);
-  if (!l.length) return '';
-  return `<div class="row" style="justify-content:space-between;margin:20px 0 10px"><h2 class="k" style="margin:0;color:var(--lime)">Proveedores Water Pro</h2><a href="#/directorio" style="font-size:14px;font-weight:700;color:var(--aqua)">Ver todos →</a></div>
-<div style="display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:8px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch">${l.map(p => `<a href="#/p/${encodeURIComponent(p.id)}" style="flex:none;width:150px;background:var(--card);border-radius:18px;padding:12px;text-decoration:none;color:inherit;border:1px solid ${p.cert ? '#e3b64a' : 'transparent'}">
-<span style="display:flex;background:${p.foto && !/^data:image/.test(p.foto) ? 'var(--sea)' : '#fff'};border-radius:14px;height:86px;align-items:center;justify-content:center;position:relative">${p.foto ? (/^data:image/.test(p.foto) ? `<img src="${esc(p.foto)}" alt="" style="max-width:88%;max-height:70px;object-fit:contain">` : `<img src="${esc(p.foto)}" alt="" style="width:100%;height:86px;object-fit:cover;border-radius:14px">`) : `<strong style="color:#10303d;font-size:15px;text-align:center;padding:0 8px">${esc(p.nombre)}</strong>`}${p.cert ? `<img src="sello.webp" alt="Certificado Water Pro" style="position:absolute;right:-6px;top:-8px;width:34px;height:auto">` : ''}</span>
-<strong style="display:block;font-size:15px;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.nombre)}</strong>
-<span class="mut" style="display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.tipo)}</span>
-<span style="display:block;margin-top:6px">${rating(p)}</span></a>`).join('')}</div>`;
+// Inicio: dos botones grandes para encontrar proveedores y capitanes (el listado completo está al tocar)
+const buscarBotones = () => {
+  const ps = S.datos.proveedores || [], prov = ps.filter(p => !esCapitan(p)), caps = ps.filter(esCapitan);
+  const nCert = prov.filter(p => p.cert).length, nDisp = caps.filter(p => !p.ocupado).length;
+  const datoP = nCert ? `${nCert} certificado${nCert === 1 ? '' : 's'}` : prov.length ? `${prov.length} en Water App` : 'Talleres, marinas y más';
+  const datoC = nDisp ? `${nDisp} disponible${nDisp === 1 ? '' : 's'}` : 'Busca por ciudad';
+  const tile = (href, bg, borde, icono, titulo, sub, dato, colDato, extra) => `<a href="${href}" style="position:relative;display:flex;flex-direction:column;min-height:150px;padding:16px 14px 14px;border-radius:22px;text-decoration:none;color:#fff;background:${bg};border:1.5px solid ${borde};box-shadow:0 10px 24px rgba(0,0,0,.35);overflow:hidden">${extra || ''}
+<span style="width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center">${icono}</span>
+<strong class="disp" style="display:block;margin-top:auto;padding-top:14px;font-size:18px;line-height:1.1">${titulo}</strong>
+<span style="display:block;font-size:13px;color:rgba(255,255,255,.8);margin-top:4px">${sub}</span>
+<span style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:700;color:${colDato}">${dato} →</span></a>`;
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px">
+${tile('#/directorio', 'linear-gradient(150deg,#1ea7e1 0%,#14607f 55%,#10303d 100%)', '#5fd0f3', ic('wrench', '#fff', 26), 'Busco proveedor', 'Talleres, marinas, charters', datoP, '#d8f3ff', `<img src="sello.webp" alt="" style="position:absolute;right:-14px;top:-14px;width:78px;height:auto;opacity:.95;transform:rotate(12deg)">`)}
+${tile('#/capitanes', 'linear-gradient(150deg,#d9a93a 0%,#9a6d1f 50%,#3d2b0c 100%)', '#f7dc85', ic('anchor', '#fff', 26), 'Necesito un capitán', 'Con licencia verificada', datoC, '#fff3cf', `<span style="position:absolute;right:-18px;top:-18px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.12)"></span>`)}
+</div>`;
 };
 // talleres recomendados cuando se acerca el cambio de aceite (Bitácora)
 const talleresAceite = () => {
@@ -459,29 +465,22 @@ ${l.map(p => `<div class="row" style="gap:10px;background:var(--ink2);border-rad
 };
 V.inicio = () => {
   const d = S.datos, u = d.usuario, b = d.bote;
-  const tools = [['Clima','wind','clima'],['Revisar ruta','route','ruta'],['Checklist','check','checklist'],['Seguridad','shield','seguridad'],['Bitácora','book','bitacora'],['Reservas','res','reservas']];
+  // Inicio limpio: una cosa de cada tipo. Directorio, Capitán y Reservas ya están en las pestañas y en la burbuja flotante.
+  const tools = [['Revisar ruta','route','ruta'],['Checklist','check','checklist'],['Bitácora','book','bitacora'],['Seguridad','shield','seguridad']];
   let aviso = '';
   if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); if (falta <= 15) aviso = `<a class="alert" href="#/bitacora" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:var(--coral)">${ic('wrench','#3a1e1f')}</span><span><strong style="display:block">Aviso de mantenimiento</strong><span class="mut" style="font-size:14px">${falta <= 0 ? 'Ya te toca el cambio de aceite.' : 'Faltan ' + falta + ' horas de motor para el cambio de aceite.'}</span></span></a>`; }
   return `
 <header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:44px;width:auto"><span class="row" style="gap:8px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
-<div class="pad">${PRONTO(true)}<p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
-${provCarrusel()}
-<div class="cd" style="margin-top:16px;border:1.5px solid var(--lime)"><p class="k" style="margin:0;color:var(--lime)">Afiliado fundador N° ${esc(u.numero)}</p><p style="margin:6px 0 0;font-size:14px" class="mut">Comparte tu historia de fundador en Instagram e invita a tu tripulación. Llevas ${esc(u.referidos)} referido(s).</p><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="historia" style="min-height:40px;background:var(--lime);color:var(--ink)">📸 Compartir en mi historia</button><button class="btn aq" id="compartir" style="min-height:40px">Compartir mi enlace</button></div></div>
-<div id="wx" style="margin-top:16px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
+<div class="pad"><a href="#/buzon" class="row" style="gap:8px;text-decoration:none;color:var(--sand);background:var(--ink2);border:1px solid #4a5a3a;border-radius:99px;padding:7px 12px;font-size:13px;margin-bottom:14px"><span aria-hidden="true">🚧</span><span style="flex:1">Prelanzamiento: ¿qué te hace falta?</span><strong style="color:var(--lime);white-space:nowrap">Cuéntanos →</strong></a>
+<p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
+${buscarBotones()}
+<div id="wx" style="margin-top:20px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 ${aviso}
 ${PUSH.tarjeta()}
 ${u.admin ? `<a class="cd lnk" href="#/solicitudes" style="margin-top:14px;align-items:center;border:1px solid var(--aqua)"><span class="ico">${ic('cert','var(--lime)')}</span><span style="flex:1"><strong style="display:block">Registro de proveedores</strong><span class="mut" style="font-size:14px" id="solTxt">Aprobar o rechazar · solo administradores</span></span><span id="solN" style="display:none;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--lime);color:var(--ink);font-weight:700;align-items:center;justify-content:center"></span></a>` : ''}
-<div style="margin-top:14px">${ad('inicio')}</div>
-<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Herramientas</h2>
-<div class="grid3">${tools.map(t => `<a class="tool" href="#/${t[2]}">${ic(t[1],'var(--aqua)',26)}<span>${t[0]}</span></a>`).join('')}</div>
-<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Comunidad</h2>
-<a class="cd lnk" href="#/directorio" style="align-items:center"><span class="ico">${ic('cert','var(--aqua)')}</span><span style="flex:1"><strong style="display:block">Directorio Water Pro</strong><span class="mut" style="font-size:14px">Proveedores certificados, calificados por los afiliados</span></span></a>
-<a class="cd lnk" href="#/capitanes" style="margin-top:12px;align-items:center"><span class="ico">${ic('anchor','#f2cf63')}</span><span style="flex:1"><strong style="display:block">Capitanes Water Pro</strong><span class="mut" style="font-size:14px">Contrata un capitán con licencia verificada</span></span></a>
-${capBanner()}
-<a class="lnk" href="#/chat" style="margin-top:12px;align-items:center;background:var(--sand);color:var(--ink);border-radius:16px;padding:10px 14px 10px 10px"><img src="${CAP}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><span style="flex:1"><strong style="display:block">Pregúntale al Capitán Monkey</strong><span style="font-size:14px">Rutas, clima, seguridad y mantenimiento</span></span>${ic('chat','var(--ink)')}</a>
-<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center;border:1.5px solid var(--lime)"><span class="ico" style="background:var(--lime)">${ic('idea','var(--ink)')}</span><span style="flex:1"><strong style="display:block">Buzón de sugerencias</strong><span class="mut" style="font-size:14px">¿Qué te hace falta para hacer más fácil la vida en el agua?</span></span>${ic('send','var(--lime)',18)}</a>
-<a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center"><span class="ico">${ic('ig','var(--aqua)')}</span><span style="flex:1"><strong style="display:block">Síguenos en Instagram</strong><span class="mut" style="font-size:14px">@waterprofest · novedades y el gran lanzamiento</span></span></a>
-
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px">${tools.map(t => `<a class="tool" href="#/${t[2]}" style="padding:12px 4px;font-size:12px">${ic(t[1],'var(--aqua)',24)}<span>${t[0]}</span></a>`).join('')}</div>
+${ad('inicio') ? `<div style="margin-top:20px">${ad('inicio')}</div>` : ''}
+<div class="cd" style="margin-top:20px;display:flex;align-items:center;gap:10px;border:1px solid #4a5a3a"><span style="flex:1;min-width:0"><span class="k" style="display:block;color:var(--lime);white-space:nowrap">Fundador N° ${esc(u.numero)}</span><span class="mut" style="font-size:13px">${esc(u.referidos)} referido${u.referidos == 1 ? '' : 's'} · invita a tu tripulación</span></span><button class="btn" id="historia" style="min-height:38px;padding:0 12px;font-size:12px;background:var(--lime);color:var(--ink)">📸 Historia</button><button class="btn aq" id="compartir" style="min-height:38px;padding:0 12px;font-size:12px">Invitar</button></div>
 </div>`;
 };
 V.inicio.mount = async () => {
@@ -536,17 +535,19 @@ let filtroTipo = 'Todos', filtroQ = '';
 V.directorio = () => {
   const ps = S.datos.proveedores;
   const cats = p => [...String(p.tipo).split(/\s*,\s*/), ...p.servicios].filter(String);
-  const tipos = ['Todos', 'Capitanes', ...new Set(ps.flatMap(cats).filter(t => !/capit/i.test(t)))];
-  const lista = ps.filter(p => (filtroTipo === 'Todos' || (filtroTipo === 'Capitanes' ? esCapitan(p) : cats(p).includes(filtroTipo))) && (!filtroQ || (p.nombre + ' ' + p.desc + ' ' + p.ciudad + ' ' + p.servicios.join(' ')).toLowerCase().includes(filtroQ.toLowerCase())))
+  const tipos = ['Todos', ...new Set(ps.filter(p => !esCapitan(p)).flatMap(cats).filter(t => !/capit/i.test(t)))];
+  if (filtroTipo === 'Capitanes') filtroTipo = 'Todos';
+  // los capitanes tienen su propia pantalla (#/capitanes); aquí solo salen si alguien busca su nombre
+  const lista = ps.filter(p => (filtroQ || !esCapitan(p)) && (filtroTipo === 'Todos' || cats(p).includes(filtroTipo)) && (!filtroQ || (p.nombre + ' ' + p.desc + ' ' + p.ciudad + ' ' + p.servicios.join(' ')).toLowerCase().includes(filtroQ.toLowerCase())))
     .sort((a, b) => (b.cert - a.cert) || ((b.estrellas || 0) - (a.estrellas || 0)));
   return `${cab('Directorio')}
+<div class="pad" style="padding-bottom:0"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button data-t="Todos" class="cd" style="text-align:left;cursor:pointer;border:1.5px solid ${filtroTipo !== 'Capitanes' ? 'var(--lime)' : 'transparent'};font:inherit;color:inherit;padding:14px"><span style="font-size:24px">🛠️</span><strong style="display:block;margin-top:4px">Proveedores</strong><span class="mut" style="font-size:12px">Talleres, marinas, charters…</span></button><a href="#/capitanes" class="cd" style="text-decoration:none;color:inherit;border:1.5px solid #e3b64a;padding:14px"><span style="font-size:24px">⚓</span><strong style="display:block;margin-top:4px">Capitanes</strong><span class="mut" style="font-size:12px">Busca por ciudad</span></a></div></div>
 <div class="pad"><label class="row cd" style="padding:0 14px;min-height:48px;border-radius:14px">${ic('dir','var(--muted)')}<input id="q" value="${esc(filtroQ)}" placeholder="Busca proveedor, servicio o ciudad" aria-label="Buscar" style="flex:1;border:none;background:transparent;outline:none;font-size:16px;min-height:46px"></label></div>
 <div class="chips" style="margin-top:10px">${tipos.map(t => `<button class="ch ${t === filtroTipo ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
 <div class="pad">${ad('directorio') ? `<div style="margin-bottom:12px">${ad('directorio')}</div>` : ''}
 ${lista.length ? `<div class="list">${lista.map(p => esCapitan(p) ? capTarjeta(p) : `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}"><span class="ico" style="width:54px;height:54px">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:54px;height:54px;border-radius:14px;object-fit:${/^data:image/.test(p.foto) ? 'contain;background:#fff;padding:4px' : 'cover'}">` : ic('wrench','var(--aqua)',26)}</span><span style="flex:1;min-width:0"><span class="row" style="justify-content:space-between"><span class="k" style="color:var(--lime)">${esc(tipoEmpresa(p))}</span>${rating(p)}</span><strong style="display:block;font-size:16px;margin-top:4px">${esc(p.nombre)}</strong><span class="mut" style="display:block;font-size:14px">${esc(p.desc)}</span><span class="row" style="gap:10px;margin-top:6px;font-size:12px">${p.cert ? `<span class="badge" style="color:#f2cf63"><img src="sello.webp" alt="" style="width:14px;height:auto">Certificado Water Pro</span>` : ''}<span class="mut row" style="gap:3px">${ic('pin','var(--muted)',14)}${esc(p.ciudad)}</span></span></span></a>`).join('')}</div>`
  : `<div class="empty">${ps.length ? 'No hay resultados con ese filtro.' : 'Estamos certificando a los primeros proveedores Water Pro. Muy pronto los verás aquí.'}</div>`}
-${capBanner()}
-<div class="cd" style="margin-top:16px"><p class="k" style="margin:0;color:var(--lime)">¿Tienes una empresa náutica?</p><p class="mut" style="margin:6px 0 10px;font-size:14px">Inscríbela, inicia su certificación Water Pro y aparece en el Directorio. Puedes inscribir varias.</p><button class="btn aq" id="postular" style="min-height:40px">Inscribir mi empresa</button></div></div>`;
+<div class="cd" style="margin-top:20px"><p class="k" style="margin:0;color:var(--lime)">¿Quieres aparecer aquí?</p><p class="mut" style="margin:6px 0 12px;font-size:14px">Inscribe tu empresa náutica o tu perfil de capitán y empieza tu certificación Water Pro.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn aq" id="postular" style="min-height:40px;flex:1">Mi empresa</button><button class="btn" id="capUnete" style="min-height:40px;flex:1;background:#e3b64a;color:#10303d">Soy capitán</button></div></div></div>`;
 };
 V.directorio.mount = arg => {
   const q = $('#q'); q.oninput = () => { filtroQ = q.value; const pos = q.selectionStart; render().then(() => { const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); }); };
@@ -698,23 +699,31 @@ function capFormulario() {
 const capBanner = () => `<button class="lnk" id="capUnete" style="margin-top:14px;width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;border:1.5px solid #e3b64a;background:linear-gradient(135deg,#0c2a3a,#24404a);color:var(--sand);border-radius:18px;padding:14px;font:inherit"><span class="ico" style="background:#e3b64a;flex:none">${ic('anchor','#10303d')}</span><span style="flex:1"><span class="k" style="display:block;color:#f2cf63">¿Eres capitán?</span><strong style="display:block;font-size:16px;margin-top:2px">Únete a la flota de capitanes Water Pro</strong><span class="mut" style="font-size:13px">Tu perfil verificado, para que te contraten directo.</span></span>${ic('plus','#f2cf63',22)}</button>`;
 const capBannerMount = () => { const b = $('#capUnete'); if (b) b.onclick = capFormulario; };
 /* #/capitanes: la flota y la invitación a unirse */
-let capVer = 'todos';
+let capVer = 'todos', capCiudad = '';
+// ciudades de un capitán: su base, su ciudad y sus zonas (sin países)
+const PAISES_RE = /^(colombia|panam[aá]|venezuela|ecuador|per[uú]|m[eé]xico|caribe.*|estados unidos|usa|espa[ñn]a|rep[uú]blica dominicana|costa rica|aruba|curazao)$/i;
+const capCiudades = p => { const { f } = capFicha(p.desc); return [...new Set([f['Base'], p.ciudad].join(',').split(/,| y |·/).map(x => x.trim()).filter(x => x && !PAISES_RE.test(x)))]; };
+const CIUDADES_BASE = ['Cartagena', 'Santa Marta', 'Barranquilla', 'San Andrés', 'Coveñas', 'Tolú', 'Guatapé'];
+const capEnCiudad = (p, c) => { const { f } = capFicha(p.desc); return sinTilde([p.ciudad, f['Base'], f['Zona'], f['Disponible en']].join(' ')).includes(sinTilde(c)); };
 V.capitanes = () => {
-  const lista = S.datos.proveedores.filter(esCapitan).filter(p => capVer !== 'disp' || !p.ocupado).sort((a, b) => (!!a.ocupado - !!b.ocupado) || (b.cert - a.cert) || ((b.estrellas || 0) - (a.estrellas || 0)));
+  const todos = S.datos.proveedores.filter(esCapitan);
+  const ciudades = [...new Set([...CIUDADES_BASE, ...todos.flatMap(capCiudades)].map(c => c.replace(/^./, m => m.toUpperCase())))].sort((a, b) => a.localeCompare(b, 'es'));
+  const lista = todos.filter(p => !capCiudad || capEnCiudad(p, capCiudad)).filter(p => capVer !== 'disp' || !p.ocupado).sort((a, b) => (!!a.ocupado - !!b.ocupado) || (b.cert - a.cert) || ((b.estrellas || 0) - (a.estrellas || 0)));
   return `${cab('Capitanes', 'directorio')}<div class="pad">
-<div style="border-radius:22px;padding:22px 18px;background:linear-gradient(160deg,#0c2a3a 0%,#24404a 70%,#2e5a66 100%);border:1.5px solid #e3b64a;text-align:center">
+<label class="cd row" style="margin-top:4px;padding:0 14px;min-height:52px;border-radius:14px;gap:10px;border:1.5px solid var(--aqua)">${ic('pin','var(--aqua)')}<span style="flex:1;min-width:0"><span class="mut" style="display:block;font-size:12px">¿En qué ciudad buscas capitán?</span><select id="capCiudad" aria-label="Ciudad" style="width:100%;border:none;background:transparent;color:inherit;font:700 16px Barlow,sans-serif;outline:none;padding:2px 0 6px"><option value="">Todas las ciudades</option>${ciudades.map(c => `<option ${c === capCiudad ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></span></label>
+<div class="chips" style="margin:12px -16px 0;padding:0 16px"><button class="ch ${capVer === 'todos' ? 'on' : ''}" data-cv="todos">Todos</button><button class="ch ${capVer === 'disp' ? 'on' : ''}" data-cv="disp">Disponibles ahora</button></div>
+${lista.length ? `<p class="mut" style="margin:12px 0 0;font-size:13px">${lista.length} capitán${lista.length === 1 ? '' : 'es'}${capCiudad ? ' en ' + esc(capCiudad) : ''}</p><div class="list" style="margin-top:8px">${lista.map(capTarjeta).join('')}</div>` : `<div class="empty">${todos.length ? (capCiudad ? `Todavía no hay capitanes en ${esc(capCiudad)}. Prueba otra ciudad o mira todas.` : 'No hay capitanes disponibles con ese filtro.') : 'Estamos verificando a los primeros capitanes de la flota. Muy pronto los verás aquí.'}</div>`}
+<div style="border-radius:22px;padding:22px 18px;margin-top:20px;background:linear-gradient(160deg,#0c2a3a 0%,#24404a 70%,#2e5a66 100%);border:1.5px solid #e3b64a;text-align:center">
 <img src="${CAP}" alt="" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #e3b64a">
 <p class="k" style="margin:12px 0 0;color:#f2cf63">Flota de capitanes Water Pro</p>
 <h2 class="disp" style="margin:6px 0 0;font-size:24px;line-height:1.15">Capitanes verificados, listos para zarpar</h2>
 <p class="mut" style="margin:10px 0 0;line-height:1.5;font-size:14px">Cada capitán de la flota tiene su licencia revisada por Water Pro. Elige, mira su experiencia y escríbele directo.</p>
 <button class="btn w" id="capUnete2" style="margin-top:14px;background:#e3b64a;color:#10303d">Soy capitán: quiero unirme</button></div>
-<div class="chips" style="margin:16px -16px 0;padding:0 16px"><button class="ch ${capVer === 'todos' ? 'on' : ''}" data-cv="todos">Todos</button><button class="ch ${capVer === 'disp' ? 'on' : ''}" data-cv="disp">Disponibles ahora</button></div>
-${lista.length ? `<div class="list" style="margin-top:12px">${lista.map(capTarjeta).join('')}</div>` : `<div class="empty">Estamos verificando a los primeros capitanes de la flota. Muy pronto los verás aquí.</div>`}
 </div>`;
 };
-V.capitanes.mount = arg => { document.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => { capVer = b.dataset.cv; render(); }); const b = $('#capUnete2'); if (b) b.onclick = capFormulario; if (arg === 'unirme') capFormulario(); };
+V.capitanes.mount = arg => { const cs = $('#capCiudad'); if (cs) cs.onchange = () => { capCiudad = cs.value; render(); }; document.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => { capVer = b.dataset.cv; render(); }); const b = $('#capUnete2'); if (b) b.onclick = capFormulario; if (arg === 'unirme') capFormulario(); };
 const dispChip = p => p.ocupado ? `<span style="font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:rgba(201,192,180,.15);color:var(--muted)">🔒 Con contrato · no disponible</span>` : `<span style="font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:rgba(189,230,130,.15);color:var(--lime)">● Disponible</span>`;
-const capTarjeta = p => { const { f } = capFicha(p.desc); return `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}" style="align-items:center">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:62px;height:62px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${p.cert ? '#e3b64a' : 'var(--aqua)'}">` : `<span class="ico" style="width:62px;height:62px;border-radius:50%">${ic('anchor','var(--aqua)',26)}</span>`}<span style="flex:1;min-width:0"><span class="row" style="gap:8px;flex-wrap:wrap"><span class="k" style="color:${p.cert ? '#f2cf63' : 'var(--lime)'}">${p.cert ? 'Capitán certificado' : 'Capitán'}</span>${dispChip(p)}</span><strong style="display:block;font-size:16px;margin-top:2px">${esc(p.nombre)}</strong><span class="mut" style="font-size:13px;display:block">${esc([f['Experiencia'] && f['Experiencia'] + ' de experiencia', f['Licencia']].filter(Boolean).join(' · ') || p.ciudad)}</span><span class="mut" style="font-size:13px;display:block">${ic('pin','var(--muted)',13)} ${esc(f['Disponible en'] || p.ciudad)}</span><span style="display:block;margin-top:4px">${rating(p)}</span></span></a>`; };
+const capTarjeta = p => { const { f } = capFicha(p.desc); return `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}" style="align-items:center">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:62px;height:62px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${p.cert ? '#e3b64a' : 'var(--aqua)'}">` : `<span class="ico" style="width:62px;height:62px;border-radius:50%">${ic('anchor','var(--aqua)',26)}</span>`}<span style="flex:1;min-width:0"><span class="row" style="gap:8px;flex-wrap:wrap"><span class="k" style="color:${p.cert ? '#f2cf63' : 'var(--lime)'}">${p.cert ? 'Capitán certificado' : 'Capitán'}</span>${dispChip(p)}</span><strong style="display:block;font-size:16px;margin-top:2px">${esc(p.nombre)}</strong><span class="mut" style="font-size:13px;display:block">${esc([f['Experiencia'] && f['Experiencia'] + ' de experiencia', f['Licencia']].filter(Boolean).join(' · ') || p.ciudad)}</span><span class="mut" style="font-size:13px;display:block">${ic('pin','var(--muted)',13)} ${esc(capCiudades(p)[0] || p.ciudad)}${f['Disponible en'] ? ' · viaja a ' + esc(f['Disponible en']) : ''}</span><span style="display:block;margin-top:4px">${rating(p)}</span></span></a>`; };
 // perfil del capitán (lo usa V.prov cuando el proveedor es capitán)
 const capPerfil = (p, mia) => {
   const { f, bio } = capFicha(p.desc);
@@ -945,8 +954,9 @@ V.bitacora.mount = () => {
 
 /* reservas */
 const CAT_RES = [['Hoteles', /hotel/i], ['Marinas', /marina/i], ['Beach clubs', /beach|playa|club/i], ['Capitanes', /capit/i]];
-let tabRes = 0;
+let tabRes = null;
 V.reservas = () => {
+  if (tabRes == null) { const i = CAT_RES.findIndex(c => S.datos.proveedores.some(p => p.reservable && c[1].test(p.tipo))); tabRes = i < 0 ? 0 : i; }
   const lista = S.datos.proveedores.filter(p => p.reservable && CAT_RES[tabRes][1].test(p.tipo));
   return `${cab('Reservas')}<div class="chips">${CAT_RES.map((c, i) => `<button class="ch ${i === tabRes ? 'on' : ''}" data-r="${i}">${c[0]}</button>`).join('')}</div><div class="pad">
 ${lista.length ? `<div class="list">${lista.map(p => `<div class="cd" style="padding:0;overflow:hidden">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:100%;height:120px;object-fit:cover;display:block">` : ''}<div style="padding:12px 14px"><div class="row" style="justify-content:space-between"><strong style="font-size:16px">${esc(p.nombre)}</strong>${rating(p)}</div><p class="mut" style="margin:3px 0 0;font-size:14px">${esc(p.desc)} · ${esc(p.ciudad)}</p><div class="row" style="justify-content:space-between;margin-top:10px"><span style="font-weight:700;color:var(--lime)">${p.desde ? 'Desde ' + cop(p.desde) : ''}</span><button class="btn" data-res="${esc(p.id)}" style="min-height:40px">Reservar</button></div></div></div>`).join('')}</div>`
@@ -1372,7 +1382,7 @@ const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['her
 const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
-  if (!S.token) { tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
+  if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
     if (!S.datos) app.innerHTML = `<div class="empty" style="padding-top:40vh">Cargando Water App…</div>`;
@@ -1384,7 +1394,7 @@ async function render() {
   const view = ruta === 'p' ? 'prov' : (V[ruta] ? ruta : 'inicio');
   const g = GRUPO[ruta] != null ? GRUPO[ruta] : ruta;
   tabs.hidden = false;
-  $('#tabsin').innerHTML = TABS.map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join('');
+  $('#tabsin').innerHTML = TABS.filter(t => t[0] !== 'tienda' || (S.datos.productos || []).length || g === 'tienda').map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join('');
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
