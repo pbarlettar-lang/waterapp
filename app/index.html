@@ -490,7 +490,7 @@ const contactos = p => {
   return l.length ? `<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px">${l.join('')}</div>` : '';
 };
 const GRUPOS_SERV = [
-  ['Capitanes, alquiler y paseos', ['Capitán o patrón', 'Alquiler de botes y charters', 'Paseos y tours', 'Escuela náutica', 'Buceo', 'Deportes náuticos (surf, kite, wing, paddle)']],
+  ['Alquiler y paseos', ['Alquiler de botes y charters', 'Paseos y tours', 'Escuela náutica', 'Buceo', 'Deportes náuticos (surf, kite, wing, paddle)']],
   ['Taller y mantenimiento', ['Taller de motores', 'Mecánica diésel', 'Electricidad y electrónica', 'Fibra de vidrio', 'Pintura y pulido', 'Tapicería', 'Soldadura y acero', 'Mantenimiento general', 'Limpieza y detailing']],
   ['Marinas y servicios', ['Marina y amarre', 'Varadero', 'Combustible', 'Remolque y transporte', 'Seguros', 'Trámites y documentos']],
   ['Tiendas y turismo', ['Repuestos y accesorios', 'Venta de botes', 'Hotel', 'Beach club', 'Restaurante', 'Otro']]
@@ -507,7 +507,7 @@ V.directorio = () => {
 <div class="pad"><label class="row cd" style="padding:0 14px;min-height:48px;border-radius:14px">${ic('dir','var(--muted)')}<input id="q" value="${esc(filtroQ)}" placeholder="Busca proveedor, servicio o ciudad" aria-label="Buscar" style="flex:1;border:none;background:transparent;outline:none;font-size:16px;min-height:46px"></label></div>
 <div class="chips" style="margin-top:10px">${tipos.map(t => `<button class="ch ${t === filtroTipo ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
 <div class="pad">${ad('directorio') ? `<div style="margin-bottom:12px">${ad('directorio')}</div>` : ''}
-${lista.length ? `<div class="list">${lista.map(p => esCapitan(p) ? capTarjeta(p) : `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}"><span class="ico" style="width:54px;height:54px">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:54px;height:54px;border-radius:14px;object-fit:${/^data:image/.test(p.foto) ? 'contain;background:#fff;padding:4px' : 'cover'}">` : ic('wrench','var(--aqua)',26)}</span><span style="flex:1;min-width:0"><span class="row" style="justify-content:space-between"><span class="k" style="color:var(--lime)">${esc(p.tipo)}</span>${rating(p)}</span><strong style="display:block;font-size:16px;margin-top:4px">${esc(p.nombre)}</strong><span class="mut" style="display:block;font-size:14px">${esc(p.desc)}</span><span class="row" style="gap:10px;margin-top:6px;font-size:12px">${p.cert ? `<span class="badge" style="color:#f2cf63"><img src="sello.webp" alt="" style="width:14px;height:auto">Certificado Water Pro</span>` : ''}<span class="mut row" style="gap:3px">${ic('pin','var(--muted)',14)}${esc(p.ciudad)}</span></span></span></a>`).join('')}</div>`
+${lista.length ? `<div class="list">${lista.map(p => esCapitan(p) ? capTarjeta(p) : `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}"><span class="ico" style="width:54px;height:54px">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:54px;height:54px;border-radius:14px;object-fit:${/^data:image/.test(p.foto) ? 'contain;background:#fff;padding:4px' : 'cover'}">` : ic('wrench','var(--aqua)',26)}</span><span style="flex:1;min-width:0"><span class="row" style="justify-content:space-between"><span class="k" style="color:var(--lime)">${esc(tipoEmpresa(p))}</span>${rating(p)}</span><strong style="display:block;font-size:16px;margin-top:4px">${esc(p.nombre)}</strong><span class="mut" style="display:block;font-size:14px">${esc(p.desc)}</span><span class="row" style="gap:10px;margin-top:6px;font-size:12px">${p.cert ? `<span class="badge" style="color:#f2cf63"><img src="sello.webp" alt="" style="width:14px;height:auto">Certificado Water Pro</span>` : ''}<span class="mut row" style="gap:3px">${ic('pin','var(--muted)',14)}${esc(p.ciudad)}</span></span></span></a>`).join('')}</div>`
  : `<div class="empty">${ps.length ? 'No hay resultados con ese filtro.' : 'Estamos certificando a los primeros proveedores Water Pro. Muy pronto los verás aquí.'}</div>`}
 ${capBanner()}
 <div class="cd" style="margin-top:16px"><p class="k" style="margin:0;color:var(--lime)">¿Eres proveedor náutico?</p><p class="mut" style="margin:6px 0 10px;font-size:14px">Postúlate para la certificación Water Pro y aparece en el directorio.</p><button class="btn aq" id="postular" style="min-height:40px">Postularme</button></div></div>`;
@@ -550,7 +550,12 @@ V.directorio.mount = () => {
  * y las fotos de la licencia viajan en d.licencia: el backend se las manda por correo al administrador.
  * Los datos del capitán quedan como líneas "Clave: valor" en el mensaje y, al aprobar, en la descripción.
  */
-const esCapitan = p => /capit/i.test(String(p.tipo || '')) || (p.servicios || []).some(s => /capit/i.test(s));
+/* Capitán = se inscribió con el formulario de capitanes (su ficha trae licencia o países disponibles).
+   Una empresa que solo marcó "Capitán o patrón" sigue siendo empresa, aunque su dueño sea capitán. */
+const esCapitan = p => /^(Licencia|Disponible en):/m.test(String(p.desc || ''));
+// a una empresa no se le muestra "Capitán o patrón" como su servicio: se muestra lo que vende
+const servEmpresa = p => (p.servicios || []).filter(s => !/capit/i.test(s));
+const tipoEmpresa = p => /capit/i.test(String(p.tipo || '')) ? (servEmpresa(p)[0] || 'Proveedor náutico') : p.tipo;
 const CAP_CAMPOS = ['Disponible en', 'Base', 'Zona', 'Experiencia', 'Licencia', 'Embarcaciones', 'Eslora máx.', 'Idiomas', 'Certificaciones', 'Tarifa'];
 const capFicha = desc => {
   const f = {}; let bio = String(desc || '');
@@ -718,13 +723,13 @@ V.prov = id => {
   const mia = S.datos.misCalificaciones[p.id] || 0;
   return `${cab(esCapitan(p) ? 'Capitán' : 'Proveedor', esCapitan(p) ? 'capitanes' : 'directorio')}<div class="pad">
 ${esCapitan(p) ? capPerfil(p) : `${p.foto ? (/^data:image/.test(p.foto) ? `<div style="background:#fff;border-radius:20px;height:150px;display:flex;align-items:center;justify-content:center;padding:16px"><img src="${esc(p.foto)}" alt="Logo de ${esc(p.nombre)}" style="max-width:100%;max-height:118px;object-fit:contain"></div>` : `<img src="${esc(p.foto)}" alt="" style="width:100%;height:170px;object-fit:cover;border-radius:20px">`) : ''}
-<div class="row" style="justify-content:space-between;margin-top:14px"><span class="k" style="color:var(--lime)">${esc(p.tipo)}</span>${rating(p)}</div>
+<div class="row" style="justify-content:space-between;margin-top:14px"><span class="k" style="color:var(--lime)">${esc(tipoEmpresa(p))}</span>${rating(p)}</div>
 <h2 class="disp" style="margin:6px 0 0;font-size:24px">${esc(p.nombre)}</h2>
 <p class="mut row" style="margin:6px 0 0;gap:6px">${ic('pin','var(--muted)',16)}${esc(p.ciudad)}</p>
 ${p.cert ? `<a class="row" href="certificado.html?id=${encodeURIComponent(p.id)}" style="margin-top:12px;background:var(--sea);border:1px solid #e3b64a;border-radius:14px;padding:10px 12px;gap:12px;text-decoration:none;color:inherit"><img src="sello.webp" alt="" style="width:50px;height:auto;flex:none"><span style="flex:1"><strong style="display:block;color:#f2cf63">Water Pro Certified</strong><span class="mut" style="font-size:13px">${p.vigencia ? esc(p.vigencia.replace(/^desde/i, 'Desde')) + ' · ' : ''}Ver certificado</span></span></a>` : `<div class="row" style="margin-top:12px;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;gap:8px">${ic('cert','var(--muted)',18)}<span class="mut">En proceso de certificación Water Pro</span></div>`}
 ${S.datos.usuario.admin && !p.cert ? `<button class="btn w" id="certificar" style="margin-top:10px;background:#e3b64a;color:var(--ink)">Certificar con el sello Water Pro</button>` : ''}
 <p style="line-height:1.5">${esc(p.desc)}</p>
-${p.servicios.length ? `<div class="row" style="flex-wrap:wrap;gap:8px">${p.servicios.map(s => `<span class="ch" style="cursor:default">${esc(s)}</span>`).join('')}</div>` : ''}
+${servEmpresa(p).length ? `<div class="row" style="flex-wrap:wrap;gap:8px">${servEmpresa(p).map(s => `<span class="ch" style="cursor:default">${esc(s)}</span>`).join('')}</div>` : ''}
 ${p.desde ? `<p style="font-weight:700;color:var(--lime)">Desde ${cop(p.desde)}</p>` : ''}
 <div class="row" style="margin-top:16px">${p.reservable ? `<button class="btn aq" id="reservar" style="flex:1">Reservar</button>` : ''}${p.wa ? `<a class="btn ${p.reservable ? 'sec' : 'aq'}" style="flex:1" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(p.wa))}?text=${encodeURIComponent('Hola, te encontré en Water App by Water Pro.')}">${ic('wa')}WhatsApp</a>` : ''}</div>
 ${contactos(p)}`}
@@ -1128,7 +1133,7 @@ V.solicitudes.mount = async () => {
   };
   document.querySelectorAll('[data-apr]').forEach(b => b.onclick = () => {
     const p = SOL.find(x => x.fila === +b.dataset.apr); if (!p) return;
-    const mm = String(p.mensaje || '').match(/^Servicios:\s*(.*)$/m), serv = mm ? mm[1] : p.tipo, desc = esCapitan({ tipo: p.tipo, servicios: [serv] }) ? String(p.mensaje || '').replace(/^(Servicios|Web|Redes|N° licencia):.*\n?/gm, '').trim().slice(0, 400) : String(p.mensaje || '').replace(/^(Servicios|Zona|Web|Redes|Experiencia):.*\n?/gm, '').trim();
+    const mm = String(p.mensaje || '').match(/^Servicios:\s*(.*)$/m), serv = mm ? mm[1] : p.tipo, desc = /^Licencia:/m.test(String(p.mensaje || '')) ? String(p.mensaje || '').replace(/^(Servicios|Web|Redes|N° licencia):.*\n?/gm, '').trim().slice(0, 400) : String(p.mensaje || '').replace(/^(Servicios|Zona|Web|Redes|Experiencia):.*\n?/gm, '').trim();
     modal(`<h2 class="t" style="font-size:22px">Aprobar a ${esc(p.empresa || p.nombre)}</h2><p class="mut" style="margin:6px 0 0">Así va a aparecer en el Directorio. Puedes ajustar el texto.</p>
 <form id="fapr"><label class="f">Servicios (separados por coma)<input class="in" name="servicios" value="${esc(serv)}"></label><label class="f">Descripción<textarea class="in" name="descripcion" maxlength="400">${esc(desc)}</textarea></label>
 <label class="f">Página web<input class="in" name="web" value="${esc(linea(p.mensaje, 'Web'))}" placeholder="https://"></label><label class="f">Redes (separadas por coma)<input class="in" name="redes" value="${esc(linea(p.mensaje, 'Redes'))}" placeholder="@empresa, https://facebook.com/empresa"></label>
