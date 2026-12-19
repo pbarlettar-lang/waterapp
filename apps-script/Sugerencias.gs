@@ -23,7 +23,7 @@ function appSugerir(token, d) {
     const id = 'SG-' + Utilities.formatDate(new Date(), ZONA, 'yyyyMMddHHmmss');
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
-      sugHoja_().appendRow([hoy_(), id, u.codigo, u.nombre, u.correo || '', u.celular || '', tema, texto, 'Nueva']);
+      sugHoja_().appendRow([hoy_(), id, u.codigo, limpio_(u.nombre, 120), limpio_(u.correo, 120), limpio_(u.celular, 40), tema, texto, 'Nueva']);
     } finally { lock.releaseLock(); }
     try { pushAdmins_('Nueva sugerencia en el buzón', String(u.nombre).split(' ')[0] + ': ' + texto.slice(0, 120), '/app/#/buzon'); } catch (e) {}
     return { ok: true };
