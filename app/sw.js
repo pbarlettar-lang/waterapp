@@ -1,4 +1,4 @@
-const C = 'waterapp-v38';
+const C = 'waterapp-v39';
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
 const SHELL = ['/app/', '/app/logo.svg', '/capitan.jpg', '/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -13,29 +13,33 @@ self.addEventListener('fetch', e => {
 });
 
 /* Notificaciones push: el servidor manda un "toque" sin contenido y aquí se trae el aviso más reciente. */
+const llamar = (fn, args) => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
+/* Anota en la hoja que este celular recibió o tocó el aviso (para el panel de Notificaciones). Si falla, no pasa nada. */
+const anotar = async (id, tipo) => {
+  try { if (!id) return; const s = await self.registration.pushManager.getSubscription(); if (s) await llamar('appPushVisto', [s.endpoint, id, tipo]); } catch (_) {}
+};
 self.addEventListener('push', e => {
   e.waitUntil((async () => {
     let a = null;
     try { if (e.data) a = e.data.json(); } catch (_) {}
     if (!a) {
-      try {
-        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'appPushUltimo', args: [] }) });
-        const j = await r.json(); a = j && j.r && j.r.aviso;
-      } catch (_) {}
+      try { const j = await (await llamar('appPushUltimo', [])).json(); a = j && j.r && j.r.aviso; } catch (_) {}
     }
     a = a || { titulo: 'Water App', texto: 'Tienes una novedad en Water App. Toca para verla.' };
     await self.registration.showNotification(a.titulo || 'Water App', {
-      body: a.texto || '', icon: '/icon-192.png', tag: 'wa-aviso', renotify: true, data: { url: a.url || '/app/' }
+      body: a.texto || '', icon: '/icon-192.png', tag: 'wa-aviso', renotify: true, data: { url: a.url || '/app/', id: a.id || '' }
     });
+    await anotar(a.id, 'recibido');
   })());
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   let url = '/app/';
   try { const u = new URL((e.notification.data && e.notification.data.url) || '/app/', self.location.origin); if (u.protocol === 'https:') url = u.href; } catch (_) {}
-  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async l => {
+  const id = e.notification.data && e.notification.data.id;
+  e.waitUntil(Promise.all([anotar(id, 'abierto'), clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async l => {
     const w = l.find(c => c.url.startsWith(self.location.origin + '/app'));
     if (w && new URL(url).origin === self.location.origin) { try { await w.navigate(url); } catch (_) {} return w.focus(); }
     return clients.openWindow(url);
-  }));
+  })]));
 });
