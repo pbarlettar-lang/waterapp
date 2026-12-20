@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Water App">
+<script src="/i18n-en.js"></script><script src="/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -96,6 +97,7 @@ nav.tabs a.on{color:var(--aqua)}
 .rp .dgs{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Bowlby One',sans-serif;color:#10303d;flex-shrink:0}
 .pick{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;min-height:52px;border-radius:12px;border:1.5px solid #555;background:var(--ink2);color:var(--sand);padding:10px 12px;font-size:16px;text-align:left;cursor:pointer}
 .hide{display:none!important}
+@media (max-width:379px){.langTop{display:none}}
 @media (prefers-reduced-motion: reduce){.sosbtn.hold .fill{transition:none}}
 #inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:536px;margin:0 auto;background:#10303d;border:1.5px solid var(--aqua);border-radius:18px;padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #inst[hidden]{display:none}
@@ -390,7 +392,7 @@ const V = {};
 
 const PRONTO = (compacto) => `<div role="note" style="display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--ink2);border:1.5px solid var(--lime);border-radius:16px;padding:12px 14px;margin:${compacto?'0 0 14px':'18px 0 0'}"><span aria-hidden="true" style="font-size:20px;line-height:1">🚧</span><span><span class="k" style="display:block;color:var(--lime);font-size:12px">Próximamente gran lanzamiento</span><span style="font-size:14px;line-height:1.45;color:var(--sand)">Pero como tú eres de la familia Water Pro, ¡por eso ya estás aquí! Algunas partes aún las estamos terminando.${compacto ? ' <a href="#/buzon" style="color:var(--lime);font-weight:700">Cuéntanos qué te hace falta →</a>' : ''}</span></span></div>`;
 V.login = () => `
-<div class="pad" style="padding-top:calc(40px + env(safe-area-inset-top));text-align:center">
+<div class="pad" style="padding-top:calc(40px + env(safe-area-inset-top));text-align:center;position:relative"><div style="position:absolute;top:calc(12px + env(safe-area-inset-top));right:18px">${WA_LANG_BTN()}</div>
 <img src="${LOGO}" alt="Water App by Water Pro" style="height:86px;width:auto">
 <img src="${CAP}" alt="" style="display:block;width:130px;height:130px;border-radius:50%;object-fit:cover;margin:22px auto 0;border:4px solid var(--aqua)">
 <h1 class="t" style="margin-top:18px">¡Buena mar, marinero!</h1>
@@ -475,7 +477,7 @@ V.inicio = () => {
   let aviso = '';
   if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); if (falta <= 15) aviso = `<a class="alert" href="#/bitacora" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:var(--coral)">${ic('wrench','#3a1e1f')}</span><span><strong style="display:block">Aviso de mantenimiento</strong><span class="mut" style="font-size:14px">${falta <= 0 ? 'Ya te toca el cambio de aceite.' : 'Faltan ' + falta + ' horas de motor para el cambio de aceite.'}</span></span></a>`; }
   return `
-<header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:44px;width:auto"><span class="row" style="gap:8px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
+<header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:40px;width:auto;min-width:0;flex-shrink:1"><span class="row" style="gap:6px"><span class="langTop">${WA_LANG_BTN()}</span><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
 <div class="pad"><a href="#/buzon" class="row" style="gap:8px;text-decoration:none;color:var(--sand);background:var(--ink2);border:1px solid #4a5a3a;border-radius:99px;padding:7px 12px;font-size:13px;margin-bottom:14px"><span aria-hidden="true">🚧</span><span style="flex:1">Prelanzamiento: ¿qué te hace falta?</span><strong style="color:var(--lime);white-space:nowrap">Cuéntanos →</strong></a>
 <p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
 ${buscarBotones()}
@@ -1065,7 +1067,7 @@ V.chat.mount = async () => {
   const ll = $('#llamar'); if (ll) ll.onclick = llamarCapitan;
   async function responder() {
     const t = document.createElement('div'); t.className = 'msg a mut'; t.textContent = 'El Capitán está escribiendo…'; box.appendChild(t); abajo();
-    try { const hist = S.chat.slice(-12).map(m => ({ role: m.role, content: m.content })), u = hist[hist.length - 1]; if (u && u.role === 'user') u.content += await contextoMar(u.content); let r = await api('appChat', S.token, hist); if (r.ok && !String(r.text || '').trim()) r = await api('appChat', S.token, hist); t.remove(); if (!r.ok) throw new Error(r.error); if (!String(r.text || '').trim()) throw new Error('Se me enredó la línea, marinero. Escríbeme otra vez en un momentico.'); S.chat.push({ role: 'assistant', content: r.text }); ls.set('wa_chat', S.chat.slice(-40)); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); }
+    try { let hist = S.chat.slice(-12).map(m => ({ role: m.role, content: m.content })), u = hist[hist.length - 1]; if (u && u.role === 'user') u.content += await contextoMar(u.content); hist = WA_HINT(hist); let r = await api('appChat', S.token, hist); if (r.ok && !String(r.text || '').trim()) r = await api('appChat', S.token, hist); t.remove(); if (!r.ok) throw new Error(r.error); if (!String(r.text || '').trim()) throw new Error('Se me enredó la línea, marinero. Escríbeme otra vez en un momentico.'); S.chat.push({ role: 'assistant', content: r.text }); ls.set('wa_chat', S.chat.slice(-40)); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); }
     catch (err) { t.textContent = err.message; }
     abajo();
   }
@@ -1169,13 +1171,13 @@ V.sosActivo.mount = async () => {
     const t = document.createElement('div'); t.className = 'msg a mut'; t.textContent = 'El Capitán está respondiendo…'; box.appendChild(t); abajo();
     posicion(5000).then(p => { if (p) { S.sos.lat = p.lat; S.sos.lon = p.lon; ls.set('wa_sos', S.sos); } });
     let texto;
-    try { const r = await api('appSOSChat', S.token, S.sos.id, S.sos.chat.slice(-20), S.sos.lat, S.sos.lon); texto = r.ok ? r.text : null; } catch (e) {}
+    try { const r = await api('appSOSChat', S.token, S.sos.id, WA_HINT(S.sos.chat.slice(-20)), S.sos.lat, S.sos.lon); texto = r.ok ? r.text : null; } catch (e) {}
     texto = texto || 'No tengo señal para responderte bien. Ponte el chaleco, llama al 146 o usa el VHF canal 16 (di MAYDAY tres veces y tu posición) y quédate con el bote.';
     t.remove(); S.sos.chat.push({ role: 'assistant', content: texto }); ls.set('wa_sos', S.sos); box.insertAdjacentHTML('beforeend', burbujas([S.sos.chat[S.sos.chat.length - 1]])); abajo();
   }
   $('#fsos').onsubmit = e => { e.preventDefault(); const v = e.target.m.value.trim(); if (!v) return; e.target.m.value = ''; enviar(v); };
   document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => enviar(b.dataset.q));
-  $('#fin').onclick = async () => { if (!confirm('¿Confirmas que todos están a salvo? Si llamaste al 146, avísales también.')) return; S.sos.chat.push({ role: 'user', content: 'Estoy a salvo. Cierro la alerta.' }); try { await api('appSOSChat', S.token, S.sos.id, S.sos.chat.slice(-20), S.sos.lat, S.sos.lon); } catch (e) {} S.sos = null; ls.set('wa_sos', null); toast('Alerta cerrada. ¡Qué bueno que estás bien!'); location.hash = '#/'; };
+  $('#fin').onclick = async () => { if (!confirm('¿Confirmas que todos están a salvo? Si llamaste al 146, avísales también.')) return; S.sos.chat.push({ role: 'user', content: 'Estoy a salvo. Cierro la alerta.' }); try { await api('appSOSChat', S.token, S.sos.id, WA_HINT(S.sos.chat.slice(-20)), S.sos.lat, S.sos.lon); } catch (e) {} S.sos = null; ls.set('wa_sos', null); toast('Alerta cerrada. ¡Qué bueno que estás bien!'); location.hash = '#/'; };
   abajo();
   const last = S.sos.chat[S.sos.chat.length - 1];
   if (last && last.role === 'user' && S.sos.id && S._sosUlt !== S.sos.chat.length) { S._sosUlt = S.sos.chat.length; await enviar(); }
@@ -1432,7 +1434,7 @@ async function montarMisEmpresas() {
 }
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
 <div id="misEmp">${misEmpresas()}</div>
-${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a><a class="cd lnk" href="#/solicitudes" style="margin-top:12px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores (solo administrador)</strong><span class="solBadge" style="display:none"></span></a>` : ''}${PUSH.filaPerfil()}<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center">${ic('idea','var(--lime)')}<strong>Buzón de sugerencias${u.admin ? ' · ver respuestas' : ''}</strong></a><a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('ig','var(--aqua)')}<strong>Instagram de Water Pro · @waterprofest</strong></a><a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
+${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a><a class="cd lnk" href="#/solicitudes" style="margin-top:12px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores (solo administrador)</strong><span class="solBadge" style="display:none"></span></a>` : ''}<div class="cd row" style="margin-top:12px;justify-content:space-between" translate="no"><strong>${WA_LANG === 'en' ? 'Language' : 'Idioma'}</strong>${WA_LANG_BTN()}</div>${PUSH.filaPerfil()}<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center">${ic('idea','var(--lime)')}<strong>Buzón de sugerencias${u.admin ? ' · ver respuestas' : ''}</strong></a><a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('ig','var(--aqua)')}<strong>Instagram de Water Pro · @waterprofest</strong></a><a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
 ${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-top:12px;align-items:center">${ic('home','var(--lime)')}<strong>Instalar Water App en el celular</strong></a>` : ''}<a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
 <a class="cd lnk" href="https://fundacionwaterpro.org/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('wave','var(--aqua)')}<strong>Fundación Water Pro</strong></a>
 <p class="mut" style="font-size:13px;line-height:1.5;margin-top:16px">Tus datos se tratan según la Ley 1581 de 2012. Water App es operada por ILTS S.A.S. <a href="${API.replace('?api=1','?p=privacidad')}" target="_blank" rel="noopener">Política de privacidad</a>.</p>
