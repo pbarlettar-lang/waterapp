@@ -1557,10 +1557,17 @@ const PUSH = (() => {
     if (!s) { const r = await api('appPushClave', S.token); if (!r.ok) throw new Error(r.error); s = await rg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave(r.clave) }); }
     await guardar(s);
   }
+  // algunos Android (Chrome/Samsung en modo "silencioso") no muestran la pregunta y la promesa nunca responde
+  const pedirPermiso = () => new Promise(res => {
+    let listo = false; const fin = v => { if (!listo) { listo = true; res(v); } };
+    setTimeout(() => fin(Notification.permission === 'default' ? 'espera' : Notification.permission), 9000);
+    try { const r = Notification.requestPermission(fin); if (r && r.then) r.then(fin, () => fin('default')); } catch (e) { fin('default'); }
+  });
+  const errAviso = (code, msg) => { const e = new Error(msg); e.code = code; return e; };
   async function activar() {
-    const p = await Notification.requestPermission();
-    if (p === 'denied') throw new Error('Las notificaciones quedaron bloqueadas. Puedes activarlas en los ajustes del celular.');
-    if (p !== 'granted') throw new Error('No se activaron las notificaciones.');
+    const p = await pedirPermiso();
+    if (p === 'denied') throw errAviso('bloq', 'Las notificaciones están bloqueadas en tu celular. Actívalas en los ajustes.');
+    if (p !== 'granted') throw errAviso('sinPregunta', 'Tu celular no mostró la pregunta. Actívalas en los ajustes del celular.');
     await suscribir(); track('push-activado');
   }
   async function desactivar() {
@@ -1577,7 +1584,7 @@ const PUSH = (() => {
       if (s.endpoint !== ls.get('wa_push_ep', '') || ls.get('wa_push_sync', '') !== hoy()) await guardar(s);
     } catch (e) { console.warn('push', e); }
   }
-  const boton = async (b, fn, ok) => { b.disabled = true; try { await fn(); toast(ok); render(); } catch (e) { toast(e.message); b.disabled = false; } };
+  const boton = async (b, fn, ok) => { b.disabled = true; try { await fn(); toast(ok); render(); } catch (e) { b.disabled = false; if (e.code) ayuda(e.code); else toast(e.message); } };
   // tarjeta en Inicio: se pide el permiso solo cuando la persona toca "Activar"
   const tarjeta = () => (estado() === 'default' && Date.now() > ls.get('wa_push_luego', 0)) ? `<div class="cd" id="pushCard" style="margin-top:14px;background:var(--sea);display:flex;gap:12px;align-items:flex-start"><span class="ico" style="background:var(--aqua)">${ic('bell','#10303d')}</span><span style="flex:1"><strong style="display:block">¿Te avisamos?</strong><span style="font-size:14px;line-height:1.4">Recibe avisos de clima, de nuevos proveedores Water Pro Certified, eventos y novedades de Water App en tu celular.</span><span class="row" style="gap:8px;margin-top:10px"><button class="btn aq" id="pushSi" style="min-height:38px;padding:0 16px">Activar</button><button class="btn sec" id="pushNo" style="min-height:38px;padding:0 14px;border-color:#5b7883">Ahora no</button></span></span></div>` : '';
   const montarTarjeta = () => {
@@ -1587,19 +1594,38 @@ const PUSH = (() => {
   };
   // pantalla completa la primera vez que entra (después de registrarse o al abrir la app instalada en iPhone)
   let pantallaVista = false;
-  // el celular ya las bloqueó: solo se pueden prender desde los ajustes del teléfono
-  const bloqueadas = () => {
+  // el celular las tiene bloqueadas o no mostró la pregunta: se explican los pasos en los ajustes
+  const pasosAjustes = () => ios
+    ? ['Abre <strong>Ajustes</strong> del iPhone', 'Baja y toca <strong>Water App</strong>', 'Toca <strong>Notificaciones</strong>', 'Activa <strong>Permitir notificaciones</strong>']
+    : /Android/i.test(ua) && standalone
+    ? ['Mantén presionado el ícono de <strong>Water App</strong>', 'Toca <strong>Información de la app</strong> (ⓘ)', 'Toca <strong>Notificaciones</strong>', 'Actívalas y vuelve a la app']
+    : /Android/i.test(ua)
+    ? ['Toca el ícono a la izquierda de la dirección (candado o ajustes)', 'Toca <strong>Permisos</strong> o <strong>Notificaciones</strong>', 'Elige <strong>Permitir</strong>', 'Vuelve aquí y toca <strong>Ya las activé</strong>']
+    : ['Haz clic en el candado junto a la dirección', 'Busca <strong>Notificaciones</strong>', 'Elige <strong>Permitir</strong>', 'Vuelve aquí y toca <strong>Ya las activé</strong>'];
+  // motivo: 'bloq' (bloqueadas) o 'sinPregunta' (el celular no mostró la pregunta)
+  const ayuda = (motivo = 'bloq') => {
+    const old = $('#pushFull'); if (old) old.remove();
+    ls.set('wa_push_bloq', Date.now());
     const d = document.createElement('div'); d.id = 'pushFull'; d.className = 'llamada'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Activa los avisos');
-    const pasos = ios ? ['Abre <strong>Ajustes</strong> del iPhone', 'Baja y toca <strong>Water App</strong>', 'Toca <strong>Notificaciones</strong>', 'Activa <strong>Permitir notificaciones</strong>']
-      : ['Mantén presionado el ícono de <strong>Water App</strong>', 'Toca <strong>Información de la app</strong> (ⓘ)', 'Toca <strong>Notificaciones</strong>', 'Actívalas y vuelve a la app'];
+    const sinP = motivo === 'sinPregunta';
     d.innerHTML = `<span class="ico" style="width:96px;height:96px;border-radius:30px;background:var(--aqua)">${ic('bell','#10303d',52)}</span>
-<h2 class="t" style="font-size:26px;max-width:330px">Los avisos están apagados</h2>
-<p style="margin:0;max-width:330px;line-height:1.5">Tu celular los tiene bloqueados para Water App. Actívalos así:</p>
-<ol style="text-align:left;max-width:320px;margin:0;padding-left:22px;line-height:1.9;font-size:16px">${pasos.map(p => `<li>${p}</li>`).join('')}</ol>
-<button class="btn aq" id="pfOk" style="min-width:260px;min-height:54px;font-size:15px;margin-top:10px">Listo</button>
+<h2 class="t" style="font-size:26px;max-width:330px">${sinP ? 'Tu celular no mostró la pregunta' : 'Los avisos están apagados'}</h2>
+<p style="margin:0;max-width:330px;line-height:1.5">${sinP ? 'Pasa en algunos celulares. Actívalos así:' : 'Tu celular los tiene bloqueados para Water App. Actívalos así:'}</p>
+<ol style="text-align:left;max-width:320px;margin:0;padding-left:22px;line-height:1.9;font-size:16px">${pasosAjustes().map(p => `<li>${p}</li>`).join('')}</ol>
+<button class="btn aq" id="pfOk" style="min-width:260px;min-height:54px;font-size:15px;margin-top:10px">Ya las activé</button>
+${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:46px;font-size:14px">Intentar de nuevo</button>` : ''}
 <button id="pfNo" style="background:none;border:none;color:var(--muted);font:inherit;font-size:14px;padding:10px;cursor:pointer">Ahora no</button>`;
     document.body.appendChild(d);
-    $('#pfOk').onclick = () => d.remove(); $('#pfNo').onclick = () => d.remove();
+    const ok = $('#pfOk');
+    ok.onclick = async () => {
+      if (estado() !== 'granted') { toast('Todavía están apagadas en el celular. Sigue los pasos y vuelve a tocar el botón.'); return; }
+      ok.disabled = true; ok.textContent = 'Activando…';
+      try { await suscribir(); track('push-activado'); d.remove(); toast('¡Listo! Te llegarán los avisos de Water App.'); render(); }
+      catch (e) { ok.disabled = false; ok.textContent = 'Ya las activé'; toast(e.message); }
+    };
+    const otra = $('#pfOtra');
+    if (otra) otra.onclick = async () => { otra.disabled = true; otra.textContent = 'Esperando tu respuesta…'; try { await activar(); d.remove(); toast('¡Listo! Te llegarán los avisos de Water App.'); render(); } catch (e) { if (e.code) ayuda(e.code); else { otra.disabled = false; otra.textContent = 'Intentar de nuevo'; toast(e.message); } } };
+    $('#pfNo').onclick = () => d.remove();
   };
   // al volver a la app después de un rato (sin recargar), se vuelve a mostrar
   let ocultaDesde = 0;
@@ -1615,7 +1641,8 @@ const PUSH = (() => {
     pantallaVista = true;
     setTimeout(() => {
       if (!S.token || S.sos || $('#pushFull')) return;
-      if (estado() === 'denied') return bloqueadas();
+      // bloqueadas: la explicación sale como mucho una vez por semana, para no insistir en cada apertura
+      if (estado() === 'denied') { if (Date.now() - ls.get('wa_push_bloq', 0) > 7 * 864e5) ayuda('bloq'); return; }
       if (estado() !== 'default') return;
       const d = document.createElement('div'); d.id = 'pushFull'; d.className = 'llamada'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Activa los avisos');
       d.innerHTML = `<span class="ico" style="width:96px;height:96px;border-radius:30px;background:var(--aqua)">${ic('bell','#10303d',52)}</span>
@@ -1626,7 +1653,7 @@ const PUSH = (() => {
 <button id="pfNo" style="background:none;border:none;color:var(--muted);font:inherit;font-size:14px;padding:10px;cursor:pointer">Ahora no</button>`;
       document.body.appendChild(d);
       const cerrar = () => d.remove();
-      $('#pfSi').onclick = async () => { const b = $('#pfSi'); b.disabled = true; try { await activar(); cerrar(); toast('¡Listo! Te llegarán los avisos de Water App.'); render(); } catch (e) { cerrar(); toast(e.message); } };
+      $('#pfSi').onclick = async () => { const b = $('#pfSi'); b.disabled = true; b.textContent = 'Esperando tu respuesta…'; try { await activar(); cerrar(); toast('¡Listo! Te llegarán los avisos de Water App.'); render(); } catch (e) { if (e.code) ayuda(e.code); else { cerrar(); toast(e.message); } } };
       $('#pfNo').onclick = cerrar;
     }, 1200);
   };
@@ -1636,7 +1663,7 @@ const PUSH = (() => {
     const on = e === 'granted' && activo;
     const sub = e === 'instalar' ? 'En iPhone primero agrega Water App a tu pantalla de inicio.' : e === 'denied' ? 'Están bloqueadas. Actívalas en los ajustes del celular.' : on ? 'Activadas en este celular' : 'Desactivadas';
     const sw = `<button id="pushBtn" role="switch" aria-checked="${on}" aria-label="Notificaciones" style="width:56px;height:32px;border-radius:99px;border:none;cursor:pointer;flex-shrink:0;position:relative;background:${on ? 'var(--lime)' : '#555'}"><span style="position:absolute;top:3px;left:${on ? '27px' : '3px'};width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s"></span></button>`;
-    const btn = e === 'instalar' ? `<button class="btn aq" id="pushBtn" style="min-height:36px;padding:0 14px">Instalar</button>` : e === 'denied' ? '' : sw;
+    const btn = e === 'instalar' ? `<button class="btn aq" id="pushBtn" style="min-height:36px;padding:0 14px">Instalar</button>` : e === 'denied' ? `<button class="btn sec" id="pushBtn" style="min-height:36px;padding:0 14px">Cómo activarlas</button>` : sw;
     return `<div class="cd row" style="margin-top:12px">${ic('bell','var(--aqua)')}<span style="flex:1"><strong style="display:block">Notificaciones</strong><span class="mut" style="font-size:13px">${sub}</span></span>${btn}</div>`;
   };
   // hoja que abre la campana de Inicio: prender o apagar los avisos (y atajos del administrador)
@@ -1650,6 +1677,7 @@ ${adm ? `<p class="k mut" style="margin:20px 0 0;font-weight:400">Solo administr
     const b = $('#pushBtn'); if (!b) return;
     const e = estado();
     if (e === 'instalar') b.onclick = () => INST.mostrar(true);
+    else if (e === 'denied') b.onclick = () => ayuda('bloq');
     else if (e === 'granted' && activo) b.onclick = () => boton(b, desactivar, 'Notificaciones apagadas en este celular.');
     else b.onclick = () => { ls.set('wa_push_off', 0); boton(b, activar, '¡Listo! Te llegarán las notificaciones de Water App.'); };
   };
