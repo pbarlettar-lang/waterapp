@@ -1,6 +1,6 @@
 # El Capitán conoce Water App en vivo
 
-**EN VIVO desde el 19 dic 2026, 5:54 p. m. (Apps Script versión 34).** Archivo nuevo **CapitanApp.gs** + los cambios de abajo, ya aplicados.
+**EN VIVO desde el 19 dic 2026, 5:54 p. m. (Apps Script versión 34; guía de la app al día con el Inicio nuevo en la versión 38).** Archivo nuevo **CapitanApp.gs** + los cambios de abajo, ya aplicados.
 
 ## Cambios puntuales en archivos en vivo (no reemplazar archivos completos)
 
