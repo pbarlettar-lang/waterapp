@@ -1263,7 +1263,12 @@ V.solicitudes.mount = async () => {
   const revisar = async (fila, accion, opt, m) => {
     const b = m.querySelector('[data-ok]'); b.disabled = true; b.textContent = 'Guardando…';
     try { const r = await api('appRevisarPostulacion', S.token, fila, accion, opt); if (!r.ok) throw new Error(r.error); m.remove(); toast(accion === 'aprobar' ? '¡Aprobado! Ya aparece en el Directorio.' + (r.correo ? ' Le enviamos el correo.' : '') : 'Solicitud rechazada.'); SOL = null; await cargar(true).catch(() => {}); render(); }
-    catch (e) { toast(e.message); b.disabled = false; b.textContent = accion === 'aprobar' ? 'Aprobar' : 'Rechazar'; }
+    catch (e) {
+      // Otro administrador (o tú desde otro equipo) ya la revisó: se cierra y se recarga la lista.
+      if (/ya fue (aprobada|rechazada|revisada)/i.test(e.message)) { m.remove(); toast(e.message + ' Actualizamos la lista.'); SOL = null; await cargar(true).catch(() => {}); render(); return; }
+      let er = m.querySelector('.revErr'); if (!er) { er = document.createElement('p'); er.className = 'revErr'; er.style.cssText = 'margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(227,182,74,.15);color:#f2cf63;font-size:14px'; b.before(er); }
+      er.textContent = 'No se pudo guardar: ' + e.message; b.disabled = false; b.textContent = accion === 'aprobar' ? 'Aprobar' : 'Rechazar';
+    }
   };
   document.querySelectorAll('[data-apr]').forEach(b => b.onclick = () => {
     const p = SOL.find(x => x.fila === +b.dataset.apr); if (!p) return;
