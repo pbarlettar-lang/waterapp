@@ -1,0 +1,150 @@
+/**
+ * El Capitán Monkey conoce Water App en vivo.
+ * Archivo "CapitanApp" del proyecto de Apps Script de Water App.
+ *
+ * contextoCapitan_() arma, con la hoja en vivo, lo que el Capitán debe saber en cada mensaje:
+ *   - cómo funciona la app (pantallas, botones y dónde está cada cosa),
+ *   - los proveedores activos (certificados o en proceso) con categoría, ciudad, servicios y contacto,
+ *   - los capitanes (los "Ocupado" salen sin contacto: no se roban capitanes),
+ *   - los productos de la Tienda si ya hay.
+ * Lo usan chatCapitan (Código.gs) en cada mensaje y appLlamada (Voz.gs), que pone al día el prompt
+ * del agente de voz de ElevenLabs cuando cambian los datos.
+ * Se guarda 5 minutos en caché; un proveedor nuevo aparece en el Capitán en máximo 5 minutos.
+ */
+
+const CAP_APP_INICIO = '=== WATER APP EN VIVO ===';
+const CAP_APP_FIN = '=== FIN WATER APP EN VIVO ===';
+
+const GUIA_APP_CAPITAN = `CÓMO FUNCIONA WATER APP (lo que existe HOY; no inventes otras funciones)
+- Se abre en waterpro.com.co/app (se instala como app en el celular). Abajo hay 5 pestañas: Inicio, Directorio, Herramientas, Reservas y Tienda. Arriba a la derecha están el botón rojo SOS, la campana de avisos y el ícono de Mi perfil. Tú, el Capitán, estás en el chat (burbuja flotante con tu foto abajo a la derecha) y también se puede hablar contigo por llamada de voz (botón de teléfono arriba en el chat).
+- INICIO: el clima del día con la escala Douglas, el carrusel de Capitanes Water Pro, el buzón de sugerencias y el botón para compartir en historias que es socio fundador.
+- DIRECTORIO: arriba dos cajas, Proveedores y Capitanes. Tiene un buscador ("Busca proveedor, servicio o ciudad") y filtros por categoría. Los Water Pro Certified salen primero. Al tocar un proveedor se abre su perfil con botones de WhatsApp, Llamar, Correo, Web e Instagram, y se puede calificar con estrellas. Abajo está "Inscribir mi empresa" para quien tenga un negocio náutico (puede inscribir varias).
+- CAPITANES (Directorio > Capitanes, o "Buscar por ciudad" en Inicio): se elige la ciudad y se ve cada capitán con foto, experiencia, zona y botón "Contratar por WhatsApp". Un capitán "Ocupado" aparece pero sin contacto. Si la persona es capitán, se inscribe en waterpro.com.co/capitan.
+- HERRAMIENTAS: Reporte del tiempo (viento, oleaje y pronóstico por horas), Revisar mi ruta (cómo estará el mar de la salida al destino, por tramos con la escala Douglas), Checklist antes de zarpar, Bitácora del bote (zarpes, mantenimientos, arreglos y horas de motor; avisa cuando se acerca el cambio de aceite y recomienda talleres) y Seguridad con el botón de pánico SOS a Guardacostas.
+- RESERVAS: hoteles, marinas, beach clubs y capitanes que aceptan reserva.
+- TIENDA: productos de seguridad, repuestos y artículos Water Pro (si no hay productos en la lista de abajo, di que abre muy pronto).
+- MI PERFIL: número de socio fundador, código para invitar amigos, activar avisos, instalar la app, "Mi perfil de capitán" y "Mis empresas".
+- WATER PRO CERTIFIED: sello dorado que Water Pro da a los proveedores verificados; cada uno tiene su certificado público. "En proceso de certificación" = ya está en el Directorio pero aún no tiene el sello.`;
+
+const REGLAS_APP_CAPITAN = `CÓMO USAS ESTOS DATOS
+- Cuando pregunten dónde conseguir algo (repuestos, taller, mecánico, alquiler, paseo, capitán, chalecos, botes), recomienda proveedores CONCRETOS de la lista de abajo que encajen por servicio y, si la persona dice su ciudad, por ciudad. Di el nombre, qué ofrecen, la ciudad y su WhatsApp o Instagram, y dile cómo abrirlo: "Directorio, búscalo por su nombre". Primero los Water Pro Certified.
+- Si ninguno encaja o no hay en su ciudad, dilo con honestidad, sugiere el más cercano y cuenta que cada semana llegan más proveedores al Directorio.
+- NUNCA inventes proveedores, capitanes, teléfonos, precios ni descuentos que no estén en esta lista.
+- Un capitán OCUPADO: di que por ahora está ocupado y recomienda otro disponible; nunca des su contacto.
+- Para explicar la app usa solo lo que dice la guía de arriba, con los nombres exactos de las pantallas y botones.
+- El chat NO muestra formato: nunca uses asteriscos, negritas, almohadillas ni markdown. Escribe texto normal; para varios proveedores, uno por línea empezando con un guion.`;
+
+function contextoCapitan_() {
+  const cache = CacheService.getScriptCache(), c = cache.get('cap_ctx');
+  if (c) return c;
+  let txt;
+  try { txt = armarContextoCapitan_(); } catch (e) { console.error(e); txt = GUIA_APP_CAPITAN; }
+  try { cache.put('cap_ctx', txt, 300); } catch (e) {}
+  return txt;
+}
+
+function armarContextoCapitan_() {
+  const corto = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+  const EXP = extrasProveedores_();
+  const filas = filasDe_('proveedores').filter(r => r[0] && si_(r[12]));
+  const provs = [], caps = [];
+  filas.forEach(r => {
+    const id = String(r[0]), ex = EXP[id] || {}, ocup = !!ex.ocupado;
+    const desc = String(r[3] || '');
+    const esCap = /^(Licencia|Disponible en):/m.test(desc);
+    const servicios = String(r[8] || '').split(',').map(s => s.trim()).filter(s => s && !/^otro$/i.test(s));
+    const red = (ex.redes || []).map(u => { const m = String(u).match(/instagram\.com\/([^/?#]+)/i); return m ? 'Instagram @' + decodeURIComponent(m[1]) : 'redes ' + String(u).replace(/^https?:\/\//, ''); })[0] || '';
+    const wa = String(r[5] || '').replace(/\D/g, '');
+    const contacto = ocup ? 'OCUPADO AHORA: no des su contacto' :
+      [wa && 'WhatsApp ' + wa, red, ex.web && 'web ' + ex.web.replace(/^https?:\/\//, '')].filter(String).join(' · ');
+    const sello = si_(r[6]) ? 'Water Pro Certified' : 'en proceso de certificación';
+    if (esCap) {
+      // de la descripción del capitán solo lo útil para contratarlo (sin datos de la licencia)
+      const util = desc.split('\n').filter(l => /^(Base|Disponible en|Zona|Experiencia|Embarcaciones|Idiomas|Sobre mí|Bio)\s*:/i.test(l.trim())).join('; ');
+      caps.push(`- ${corto(r[2], 60)} (capitán, ${sello}) · ${corto(r[4], 50)} · ${corto(util || desc, 220)} · servicios: ${corto(servicios.join(', '), 160)} · ${contacto}`);
+    } else {
+      const tipo = /capit/i.test(String(r[1])) ? (servicios.filter(s => !/capit/i.test(s))[0] || 'Proveedor náutico') : String(r[1] || '');
+      provs.push({ cert: si_(r[6]), t: `- ${corto(r[2], 60)} (${sello}) · ${corto(tipo, 40)} · ${corto(r[4], 50)} · ${corto(desc, 220)} · servicios: ${corto(servicios.join(', '), 200)} · ${contacto}` });
+    }
+  });
+  provs.sort((a, b) => b.cert - a.cert);
+  let productos = [];
+  try { productos = filasDe_('productos').filter(r => r[0] && si_(r[7])).map(r => `- ${corto(r[1], 60)} (${corto(r[2], 30)}) · $${Number(r[3]) || 0} COP · vende ${corto(r[6], 40)}`); } catch (e) {}
+  const hoy = Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd');
+  return [
+    GUIA_APP_CAPITAN, '', REGLAS_APP_CAPITAN, '',
+    `PROVEEDORES EN EL DIRECTORIO HOY (${hoy}, ${provs.length}):`, provs.length ? provs.map(p => p.t).join('\n') : '- Todavía no hay proveedores aprobados.', '',
+    `CAPITANES EN WATER APP (${caps.length}):`, caps.length ? caps.join('\n') : '- Todavía no hay capitanes inscritos.', '',
+    `PRODUCTOS EN LA TIENDA (${productos.length}):`, productos.length ? productos.join('\n') : '- La Tienda todavía no tiene productos: abre muy pronto.'
+  ].join('\n');
+}
+
+/** Para probar en el editor: muestra en el registro lo que el Capitán recibe. */
+function verContextoCapitan() {
+  CacheService.getScriptCache().remove('cap_ctx');
+  console.log(contextoCapitan_());
+}
+
+/**
+ * Pone al día el prompt del agente de voz con los datos en vivo. Lo llama appLlamada antes de cada llamada:
+ * si los datos no cambiaron no hace nada. Conserva todo lo demás del agente (herramientas, voz, modelo):
+ * solo reemplaza el bloque entre CAP_APP_INICIO y CAP_APP_FIN y la regla vieja de "no hay proveedores".
+ */
+function actualizarVozCapitan_(forzar) {
+  const props = PropertiesService.getScriptProperties();
+  const key = props.getProperty('ELEVENLABS_API_KEY'), id = props.getProperty('ELEVENLABS_AGENT_ID');
+  if (!key || !id) return 'sin agente';
+  const ctx = contextoCapitan_();
+  const huella = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, ctx, Utilities.Charset.UTF_8));
+  const cache = CacheService.getScriptCache();
+  if (!forzar && cache.get('voz_ctx') === huella) return 'al día';
+  const url = 'https://api.elevenlabs.io/v1/convai/agents/' + encodeURIComponent(id);
+  const g = UrlFetchApp.fetch(url, { headers: { 'xi-api-key': key }, muteHttpExceptions: true });
+  if (g.getResponseCode() !== 200) throw new Error('ElevenLabs GET ' + g.getResponseCode() + ': ' + g.getContentText().slice(0, 300));
+  const agente = JSON.parse(g.getContentText());
+  const p = agente.conversation_config.agent.prompt;
+  let texto = String(p.prompt || '');
+  const i = texto.indexOf(CAP_APP_INICIO);
+  if (i >= 0) { const j = texto.indexOf(CAP_APP_FIN, i); texto = texto.slice(0, i).trimEnd() + (j >= 0 ? texto.slice(j + CAP_APP_FIN.length) : ''); }
+  texto = texto.replace(REGLA_VIEJA_PROVEEDORES_, REGLA_NUEVA_PROVEEDORES_);
+  const nuevo = texto.trimEnd() + '\n\n' + CAP_APP_INICIO + '\n' + ctx + '\n' + CAP_APP_FIN;
+  if (nuevo !== p.prompt) {
+    const q = Object.assign({}, p, { prompt: nuevo });
+    if (q.tool_ids && q.tool_ids.length) delete q.tools;   // ElevenLabs no acepta tools y tool_ids juntos
+    const r = UrlFetchApp.fetch(url, {
+      method: 'patch', contentType: 'application/json', headers: { 'xi-api-key': key }, muteHttpExceptions: true,
+      payload: JSON.stringify({ conversation_config: { agent: { prompt: q } } })
+    });
+    if (r.getResponseCode() !== 200) throw new Error('ElevenLabs PATCH ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 300));
+  }
+  cache.put('voz_ctx', huella, 21600);
+  return 'actualizado';
+}
+
+/** Para correr a mano en el editor: pone al día la voz del Capitán ya mismo. */
+function actualizarVozCapitan() { console.log(actualizarVozCapitan_(true)); }
+
+// La regla vieja (de antes de que hubiera proveedores) que quedó en el prompt del agente de voz.
+const REGLA_VIEJA_PROVEEDORES_ = /- Water App está en etapa de lanzamiento\. NUNCA inventes nombres de proveedores[^\n]*/;
+const REGLA_NUEVA_PROVEEDORES_ = '- NUNCA inventes nombres de proveedores, talleres, marinas, capitanes, teléfonos, precios, descuentos, fechas exactas de eventos, eventos distintos a los de tu lista ni promociones. Los proveedores y capitanes que SÍ existen están en la sección WATER APP EN VIVO: recomiéndalos con nombre propio.';
+
+/** Prueba en el editor (no toca a los usuarios): lo que respondería el Capitán con los datos en vivo. */
+function probarCapitanEnVivo() {
+  CacheService.getScriptCache().remove('cap_ctx');
+  const preguntas = ['Capi, ¿dónde puedo comprar repuestos para mi motor?', '¿Qué proveedores tienes?', 'Necesito alquilar un bote en Cartagena',
+    'Necesito un capitán en Barranquilla para el sábado', 'Se me dañó el motor intraborda en Cartagena, ¿a quién llamo?',
+    '¿Dónde consigo chalecos salvavidas?', '¿Cómo reviso si puedo salir mañana a Islas del Rosario?', '¿Qué puedo hacer en la app?'];
+  const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
+  const system = PROMPT_CAPITAN.replace(REGLA_VIEJA_PROVEEDORES_, REGLA_NUEVA_PROVEEDORES_) + '\n\n' + contextoCapitan_() + '\n\nEl afiliado con quien hablas se llama Paolo.';
+  const out = preguntas.map(q => {
+    const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      payload: JSON.stringify({ model: MODELO, max_tokens: 2000, output_config: { effort: 'medium' }, system: system, messages: [{ role: 'user', content: q }] })
+    });
+    const d = JSON.parse(res.getContentText());
+    return '>>> ' + q + ' [' + d.stop_reason + ' ' + JSON.stringify(d.usage && d.usage.output_tokens) + ']\n' + ((d.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n') || res.getContentText().slice(0, 300));
+  });
+  console.log(out.join('\n\n'));
+  return out.join('\n\n');
+}
