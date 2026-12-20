@@ -52,7 +52,7 @@ function enviarCorreoCertificados() {
     vistos.add(c); if (!ya.has(c)) lista.push({ codigo: String(f[2]), nombre: String(f[3] || '').trim(), correo });
   });
   const hoy = hoy_().slice(0, 10);
-  let cupo = CORREO_NOV_MAX_DIA - (n < 2 ? 0 : sh.getRange(2, 1, n - 1, 5).getValues().filter(r => String(r[0]).slice(0, 10) === hoy && r[4] === 'Enviado').length);
+  let cupo = CORREO_NOV_MAX_DIA - (n < 2 ? 0 : sh.getRange(2, 1, n - 1, 5).getValues().filter(r => (r[0] instanceof Date ? Utilities.formatDate(r[0], ZONA, 'yyyy-MM-dd') : String(r[0]).slice(0, 10)) === hoy && r[4] === 'Enviado').length);
   const t0 = Date.now(); let enviados = 0, fallidos = 0, parado = '';
   for (const a of lista) {
     if (cupo-- <= 0) { parado = 'cupo del día (' + CORREO_NOV_MAX_DIA + ')'; break; }
