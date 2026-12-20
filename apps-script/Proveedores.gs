@@ -195,7 +195,7 @@ function appCertificado(id) {
 }
 
 /** Administradores: certifica al proveedor y le envía el correo con el sello Water Pro Certified. */
-function appCertificar(token, id, enviar) {
+function appCertificar(token, id, enviar, avisar) {
   return conSesion_(token, u => {
     if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden certificar proveedores.' };
     const p = filaProveedor_(id);
@@ -205,8 +205,14 @@ function appCertificar(token, id, enviar) {
     sh.getRange(p.fila, 7, 1, 2).setValues([['Sí', 'desde el ' + fecha]]);
     const extra = sh.getLastColumn() >= T.proveedores.length + 3 ? sh.getRange(p.fila, T.proveedores.length + 3).getValue() : '';
     const correo = enviar === false ? false : correoCertificado_(String(extra || ''), String(p.r[2]), String(p.r[0]), fecha);
-    avisar_('Proveedor CERTIFICADO: ' + p.r[2], 'Certificado por ' + u.correo + ' el ' + fecha + '\nCertificado: ' + CERT_BASE + 'certificado.html?id=' + p.r[0] + '\nCorreo enviado: ' + (correo ? 'sí' : 'no'));
-    return { ok: true, correo: correo, fecha: fecha };
+    // aviso push a todos los usuarios: "Nuevo proveedor Water Pro Certified" (abre su perfil)
+    let push = null;
+    if (avisar === true) {
+      try { const a = avisoCertificado_(p); push = enviarAviso_(u, a.titulo, a.texto, a.url, false); }
+      catch (err) { console.error('push certificado: ' + err); push = { ok: false, error: String(err) }; }
+    }
+    avisar_('Proveedor CERTIFICADO: ' + p.r[2], 'Certificado por ' + u.correo + ' el ' + fecha + '\nCertificado: ' + CERT_BASE + 'certificado.html?id=' + p.r[0] + '\nCorreo enviado: ' + (correo ? 'sí' : 'no') + '\nAviso push: ' + (push && push.ok ? push.enviados + ' celulares' : 'no'));
+    return { ok: true, correo: correo, fecha: fecha, push: push && push.ok ? push.enviados : 0 };
   });
 }
 
