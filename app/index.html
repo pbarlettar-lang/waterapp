@@ -64,7 +64,9 @@ nav.tabs a.on{color:var(--aqua)}
 .sos{min-height:44px;padding:0 16px;border-radius:999px;background:var(--red);color:#fff;display:inline-flex;align-items:center;font-family:'Bowlby One',sans-serif;font-size:15px;text-decoration:none;border:none}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--sand);color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet{background:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;max-height:90dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.modal{overscroll-behavior:contain}
+body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .msgs{display:flex;flex-direction:column;gap:10px;padding:0 18px}
 .msg{max-width:85%;padding:10px 14px;border-radius:16px;line-height:1.45;white-space:pre-wrap;font-size:15px}
 .msg.u{align-self:flex-end;background:var(--aqua);color:#10303d;border-bottom-right-radius:4px}
@@ -204,6 +206,18 @@ function posicion(timeout) {
     navigator.geolocation.getCurrentPosition(p => { S.pos = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }; res(S.pos); }, () => res(null), { enableHighAccuracy: true, timeout: timeout || 8000, maximumAge: 60000 });
   });
 }
+/* Mientras haya una ventana abierta, la pantalla de atrás queda quieta (en iPhone el gesto se pasaba a la lista de fondo). */
+(() => {
+  let y = 0, bloq = false;
+  const revisar = () => {
+    const hay = !!document.querySelector('body > .modal');
+    if (hay === bloq) return; bloq = hay;
+    const b = document.body;
+    if (hay) { y = window.scrollY; b.style.top = `-${y}px`; b.classList.add('bloq'); }
+    else { b.classList.remove('bloq'); b.style.top = ''; window.scrollTo(0, y); }
+  };
+  new MutationObserver(revisar).observe(document.body, { childList: true });
+})();
 function modal(html, onMount) {
   const m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
