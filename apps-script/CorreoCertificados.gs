@@ -7,7 +7,8 @@
  *   pruebaPushCertificado()      → el aviso push del último certificado, SOLO a los celulares de ADMIN_CORREO.
  *   2. enviarCorreoCertificados()  → a todos los afiliados que aceptaron novedades (columna P "Acepta novedades" = Sí).
  *      Se puede volver a correr: no le repite el correo a quien ya lo recibió (pestaña "Correos novedades").
- *      Si Resend llega a su límite del día, para y se sigue al otro día corriéndola otra vez.
+ *      Manda máximo CORREO_NOV_MAX_DIA al día (deja cupo de Resend para los códigos de ingreso);
+ *      si quedan pendientes, se corre otra vez al día siguiente y sigue donde iba.
  *
  * "Nuevos" = proveedores certificados y activos que todavía no se anunciaron por correo
  * (propiedad del script CORREO_CERT_ANUNCIADOS). Al terminar el envío completo, quedan marcados.
@@ -17,6 +18,7 @@
  */
 
 const CORREO_NOV_COLS = ['Fecha', 'Lote', 'Código', 'Correo', 'Estado'];
+const CORREO_NOV_MAX_DIA = 60;   // Resend gratis = 100 correos/día: se dejan ~40 libres para los códigos de ingreso
 const URL_APP_CORREO_ = 'https://www.waterpro.com.co/app/';
 
 function pruebaCorreoCertificados() {
@@ -49,8 +51,11 @@ function enviarCorreoCertificados() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) || !si_(f[15]) || vistos.has(c)) return;
     vistos.add(c); if (!ya.has(c)) lista.push({ codigo: String(f[2]), nombre: String(f[3] || '').trim(), correo });
   });
+  const hoy = hoy_().slice(0, 10);
+  let cupo = CORREO_NOV_MAX_DIA - (n < 2 ? 0 : sh.getRange(2, 1, n - 1, 5).getValues().filter(r => String(r[0]).slice(0, 10) === hoy && r[4] === 'Enviado').length);
   const t0 = Date.now(); let enviados = 0, fallidos = 0, parado = '';
   for (const a of lista) {
+    if (cupo-- <= 0) { parado = 'cupo del día (' + CORREO_NOV_MAX_DIA + ')'; break; }
     if (Date.now() - t0 > 5 * 60e3) { parado = 'tiempo'; break; }
     const r = correoCertificadosA_(a.correo, a.nombre, provs);
     sh.appendRow([hoy_(), lote, a.codigo, a.correo, r.ok ? 'Enviado' : 'Error ' + r.error]);
