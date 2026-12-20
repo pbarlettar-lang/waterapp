@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Water App">
+<script src="/i18n-en.js"></script><script src="/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -96,6 +97,7 @@ nav.tabs a.on{color:var(--aqua)}
 .rp .dgs{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Bowlby One',sans-serif;color:#10303d;flex-shrink:0}
 .pick{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;min-height:52px;border-radius:12px;border:1.5px solid #555;background:var(--ink2);color:var(--sand);padding:10px 12px;font-size:16px;text-align:left;cursor:pointer}
 .hide{display:none!important}
+@media (max-width:379px){.langTop{display:none}}
 @media (prefers-reduced-motion: reduce){.sosbtn.hold .fill{transition:none}}
 #inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:536px;margin:0 auto;background:#10303d;border:1.5px solid var(--aqua);border-radius:18px;padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #inst[hidden]{display:none}
@@ -107,6 +109,11 @@ nav.tabs:not([hidden]) ~ #inst{bottom:calc(78px + env(safe-area-inset-bottom))}
 #inst .btn{min-height:40px;padding:0 14px;font-size:12px}
 .ios-sh{display:inline-block;vertical-align:-4px}
 body.inst-on{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+body.inst-mini{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+#inst.mini{padding:0;border:none;background:none;box-shadow:none;left:max(12px,calc((100vw - 560px)/2 + 12px));right:auto;margin:0;width:auto;max-width:calc(100vw - 110px)}
+.instmini{display:flex;align-items:center;gap:8px;background:#10303d;border:1.5px solid var(--aqua);border-radius:99px;padding:5px 6px 5px 5px;color:#fff;font:700 13px Barlow,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);white-space:nowrap}
+.instmini img{width:26px;height:26px;border-radius:7px}
+.instmini span{background:var(--aqua);color:#10303d;border-radius:99px;padding:4px 10px;font-size:12px}
 .solBadge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--lime);color:var(--ink);font:700 12px/1 Barlow,sans-serif;align-items:center;justify-content:center}
 html,body{overscroll-behavior-y:contain}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) - 52px);width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#10303d;border:1.5px solid var(--aqua);box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:45;pointer-events:none;opacity:0;will-change:transform}
@@ -114,6 +121,18 @@ html,body{overscroll-behavior-y:contain}
 #ptr.anim{transition:transform .25s ease,opacity .25s ease}
 #ptr.carga svg{animation:ptrGira .8s linear infinite}
 @keyframes ptrGira{to{transform:rotate(360deg)}}
+/* Capitán flotante: burbuja siempre a mano, como un asistente */
+#capFab{position:fixed;right:max(14px,calc((100vw - 560px)/2 + 14px));bottom:calc(80px + env(safe-area-inset-bottom));z-index:30;width:64px;height:64px;border-radius:50%;padding:0;border:2.5px solid var(--aqua);background:#10303d;box-shadow:0 8px 22px rgba(0,0,0,.5);cursor:pointer;animation:capFlota 3.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+#capFab[hidden]{display:none}
+#capFab img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+#capFab .on{position:absolute;right:1px;bottom:3px;width:15px;height:15px;border-radius:50%;background:var(--lime);border:2.5px solid #10303d}
+#capFab:active{transform:scale(.93)}
+#capFab .tip{position:absolute;right:74px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--sand);color:var(--ink);font:700 14px/1.2 Barlow,sans-serif;padding:9px 12px;border-radius:14px 14px 4px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s}
+#capFab.tipOn .tip{opacity:1}
+body.inst-on #capFab{bottom:calc(178px + env(safe-area-inset-bottom))}
+body.fab-on{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+@keyframes capFlota{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@media (prefers-reduced-motion: reduce){#capFab{animation:none}}
 </style>
 </head>
 <body>
@@ -121,6 +140,7 @@ html,body{overscroll-behavior-y:contain}
 <nav class="tabs" id="tabs" hidden><div class="wrap" id="tabsin"></div></nav>
 <div id="inst" hidden role="dialog" aria-label="Instalar Water App"></div>
 <div id="ptr" aria-hidden="true"></div>
+<button type="button" id="capFab" hidden aria-label="Hablar con el Capitán Monkey"><img src="/capitan.jpg" alt=""><span class="on"></span><span class="tip">¿Te ayudo, marinero?</span></button>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
 const GC_WA = '573175765798'; // WhatsApp de Guardacostas publicado por la DIMAR — confirmar con la Armada
@@ -156,8 +176,9 @@ const P = {
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
 };
 const ic = (n, c, s) => `<svg width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
-const starsHtml = (n, size) => { let h=''; for (let i=1;i<=5;i++) h += `<svg width="${size||14}" height="${size||14}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${i<=Math.round(n||0)?'#f5c451':'#555'}"/></svg>`; return `<span style="display:inline-flex;gap:1px;vertical-align:middle">${h}</span>`; };
-const STAR1 = s => `<svg width="${s||14}" height="${s||14}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#f5c451"/></svg>`;
+const ANCLA = (s, c) => `<svg width="${s||14}" height="${s||14}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.6" r="2.1"/><path d="M12 6.7V21M7.5 10h9M4 13.2c0 4.3 3.6 7.8 8 7.8s8-3.5 8-7.8M2.6 15.2L4 13.2l2 1.4M21.4 15.2L20 13.2l-2 1.4"/></svg>`;
+const starsHtml = (n, size) => { let h=''; for (let i=1;i<=5;i++) h += ANCLA(size, i<=Math.round(n||0)?'#f5c451':'#555'); return `<span style="display:inline-flex;gap:2px;vertical-align:middle">${h}</span>`; };
+const STAR1 = s => ANCLA(s, '#f5c451');
 const rating = p => p.votos ? `<span class="row" style="gap:4px;font-size:13px;font-weight:700">${STAR1(14)}${p.estrellas} <span class="mut" style="font-weight:500">(${p.votos})</span></span>` : `<span class="mut" style="font-size:12px">Sin calificaciones</span>`;
 
 /* ---------- utilidades ---------- */
@@ -371,7 +392,7 @@ const V = {};
 
 const PRONTO = (compacto) => `<div role="note" style="display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--ink2);border:1.5px solid var(--lime);border-radius:16px;padding:12px 14px;margin:${compacto?'0 0 14px':'18px 0 0'}"><span aria-hidden="true" style="font-size:20px;line-height:1">🚧</span><span><span class="k" style="display:block;color:var(--lime);font-size:12px">Próximamente gran lanzamiento</span><span style="font-size:14px;line-height:1.45;color:var(--sand)">Pero como tú eres de la familia Water Pro, ¡por eso ya estás aquí! Algunas partes aún las estamos terminando.${compacto ? ' <a href="#/buzon" style="color:var(--lime);font-weight:700">Cuéntanos qué te hace falta →</a>' : ''}</span></span></div>`;
 V.login = () => `
-<div class="pad" style="padding-top:calc(40px + env(safe-area-inset-top));text-align:center">
+<div class="pad" style="padding-top:calc(40px + env(safe-area-inset-top));text-align:center;position:relative"><div style="position:absolute;top:calc(12px + env(safe-area-inset-top));right:18px">${WA_LANG_BTN()}</div>
 <img src="${LOGO}" alt="Water App by Water Pro" style="height:86px;width:auto">
 <img src="${CAP}" alt="" style="display:block;width:130px;height:130px;border-radius:50%;object-fit:cover;margin:22px auto 0;border:4px solid var(--aqua)">
 <h1 class="t" style="margin-top:18px">¡Buena mar, marinero!</h1>
@@ -410,42 +431,63 @@ V.login.mount = () => {
     otp.value = solo6(lc); setTimeout(() => $('#f2').requestSubmit(), 200);
   } else if (pend && Date.now() - pend.t < 600000) {
     // Volviste del correo (en iPhone la app se recarga): seguimos en la pantalla del código
-    id = pend.id; $('#f1').id.value = pend.id; $('#enviado').textContent = 'Te enviamos un código a ' + pend.correo + '. Escríbelo aquí o pégalo.';
+    id = pend.id; $('#f1').id.value = pend.id; $('#enviado').textContent = 'Te enviamos un código a ' + pend.correo + '. Escríbelo aquí o pégalo.' + (/@(hotmail|outlook|live|msn)\./i.test(pend.correo) ? ' En Hotmail u Outlook revisa «Correo no deseado».' : '');
     $('#f1').classList.add('hide'); $('#f2').classList.remove('hide');
   } else if (pre) { $('#f1').id.value = pre; history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => $('#f1').requestSubmit(), 300); }
   $('#f1').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Enviando…';
-    try { id = e.target.id.value.trim(); const r = await api('appPedirCodigo', id); if (!r.ok) throw new Error(r.error); ls.set('wa_pend', { id, correo: r.correo, t: Date.now() }); $('#enviado').textContent = 'Te enviamos un código a ' + r.correo + '. Usa el del correo más reciente y revisa también la carpeta de spam.'; ultimo = ''; $('#f2').otp.value = ''; $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#f2').otp.focus(); }
+    try { id = e.target.id.value.trim(); const r = await api('appPedirCodigo', id); if (!r.ok) throw new Error(r.error); ls.set('wa_pend', { id, correo: r.correo, t: Date.now() }); $('#enviado').textContent = 'Te enviamos un código a ' + r.correo + '. Usa el del correo más reciente y revisa también la carpeta de spam.' + (/@(hotmail|outlook|live|msn)\./i.test(r.correo) ? ' En Hotmail u Outlook suele llegar a «Correo no deseado»: búscalo ahí y márcalo como «No es correo no deseado».' : ''); ultimo = ''; $('#f2').otp.value = ''; $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#f2').otp.focus(); }
     catch (err) { toast(err.message); } b.disabled = false; b.textContent = 'Enviarme el código'; };
   $('#f2').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button:not([type=button])'); if (b.disabled) return; b.disabled = true;
-    try { ultimo = solo6(e.target.otp.value); const r = await api('appVerificar', id, ultimo); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); ls.set('wa_pend', null); location.hash = '#/'; await render(); PUSH.sincronizar(); }
+    try { ultimo = solo6(e.target.otp.value); const r = await api('appVerificar', id, ultimo); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); ls.set('wa_pend', null); { const dd = ls.get('wa_dest', null); ls.set('wa_dest', null); location.hash = dd && Date.now() - dd.t < 864e5 ? dd.h : '#/'; } await render(); PUSH.sincronizar(); }
     catch (err) { toast(err.message); } b.disabled = false; };
   $('#otro').onclick = () => { ls.set('wa_pend', null); $('#f2').classList.add('hide'); $('#f1').classList.remove('hide'); };
 };
 
+// proveedores destacados: certificados primero, luego por estrellas (sin capitanes, que tienen su propia sección)
+const provOrden = (a, b) => (b.cert - a.cert) || ((b.estrellas || 0) - (a.estrellas || 0));
+const provLogo = (p, s, r) => p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:${s}px;height:${s}px;border-radius:${r}px;flex:none;${/^data:image/.test(p.foto) ? 'object-fit:contain;background:#fff;padding:4px' : 'object-fit:cover'}">` : `<span class="ico" style="width:${s}px;height:${s}px;border-radius:${r}px;flex:none">${ic('wrench','var(--aqua)',Math.round(s / 2))}</span>`;
+// Inicio: dos botones grandes para encontrar proveedores y capitanes (el listado completo está al tocar)
+const buscarBotones = () => {
+  const ps = S.datos.proveedores || [], prov = ps.filter(p => !esCapitan(p)), caps = ps.filter(esCapitan);
+  const nCert = prov.filter(p => p.cert).length, nDisp = caps.filter(p => !p.ocupado).length;
+  const datoP = nCert ? `${nCert} con sello Water Pro` : prov.length ? `${prov.length} en Water App` : 'Talleres, marinas y más';
+  const datoC = nDisp ? `${nDisp} disponible${nDisp === 1 ? '' : 's'}` : 'Busca por ciudad';
+  const tile = (href, bg, borde, icono, titulo, sub, dato, colDato, extra) => `<a href="${href}" style="position:relative;display:flex;flex-direction:column;min-height:150px;padding:16px 14px 14px;border-radius:22px;text-decoration:none;color:#fff;background:${bg};border:1.5px solid ${borde};box-shadow:0 10px 24px rgba(0,0,0,.35);overflow:hidden">${extra || ''}
+${/^<img/.test(icono) ? icono : `<span style="width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center">${icono}</span>`}
+<strong class="disp" style="display:block;margin-top:auto;padding-top:14px;font-size:18px;line-height:1.1">${titulo}</strong>
+<span style="display:block;font-size:13px;color:rgba(255,255,255,.8);margin-top:4px">${sub}</span>
+<span style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:700;color:${colDato}">${dato} →</span></a>`;
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px">
+${tile('#/directorio', 'linear-gradient(150deg,#1ea7e1 0%,#14607f 55%,#10303d 100%)', '#5fd0f3', `<img src="sello.webp" alt="Sello Water Pro Certified" style="width:74px;height:auto;margin:-6px 0 0 -4px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))">`, 'Proveedores certificados', 'Talleres, marinas, charters', datoP, '#d8f3ff')}
+${tile('#/capitanes', 'linear-gradient(150deg,#d9a93a 0%,#9a6d1f 50%,#3d2b0c 100%)', '#f7dc85', ic('anchor', '#fff', 26), 'Necesito un capitán', 'Con licencia verificada', datoC, '#fff3cf', `<span style="position:absolute;right:-18px;top:-18px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.12)"></span>`)}
+</div>`;
+};
+// talleres recomendados cuando se acerca el cambio de aceite (Bitácora)
+const talleresAceite = () => {
+  const l = (S.datos.proveedores || []).filter(p => !esCapitan(p) && /taller|motor|mec[aá]nic|mantenim/i.test(p.tipo + ' ' + (p.servicios || []).join(' '))).sort(provOrden).slice(0, 2);
+  if (!l.length) return '';
+  const msg = encodeURIComponent('Hola, te encontré en Water App by Water Pro. Quiero agendar el cambio de aceite de mi bote.');
+  return `<div class="cd" style="margin-top:10px;border:1px solid #e3b64a"><div class="row" style="justify-content:space-between"><span class="k" style="font-size:13px;color:#f2cf63">${l.some(p => p.cert) ? 'Talleres certificados' : 'Talleres en Water App'}</span><a href="#/directorio" style="font-size:13px;font-weight:700;color:var(--aqua)">Ver más</a></div>
+${l.map(p => `<div class="row" style="gap:10px;background:var(--ink2);border-radius:14px;padding:10px;margin-top:8px"><a href="#/p/${encodeURIComponent(p.id)}" class="row" style="gap:10px;flex:1;min-width:0;text-decoration:none;color:inherit">${provLogo(p, 46, 12)}<span style="flex:1;min-width:0"><strong style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.nombre)}</strong><span class="row" style="gap:8px;font-size:12px">${rating(p)}${p.cert ? `<img src="sello.webp" alt="Certificado Water Pro" style="width:20px;height:auto">` : ''}</span></span></a>${p.wa ? `<a class="btn aq" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(p.wa))}?text=${msg}" style="flex:none;min-height:38px;padding:0 12px;font-size:13px;gap:4px">${ic('wa','currentColor',16)}Agendar</a>` : `<a class="btn sec" href="#/p/${encodeURIComponent(p.id)}" style="flex:none;min-height:38px;padding:0 12px;font-size:13px">Ver</a>`}</div>`).join('')}</div>`;
+};
 V.inicio = () => {
   const d = S.datos, u = d.usuario, b = d.bote;
-  const tools = [['Clima','wind','clima'],['Revisar ruta','route','ruta'],['Checklist','check','checklist'],['Seguridad','shield','seguridad'],['Bitácora','book','bitacora'],['Reservas','res','reservas']];
+  // Inicio limpio: una cosa de cada tipo. Directorio, Capitán y Reservas ya están en las pestañas y en la burbuja flotante.
+  const tools = [['Revisar ruta','route','ruta'],['Checklist','check','checklist'],['Bitácora','book','bitacora'],['Seguridad','shield','seguridad']];
   let aviso = '';
   if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); if (falta <= 15) aviso = `<a class="alert" href="#/bitacora" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:var(--coral)">${ic('wrench','#3a1e1f')}</span><span><strong style="display:block">Aviso de mantenimiento</strong><span class="mut" style="font-size:14px">${falta <= 0 ? 'Ya te toca el cambio de aceite.' : 'Faltan ' + falta + ' horas de motor para el cambio de aceite.'}</span></span></a>`; }
   return `
-<header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:44px;width:auto"><span class="row" style="gap:8px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
-<div class="pad">${PRONTO(true)}<p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
-<div class="cd" style="margin-top:16px;border:1.5px solid var(--lime)"><p class="k" style="margin:0;color:var(--lime)">Afiliado fundador N° ${esc(u.numero)}</p><p style="margin:6px 0 0;font-size:14px" class="mut">Comparte tu historia de fundador en Instagram e invita a tu tripulación. Llevas ${esc(u.referidos)} referido(s).</p><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="historia" style="min-height:40px;background:var(--lime);color:var(--ink)">📸 Compartir en mi historia</button><button class="btn aq" id="compartir" style="min-height:40px">Compartir mi enlace</button></div></div>
-<div id="wx" style="margin-top:16px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
+<header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:40px;width:auto;min-width:0;flex-shrink:1"><span class="row" style="gap:6px"><span class="langTop">${WA_LANG_BTN()}</span><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
+<div class="pad"><a href="#/buzon" class="row" style="gap:8px;text-decoration:none;color:var(--sand);background:var(--ink2);border:1px solid #4a5a3a;border-radius:99px;padding:7px 12px;font-size:13px;margin-bottom:14px"><span aria-hidden="true">🚧</span><span style="flex:1">Prelanzamiento: ¿qué te hace falta?</span><strong style="color:var(--lime);white-space:nowrap">Cuéntanos →</strong></a>
+<p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
+${buscarBotones()}
+<div id="wx" style="margin-top:20px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 ${aviso}
 ${PUSH.tarjeta()}
 ${u.admin ? `<a class="cd lnk" href="#/solicitudes" style="margin-top:14px;align-items:center;border:1px solid var(--aqua)"><span class="ico">${ic('cert','var(--lime)')}</span><span style="flex:1"><strong style="display:block">Registro de proveedores</strong><span class="mut" style="font-size:14px" id="solTxt">Aprobar o rechazar · solo administradores</span></span><span id="solN" style="display:none;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--lime);color:var(--ink);font-weight:700;align-items:center;justify-content:center"></span></a>` : ''}
-<div style="margin-top:14px">${ad('inicio')}</div>
-<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Herramientas</h2>
-<div class="grid3">${tools.map(t => `<a class="tool" href="#/${t[2]}">${ic(t[1],'var(--aqua)',26)}<span>${t[0]}</span></a>`).join('')}</div>
-<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Comunidad</h2>
-<a class="cd lnk" href="#/directorio" style="align-items:center"><span class="ico">${ic('cert','var(--aqua)')}</span><span style="flex:1"><strong style="display:block">Directorio Water Pro</strong><span class="mut" style="font-size:14px">Proveedores certificados, calificados por los afiliados</span></span></a>
-<a class="cd lnk" href="#/capitanes" style="margin-top:12px;align-items:center"><span class="ico">${ic('anchor','#f2cf63')}</span><span style="flex:1"><strong style="display:block">Capitanes Water Pro</strong><span class="mut" style="font-size:14px">Contrata un capitán con licencia verificada</span></span></a>
-${capBanner()}
-<a class="lnk" href="#/chat" style="margin-top:12px;align-items:center;background:var(--sand);color:var(--ink);border-radius:16px;padding:10px 14px 10px 10px"><img src="${CAP}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><span style="flex:1"><strong style="display:block">Pregúntale al Capitán Monkey</strong><span style="font-size:14px">Rutas, clima, seguridad y mantenimiento</span></span>${ic('chat','var(--ink)')}</a>
-<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center;border:1.5px solid var(--lime)"><span class="ico" style="background:var(--lime)">${ic('idea','var(--ink)')}</span><span style="flex:1"><strong style="display:block">Buzón de sugerencias</strong><span class="mut" style="font-size:14px">¿Qué te hace falta para hacer más fácil la vida en el agua?</span></span>${ic('send','var(--lime)',18)}</a>
-<a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center"><span class="ico">${ic('ig','var(--aqua)')}</span><span style="flex:1"><strong style="display:block">Síguenos en Instagram</strong><span class="mut" style="font-size:14px">@waterprofest · novedades y el gran lanzamiento</span></span></a>
-
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px">${tools.map(t => `<a class="tool" href="#/${t[2]}" style="padding:12px 4px;font-size:12px">${ic(t[1],'var(--aqua)',24)}<span>${t[0]}</span></a>`).join('')}</div>
+${ad('inicio') ? `<div style="margin-top:20px">${ad('inicio')}</div>` : ''}
+<div class="cd" style="margin-top:20px;display:flex;align-items:center;gap:10px;border:1px solid #4a5a3a"><span style="flex:1;min-width:0"><span class="k" style="display:block;color:var(--lime);white-space:nowrap">Fundador N° ${esc(u.numero)}</span><span class="mut" style="font-size:13px">${esc(u.referidos)} referido${u.referidos == 1 ? '' : 's'} · invita a tu tripulación</span></span><button class="btn" id="historia" style="min-height:38px;padding:0 12px;font-size:12px;background:var(--lime);color:var(--ink)">📸 Historia</button><button class="btn aq" id="compartir" style="min-height:38px;padding:0 12px;font-size:12px">Invitar</button></div>
 </div>`;
 };
 V.inicio.mount = async () => {
@@ -490,7 +532,7 @@ const contactos = p => {
   return l.length ? `<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px">${l.join('')}</div>` : '';
 };
 const GRUPOS_SERV = [
-  ['Capitanes, alquiler y paseos', ['Capitán o patrón', 'Alquiler de botes y charters', 'Paseos y tours', 'Escuela náutica', 'Buceo', 'Deportes náuticos (surf, kite, wing, paddle)']],
+  ['Alquiler y paseos', ['Alquiler de botes y charters', 'Paseos y tours', 'Escuela náutica', 'Buceo', 'Deportes náuticos (surf, kite, wing, paddle)']],
   ['Taller y mantenimiento', ['Taller de motores', 'Mecánica diésel', 'Electricidad y electrónica', 'Fibra de vidrio', 'Pintura y pulido', 'Tapicería', 'Soldadura y acero', 'Mantenimiento general', 'Limpieza y detailing']],
   ['Marinas y servicios', ['Marina y amarre', 'Varadero', 'Combustible', 'Remolque y transporte', 'Seguros', 'Trámites y documentos']],
   ['Tiendas y turismo', ['Repuestos y accesorios', 'Venta de botes', 'Hotel', 'Beach club', 'Restaurante', 'Otro']]
@@ -500,49 +542,26 @@ let filtroTipo = 'Todos', filtroQ = '';
 V.directorio = () => {
   const ps = S.datos.proveedores;
   const cats = p => [...String(p.tipo).split(/\s*,\s*/), ...p.servicios].filter(String);
-  const tipos = ['Todos', 'Capitanes', ...new Set(ps.flatMap(cats).filter(t => !/capit/i.test(t)))];
-  const lista = ps.filter(p => (filtroTipo === 'Todos' || (filtroTipo === 'Capitanes' ? esCapitan(p) : cats(p).includes(filtroTipo))) && (!filtroQ || (p.nombre + ' ' + p.desc + ' ' + p.ciudad + ' ' + p.servicios.join(' ')).toLowerCase().includes(filtroQ.toLowerCase())))
+  const tipos = ['Todos', ...new Set(ps.filter(p => !esCapitan(p)).flatMap(cats).filter(t => !/capit/i.test(t)))];
+  if (filtroTipo === 'Capitanes') filtroTipo = 'Todos';
+  // los capitanes tienen su propia pantalla (#/capitanes); aquí solo salen si alguien busca su nombre
+  const lista = ps.filter(p => (filtroQ || !esCapitan(p)) && (filtroTipo === 'Todos' || cats(p).includes(filtroTipo)) && (!filtroQ || (p.nombre + ' ' + p.desc + ' ' + p.ciudad + ' ' + p.servicios.join(' ')).toLowerCase().includes(filtroQ.toLowerCase())))
     .sort((a, b) => (b.cert - a.cert) || ((b.estrellas || 0) - (a.estrellas || 0)));
   return `${cab('Directorio')}
+<div class="pad" style="padding-bottom:0"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button data-t="Todos" class="cd" style="text-align:left;cursor:pointer;border:1.5px solid ${filtroTipo !== 'Capitanes' ? 'var(--lime)' : 'transparent'};font:inherit;color:inherit;padding:14px"><span style="font-size:24px">🛠️</span><strong style="display:block;margin-top:4px">Proveedores</strong><span class="mut" style="font-size:12px">Talleres, marinas, charters…</span></button><a href="#/capitanes" class="cd" style="text-decoration:none;color:inherit;border:1.5px solid #e3b64a;padding:14px"><span style="font-size:24px">⚓</span><strong style="display:block;margin-top:4px">Capitanes</strong><span class="mut" style="font-size:12px">Busca por ciudad</span></a></div></div>
 <div class="pad"><label class="row cd" style="padding:0 14px;min-height:48px;border-radius:14px">${ic('dir','var(--muted)')}<input id="q" value="${esc(filtroQ)}" placeholder="Busca proveedor, servicio o ciudad" aria-label="Buscar" style="flex:1;border:none;background:transparent;outline:none;font-size:16px;min-height:46px"></label></div>
 <div class="chips" style="margin-top:10px">${tipos.map(t => `<button class="ch ${t === filtroTipo ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
 <div class="pad">${ad('directorio') ? `<div style="margin-bottom:12px">${ad('directorio')}</div>` : ''}
-${lista.length ? `<div class="list">${lista.map(p => esCapitan(p) ? capTarjeta(p) : `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}"><span class="ico" style="width:54px;height:54px">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:54px;height:54px;border-radius:14px;object-fit:${/^data:image/.test(p.foto) ? 'contain;background:#fff;padding:4px' : 'cover'}">` : ic('wrench','var(--aqua)',26)}</span><span style="flex:1;min-width:0"><span class="row" style="justify-content:space-between"><span class="k" style="color:var(--lime)">${esc(p.tipo)}</span>${rating(p)}</span><strong style="display:block;font-size:16px;margin-top:4px">${esc(p.nombre)}</strong><span class="mut" style="display:block;font-size:14px">${esc(p.desc)}</span><span class="row" style="gap:10px;margin-top:6px;font-size:12px">${p.cert ? `<span class="badge" style="color:#f2cf63"><img src="sello.webp" alt="" style="width:14px;height:auto">Certificado Water Pro</span>` : ''}<span class="mut row" style="gap:3px">${ic('pin','var(--muted)',14)}${esc(p.ciudad)}</span></span></span></a>`).join('')}</div>`
+${lista.length ? `<div class="list">${lista.map(p => esCapitan(p) ? capTarjeta(p) : `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}"><span class="ico" style="width:54px;height:54px">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:54px;height:54px;border-radius:14px;object-fit:${/^data:image/.test(p.foto) ? 'contain;background:#fff;padding:4px' : 'cover'}">` : ic('wrench','var(--aqua)',26)}</span><span style="flex:1;min-width:0"><span class="row" style="justify-content:space-between"><span class="k" style="color:var(--lime)">${esc(tipoEmpresa(p))}</span>${rating(p)}</span><strong style="display:block;font-size:16px;margin-top:4px">${esc(p.nombre)}</strong><span class="mut" style="display:block;font-size:14px">${esc(p.desc)}</span><span class="row" style="gap:10px;margin-top:6px;font-size:12px">${p.cert ? `<span class="badge" style="color:#f2cf63"><img src="sello.webp" alt="" style="width:14px;height:auto">Certificado Water Pro</span>` : ''}<span class="mut row" style="gap:3px">${ic('pin','var(--muted)',14)}${esc(p.ciudad)}</span></span></span></a>`).join('')}</div>`
  : `<div class="empty">${ps.length ? 'No hay resultados con ese filtro.' : 'Estamos certificando a los primeros proveedores Water Pro. Muy pronto los verás aquí.'}</div>`}
-${capBanner()}
-<div class="cd" style="margin-top:16px"><p class="k" style="margin:0;color:var(--lime)">¿Eres proveedor náutico?</p><p class="mut" style="margin:6px 0 10px;font-size:14px">Postúlate para la certificación Water Pro y aparece en el directorio.</p><button class="btn aq" id="postular" style="min-height:40px">Postularme</button></div></div>`;
+<div class="cd" style="margin-top:20px"><p class="k" style="margin:0;color:var(--lime)">¿Quieres aparecer aquí?</p><p class="mut" style="margin:6px 0 12px;font-size:14px">Inscribe tu empresa náutica o tu perfil de capitán y empieza tu certificación Water Pro.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn aq" id="postular" style="min-height:40px;flex:1">Mi empresa</button><button class="btn" id="capUnete" style="min-height:40px;flex:1;background:#e3b64a;color:#10303d">Soy capitán</button></div></div></div>`;
 };
-V.directorio.mount = () => {
+V.directorio.mount = arg => {
   const q = $('#q'); q.oninput = () => { filtroQ = q.value; const pos = q.selectionStart; render().then(() => { const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); }); };
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { filtroTipo = b.dataset.t; render(); });
   capBannerMount();
-  $('#postular').onclick = () => modal(`<h2 class="t" style="font-size:22px">Postúlate como proveedor</h2>
-<p class="mut" style="margin:6px 0 0;line-height:1.45;font-size:14px">Talleres, alquiler de botes, marinas, tiendas y todo lo náutico. Revisamos tu solicitud y te escribimos.</p><button type="button" id="aCap" class="row cd" style="margin-top:10px;width:100%;gap:10px;border:1px solid #e3b64a;color:var(--sand);font:inherit;font-size:14px;text-align:left;cursor:pointer">${ic('anchor','#f2cf63',20)}<span style="flex:1">¿Eres capitán? Usa la <strong style="color:#f2cf63">inscripción de capitanes</strong>, con tu licencia y experiencia.</span></button>
-<form id="fp"><label class="f">Tu nombre *<input class="in" name="nombre" required autocomplete="name"></label><label class="f">Empresa o nombre comercial<input class="in" name="empresa" placeholder="Si trabajas solo, deja tu nombre"></label>
-<p style="margin:12px 0 0;font-size:14px;font-weight:600">Logo de tu empresa *</p><label id="logoBox" style="margin-top:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;border:2px dashed var(--aqua);border-radius:16px;background:var(--ink2);cursor:pointer;padding:12px;text-align:center"><input type="file" name="logo" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"><span id="logoTxt" style="display:flex;flex-direction:column;align-items:center;gap:6px">${ic('plus','var(--aqua)',30)}<strong style="color:var(--aqua)">Sube aquí tu logo</strong><span class="mut" style="font-size:13px">Foto o imagen (JPG o PNG)</span></span><span id="logoPrev" class="hide" style="background:#fff;border-radius:12px;width:100%;height:96px;display:flex;align-items:center;justify-content:center"><img alt="Vista previa del logo" style="max-height:80px;max-width:90%"></span><span id="logoCambiar" class="hide mut" style="font-size:13px">Toca para cambiarlo</span></label>
-<fieldset style="border:none;padding:0;margin:14px 0 0"><legend style="font-size:14px;font-weight:600">¿Qué ofreces? * Marca todo lo que aplique</legend>${GRUPOS_SERV.map(([g, l]) => `<p class="k mut" style="margin:12px 0 6px;font-weight:400">${g}</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${l.map(x => `<label class="row cd" style="padding:10px;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" name="serv" value="${x}" style="width:20px;height:20px;flex-shrink:0">${x}</label>`).join('')}</div>`).join('')}</fieldset>
-<label class="f">Otros servicios (opcional)<input class="in" name="otros" placeholder="Ej. instalación de T-top, pulido de acero"></label>
-<label class="f">Ciudad *<input class="in" name="ciudad" required></label><label class="f">Marina, puerto o zona donde trabajas<input class="in" name="zona" placeholder="Ej. Club Náutico Manga, Cartagena"></label>
-<label class="f">Celular (WhatsApp) *<input class="in" name="celular" inputmode="tel" required autocomplete="tel"></label><label class="f">Correo *<input class="in" name="correo" type="email" required autocomplete="email" placeholder="Te escribimos aquí los siguientes pasos"></label>
-<label class="f">Página web<input class="in" name="web" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ej. www.tuempresa.co"></label><label class="f">Instagram u otra red<input class="in" name="ig" placeholder="@tuempresa"></label>
-<label class="f">Años de experiencia<select class="in" name="exp"><option value="">Elige</option><option>Menos de 2</option><option>2 a 5</option><option>5 a 10</option><option>Más de 10</option></select></label>
-<label class="f">Cuéntanos de tu servicio<textarea class="in" name="mensaje" maxlength="600" placeholder="Qué haces, qué te diferencia, precios de referencia"></textarea></label>
-<button class="btn aq w" style="margin-top:14px">Enviar postulación</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
-    let logo = '';
-    m.querySelector('#aCap').onclick = () => { m.remove(); capFormulario(); };
-    m.querySelector('[name=logo]').onchange = async ev => { logo = ''; const fl = ev.target.files[0]; const pv = m.querySelector('#logoPrev'), tx = m.querySelector('#logoTxt'), cb = m.querySelector('#logoCambiar'); pv.classList.add('hide'); cb.classList.add('hide'); tx.classList.remove('hide'); if (!fl) return; try { logo = await logoChico(fl); pv.querySelector('img').src = logo; pv.classList.remove('hide'); cb.classList.remove('hide'); tx.classList.add('hide'); m.querySelector('#logoBox').style.borderStyle = 'solid'; } catch (err) { toast('No pudimos leer esa imagen. Prueba con otra.'); ev.target.value = ''; } };
-    m.querySelector('#fp').onsubmit = async e => {
-      e.preventDefault(); const fd = new FormData(e.target); const serv = fd.getAll('serv'); if (fd.get('otros')) serv.push(String(fd.get('otros')).trim());
-      if (!logo) { m.querySelector('#logoBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('Sube el logo de tu empresa.'); }
-      if (!serv.length) return toast('Marca al menos un servicio.');
-      const g = k => String(fd.get(k) || '').trim();
-      const f = { nombre: g('nombre'), empresa: g('empresa'), ciudad: g('ciudad'), celular: g('celular'), correo: g('correo'), tipo: serv.length > 1 ? serv[0] + ' +' + (serv.length - 1) : serv[0] };
-      if (logo) f.logo = logo;
-      f.mensaje = ['Servicios: ' + serv.join(', '), g('zona') && 'Zona: ' + g('zona'), g('web') && 'Web: ' + (/^https?:\/\//i.test(g('web')) ? g('web') : 'https://' + g('web')), g('ig') && 'Redes: ' + g('ig'), g('exp') && 'Experiencia: ' + g('exp') + ' años', g('mensaje')].filter(Boolean).join('\n');
-      const b = e.target.querySelector('button.aq'); b.disabled = true;
-      try { const r = await api('appPostular', f, S.token); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Recibimos tu postulación! Te escribimos pronto.'); } catch (err) { toast(err.message); b.disabled = false; }
-    };
-  });
+  $('#postular').onclick = formEmpresa;
+  if (arg === 'inscribir') { history.replaceState(null, '', '#/directorio'); formEmpresa(); }
 };
 
 /* ---------- capitanes: inscripción, perfil y filtro del Directorio ----------
@@ -550,12 +569,17 @@ V.directorio.mount = () => {
  * y las fotos de la licencia viajan en d.licencia: el backend se las manda por correo al administrador.
  * Los datos del capitán quedan como líneas "Clave: valor" en el mensaje y, al aprobar, en la descripción.
  */
-const esCapitan = p => /capit/i.test(String(p.tipo || '')) || (p.servicios || []).some(s => /capit/i.test(s));
+/* Capitán = se inscribió con el formulario de capitanes (su ficha trae licencia o países disponibles).
+   Una empresa que solo marcó "Capitán o patrón" sigue siendo empresa, aunque su dueño sea capitán. */
+const esCapitan = p => /^(Licencia|Disponible en):/m.test(String(p.desc || ''));
+// a una empresa no se le muestra "Capitán o patrón" como su servicio: se muestra lo que vende
+const servEmpresa = p => (p.servicios || []).filter(s => !/capit/i.test(s));
+const tipoEmpresa = p => /capit/i.test(String(p.tipo || '')) ? (servEmpresa(p)[0] || 'Proveedor náutico') : p.tipo;
 const CAP_CAMPOS = ['Disponible en', 'Base', 'Zona', 'Experiencia', 'Licencia', 'Embarcaciones', 'Eslora máx.', 'Idiomas', 'Certificaciones', 'Tarifa'];
 const capFicha = desc => {
   const f = {}; let bio = String(desc || '');
   CAP_CAMPOS.forEach(k => { const m = bio.match(new RegExp('^' + k.replace('.', '\\.') + ':\\s*(.*)$', 'm')); if (m) { f[k] = m[1].trim(); bio = bio.replace(m[0], ''); } });
-  return { f, bio: bio.replace(/\n{2,}/g, '\n').trim() };
+  return { f, bio: bio.replace(/^Disponibilidad:.*$/m, '').replace(/\n{2,}/g, '\n').trim() };
 };
 // foto de cara: recorte cuadrado al centro, 320 px, JPEG liviano (cabe en la hoja como el logo)
 function fotoCara(file) {
@@ -623,10 +647,11 @@ function capFormulario() {
 <fieldset style="border:none;padding:0;margin:14px 0 0"><legend style="font-size:14px;font-weight:600">Idiomas *</legend>${capChecks('idiomas', CAP_OPC.idiomas, 3)}</fieldset>
 <fieldset style="border:none;padding:0;margin:14px 0 0"><legend style="font-size:14px;font-weight:600">Otros cursos y certificaciones</legend>${capChecks('cert', CAP_OPC.cert)}</fieldset>
 <label class="f">Tarifa de referencia por día (COP)<input class="in" name="tarifa" inputmode="numeric" placeholder="Ej. 600.000"></label>
+<fieldset style="border:none;padding:0;margin:14px 0 0"><legend style="font-size:14px;font-weight:600">¿Estás disponible para que te contraten? *</legend><div style="display:grid;gap:8px;margin-top:6px"><label class="row cd" style="padding:12px;gap:10px;font-size:14px;cursor:pointer"><input type="radio" name="disp" value="Disponible" checked style="width:20px;height:20px;flex-shrink:0"><span><strong>Disponible</strong><br><span class="mut">Me pueden escribir para contratarme</span></span></label><label class="row cd" style="padding:12px;gap:10px;font-size:14px;cursor:pointer"><input type="radio" name="disp" value="Ocupado" style="width:20px;height:20px;flex-shrink:0"><span><strong>Ocupado o con contrato fijo</strong><br><span class="mut">Aparezco en el registro, pero nadie ve mi contacto</span></span></label></div><p class="mut" style="font-size:13px;margin:6px 0 0">Lo cambias cuando quieras desde Mi perfil.</p></fieldset>
 <p class="k mut" style="margin:20px 0 0;font-weight:400">Contacto</p>
 <label class="f">Celular (WhatsApp) *<input class="in" name="celular" inputmode="tel" required autocomplete="tel" placeholder="Aquí te escriben para contratarte"></label>
 <label class="f">Correo *<input class="in" name="correo" type="email" required autocomplete="email"></label>
-<label class="f">Instagram u otra red<input class="in" name="ig" placeholder="@tucuenta"></label>
+<label class="f">Instagram u otra red social *<input class="in" name="ig" required autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@tucuenta"></label>
 <label class="f">Cuéntanos de ti<textarea class="in" name="bio" maxlength="300" placeholder="Tu historia en el mar, rutas que conoces, lo que te diferencia"></textarea></label>
 <label class="row cd" style="margin-top:14px;padding:12px;gap:10px;cursor:pointer;font-size:14px;line-height:1.4;align-items:flex-start"><input type="checkbox" name="ok" required style="width:22px;height:22px;flex-shrink:0">Confirmo que mis datos y mi licencia son reales y autorizo a Water Pro a verificarlos y a publicar mi perfil de capitán en el Directorio.</label>
 <button class="btn aq w" style="margin-top:14px">Enviar mi inscripción</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
@@ -649,6 +674,8 @@ function capFormulario() {
       if (!all('botes').length) return toast('Marca las embarcaciones que manejas.');
       if (!all('serv').length) return toast('Marca al menos un servicio.');
       if (!all('idiomas').length) return toast('Marca tus idiomas.');
+      const tarifa = +g('tarifa').replace(/\D/g, '');
+      if (g('tarifa') && (tarifa < 20000 || tarifa > 20000000)) { e.target.tarifa.focus(); return toast('Revisa la tarifa por día: escribe solo el valor en pesos, por ejemplo 600.000.'); }
       const serv = ['Capitán o patrón', ...all('serv')], anios = g('anios') + (g('anios') === '1' ? ' año' : ' años');
       const venc = g('licV') ? g('licV').split('-').reverse().join('/') : '';
       const lineas = [
@@ -663,14 +690,15 @@ function capFormulario() {
         g('eslora') && 'Eslora máx.: ' + g('eslora') + ' pies',
         'Idiomas: ' + all('idiomas').join(', '),
         all('cert').length && 'Certificaciones: ' + all('cert').join(', '),
-        g('tarifa') && 'Tarifa: desde $' + g('tarifa').replace(/[^\d.]/g, '') + ' por día',
+        tarifa && 'Tarifa: desde $' + tarifa.toLocaleString('es-CO') + ' por día',
         g('ig') && 'Redes: ' + g('ig'),
+        'Disponibilidad: ' + (g('disp') || 'Disponible'),
         g('bio')
       ].filter(Boolean);
       const f = { nombre: g('nombre'), empresa: '', ciudad: g('ciudad') + ', ' + g('pais'), celular: g('celular'), correo: g('correo'), tipo: 'Capitán', logo: fotos.cara,
         mensaje: lineas.join('\n'), capitan: true, licencia: [fotos.lic1, fotos.lic2].filter(Boolean) };
       const b = e.target.querySelector('button.aq'); b.disabled = true; b.textContent = 'Enviando…';
-      try { const r = await api('appPostular', f, S.token); if (!r.ok) throw new Error(r.error); m.remove();
+      try { const r = await api('appPostular', f, S.token); if (!r.ok) throw new Error(r.error); m.remove(); MIS = null;
         modal(`<div style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:2px solid var(--lime)"><h2 class="t" style="font-size:22px;margin-top:12px">¡Bienvenido a bordo, capitán!</h2><p class="mut" style="line-height:1.5">Recibimos tu inscripción. El equipo Water Pro verifica tu licencia y te escribe al correo y al WhatsApp. Cuando quedes aprobado, tu perfil aparece en el Directorio de capitanes.</p><button class="btn aq w" data-close style="margin-top:8px">¡Buena mar!</button></div>`);
       } catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Enviar mi inscripción'; }
     };
@@ -680,20 +708,31 @@ function capFormulario() {
 const capBanner = () => `<button class="lnk" id="capUnete" style="margin-top:14px;width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;border:1.5px solid #e3b64a;background:linear-gradient(135deg,#0c2a3a,#24404a);color:var(--sand);border-radius:18px;padding:14px;font:inherit"><span class="ico" style="background:#e3b64a;flex:none">${ic('anchor','#10303d')}</span><span style="flex:1"><span class="k" style="display:block;color:#f2cf63">¿Eres capitán?</span><strong style="display:block;font-size:16px;margin-top:2px">Únete a la flota de capitanes Water Pro</strong><span class="mut" style="font-size:13px">Tu perfil verificado, para que te contraten directo.</span></span>${ic('plus','#f2cf63',22)}</button>`;
 const capBannerMount = () => { const b = $('#capUnete'); if (b) b.onclick = capFormulario; };
 /* #/capitanes: la flota y la invitación a unirse */
+let capVer = 'todos', capCiudad = '';
+// ciudades de un capitán: su base, su ciudad y sus zonas (sin países)
+const PAISES_RE = /^(colombia|panam[aá]|venezuela|ecuador|per[uú]|m[eé]xico|caribe.*|estados unidos|usa|espa[ñn]a|rep[uú]blica dominicana|costa rica|aruba|curazao)$/i;
+const capCiudades = p => { const { f } = capFicha(p.desc); return [...new Set([f['Base'], p.ciudad].join(',').split(/,| y |·/).map(x => x.trim()).filter(x => x && !PAISES_RE.test(x)))]; };
+const CIUDADES_BASE = ['Cartagena', 'Santa Marta', 'Barranquilla', 'San Andrés', 'Coveñas', 'Tolú', 'Guatapé'];
+const capEnCiudad = (p, c) => { const { f } = capFicha(p.desc); return sinTilde([p.ciudad, f['Base'], f['Zona'], f['Disponible en']].join(' ')).includes(sinTilde(c)); };
 V.capitanes = () => {
-  const lista = S.datos.proveedores.filter(esCapitan).sort((a, b) => (b.cert - a.cert) || ((b.estrellas || 0) - (a.estrellas || 0)));
+  const todos = S.datos.proveedores.filter(esCapitan);
+  const ciudades = [...new Set([...CIUDADES_BASE, ...todos.flatMap(capCiudades)].map(c => c.replace(/^./, m => m.toUpperCase())))].sort((a, b) => a.localeCompare(b, 'es'));
+  const lista = todos.filter(p => !capCiudad || capEnCiudad(p, capCiudad)).filter(p => capVer !== 'disp' || !p.ocupado).sort((a, b) => (!!a.ocupado - !!b.ocupado) || (b.cert - a.cert) || ((b.estrellas || 0) - (a.estrellas || 0)));
   return `${cab('Capitanes', 'directorio')}<div class="pad">
-<div style="border-radius:22px;padding:22px 18px;background:linear-gradient(160deg,#0c2a3a 0%,#24404a 70%,#2e5a66 100%);border:1.5px solid #e3b64a;text-align:center">
+<label class="cd row" style="margin-top:4px;padding:0 14px;min-height:52px;border-radius:14px;gap:10px;border:1.5px solid var(--aqua)">${ic('pin','var(--aqua)')}<span style="flex:1;min-width:0"><span class="mut" style="display:block;font-size:12px">¿En qué ciudad buscas capitán?</span><select id="capCiudad" aria-label="Ciudad" style="width:100%;border:none;background:transparent;color:inherit;font:700 16px Barlow,sans-serif;outline:none;padding:2px 0 6px"><option value="">Todas las ciudades</option>${ciudades.map(c => `<option ${c === capCiudad ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></span></label>
+<div class="chips" style="margin:12px -16px 0;padding:0 16px"><button class="ch ${capVer === 'todos' ? 'on' : ''}" data-cv="todos">Todos</button><button class="ch ${capVer === 'disp' ? 'on' : ''}" data-cv="disp">Disponibles ahora</button></div>
+${lista.length ? `<p class="mut" style="margin:12px 0 0;font-size:13px">${lista.length} capitán${lista.length === 1 ? '' : 'es'}${capCiudad ? ' en ' + esc(capCiudad) : ''}</p><div class="list" style="margin-top:8px">${lista.map(capTarjeta).join('')}</div>` : `<div class="empty">${todos.length ? (capCiudad ? `Todavía no hay capitanes en ${esc(capCiudad)}. Prueba otra ciudad o mira todas.` : 'No hay capitanes disponibles con ese filtro.') : 'Estamos verificando a los primeros capitanes de la flota. Muy pronto los verás aquí.'}</div>`}
+<div style="border-radius:22px;padding:22px 18px;margin-top:20px;background:linear-gradient(160deg,#0c2a3a 0%,#24404a 70%,#2e5a66 100%);border:1.5px solid #e3b64a;text-align:center">
 <img src="${CAP}" alt="" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #e3b64a">
 <p class="k" style="margin:12px 0 0;color:#f2cf63">Flota de capitanes Water Pro</p>
 <h2 class="disp" style="margin:6px 0 0;font-size:24px;line-height:1.15">Capitanes verificados, listos para zarpar</h2>
 <p class="mut" style="margin:10px 0 0;line-height:1.5;font-size:14px">Cada capitán de la flota tiene su licencia revisada por Water Pro. Elige, mira su experiencia y escríbele directo.</p>
 <button class="btn w" id="capUnete2" style="margin-top:14px;background:#e3b64a;color:#10303d">Soy capitán: quiero unirme</button></div>
-${lista.length ? `<div class="list" style="margin-top:16px">${lista.map(capTarjeta).join('')}</div>` : `<div class="empty">Estamos verificando a los primeros capitanes de la flota. Muy pronto los verás aquí.</div>`}
 </div>`;
 };
-V.capitanes.mount = arg => { const b = $('#capUnete2'); if (b) b.onclick = capFormulario; if (arg === 'unirme') capFormulario(); };
-const capTarjeta = p => { const { f } = capFicha(p.desc); return `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}" style="align-items:center">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:62px;height:62px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${p.cert ? '#e3b64a' : 'var(--aqua)'}">` : `<span class="ico" style="width:62px;height:62px;border-radius:50%">${ic('anchor','var(--aqua)',26)}</span>`}<span style="flex:1;min-width:0"><span class="k" style="color:${p.cert ? '#f2cf63' : 'var(--lime)'}">${p.cert ? 'Capitán certificado' : 'Capitán'}</span><strong style="display:block;font-size:16px;margin-top:2px">${esc(p.nombre)}</strong><span class="mut" style="font-size:13px;display:block">${esc([f['Experiencia'] && f['Experiencia'] + ' de experiencia', f['Licencia']].filter(Boolean).join(' · ') || p.ciudad)}</span><span class="mut" style="font-size:13px;display:block">${ic('pin','var(--muted)',13)} ${esc(f['Disponible en'] || p.ciudad)}</span><span style="display:block;margin-top:4px">${rating(p)}</span></span></a>`; };
+V.capitanes.mount = arg => { const cs = $('#capCiudad'); if (cs) cs.onchange = () => { capCiudad = cs.value; render(); }; document.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => { capVer = b.dataset.cv; render(); }); const b = $('#capUnete2'); if (b) b.onclick = capFormulario; if (arg === 'unirme') capFormulario(); };
+const dispChip = p => p.ocupado ? `<span style="font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:rgba(201,192,180,.15);color:var(--muted)">🔒 Con contrato · no disponible</span>` : `<span style="font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:rgba(189,230,130,.15);color:var(--lime)">● Disponible</span>`;
+const capTarjeta = p => { const { f } = capFicha(p.desc); return `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}" style="align-items:center">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:62px;height:62px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${p.cert ? '#e3b64a' : 'var(--aqua)'}">` : `<span class="ico" style="width:62px;height:62px;border-radius:50%">${ic('anchor','var(--aqua)',26)}</span>`}<span style="flex:1;min-width:0"><span class="row" style="gap:8px;flex-wrap:wrap"><span class="k" style="color:${p.cert ? '#f2cf63' : 'var(--lime)'}">${p.cert ? 'Capitán certificado' : 'Capitán'}</span>${dispChip(p)}</span><strong style="display:block;font-size:16px;margin-top:2px">${esc(p.nombre)}</strong><span class="mut" style="font-size:13px;display:block">${esc([f['Experiencia'] && f['Experiencia'] + ' de experiencia', f['Licencia']].filter(Boolean).join(' · ') || p.ciudad)}</span><span class="mut" style="font-size:13px;display:block">${ic('pin','var(--muted)',13)} ${esc(capCiudades(p)[0] || p.ciudad)}${f['Disponible en'] ? ' · viaja a ' + esc(f['Disponible en']) : ''}</span><span style="display:block;margin-top:4px">${rating(p)}</span></span></a>`; };
 // perfil del capitán (lo usa V.prov cuando el proveedor es capitán)
 const capPerfil = (p, mia) => {
   const { f, bio } = capFicha(p.desc);
@@ -705,12 +744,43 @@ const capPerfil = (p, mia) => {
 <div class="row" style="justify-content:center;margin-top:6px">${rating(p)}</div></div>
 ${p.cert ? `<a class="row" href="certificado.html?id=${encodeURIComponent(p.id)}" style="margin-top:12px;background:var(--sea);border:1px solid #e3b64a;border-radius:14px;padding:10px 12px;gap:12px;text-decoration:none;color:inherit"><img src="sello.webp" alt="" style="width:50px;height:auto;flex:none"><span style="flex:1"><strong style="display:block;color:#f2cf63">Water Pro Certified</strong><span class="mut" style="font-size:13px">Licencia verificada · Ver certificado</span></span></a>` : `<div class="row" style="margin-top:12px;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;gap:8px">${ic('cert','var(--muted)',18)}<span class="mut">Licencia en verificación por Water Pro</span></div>`}
 ${S.datos.usuario.admin && !p.cert ? `<button class="btn w" id="certificar" style="margin-top:10px;background:#e3b64a;color:var(--ink)">Certificar con el sello Water Pro</button>` : ''}
-${p.wa ? `<a class="btn aq w" style="margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(p.wa))}?text=${encodeURIComponent('Hola capitán ' + nom + ', te encontré en Water App by Water Pro. Quiero contratarte para ')}">${ic('wa')}Contratar por WhatsApp</a>` : ''}
+${S.datos.usuario.admin && p.cert ? `<button class="btn sec w" id="avisoCert" style="margin-top:10px;border-color:#e3b64a">${ic('bell','#f2cf63',18)}Avisar a todos de este certificado</button>` : ''}
+${p.ocupado ? `<div class="cd" style="margin-top:14px;border:1.5px solid #555;text-align:center"><p style="margin:0;font-size:28px">🔒</p><strong style="display:block;margin-top:4px">Capitán con contrato · no disponible</strong><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.45">Está trabajando con otro propietario, así que por ahora no recibe contactos. Cuando vuelva a estar disponible, aquí aparecerá su WhatsApp.</p></div>` : ''}${p.wa && !p.ocupado ? `<a class="btn aq w" style="margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(p.wa))}?text=${encodeURIComponent('Hola capitán ' + nom + ', te encontré en Water App by Water Pro. Quiero contratarte para ')}">${ic('wa')}Contratar por WhatsApp</a>` : ''}
 ${filas.length ? `<div class="cd" style="margin-top:14px;padding:6px 14px">${filas.map(([k, i]) => `<div class="row" style="gap:12px;padding:10px 0;border-bottom:1px solid #4a4a4a;align-items:flex-start"><span style="flex:none;margin-top:2px">${ic(i, 'var(--aqua)', 18)}</span><span style="flex:1"><span class="k mut" style="display:block;font-weight:400">${esc(k)}</span><span style="font-size:15px">${esc(f[k])}</span></span></div>`).join('')}</div>` : ''}
 ${bio ? `<p style="line-height:1.5;margin-top:14px">${esc(bio)}</p>` : ''}
 ${p.servicios.filter(s => !/capit/i.test(s)).length ? `<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${p.servicios.filter(s => !/capit/i.test(s)).map(s => `<span class="ch" style="cursor:default">${esc(s)}</span>`).join('')}</div>` : ''}
-${contactos(p)}`;
+${p.ocupado ? '' : contactos(p)}`;
 };
+/* inscribir una empresa (desde el Directorio o desde Mi perfil › Mis empresas). Una persona puede inscribir varias. */
+function formEmpresa() {
+  modal(`<h2 class="t" style="font-size:22px">Inscribe tu empresa</h2>
+<p class="mut" style="margin:6px 0 0;line-height:1.45;font-size:14px">Talleres, alquiler de botes, marinas, tiendas y todo lo náutico. Revisamos tu solicitud y te escribimos.</p><button type="button" id="aCap" class="row cd" style="margin-top:10px;width:100%;gap:10px;border:1px solid #e3b64a;color:var(--sand);font:inherit;font-size:14px;text-align:left;cursor:pointer">${ic('anchor','#f2cf63',20)}<span style="flex:1">¿Eres capitán? Usa la <strong style="color:#f2cf63">inscripción de capitanes</strong>, con tu licencia y experiencia.</span></button>
+<form id="fp"><label class="f">Tu nombre *<input class="in" name="nombre" required autocomplete="name"></label><label class="f">Empresa o nombre comercial<input class="in" name="empresa" placeholder="Si trabajas solo, deja tu nombre"></label>
+<p style="margin:12px 0 0;font-size:14px;font-weight:600">Logo de tu empresa *</p><label id="logoBox" style="margin-top:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;border:2px dashed var(--aqua);border-radius:16px;background:var(--ink2);cursor:pointer;padding:12px;text-align:center"><input type="file" name="logo" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"><span id="logoTxt" style="display:flex;flex-direction:column;align-items:center;gap:6px">${ic('plus','var(--aqua)',30)}<strong style="color:var(--aqua)">Sube aquí tu logo</strong><span class="mut" style="font-size:13px">Foto o imagen (JPG o PNG)</span></span><span id="logoPrev" class="hide" style="background:#fff;border-radius:12px;width:100%;height:96px;display:flex;align-items:center;justify-content:center"><img alt="Vista previa del logo" style="max-height:80px;max-width:90%"></span><span id="logoCambiar" class="hide mut" style="font-size:13px">Toca para cambiarlo</span></label>
+<fieldset style="border:none;padding:0;margin:14px 0 0"><legend style="font-size:14px;font-weight:600">¿Qué ofreces? * Marca todo lo que aplique</legend>${GRUPOS_SERV.map(([g, l]) => `<p class="k mut" style="margin:12px 0 6px;font-weight:400">${g}</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${l.map(x => `<label class="row cd" style="padding:10px;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" name="serv" value="${x}" style="width:20px;height:20px;flex-shrink:0">${x}</label>`).join('')}</div>`).join('')}</fieldset>
+<label class="f">Otros servicios (opcional)<input class="in" name="otros" placeholder="Ej. instalación de T-top, pulido de acero"></label>
+<label class="f">Ciudad *<input class="in" name="ciudad" required></label><label class="f">Marina, puerto o zona donde trabajas<input class="in" name="zona" placeholder="Ej. Club Náutico Manga, Cartagena"></label>
+<label class="f">Celular (WhatsApp) *<input class="in" name="celular" inputmode="tel" required autocomplete="tel"></label><label class="f">Correo *<input class="in" name="correo" type="email" required autocomplete="email" placeholder="Te escribimos aquí los siguientes pasos"></label>
+<label class="f">Página web<input class="in" name="web" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ej. www.tuempresa.co"></label><label class="f">Instagram u otra red social *<input class="in" name="ig" required autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@tuempresa o facebook.com/tuempresa"></label>
+<label class="f">Años de experiencia<select class="in" name="exp"><option value="">Elige</option><option>Menos de 2</option><option>2 a 5</option><option>5 a 10</option><option>Más de 10</option></select></label>
+<label class="f">Cuéntanos de tu servicio<textarea class="in" name="mensaje" maxlength="600" placeholder="Qué haces, qué te diferencia, precios de referencia"></textarea></label>
+<button class="btn aq w" style="margin-top:14px">Enviar postulación</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+    let logo = '';
+    m.querySelector('#aCap').onclick = () => { m.remove(); capFormulario(); };
+    m.querySelector('[name=logo]').onchange = async ev => { logo = ''; const fl = ev.target.files[0]; const pv = m.querySelector('#logoPrev'), tx = m.querySelector('#logoTxt'), cb = m.querySelector('#logoCambiar'); pv.classList.add('hide'); cb.classList.add('hide'); tx.classList.remove('hide'); if (!fl) return; try { logo = await logoChico(fl); pv.querySelector('img').src = logo; pv.classList.remove('hide'); cb.classList.remove('hide'); tx.classList.add('hide'); m.querySelector('#logoBox').style.borderStyle = 'solid'; } catch (err) { toast('No pudimos leer esa imagen. Prueba con otra.'); ev.target.value = ''; } };
+    m.querySelector('#fp').onsubmit = async e => {
+      e.preventDefault(); const fd = new FormData(e.target); const serv = fd.getAll('serv'); if (fd.get('otros')) serv.push(String(fd.get('otros')).trim());
+      if (!logo) { m.querySelector('#logoBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('Sube el logo de tu empresa.'); }
+      if (!serv.length) return toast('Marca al menos un servicio.');
+      const g = k => String(fd.get(k) || '').trim();
+      const f = { nombre: g('nombre'), empresa: g('empresa'), ciudad: g('ciudad'), celular: g('celular'), correo: g('correo'), tipo: serv.length > 1 ? serv[0] + ' +' + (serv.length - 1) : serv[0] };
+      if (logo) f.logo = logo;
+      f.mensaje = ['Servicios: ' + serv.join(', '), g('zona') && 'Zona: ' + g('zona'), g('web') && 'Web: ' + (/^https?:\/\//i.test(g('web')) ? g('web') : 'https://' + g('web')), g('ig') && 'Redes: ' + g('ig'), g('exp') && 'Experiencia: ' + g('exp') + ' años', g('mensaje')].filter(Boolean).join('\n');
+      const b = e.target.querySelector('button.aq'); b.disabled = true;
+      try { const r = await api('appPostular', f, S.token); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Recibimos tu empresa! Te escribimos pronto.'); if (/^#\/perfil/.test(location.hash)) { MIS = null; render(); } } catch (err) { toast(err.message); b.disabled = false; }
+    };
+  });
+}
 /* proveedor */
 V.prov = id => {
   const p = S.datos.proveedores.find(x => x.id === id);
@@ -718,30 +788,50 @@ V.prov = id => {
   const mia = S.datos.misCalificaciones[p.id] || 0;
   return `${cab(esCapitan(p) ? 'Capitán' : 'Proveedor', esCapitan(p) ? 'capitanes' : 'directorio')}<div class="pad">
 ${esCapitan(p) ? capPerfil(p) : `${p.foto ? (/^data:image/.test(p.foto) ? `<div style="background:#fff;border-radius:20px;height:150px;display:flex;align-items:center;justify-content:center;padding:16px"><img src="${esc(p.foto)}" alt="Logo de ${esc(p.nombre)}" style="max-width:100%;max-height:118px;object-fit:contain"></div>` : `<img src="${esc(p.foto)}" alt="" style="width:100%;height:170px;object-fit:cover;border-radius:20px">`) : ''}
-<div class="row" style="justify-content:space-between;margin-top:14px"><span class="k" style="color:var(--lime)">${esc(p.tipo)}</span>${rating(p)}</div>
+<div class="row" style="justify-content:space-between;margin-top:14px"><span class="k" style="color:var(--lime)">${esc(tipoEmpresa(p))}</span>${rating(p)}</div>
 <h2 class="disp" style="margin:6px 0 0;font-size:24px">${esc(p.nombre)}</h2>
 <p class="mut row" style="margin:6px 0 0;gap:6px">${ic('pin','var(--muted)',16)}${esc(p.ciudad)}</p>
 ${p.cert ? `<a class="row" href="certificado.html?id=${encodeURIComponent(p.id)}" style="margin-top:12px;background:var(--sea);border:1px solid #e3b64a;border-radius:14px;padding:10px 12px;gap:12px;text-decoration:none;color:inherit"><img src="sello.webp" alt="" style="width:50px;height:auto;flex:none"><span style="flex:1"><strong style="display:block;color:#f2cf63">Water Pro Certified</strong><span class="mut" style="font-size:13px">${p.vigencia ? esc(p.vigencia.replace(/^desde/i, 'Desde')) + ' · ' : ''}Ver certificado</span></span></a>` : `<div class="row" style="margin-top:12px;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;gap:8px">${ic('cert','var(--muted)',18)}<span class="mut">En proceso de certificación Water Pro</span></div>`}
 ${S.datos.usuario.admin && !p.cert ? `<button class="btn w" id="certificar" style="margin-top:10px;background:#e3b64a;color:var(--ink)">Certificar con el sello Water Pro</button>` : ''}
+${S.datos.usuario.admin && p.cert ? `<button class="btn sec w" id="avisoCert" style="margin-top:10px;border-color:#e3b64a">${ic('bell','#f2cf63',18)}Avisar a todos de este certificado</button>` : ''}
 <p style="line-height:1.5">${esc(p.desc)}</p>
-${p.servicios.length ? `<div class="row" style="flex-wrap:wrap;gap:8px">${p.servicios.map(s => `<span class="ch" style="cursor:default">${esc(s)}</span>`).join('')}</div>` : ''}
+${servEmpresa(p).length ? `<div class="row" style="flex-wrap:wrap;gap:8px">${servEmpresa(p).map(s => `<span class="ch" style="cursor:default">${esc(s)}</span>`).join('')}</div>` : ''}
 ${p.desde ? `<p style="font-weight:700;color:var(--lime)">Desde ${cop(p.desde)}</p>` : ''}
 <div class="row" style="margin-top:16px">${p.reservable ? `<button class="btn aq" id="reservar" style="flex:1">Reservar</button>` : ''}${p.wa ? `<a class="btn ${p.reservable ? 'sec' : 'aq'}" style="flex:1" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(p.wa))}?text=${encodeURIComponent('Hola, te encontré en Water App by Water Pro.')}">${ic('wa')}WhatsApp</a>` : ''}</div>
 ${contactos(p)}`}
 <div class="cd" style="margin-top:18px;text-align:center"><p class="k" style="margin:0;color:var(--lime)">${mia ? 'Tu calificación' : 'Califica tu experiencia'}</p>
-<div class="row" style="justify-content:center;gap:4px;margin-top:8px" id="estrellas">${[1,2,3,4,5].map(n => `<button data-n="${n}" aria-label="${n} estrellas" style="width:46px;height:46px;border:none;background:transparent;cursor:pointer">${starsHtml(n <= mia ? 5 : 0, 34).split('</svg>')[0]}</svg></button>`).join('')}</div>
-<p class="mut" style="font-size:14px;margin:6px 0 0">Las estrellas las ponen solo los afiliados.</p></div>
+<div class="row" style="justify-content:center;gap:4px;margin-top:8px" id="estrellas">${[1,2,3,4,5].map(n => `<button data-n="${n}" aria-label="${n} ${n === 1 ? 'ancla' : 'anclas'}" style="width:46px;height:46px;border:none;background:transparent;cursor:pointer">${starsHtml(n <= mia ? 5 : 0, 34).split('</svg>')[0]}</svg></button>`).join('')}</div>
+<p class="mut" style="font-size:14px;margin:6px 0 0">Las anclas las ponen solo los afiliados.</p></div>
 ${p.resenas.length ? `<h3 class="k mut" style="margin:20px 0 10px;font-weight:400">Lo que dicen los afiliados</h3><div class="list">${p.resenas.map(r => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between"><strong>${esc(r.nombre)}</strong>${starsHtml(r.estrellas)}</div><p class="mut" style="margin:6px 0 0;line-height:1.4">${esc(r.texto)}</p></div>`).join('')}</div>` : ''}
 </div>`;
 };
+/* aviso push "Nuevo proveedor Water Pro Certified" (solo administradores) */
+const probarAvisoCert = async (b, p) => {
+  const t = b.textContent; b.disabled = true; b.textContent = 'Enviando prueba…';
+  try { const r = await api('appPushCertificado', S.token, p.id, true); if (!r.ok) throw new Error(r.error); toast('Prueba enviada a tu celular. Revisa cómo se ve.'); }
+  catch (e) { toast(e.message); } finally { b.disabled = false; b.textContent = t; }
+};
 V.prov.mount = id => {
   const p = S.datos.proveedores.find(x => x.id === id); if (!p) return;
+  const av = $('#avisoCert');
+  if (av) av.onclick = () => modal(`<h2 class="t" style="font-size:22px">Avisar a todos</h2><p class="mut" style="margin:6px 0 0;line-height:1.45">Les llega a todos los que tienen activadas las notificaciones. Al tocarla abre este perfil.</p>
+<div class="cd" style="margin-top:14px;padding:12px"><strong style="display:block">Nuevo ${esCapitan(p) ? 'capitán' : 'proveedor'} Water Pro Certified</strong><span class="mut" style="font-size:14px">${esCapitan(p) ? 'El capitán ' : ''}${esc(p.nombre)} ya tiene el sello Water Pro Certified. Toca para ver su perfil.</span></div>
+<button type="button" class="btn sec w" id="probarAviso" style="margin-top:12px">Probar solo en mi celular</button>
+<button type="button" class="btn w" id="enviarAviso" style="margin-top:10px;background:#e3b64a;color:var(--ink)">Enviar a todos</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button>`, m => {
+    m.querySelector('#probarAviso').onclick = () => probarAvisoCert(m.querySelector('#probarAviso'), p);
+    m.querySelector('#enviarAviso').onclick = async () => { const b = m.querySelector('#enviarAviso'); b.disabled = true; b.textContent = 'Enviando…';
+      try { const r = await api('appPushCertificado', S.token, p.id, false); if (!r.ok) throw new Error(r.error); m.remove(); toast('Aviso enviado a ' + r.enviados + (r.enviados === 1 ? ' celular.' : ' celulares.')); }
+      catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Enviar a todos'; } };
+  });
   const cb = $('#certificar');
   if (cb) cb.onclick = () => modal(`<div style="text-align:center"><img src="sello.webp" alt="" style="width:130px;height:auto"></div><h2 class="t" style="font-size:22px;text-align:center">Certificar a ${esc(p.nombre)}</h2><p class="mut" style="margin:6px 0 0;line-height:1.45;text-align:center">Recibe el sello Water Pro Certified en el Directorio y su certificado para descargar.</p>
 <form id="fcert">${p.correo ? `<label class="row cd" style="margin-top:14px;padding:12px;gap:10px;cursor:pointer"><input type="checkbox" name="correo" checked style="width:22px;height:22px">Enviarle el correo de felicitación con el sello y el certificado (${esc(p.correo)})</label>` : '<p class="mut" style="font-size:13px;margin:12px 0 0">No tiene correo guardado: compártele el certificado por WhatsApp desde su perfil.</p>'}
+<label class="row cd" style="margin-top:10px;padding:12px;gap:10px;cursor:pointer"><input type="checkbox" name="avisar" checked style="width:22px;height:22px"><span>Avisar a todos con una notificación: <strong>Nuevo ${esCapitan(p) ? 'capitán' : 'proveedor'} Water Pro Certified</strong></span></label>
+<button type="button" class="btn sec w" id="probarAviso" style="margin-top:8px;min-height:40px;font-size:14px">Probar la notificación solo en mi celular</button>
 <button class="btn w" data-ok style="margin-top:14px;background:#e3b64a;color:var(--ink)">Certificar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+    m.querySelector('#probarAviso').onclick = () => probarAvisoCert(m.querySelector('#probarAviso'), p);
     m.querySelector('#fcert').onsubmit = async e => { e.preventDefault(); const b = m.querySelector('[data-ok]'); b.disabled = true; b.textContent = 'Certificando…';
-      try { const f = e.target; const r = await api('appCertificar', S.token, p.id, f.correo ? f.correo.checked : false); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Certificado!' + (r.correo ? ' Le enviamos el correo con su sello.' : '')); await cargar(true); render(); }
+      try { const f = e.target; const r = await api('appCertificar', S.token, p.id, f.correo ? f.correo.checked : false, f.avisar.checked); if (!r.ok) throw new Error(r.error); m.remove(); toast('¡Certificado!' + (r.correo ? ' Le enviamos el correo con su sello.' : '') + (r.push ? ' Aviso enviado a ' + r.push + (r.push === 1 ? ' celular.' : ' celulares.') : '')); await cargar(true); render(); }
       catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Certificar'; } };
   });
   document.querySelectorAll('#estrellas button').forEach(b => b.onclick = () => {
@@ -849,7 +939,7 @@ V.seguridad = () => {
 V.bitacora = () => {
   const d = S.datos, b = d.bote;
   let alerta = '';
-  if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); alerta = `<div class="alert" style="margin-top:14px;${falta > 15 ? 'background:var(--card)' : ''}"><span class="ico" style="background:${falta > 15 ? 'var(--sea)' : 'var(--coral)'}">${ic('bell', falta > 15 ? 'var(--aqua)' : '#3a1e1f')}</span><div><strong>Próximo cambio de aceite</strong><p class="mut" style="margin:2px 0 6px;font-size:14px">${falta <= 0 ? 'Ya se pasó por ' + (-falta) + ' horas. ¡Agéndalo!' : 'Faltan ' + falta + ' horas de motor (cada ' + b.intervalo + ' h).'}</p><a href="#/directorio" style="font-size:14px;font-weight:700">Buscar taller certificado</a></div></div>`; }
+  if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); alerta = `<div class="alert" style="margin-top:14px;${falta > 15 ? 'background:var(--card)' : ''}"><span class="ico" style="background:${falta > 15 ? 'var(--sea)' : 'var(--coral)'}">${ic('bell', falta > 15 ? 'var(--aqua)' : '#3a1e1f')}</span><div><strong>Próximo cambio de aceite</strong><p class="mut" style="margin:2px 0 6px;font-size:14px">${falta <= 0 ? 'Ya se pasó por ' + (-falta) + ' horas. ¡Agéndalo!' : 'Faltan ' + falta + ' horas de motor (cada ' + b.intervalo + ' h).'}</p>${falta > 15 ? '<a href="#/directorio" style="font-size:14px;font-weight:700">Buscar taller certificado</a>' : ''}</div></div>${falta <= 15 ? talleresAceite() || '<a href="#/directorio" style="display:block;margin-top:8px;font-size:14px;font-weight:700">Buscar taller certificado</a>' : ''}`; }
   return `${cab('Bitácora','herramientas')}<div class="pad">
 ${b ? `<div class="wx"><div class="row" style="justify-content:space-between"><p class="k" style="margin:0">Mi bote</p><button class="ib" id="editbote" aria-label="Editar bote" style="width:36px;height:36px;background:rgba(255,255,255,.35);color:#10303d">${ic('wrench','#10303d',18)}</button></div><p class="disp" style="margin:2px 0 0;font-size:22px">${esc(b.nombre || 'Mi bote')}</p><p style="margin:2px 0 0;font-size:14px;font-weight:600">${esc([b.tipo, b.eslora, b.motores].filter(String).join(' · '))}</p>
 <div class="row" style="margin-top:12px;gap:8px"><div class="c"><p style="font-size:12px;font-weight:600">Horas de motor</p><p style="font-size:20px;font-weight:800">${b.horas} h</p></div><div class="c"><p style="font-size:12px;font-weight:600">Registros</p><p style="font-size:20px;font-weight:800">${d.bitacora.length}</p></div></div></div>${alerta}`
@@ -873,8 +963,9 @@ V.bitacora.mount = () => {
 
 /* reservas */
 const CAT_RES = [['Hoteles', /hotel/i], ['Marinas', /marina/i], ['Beach clubs', /beach|playa|club/i], ['Capitanes', /capit/i]];
-let tabRes = 0;
+let tabRes = null;
 V.reservas = () => {
+  if (tabRes == null) { const i = CAT_RES.findIndex(c => S.datos.proveedores.some(p => p.reservable && c[1].test(p.tipo))); tabRes = i < 0 ? 0 : i; }
   const lista = S.datos.proveedores.filter(p => p.reservable && CAT_RES[tabRes][1].test(p.tipo));
   return `${cab('Reservas')}<div class="chips">${CAT_RES.map((c, i) => `<button class="ch ${i === tabRes ? 'on' : ''}" data-r="${i}">${c[0]}</button>`).join('')}</div><div class="pad">
 ${lista.length ? `<div class="list">${lista.map(p => `<div class="cd" style="padding:0;overflow:hidden">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:100%;height:120px;object-fit:cover;display:block">` : ''}<div style="padding:12px 14px"><div class="row" style="justify-content:space-between"><strong style="font-size:16px">${esc(p.nombre)}</strong>${rating(p)}</div><p class="mut" style="margin:3px 0 0;font-size:14px">${esc(p.desc)} · ${esc(p.ciudad)}</p><div class="row" style="justify-content:space-between;margin-top:10px"><span style="font-weight:700;color:var(--lime)">${p.desde ? 'Desde ' + cop(p.desde) : ''}</span><button class="btn" data-res="${esc(p.id)}" style="min-height:40px">Reservar</button></div></div></div>`).join('')}</div>`
@@ -976,7 +1067,7 @@ V.chat.mount = async () => {
   const ll = $('#llamar'); if (ll) ll.onclick = llamarCapitan;
   async function responder() {
     const t = document.createElement('div'); t.className = 'msg a mut'; t.textContent = 'El Capitán está escribiendo…'; box.appendChild(t); abajo();
-    try { const hist = S.chat.slice(-12).map(m => ({ role: m.role, content: m.content })), u = hist[hist.length - 1]; if (u && u.role === 'user') u.content += await contextoMar(u.content); let r = await api('appChat', S.token, hist); if (r.ok && !String(r.text || '').trim()) r = await api('appChat', S.token, hist); t.remove(); if (!r.ok) throw new Error(r.error); if (!String(r.text || '').trim()) throw new Error('Se me enredó la línea, marinero. Escríbeme otra vez en un momentico.'); S.chat.push({ role: 'assistant', content: r.text }); ls.set('wa_chat', S.chat.slice(-40)); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); }
+    try { let hist = S.chat.slice(-12).map(m => ({ role: m.role, content: m.content })), u = hist[hist.length - 1]; if (u && u.role === 'user') u.content += await contextoMar(u.content); hist = WA_HINT(hist); let r = await api('appChat', S.token, hist); if (r.ok && !String(r.text || '').trim()) r = await api('appChat', S.token, hist); t.remove(); if (!r.ok) throw new Error(r.error); if (!String(r.text || '').trim()) throw new Error('Se me enredó la línea, marinero. Escríbeme otra vez en un momentico.'); S.chat.push({ role: 'assistant', content: r.text }); ls.set('wa_chat', S.chat.slice(-40)); box.insertAdjacentHTML('beforeend', burbujas([S.chat[S.chat.length - 1]])); }
     catch (err) { t.textContent = err.message; }
     abajo();
   }
@@ -1080,13 +1171,13 @@ V.sosActivo.mount = async () => {
     const t = document.createElement('div'); t.className = 'msg a mut'; t.textContent = 'El Capitán está respondiendo…'; box.appendChild(t); abajo();
     posicion(5000).then(p => { if (p) { S.sos.lat = p.lat; S.sos.lon = p.lon; ls.set('wa_sos', S.sos); } });
     let texto;
-    try { const r = await api('appSOSChat', S.token, S.sos.id, S.sos.chat.slice(-20), S.sos.lat, S.sos.lon); texto = r.ok ? r.text : null; } catch (e) {}
+    try { const r = await api('appSOSChat', S.token, S.sos.id, WA_HINT(S.sos.chat.slice(-20)), S.sos.lat, S.sos.lon); texto = r.ok ? r.text : null; } catch (e) {}
     texto = texto || 'No tengo señal para responderte bien. Ponte el chaleco, llama al 146 o usa el VHF canal 16 (di MAYDAY tres veces y tu posición) y quédate con el bote.';
     t.remove(); S.sos.chat.push({ role: 'assistant', content: texto }); ls.set('wa_sos', S.sos); box.insertAdjacentHTML('beforeend', burbujas([S.sos.chat[S.sos.chat.length - 1]])); abajo();
   }
   $('#fsos').onsubmit = e => { e.preventDefault(); const v = e.target.m.value.trim(); if (!v) return; e.target.m.value = ''; enviar(v); };
   document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => enviar(b.dataset.q));
-  $('#fin').onclick = async () => { if (!confirm('¿Confirmas que todos están a salvo? Si llamaste al 146, avísales también.')) return; S.sos.chat.push({ role: 'user', content: 'Estoy a salvo. Cierro la alerta.' }); try { await api('appSOSChat', S.token, S.sos.id, S.sos.chat.slice(-20), S.sos.lat, S.sos.lon); } catch (e) {} S.sos = null; ls.set('wa_sos', null); toast('Alerta cerrada. ¡Qué bueno que estás bien!'); location.hash = '#/'; };
+  $('#fin').onclick = async () => { if (!confirm('¿Confirmas que todos están a salvo? Si llamaste al 146, avísales también.')) return; S.sos.chat.push({ role: 'user', content: 'Estoy a salvo. Cierro la alerta.' }); try { await api('appSOSChat', S.token, S.sos.id, WA_HINT(S.sos.chat.slice(-20)), S.sos.lat, S.sos.lon); } catch (e) {} S.sos = null; ls.set('wa_sos', null); toast('Alerta cerrada. ¡Qué bueno que estás bien!'); location.hash = '#/'; };
   abajo();
   const last = S.sos.chat[S.sos.chat.length - 1];
   if (last && last.role === 'user' && S.sos.id && S._sosUlt !== S.sos.chat.length) { S._sosUlt = S.sos.chat.length; await enviar(); }
@@ -1100,22 +1191,70 @@ let SOL = null, solVer = 'pend', SOLN = 0;
 async function cargarSol() { try { const r = await api('appPostulaciones', S.token); if (r.ok) { SOL = r.lista || []; SOLN = SOL.filter(solPend).length; } } catch (e) {} marcarSol(); return SOLN; }
 function marcarSol() { document.querySelectorAll('.solBadge').forEach(el => { el.textContent = SOLN; el.style.display = SOLN ? 'inline-flex' : 'none'; }); }
 const linea = (t, k) => { const m = String(t || '').match(new RegExp('^' + k + ':\\s*(.*)$', 'm')); return m ? m[1].trim() : ''; };
-const solPend = p => !/aprob|rechaz/i.test(p.estado);
+const solPend = p => !/aprob|rechaz|espera/i.test(p.estado);
+const solCap = p => /^Licencia:/m.test(String(p.mensaje || '')) || /^capit/i.test(String(p.tipo || ''));
+const solFoto = (p, t) => p.logo ? (solCap(p) ? `<img src="${esc(p.logo)}" alt="" style="width:${t}px;height:${t}px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--aqua)">` : `<span style="width:${t}px;height:${t}px;flex:none;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center"><img src="${esc(p.logo)}" alt="" style="max-width:86%;max-height:86%;object-fit:contain"></span>`)
+  : `<span style="width:${t}px;height:${t}px;flex:none;border-radius:${solCap(p) ? '50%' : '14px'};border:2px dashed #e3b64a;display:flex;align-items:center;justify-content:center;font-size:11px;color:#f2cf63;text-align:center;line-height:1.2">${p.logo === undefined ? '' : 'Sin ' + (solCap(p) ? 'foto' : 'logo')}</span>`;
+// La solicitud tal como quedaría en el Directorio (mismos datos que usa Aprobar)
+const solComoProv = p => {
+  const mm = String(p.mensaje || '').match(/^Servicios:\s*(.*)$/m), serv = mm ? mm[1] : p.tipo, cap = solCap(p);
+  const desc = cap ? String(p.mensaje || '').replace(/^(Servicios|Web|Redes|N° licencia):.*\n?/gm, '').trim().slice(0, 400) : String(p.mensaje || '').replace(/^(Servicios|Zona|Web|Redes|Experiencia):.*\n?/gm, '').trim();
+  return { id: '', nombre: p.empresa || p.nombre, tipo: String(serv).split(',')[0].trim(), servicios: String(serv).split(',').map(x => x.trim()).filter(Boolean), desc, ciudad: p.ciudad, foto: p.logo || '', wa: String(p.celular || '').replace(/\D/g, ''), correo: p.correo,
+    web: solUrl(linea(p.mensaje, 'Web')), redes: linea(p.mensaje, 'Redes').split(/[,\s]+/).map(solUrl).filter(Boolean).slice(0, 4), cert: false, ocupado: false, votos: 0, estrellas: 0, resenas: [] };
+};
+const solVista = p => {
+  const v = solComoProv(p);
+  if (solCap(p)) return capPerfil(v).replace(/<button class="btn w" id="certificar"[^>]*>[^<]*<\/button>/, '');
+  return `${v.foto ? `<div style="background:#fff;border-radius:20px;height:150px;display:flex;align-items:center;justify-content:center;padding:16px"><img src="${esc(v.foto)}" alt="" style="max-width:100%;max-height:118px;object-fit:contain"></div>` : ''}
+<div class="row" style="justify-content:space-between;margin-top:14px"><span class="k" style="color:var(--lime)">${esc(v.tipo)}</span>${rating(v)}</div>
+<h2 class="disp" style="margin:6px 0 0;font-size:24px">${esc(v.nombre)}</h2><p class="mut row" style="margin:6px 0 0;gap:6px">${ic('pin','var(--muted)',16)}${esc(v.ciudad)}</p>
+<p style="line-height:1.5">${esc(v.desc)}</p>${servEmpresa(v).length ? `<div class="row" style="flex-wrap:wrap;gap:8px">${servEmpresa(v).map(x => `<span class="ch" style="cursor:default">${esc(x)}</span>`).join('')}</div>` : ''}${contactos(v)}`;
+};
+function solDetalle(p) {
+  const cap = solCap(p), falta = [!p.logo && (cap ? 'foto de su cara' : 'logo'), !linea(p.mensaje, 'Redes') && 'redes sociales'].filter(Boolean);
+  const lic = cap ? `<div class="cd" style="margin-top:12px;padding:12px;border:1px solid #e3b64a"><strong style="color:#f2cf63">Fotos de la licencia</strong><p class="mut" style="margin:4px 0 0;font-size:13px;line-height:1.45">No se guardan en la app: llegan al correo del administrador principal con el asunto «Licencia del capitán ${esc(p.nombre)} (por verificar)».</p><a class="ch" style="margin-top:8px" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/0/#search/${encodeURIComponent('"Licencia del capitán ' + p.nombre + '"')}">${ic('send','currentColor',16)}&nbsp;Buscarla en Gmail</a></div>` : '';
+  modal(`<h2 class="t" style="font-size:22px">${esc(p.empresa || p.nombre)}</h2><p class="mut" style="margin:4px 0 0;font-size:14px">${esc(p.tipo)} · llegó el ${esc(p.f)}</p>
+${falta.length ? `<p style="margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(227,182,74,.12);color:#f2cf63;font-size:14px">Le falta: ${falta.join(' y ')}.</p>` : ''}
+<p class="k mut" style="margin:16px 0 8px;font-weight:400">${cap ? 'Foto que subió' : 'Logo que subió'}</p>
+<div style="text-align:center">${p.logo ? (cap ? `<img src="${esc(p.logo)}" alt="" style="width:220px;max-width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid var(--aqua)">` : `<div style="background:#fff;border-radius:18px;padding:16px"><img src="${esc(p.logo)}" alt="" style="max-width:100%;max-height:220px;object-fit:contain"></div>`) : `<p class="mut">No subió ${cap ? 'foto' : 'logo'}.</p>`}</div>
+${lic}
+<p class="k mut" style="margin:18px 0 8px;font-weight:400">Así se verá en el Directorio</p>
+<div style="border:1.5px dashed var(--aqua);border-radius:20px;padding:14px">${solVista(p)}</div>
+<p class="k mut" style="margin:18px 0 8px;font-weight:400">Todo lo que escribió</p>
+<div class="cd" style="padding:12px"><p style="margin:0;font-size:14px;line-height:1.5;white-space:pre-wrap">${esc(p.mensaje)}</p><p class="mut" style="margin:10px 0 0;font-size:14px">Nombre: ${esc(p.nombre)}<br>Ciudad: ${esc(p.ciudad || '—')}<br>Celular: ${esc(p.celular || '—')}<br>Correo: ${esc(p.correo || '—')}</p></div>
+${solRedes(p)}
+${/aprob/i.test(p.estado) ? '' : `<div class="grid2" style="margin-top:16px;gap:8px">${/rechaz/i.test(p.estado) ? '<span></span>' : `<button type="button" class="btn sec" data-ir="rech">Rechazar</button>`}<button type="button" class="btn aq" data-ir="apr">Aprobar</button></div><button type="button" class="btn sec w" data-ir="pedir" style="margin-top:8px;border-color:var(--lime);color:var(--lime)">Pedir información</button>`}
+<button type="button" class="btn sec w" data-close style="margin-top:8px">Cerrar</button>`, m => {
+    m.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { m.remove(); const t = document.querySelector(`[data-${b.dataset.ir}="${p.fila}"]`); if (t) t.click(); });
+  });
+}
+const solEsp = p => /rechaz|espera/i.test(p.estado);
+/* Links a la web y redes que dejó el proveedor, para revisarlo antes de aprobar. Si no dejó, búsqueda rápida en Google. */
+const solUrl = x => { x = String(x || '').trim().replace(/[.;]+$/, ''); if (!x) return ''; if (/^https?:\/\//i.test(x)) return urlSegura(x); if (/^@/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x.slice(1)); if (/^[\w.-]+\.(com|co|net|org|io|app|me|tv)(\.[a-z]{2})?(\/\S*)?$/i.test(x) || /\//.test(x)) return urlSegura('https://' + x); if (/^[\w.]{2,30}$/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x); return ''; };
+const solRedes = p => {
+  const l = [], web = solUrl(linea(p.mensaje, 'Web'));
+  if (web) l.push(`<a class="ch" href="${esc(web)}" target="_blank" rel="noopener">${ic('home','currentColor',16)}&nbsp;Página web</a>`);
+  linea(p.mensaje, 'Redes').split(/[,\s]+/).map(solUrl).filter(Boolean).slice(0, 4).forEach(r => l.push(`<a class="ch" href="${esc(r)}" target="_blank" rel="noopener">${ic('ig','currentColor',16)}&nbsp;${esc(redNombre(r))}</a>`));
+  const q = encodeURIComponent([p.empresa || p.nombre, p.ciudad].filter(Boolean).join(' '));
+  const buscar = `<a class="ch" href="https://www.google.com/search?q=${q}+instagram" target="_blank" rel="noopener">${ic('ig','currentColor',16)}&nbsp;Buscar en Instagram</a><a class="ch" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">${ic('home','currentColor',16)}&nbsp;Buscar en Google</a>`;
+  return `<div style="margin-top:10px"><span class="k mut" style="font-size:12px">${l.length ? 'Redes y web para revisar' : 'No dejó redes ni web · búscalo'}</span><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:6px">${l.length ? l.join('') : buscar}</div></div>`;
+};
 V.solicitudes = () => {
   if (!S.datos.usuario.admin) return `${cab('Solicitudes','perfil')}<div class="empty">Solo los administradores pueden ver las solicitudes de proveedores.</div>`;
   if (!SOL) return `${cab('Registro de proveedores','perfil')}<div class="empty">Cargando las solicitudes…</div>`;
-  const pend = SOL.filter(solPend), rev = SOL.filter(p => !solPend(p)), lista = solVer === 'pend' ? pend : rev;
+  const pend = SOL.filter(solPend), esp = SOL.filter(solEsp), rev = SOL.filter(p => /aprob/i.test(p.estado)), lista = solVer === 'pend' ? pend : solVer === 'esp' ? esp : rev;
   const tarjeta = p => `<div class="cd" style="padding:14px">
 <div class="row" style="justify-content:space-between;align-items:flex-start"><span class="k" style="color:var(--lime)">${esc(p.tipo)}</span><span class="mut" style="font-size:12px">${esc(p.f)}</span></div>
-<strong style="display:block;font-size:17px;margin-top:6px">${esc(p.empresa || p.nombre)}</strong>
-<p class="mut" style="margin:2px 0 0;font-size:14px">${esc(p.nombre)}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}</p>
+<button type="button" data-det="${p.fila}" class="row" style="margin-top:8px;gap:12px;width:100%;background:none;border:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer">${solFoto(p, 64)}<span style="flex:1;min-width:0"><strong style="display:block;font-size:17px">${esc(p.empresa || p.nombre)}</strong><span class="mut" style="display:block;margin-top:2px;font-size:14px">${esc(p.nombre)}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}</span><span style="display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--aqua)">Ver todo y cómo queda su perfil ›</span></span></button>
 <p style="margin:8px 0 0;font-size:14px;line-height:1.45;white-space:pre-wrap">${esc(p.mensaje)}</p>
 <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px">${p.celular ? `<a href="https://wa.me/57${esc(String(p.celular).replace(/\D/g,'').slice(-10))}" target="_blank" rel="noopener" class="row" style="gap:4px">${ic('wa','var(--aqua)',16)}${esc(p.celular)}</a>` : ''}${p.correo ? `<a href="mailto:${esc(p.correo)}">${esc(p.correo)}</a>` : ''}</div>
-${solPend(p) ? `<div class="grid2" style="margin-top:12px;gap:8px"><button class="btn sec" data-rech="${p.fila}">Rechazar</button><button class="btn aq" data-apr="${p.fila}">Aprobar</button></div>`
+${solRedes(p)}
+${solEsp(p) ? `<div class="cd" style="margin-top:12px;padding:10px 12px;background:var(--ink2);border:1px solid ${/espera/i.test(p.estado) ? '#e3b64a' : 'var(--muted)'}"><strong style="font-size:13px;color:${/espera/i.test(p.estado) ? '#f2cf63' : 'var(--muted)'}">${/espera/i.test(p.estado) ? 'En espera' : 'Rechazada'}</strong><span class="mut" style="font-size:13px">${p.por ? ' · ' + esc(p.por) : ''}${p.fRev ? ' · ' + esc(p.fRev) : ''}</span>${p.nota ? `<p style="margin:4px 0 0;font-size:13px;line-height:1.4;white-space:pre-wrap">${esc(p.nota)}</p>` : ''}</div>` : ''}
+${!/aprob/i.test(p.estado) ? `<button class="btn sec w" data-pedir="${p.fila}" style="margin-top:12px;border-color:var(--lime);color:var(--lime)">${/espera/i.test(p.estado) ? 'Volver a pedir información' : 'Pedir información'}</button><div class="grid2" style="margin-top:8px;gap:8px">${/rechaz/i.test(p.estado) ? '<span></span>' : `<button class="btn sec" data-rech="${p.fila}">Rechazar</button>`}<button class="btn aq" data-apr="${p.fila}">Aprobar</button></div>`
  : `<p style="margin:10px 0 0;font-size:13px;color:${/aprob/i.test(p.estado) ? 'var(--lime)' : 'var(--muted)'}">${esc(p.estado)}${p.por ? ' por ' + esc(p.por) : ''}${p.fRev ? ' · ' + esc(p.fRev) : ''}${p.nota ? '<br>Nota: ' + esc(p.nota) : ''}</p>`}</div>`;
-  return `${cab('Registro de proveedores','perfil')}<div class="chips"><button class="ch ${solVer === 'pend' ? 'on' : ''}" data-ver="pend">Pendientes (${pend.length})</button><button class="ch ${solVer === 'rev' ? 'on' : ''}" data-ver="rev">Revisadas (${rev.length})</button></div>
-<div class="pad">${lista.length ? `<div class="list">${lista.map(tarjeta).join('')}</div>` : `<div class="empty">${solVer === 'pend' ? 'No hay solicitudes pendientes.' : 'Todavía no se ha revisado ninguna.'}</div>`}
-<p class="mut" style="font-size:12px;line-height:1.5;margin-top:14px">Llegan del botón «Postularme» del Directorio. Cualquiera de los administradores puede aprobar o rechazar. Al aprobar, el proveedor aparece en el Directorio.</p></div>`;
+  return `${cab('Registro de proveedores','perfil')}<div class="chips"><button class="ch ${solVer === 'pend' ? 'on' : ''}" data-ver="pend">Pendientes (${pend.length})</button><button class="ch ${solVer === 'esp' ? 'on' : ''}" data-ver="esp">En espera (${esp.length})</button><button class="ch ${solVer === 'rev' ? 'on' : ''}" data-ver="rev">Aprobadas (${rev.length})</button></div>
+<div class="pad">${lista.length ? `<div class="list">${lista.map(tarjeta).join('')}</div>` : `<div class="empty">${solVer === 'pend' ? 'No hay solicitudes pendientes.' : solVer === 'esp' ? 'No hay solicitudes en espera.' : 'Todavía no se ha aprobado ninguna.'}</div>`}
+<p class="mut" style="font-size:12px;line-height:1.5;margin-top:14px">Llegan del botón «Postularme» del Directorio. Cualquiera de los administradores puede aprobar o rechazar. Al pedir información o rechazar, la solicitud pasa a «En espera», y desde ahí se puede aprobar cuando esté lista. Al aprobar, el proveedor aparece en el Directorio.</p></div>`;
 };
 V.solicitudes.mount = async () => {
   if (!S.datos.usuario.admin) return;
@@ -1124,23 +1263,53 @@ V.solicitudes.mount = async () => {
   const revisar = async (fila, accion, opt, m) => {
     const b = m.querySelector('[data-ok]'); b.disabled = true; b.textContent = 'Guardando…';
     try { const r = await api('appRevisarPostulacion', S.token, fila, accion, opt); if (!r.ok) throw new Error(r.error); m.remove(); toast(accion === 'aprobar' ? '¡Aprobado! Ya aparece en el Directorio.' + (r.correo ? ' Le enviamos el correo.' : '') : 'Solicitud rechazada.'); SOL = null; await cargar(true).catch(() => {}); render(); }
-    catch (e) { toast(e.message); b.disabled = false; b.textContent = accion === 'aprobar' ? 'Aprobar' : 'Rechazar'; }
+    catch (e) {
+      // Otro administrador (o tú desde otro equipo) ya la revisó: se cierra y se recarga la lista.
+      if (/ya fue (aprobada|rechazada|revisada)/i.test(e.message)) { m.remove(); toast(e.message + ' Actualizamos la lista.'); SOL = null; await cargar(true).catch(() => {}); render(); return; }
+      let er = m.querySelector('.revErr'); if (!er) { er = document.createElement('p'); er.className = 'revErr'; er.style.cssText = 'margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(227,182,74,.15);color:#f2cf63;font-size:14px'; b.before(er); }
+      er.textContent = 'No se pudo guardar: ' + e.message; b.disabled = false; b.textContent = accion === 'aprobar' ? 'Aprobar' : 'Rechazar';
+    }
   };
   document.querySelectorAll('[data-apr]').forEach(b => b.onclick = () => {
     const p = SOL.find(x => x.fila === +b.dataset.apr); if (!p) return;
-    const mm = String(p.mensaje || '').match(/^Servicios:\s*(.*)$/m), serv = mm ? mm[1] : p.tipo, desc = esCapitan({ tipo: p.tipo, servicios: [serv] }) ? String(p.mensaje || '').replace(/^(Servicios|Web|Redes|N° licencia):.*\n?/gm, '').trim().slice(0, 400) : String(p.mensaje || '').replace(/^(Servicios|Zona|Web|Redes|Experiencia):.*\n?/gm, '').trim();
+    const mm = String(p.mensaje || '').match(/^Servicios:\s*(.*)$/m), serv = mm ? mm[1] : p.tipo, desc = /^Licencia:/m.test(String(p.mensaje || '')) ? String(p.mensaje || '').replace(/^(Servicios|Web|Redes|N° licencia|Disponibilidad):.*\n?/gm, '').trim().slice(0, 400) : String(p.mensaje || '').replace(/^(Servicios|Zona|Web|Redes|Experiencia):.*\n?/gm, '').trim();
     modal(`<h2 class="t" style="font-size:22px">Aprobar a ${esc(p.empresa || p.nombre)}</h2><p class="mut" style="margin:6px 0 0">Así va a aparecer en el Directorio. Puedes ajustar el texto.</p>
+${solRedes(p)}
 <form id="fapr"><label class="f">Servicios (separados por coma)<input class="in" name="servicios" value="${esc(serv)}"></label><label class="f">Descripción<textarea class="in" name="descripcion" maxlength="400">${esc(desc)}</textarea></label>
-<label class="f">Página web<input class="in" name="web" value="${esc(linea(p.mensaje, 'Web'))}" placeholder="https://"></label><label class="f">Redes (separadas por coma)<input class="in" name="redes" value="${esc(linea(p.mensaje, 'Redes'))}" placeholder="@empresa, https://facebook.com/empresa"></label>
+<label class="f">Página web<input class="in" name="web" value="${esc(linea(p.mensaje, 'Web'))}" placeholder="https://"></label><label class="f">Redes sociales * (separadas por coma)<input class="in" name="redes" required value="${esc(linea(p.mensaje, 'Redes'))}" placeholder="@empresa, https://facebook.com/empresa"></label>${linea(p.mensaje, 'Redes') ? '' : '<p class="mut" style="font-size:13px;margin:6px 0 0;color:var(--lime)">No dejó redes. Sin redes no se puede aprobar: usa «Pedir información» o escríbelas aquí si ya las tienes.</p>'}
 <p class="mut" style="font-size:13px;margin:12px 0 0;line-height:1.45">Entra al Directorio como "En proceso de certificación". Cuando complete su perfil, certifícalo desde su perfil con el sello Water Pro.</p>
 ${p.correo ? `<label class="row cd" style="margin-top:8px;padding:12px;gap:10px;cursor:pointer"><input type="checkbox" name="correo" checked style="width:22px;height:22px">Enviarle el correo de bienvenida: inicia su certificación y le pedimos logo, fotos, brochure y web</label>` : '<p class="mut" style="font-size:13px;margin:8px 0 0">No dejó correo: escríbele por WhatsApp para pedirle fotos, logo y brochure.</p>'}
 <button class="btn aq w" data-ok style="margin-top:14px">Aprobar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
       m.querySelector('#fapr').onsubmit = e => { e.preventDefault(); const f = e.target; revisar(p.fila, 'aprobar', { servicios: f.servicios.value, descripcion: f.descripcion.value, certificado: false, web: f.web.value, redes: f.redes.value, correo: f.correo ? f.correo.checked : false }, m); };
     });
   });
+  document.querySelectorAll('[data-det]').forEach(b => b.onclick = () => { const p = SOL.find(x => x.fila === +b.dataset.det); if (p) solDetalle(p); });
+  document.querySelectorAll('[data-pedir]').forEach(b => b.onclick = () => {
+    const p = SOL.find(x => x.fila === +b.dataset.pedir); if (!p) return;
+    const nom = String(p.nombre || p.empresa || '').split(' ')[0], sinRedes = !linea(p.mensaje, 'Redes');
+    const OPC = [['redes', 'Sus redes sociales (Instagram, Facebook o TikTok)', sinRedes], ['web', 'Su página web', false], ['fotos', 'Fotos de sus trabajos', false], ['brochure', 'Brochure o portafolio de servicios', false]];
+    const TXT = { redes: 'el enlace a tus redes sociales (Instagram, Facebook o TikTok)', web: 'tu página web, si tienes', fotos: 'algunas fotos de tus trabajos', brochure: 'tu brochure o portafolio de servicios' };
+    modal(`<h2 class="t" style="font-size:22px">Pedir información a ${esc(p.empresa || p.nombre)}</h2><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.45">Marca lo que le falta. Se abre WhatsApp o tu correo con el mensaje listo; tú lo envías. La solicitud sigue pendiente.</p>
+<form id="fped">${OPC.map(([k, t, on]) => `<label class="row cd" style="margin-top:8px;padding:10px;gap:10px;cursor:pointer;font-size:14px"><input type="checkbox" name="${k}" ${on ? 'checked' : ''} style="width:20px;height:20px;flex-shrink:0">${t}</label>`).join('')}
+<label class="f">Mensaje<textarea class="in" name="msg" rows="7"></textarea></label>
+<div class="grid2" style="margin-top:14px;gap:8px">${p.celular ? `<button type="button" class="btn aq" data-via="wa">${ic('wa','currentColor',18)}&nbsp;WhatsApp</button>` : ''}${p.correo ? `<button type="button" class="btn aq" data-via="mail">${ic('send','currentColor',18)}&nbsp;Correo</button>` : ''}</div><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+      const f = m.querySelector('#fped');
+      const armar = () => { const l = OPC.filter(([k]) => f[k].checked).map(([k]) => '• ' + TXT[k]); f.msg.value = `Hola${nom ? ' ' + nom : ''}, gracias por postularte a Water App by Water Pro. Para revisar y aprobar tu perfil en el Directorio necesitamos:\n${l.join('\n') || '• '}\n\nRespóndenos por aquí y te aprobamos. ¡Gracias!\nEquipo Water Pro`; };
+      armar(); OPC.forEach(([k]) => f[k].onchange = armar);
+      m.querySelectorAll('[data-via]').forEach(x => x.onclick = () => {
+        const t = f.msg.value.trim(); if (!t) return toast('Escribe el mensaje.');
+        const url = x.dataset.via === 'wa' ? `https://wa.me/${waNum(p.celular)}?text=${encodeURIComponent(t)}` : `mailto:${p.correo}?subject=${encodeURIComponent('Water App: nos falta información para aprobarte')}&body=${encodeURIComponent(t)}`;
+        window.open(url, '_blank', 'noopener'); m.remove();
+        const pide = OPC.filter(([k]) => f[k].checked).map(([, t]) => t).join(', ');
+        api('appRevisarPostulacion', S.token, p.fila, 'espera', { nota: 'Pedimos por ' + (x.dataset.via === 'wa' ? 'WhatsApp' : 'correo') + ': ' + (pide || 'más información') })
+          .then(r => { if (!r.ok) throw new Error(r.error); toast('Quedó en «En espera». Cuando te responda, apruébalo desde ahí.'); SOL = null; render(); })
+          .catch(() => toast('Listo. Cuando te responda, apruébalo con sus redes.'));
+      });
+    });
+  });
   document.querySelectorAll('[data-rech]').forEach(b => b.onclick = () => {
     const p = SOL.find(x => x.fila === +b.dataset.rech); if (!p) return;
-    modal(`<h2 class="t" style="font-size:22px">Rechazar a ${esc(p.empresa || p.nombre)}</h2><form id="frec"><label class="f">Motivo (opcional, lo verá el proveedor)<textarea class="in" name="nota" maxlength="300" placeholder="Ej. Solicitud repetida"></textarea></label><button class="btn w" data-ok style="margin-top:14px;background:var(--red);color:#fff">Rechazar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+    modal(`<h2 class="t" style="font-size:22px">Rechazar a ${esc(p.empresa || p.nombre)}</h2><form id="frec"><label class="f">Motivo (opcional, lo verá el proveedor). Queda en «En espera» y se puede aprobar después.<textarea class="in" name="nota" maxlength="300" placeholder="Ej. Solicitud repetida"></textarea></label><button class="btn w" data-ok style="margin-top:14px;background:var(--red);color:#fff">Rechazar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
       m.querySelector('#frec').onsubmit = e => { e.preventDefault(); revisar(p.fila, 'rechazar', { nota: e.target.nota.value }, m); };
     });
   });
@@ -1179,7 +1348,18 @@ V.buzon.mount = async () => {
 };
 /* notificaciones: panel de envío (solo administrador) */
 const DESTINOS = [['/app/', 'Inicio'], ['/app/#/clima', 'Clima'], ['/app/#/directorio', 'Directorio'], ['/app/#/chat', 'Chat con el Capitán'], ['/app/#/herramientas', 'Herramientas'], ['/app/#/reservas', 'Reservas'], ['/app/#/tienda', 'Tienda']];
-let AV = null;
+let AV = null, AVL = null;
+/* cuántas personas recibieron y abrieron cada aviso (pestaña "Lecturas avisos") */
+const lecturaAviso = a => {
+  const l = AVL && AVL.avisos.find(x => x.fecha === a.fecha && x.titulo === a.titulo);
+  if (!l) return AVL ? '' : `<p class="mut" style="margin:6px 0 0;font-size:12px">Cargando lecturas…</p>`;
+  if (!l.medido) return `<p class="mut" style="margin:6px 0 0;font-size:12px">Sin medición: se envió antes de empezar a medir.</p>`;
+  const solo = l.quienRecibio.filter(n => !l.quienAbrio.includes(n));
+  const nombres = (l.quienAbrio.length ? `<p style="margin:6px 0 0">${ic('check','var(--lime)',14)} <strong>Lo abrieron:</strong> ${esc(l.quienAbrio.join(', '))}</p>` : '') +
+    (solo.length ? `<p style="margin:6px 0 0">${ic('bell','var(--aqua)',14)} <strong>Les llegó, no lo tocaron:</strong> ${esc(solo.join(', '))}</p>` : '') +
+    (!l.quienRecibio.length ? `<p class="mut" style="margin:6px 0 0">Todavía no hay confirmación de ningún celular.</p>` : '');
+  return `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px"><strong style="color:var(--aqua)">${l.recibieron}</strong> lo recibieron · <strong style="color:var(--lime)">${l.abrieron}</strong> lo abrieron</summary><div style="font-size:13px;line-height:1.45">${nombres}</div></details>`;
+};
 V.avisos = () => {
   if (!S.datos.usuario.admin) return `${cab('Notificaciones','perfil')}<div class="empty">Solo el administrador puede enviar notificaciones.</div>`;
   const b = ls.get('wa_av_borrador', null) || { titulo: '', texto: '', url: '/app/' };
@@ -1197,7 +1377,7 @@ ${AV && !AV.mios ? `<div class="cd row" style="margin-top:12px;background:var(--
 <div class="grid2" style="margin-top:16px;gap:10px"><button type="button" class="btn sec" id="avPrueba">Enviarme prueba</button><button class="btn aq" id="avTodos">Enviar a todos</button></div>
 </form>
 <p class="mut" style="font-size:12px;line-height:1.5;margin-top:12px">Les llega a quienes aceptaron las notificaciones. En iPhone, solo a quienes agregaron Water App a la pantalla de inicio. Úsalas con moderación: si llegan muchas, la gente las apaga.</p>
-${AV && AV.avisos.length ? `<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Últimas enviadas</h2><div class="list">${AV.avisos.map(a => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between"><strong>${esc(a.titulo)}</strong><span class="mut" style="font-size:12px">${esc(a.fecha)}</span></div><p class="mut" style="margin:4px 0 0;font-size:14px;line-height:1.4">${esc(a.texto)}</p><p style="margin:6px 0 0;font-size:12px;color:var(--lime)">${a.tipo === 'Prueba' ? 'Prueba · ' : ''}${esc(a.enviados)} entregadas${+a.fallidos ? ' · ' + esc(a.fallidos) + ' fallidas' : ''}</p></div>`).join('')}</div>` : ''}
+${AV && AV.avisos.length ? `<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Últimas enviadas</h2><div class="list">${AV.avisos.map(a => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between"><strong>${esc(a.titulo)}</strong><span class="mut" style="font-size:12px">${esc(a.fecha)}</span></div><p class="mut" style="margin:4px 0 0;font-size:14px;line-height:1.4">${esc(a.texto)}</p><p style="margin:6px 0 0;font-size:12px;color:var(--lime)">${a.tipo === 'Prueba' ? 'Prueba · ' : a.tipo === 'Administradores' ? 'Solo administradores · ' : ''}${esc(a.enviados)} enviadas${+a.fallidos ? ' · ' + esc(a.fallidos) + ' fallidas' : ''}</p>${lecturaAviso(a)}</div>`).join('')}</div><p class="mut" style="font-size:12px;line-height:1.5;margin-top:10px"><strong>Lo recibieron</strong>: el aviso llegó a su celular. <strong>Lo abrieron</strong>: lo tocaron. Si alguien lo vio en la pantalla pero no lo tocó, eso no se puede saber.</p>` : ''}
 </div>`;
 };
 V.avisos.mount = async () => {
@@ -1212,7 +1392,7 @@ V.avisos.mount = async () => {
       if (!r.ok) throw new Error(r.error);
       toast(prueba ? 'Prueba enviada. Revisa tu celular.' : `¡Enviada! Llegó a ${r.enviados} de ${r.total} celulares.`);
       if (!prueba) { ls.set('wa_av_borrador', null); }
-      AV = null; render();
+      AV = null; AVL = null; render();
     } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = t; }
   };
   $('#avPrueba').onclick = e => enviar(true, e.currentTarget);
@@ -1221,23 +1401,57 @@ V.avisos.mount = async () => {
       m.querySelector('#avSi').onclick = () => { m.remove(); enviar(false, $('#avTodos')); };
     });
   };
-  if (!AV) { try { const r = await api('appPushEstado', S.token); if (!r.ok) throw new Error(r.error); AV = r; if (location.hash === '#/avisos') render(); } catch (err) { toast(err.message); } }
+  if (!AV && !V.avisos.cargando) {
+    V.avisos.cargando = true;
+    try {
+      const [r, l] = await Promise.all([api('appPushEstado', S.token), api('appPushLecturas', S.token).catch(() => null)]);
+      if (!r.ok) throw new Error(r.error);
+      AV = r; AVL = l && l.ok ? l : { avisos: [] };
+      if (location.hash === '#/avisos') render();
+    } catch (err) { toast(err.message); } finally { V.avisos.cargando = false; }
+  }
 };
 /* perfil */
+/* Mi perfil: la persona primero; luego su perfil de capitán y sus empresas (puede inscribir varias) */
+let MIS = null;
+const estadoChip = e => { const ap = /aprob/i.test(e), re = /rechaz/i.test(e); return `<span style="flex:none;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;background:${ap ? 'rgba(189,230,130,.15)' : re ? 'rgba(229,72,77,.15)' : 'rgba(34,181,227,.15)'};color:${ap ? 'var(--lime)' : re ? 'var(--coral)' : 'var(--aqua)'}">${ap ? 'Publicada' : re ? 'No aprobada' : 'En verificación'}</span>`; };
+function misEmpresas() {
+  if (!MIS) return `<p class="k mut" style="margin:22px 0 10px;font-weight:400">Mi perfil de capitán</p><div class="cd mut" style="font-size:14px">Cargando…</div><p class="k mut" style="margin:22px 0 10px;font-weight:400">Mis empresas</p><div class="cd mut" style="font-size:14px">Cargando…</div>`;
+  const ps = S.datos.proveedores, enDir = nom => ps.find(p => String(p.nombre).trim().toLowerCase() === String(nom).trim().toLowerCase());
+  const cap = MIS.find(x => /capit/i.test(x.tipo)), emps = MIS.filter(x => !/capit/i.test(x.tipo));
+  const capP = cap && /aprob/i.test(cap.estado) ? ps.find(p => esCapitan(p) && String(p.nombre).trim().toLowerCase() === String(cap.empresa).trim().toLowerCase()) : null;
+  const capToggle = capP ? `<div class="cd" style="margin-top:10px;display:flex;align-items:center;gap:12px"><span style="flex:1"><strong style="display:block">${capP.ocupado ? 'Ocupado o con contrato fijo' : 'Disponible para que me contraten'}</strong><span class="mut" style="font-size:13px">${capP.ocupado ? 'Sigues en el registro, pero nadie ve tu WhatsApp.' : 'Tu WhatsApp se ve en tu perfil de capitán.'}</span></span><button id="dispTog" role="switch" aria-checked="${!capP.ocupado}" aria-label="Disponible" style="flex:none;width:58px;height:34px;border-radius:99px;border:none;cursor:pointer;position:relative;background:${capP.ocupado ? '#555' : 'var(--lime)'}"><span style="position:absolute;top:4px;${capP.ocupado ? 'left:4px' : 'right:4px'};width:26px;height:26px;border-radius:50%;background:#fff"></span></button></div>` : '';
+  const capCard = cap
+    ? `<${capP ? `a href="#/p/${encodeURIComponent(capP.id)}"` : 'div'} class="cd lnk" style="align-items:center;border:1.5px solid #e3b64a">${capP && capP.foto ? `<img src="${esc(capP.foto)}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none">` : `<span class="ico" style="background:#e3b64a;flex:none">${ic('anchor','#10303d')}</span>`}<span style="flex:1;min-width:0"><strong style="display:block">Capitán ${esc(cap.empresa)}</strong><span class="mut" style="font-size:13px">${capP ? 'Ver mi perfil de capitán' : /rechaz/i.test(cap.estado) ? (cap.nota ? esc(cap.nota) : 'Escríbenos si quieres revisarlo') : 'Estamos verificando tu licencia'}</span></span>${estadoChip(cap.estado)}</${capP ? 'a' : 'div'}>`
+    : `<button class="lnk" id="capUneteP" style="width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;border:1.5px dashed #e3b64a;background:transparent;color:var(--sand);border-radius:16px;padding:14px;font:inherit"><span class="ico" style="background:#e3b64a;flex:none">${ic('anchor','#10303d')}</span><span style="flex:1"><strong style="display:block">¿Eres capitán?</strong><span class="mut" style="font-size:13px">Crea tu perfil de capitán para que te contraten</span></span>${ic('plus','#f2cf63',22)}</button>`;
+  const empCard = x => { const d = /aprob/i.test(x.estado) ? enDir(x.empresa) : null; return `<${d ? `a href="#/p/${encodeURIComponent(d.id)}"` : 'div'} class="cd lnk" style="align-items:center">${d && d.foto ? `<img src="${esc(d.foto)}" alt="" style="width:52px;height:52px;border-radius:14px;object-fit:contain;background:#fff;padding:3px;flex:none">` : `<span class="ico" style="flex:none">${ic('wrench','var(--aqua)')}</span>`}<span style="flex:1;min-width:0"><strong style="display:block">${esc(x.empresa)}</strong><span class="mut" style="font-size:13px">${esc(x.tipo)}${d ? ' · Ver en el Directorio' : ''}${/rechaz/i.test(x.estado) && x.nota ? ' · ' + esc(x.nota) : ''}</span></span>${estadoChip(x.estado)}</${d ? 'a' : 'div'}>`; };
+  return `<p class="k mut" style="margin:22px 0 10px;font-weight:400">Mi perfil de capitán</p>${capCard}${capToggle}
+<p class="k mut" style="margin:22px 0 4px;font-weight:400">Mis empresas</p><p class="mut" style="margin:0 0 10px;font-size:13px">Cada empresa que manejas tiene su propia ficha en el Directorio. Puedes inscribir varias.</p>
+${emps.length ? `<div class="list">${emps.map(empCard).join('')}</div>` : ''}
+<button class="lnk" id="nuevaEmp" style="margin-top:${emps.length ? 12 : 0}px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--aqua);background:transparent;color:var(--aqua);border-radius:16px;padding:14px;font:inherit;font-weight:700">${ic('plus','var(--aqua)',20)}${emps.length ? 'Inscribir otra empresa' : 'Inscribir mi empresa'}</button>`;
+}
+async function montarMisEmpresas() {
+  const pinta = () => { const el = $('#misEmp'); if (!el) return; el.innerHTML = misEmpresas(); const n = $('#nuevaEmp'); if (n) n.onclick = formEmpresa; const c = $('#capUneteP'); if (c) c.onclick = capFormulario;
+    const t = $('#dispTog'); if (t) t.onclick = async () => { const ocupar = t.getAttribute('aria-checked') === 'true'; t.disabled = true;
+      try { const r = await api('appMiDisponibilidad', S.token, ocupar); if (!r.ok) throw new Error(r.error); await cargar(true); toast(ocupar ? 'Listo: quedaste como ocupado. Nadie ve tu WhatsApp.' : '¡Listo! Ya apareces disponible.'); pinta(); } catch (e) { toast(e.message); t.disabled = false; } }; };
+  pinta();
+  if (!MIS) { try { const r = await api('appMisPostulaciones', S.token); MIS = r && r.ok ? r.lista || [] : []; } catch (e) { MIS = []; } pinta(); }
+}
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
-${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a><a class="cd lnk" href="#/solicitudes" style="margin-top:12px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores (solo administrador)</strong><span class="solBadge" style="display:none"></span></a>` : ''}${PUSH.filaPerfil()}<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center">${ic('idea','var(--lime)')}<strong>Buzón de sugerencias${u.admin ? ' · ver respuestas' : ''}</strong></a><a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('ig','var(--aqua)')}<strong>Instagram de Water Pro · @waterprofest</strong></a><a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
+<div id="misEmp">${misEmpresas()}</div>
+${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a><a class="cd lnk" href="#/solicitudes" style="margin-top:12px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores (solo administrador)</strong><span class="solBadge" style="display:none"></span></a>` : ''}<div class="cd row" style="margin-top:12px;justify-content:space-between" translate="no"><strong>${WA_LANG === 'en' ? 'Language' : 'Idioma'}</strong>${WA_LANG_BTN()}</div>${PUSH.filaPerfil()}<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center">${ic('idea','var(--lime)')}<strong>Buzón de sugerencias${u.admin ? ' · ver respuestas' : ''}</strong></a><a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('ig','var(--aqua)')}<strong>Instagram de Water Pro · @waterprofest</strong></a><a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
 ${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-top:12px;align-items:center">${ic('home','var(--lime)')}<strong>Instalar Water App en el celular</strong></a>` : ''}<a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
 <a class="cd lnk" href="https://fundacionwaterpro.org/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('wave','var(--aqua)')}<strong>Fundación Water Pro</strong></a>
 <p class="mut" style="font-size:13px;line-height:1.5;margin-top:16px">Tus datos se tratan según la Ley 1581 de 2012. Water App es operada por ILTS S.A.S. <a href="${API.replace('?api=1','?p=privacidad')}" target="_blank" rel="noopener">Política de privacidad</a>.</p>
 <button class="btn sec w" id="salir" style="margin-top:10px">Cerrar sesión</button></div>`; };
-V.perfil.mount = () => { $('#salir').onclick = salir; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil(); $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
+V.perfil.mount = () => { montarMisEmpresas(); $('#salir').onclick = salir; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil(); $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
 const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
-  if (!S.token) { tabs.hidden = true; app.innerHTML = V.login(); V.login.mount(); return; }
+  if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
     if (!S.datos) app.innerHTML = `<div class="empty" style="padding-top:40vh">Cargando Water App…</div>`;
@@ -1249,46 +1463,73 @@ async function render() {
   const view = ruta === 'p' ? 'prov' : (V[ruta] ? ruta : 'inicio');
   const g = GRUPO[ruta] != null ? GRUPO[ruta] : ruta;
   tabs.hidden = false;
-  $('#tabsin').innerHTML = TABS.map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join('');
+  $('#tabsin').innerHTML = TABS.filter(t => t[0] !== 'tienda' || (S.datos.productos || []).length || g === 'tienda').map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join('');
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
+  CAPFAB.ver(view !== 'chat' && view !== 'sos');
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
-/* ---------- instalar como app ---------- */
+/* ---------- Capitán flotante ---------- */
+const CAPFAB = (() => {
+  const b = $('#capFab');
+  b.onclick = () => { track('capitan-flotante'); location.hash = '#/chat'; };
+  let saludo = 0;
+  const ver = on => {
+    b.hidden = !on; document.body.classList.toggle('fab-on', on);
+    if (on && !saludo && !sessionStorage.getItem('wa_fab_tip')) { sessionStorage.setItem('wa_fab_tip', '1'); saludo = setTimeout(() => { b.classList.add('tipOn'); setTimeout(() => b.classList.remove('tipOn'), 4500); }, 1200); }
+  };
+  return { ver };
+})();
+/* ---------- instalar como app: aviso fijo hasta que la instalen ---------- */
 const INST = (() => {
   const box = $('#inst'), ua = navigator.userAgent;
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const movil = ios || /Android/i.test(ua);
-  let ev = null;
+  const android = /Android/i.test(ua), movil = ios || android;
+  const enApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Snapchat|LinkedInApp|Twitter|TikTok|musical_ly|GSA\//i.test(ua) || (android && /; wv\)/.test(ua)) || (ios && !/Safari\//.test(ua));
+  const iosOtro = ios && /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  let ev = null, modo = 'grande';
   const SH = '<svg class="ios-sh" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22b5e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Compartir"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
   const yaInst = () => localStorage.getItem('wa_inst_ok') === '1';
   if (standalone) localStorage.setItem('wa_inst_ok', '1');
-  const cerrado = () => sessionStorage.getItem('wa_inst_x') === '1';
-  let tAuto = 0;
-  const ocultar = (rec) => { clearTimeout(tAuto); box.hidden = true; document.body.classList.remove('inst-on'); if (rec) sessionStorage.setItem('wa_inst_x', '1'); };
-  const hecho = () => { localStorage.setItem('wa_inst_ok', '1'); ocultar(); };
-  const mostrar = (forzar) => {
-    if (standalone || (!forzar && (cerrado() || yaInst()))) return false;
-    if (ev) {
-      box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Tenla en tu celular como una app, con un toque.</div><button class="btn aq" id="instOk">Instalar</button><button class="x" id="instX" aria-label="Cerrar">×</button>`;
-      $('#instOk').onclick = async () => { const e = ev; ev = null; ocultar(true); e.prompt(); try { const r = await e.userChoice; if (r && r.outcome === 'accepted') hecho(); } catch (_) {} };
-    } else if (ios) {
-      box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Toca ${SH} <strong>Compartir</strong> y luego <strong>“Agregar a inicio”</strong>.<br><button class="btn aq" id="instYa" style="margin-top:8px;min-height:34px">Ya la agregué</button></div><button class="x" id="instX" aria-label="Cerrar">×</button>`;
-      $('#instYa').onclick = hecho;
-    } else if (forzar) {
-      box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Abre el menú ⋮ del navegador y toca <strong>“Instalar app”</strong> o <strong>“Agregar a pantalla principal”</strong>.</div><button class="x" id="instX" aria-label="Cerrar">×</button>`;
-    } else return false;
-    $('#instX').onclick = () => ocultar(true);
-    box.hidden = false; document.body.classList.add('inst-on');
-    clearTimeout(tAuto); if (!forzar) tAuto = setTimeout(() => ocultar(true), 20000);
-    return true;
+  if (sessionStorage.getItem('wa_inst_x') === '1') modo = 'mini';
+  const quitar = () => { box.hidden = true; document.body.classList.remove('inst-on', 'inst-mini'); };
+  const hecho = () => { localStorage.setItem('wa_inst_ok', '1'); quitar(); };
+  const copiar = async () => { const u = location.origin + '/app/'; try { await navigator.clipboard.writeText(u); toast('Enlace copiado. Pégalo en ' + (ios ? 'Safari' : 'Chrome') + '.'); } catch (e) { prompt('Copia este enlace y ábrelo en ' + (ios ? 'Safari' : 'Chrome') + ':', u); } };
+  const pasos = () => {
+    if (ev) return { t: 'Tenla en tu celular como una app, con un toque.', b: `<button class="btn aq" id="instOk">Instalar</button>` };
+    if (enApp) return { t: `Estás dentro de otra app. Toca <strong>${ios ? '⋯ o el ícono de brújula' : '⋮'}</strong> y elige <strong>“Abrir en ${ios ? 'Safari' : 'Chrome'}”</strong> para poder instalarla.`, b: `<button class="btn aq" id="instCopia">Copiar enlace</button>` };
+    if (ios) return { t: `Toca ${SH} <strong>Compartir</strong>${iosOtro ? ' (arriba o abajo)' : ''} y luego <strong>“Agregar a inicio”</strong>.`, b: `<button class="btn sec" id="instYa" style="font-size:11px">Ya la agregué</button>` };
+    return { t: 'Toca el menú <strong>⋮</strong> del navegador y elige <strong>“Instalar app”</strong> o <strong>“Agregar a pantalla principal”</strong>.', b: '' };
   };
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; localStorage.removeItem('wa_inst_ok'); mostrar(false); });
+  const pinta = () => {
+    if (standalone || yaInst() || !movil) return quitar();
+    if (modo === 'mini') {
+      box.className = 'mini';
+      box.innerHTML = `<button id="instAbre" class="instmini"><img src="/icon-192.png" alt="">Instala la app<span>Ver cómo</span></button>`;
+      $('#instAbre').onclick = () => { modo = 'grande'; pinta(); };
+      document.body.classList.remove('inst-on'); document.body.classList.add('inst-mini');
+    } else {
+      const p = pasos(); box.className = '';
+      box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>${p.t}${p.b ? `<div class="row" style="margin-top:8px;gap:8px">${p.b}</div>` : ''}</div><button class="x" id="instX" aria-label="Minimizar">×</button>`;
+      const ok = $('#instOk'); if (ok) ok.onclick = async () => { const e = ev; ev = null; e.prompt(); try { const r = await e.userChoice; if (r && r.outcome === 'accepted') return hecho(); } catch (_) {} pinta(); };
+      const cp = $('#instCopia'); if (cp) cp.onclick = copiar;
+      const ya = $('#instYa'); if (ya) ya.onclick = hecho;
+      $('#instX').onclick = () => { modo = 'mini'; sessionStorage.setItem('wa_inst_x', '1'); pinta(); };
+      document.body.classList.remove('inst-mini'); document.body.classList.add('inst-on');
+    }
+    box.hidden = false;
+  };
+  const mostrar = (forzar) => { if (forzar) { localStorage.removeItem('wa_inst_ok'); modo = 'grande'; if (!movil && !ev) { box.className = ''; box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>Ábrela desde tu celular para instalarla como app.</div><button class="x" id="instX" aria-label="Cerrar">×</button>`; $('#instX').onclick = quitar; box.hidden = false; return true; } } pinta(); return !box.hidden; };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; localStorage.removeItem('wa_inst_ok'); pinta(); });
   addEventListener('appinstalled', () => { ev = null; hecho(); });
   if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(l => { if (l && l.length) hecho(); }).catch(() => {});
-  if (ios && !standalone) setTimeout(() => mostrar(false), 1500);
+  // llegó desde un correo o un aviso de Water App (?inst=1): siempre se le muestra cómo instalarla, en grande
+  const qsI = new URLSearchParams(location.search);
+  const desdeCorreo = qsI.get('inst') === '1';
+  if (desdeCorreo) { qsI.delete('inst'); const q = qsI.toString(); history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); }
+  setTimeout(() => (desdeCorreo && movil && !standalone) ? mostrar(true) : pinta(), 1200);
   return { mostrar, disponible: () => !standalone && (movil || !!ev) };
 })();
 /* ---------- notificaciones push ---------- */
@@ -1316,10 +1557,17 @@ const PUSH = (() => {
     if (!s) { const r = await api('appPushClave', S.token); if (!r.ok) throw new Error(r.error); s = await rg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave(r.clave) }); }
     await guardar(s);
   }
+  // algunos Android (Chrome/Samsung en modo "silencioso") no muestran la pregunta y la promesa nunca responde
+  const pedirPermiso = () => new Promise(res => {
+    let listo = false; const fin = v => { if (!listo) { listo = true; res(v); } };
+    setTimeout(() => fin(Notification.permission === 'default' ? 'espera' : Notification.permission), 9000);
+    try { const r = Notification.requestPermission(fin); if (r && r.then) r.then(fin, () => fin('default')); } catch (e) { fin('default'); }
+  });
+  const errAviso = (code, msg) => { const e = new Error(msg); e.code = code; return e; };
   async function activar() {
-    const p = await Notification.requestPermission();
-    if (p === 'denied') throw new Error('Las notificaciones quedaron bloqueadas. Puedes activarlas en los ajustes del celular.');
-    if (p !== 'granted') throw new Error('No se activaron las notificaciones.');
+    const p = await pedirPermiso();
+    if (p === 'denied') throw errAviso('bloq', 'Las notificaciones están bloqueadas en tu celular. Actívalas en los ajustes.');
+    if (p !== 'granted') throw errAviso('sinPregunta', 'Tu celular no mostró la pregunta. Actívalas en los ajustes del celular.');
     await suscribir(); track('push-activado');
   }
   async function desactivar() {
@@ -1336,9 +1584,9 @@ const PUSH = (() => {
       if (s.endpoint !== ls.get('wa_push_ep', '') || ls.get('wa_push_sync', '') !== hoy()) await guardar(s);
     } catch (e) { console.warn('push', e); }
   }
-  const boton = async (b, fn, ok) => { b.disabled = true; try { await fn(); toast(ok); render(); } catch (e) { toast(e.message); b.disabled = false; } };
+  const boton = async (b, fn, ok) => { b.disabled = true; try { await fn(); toast(ok); render(); } catch (e) { b.disabled = false; if (e.code) ayuda(e.code); else toast(e.message); } };
   // tarjeta en Inicio: se pide el permiso solo cuando la persona toca "Activar"
-  const tarjeta = () => (estado() === 'default' && Date.now() > ls.get('wa_push_luego', 0)) ? `<div class="cd" id="pushCard" style="margin-top:14px;background:var(--sea);display:flex;gap:12px;align-items:flex-start"><span class="ico" style="background:var(--aqua)">${ic('bell','#10303d')}</span><span style="flex:1"><strong style="display:block">¿Te avisamos?</strong><span style="font-size:14px;line-height:1.4">Recibe avisos de clima, eventos y novedades de Water App en tu celular.</span><span class="row" style="gap:8px;margin-top:10px"><button class="btn aq" id="pushSi" style="min-height:38px;padding:0 16px">Activar</button><button class="btn sec" id="pushNo" style="min-height:38px;padding:0 14px;border-color:#5b7883">Ahora no</button></span></span></div>` : '';
+  const tarjeta = () => (estado() === 'default' && Date.now() > ls.get('wa_push_luego', 0)) ? `<div class="cd" id="pushCard" style="margin-top:14px;background:var(--sea);display:flex;gap:12px;align-items:flex-start"><span class="ico" style="background:var(--aqua)">${ic('bell','#10303d')}</span><span style="flex:1"><strong style="display:block">¿Te avisamos?</strong><span style="font-size:14px;line-height:1.4">Recibe avisos de clima, de nuevos proveedores Water Pro Certified, eventos y novedades de Water App en tu celular.</span><span class="row" style="gap:8px;margin-top:10px"><button class="btn aq" id="pushSi" style="min-height:38px;padding:0 16px">Activar</button><button class="btn sec" id="pushNo" style="min-height:38px;padding:0 14px;border-color:#5b7883">Ahora no</button></span></span></div>` : '';
   const montarTarjeta = () => {
     const si = $('#pushSi'); if (!si) return;
     si.onclick = () => boton(si, activar, '¡Listo! Te llegarán las notificaciones de Water App.');
@@ -1346,19 +1594,38 @@ const PUSH = (() => {
   };
   // pantalla completa la primera vez que entra (después de registrarse o al abrir la app instalada en iPhone)
   let pantallaVista = false;
-  // el celular ya las bloqueó: solo se pueden prender desde los ajustes del teléfono
-  const bloqueadas = () => {
+  // el celular las tiene bloqueadas o no mostró la pregunta: se explican los pasos en los ajustes
+  const pasosAjustes = () => ios
+    ? ['Abre <strong>Ajustes</strong> del iPhone', 'Baja y toca <strong>Water App</strong>', 'Toca <strong>Notificaciones</strong>', 'Activa <strong>Permitir notificaciones</strong>']
+    : /Android/i.test(ua) && standalone
+    ? ['Mantén presionado el ícono de <strong>Water App</strong>', 'Toca <strong>Información de la app</strong> (ⓘ)', 'Toca <strong>Notificaciones</strong>', 'Actívalas y vuelve a la app']
+    : /Android/i.test(ua)
+    ? ['Toca el ícono a la izquierda de la dirección (candado o ajustes)', 'Toca <strong>Permisos</strong> o <strong>Notificaciones</strong>', 'Elige <strong>Permitir</strong>', 'Vuelve aquí y toca <strong>Ya las activé</strong>']
+    : ['Haz clic en el candado junto a la dirección', 'Busca <strong>Notificaciones</strong>', 'Elige <strong>Permitir</strong>', 'Vuelve aquí y toca <strong>Ya las activé</strong>'];
+  // motivo: 'bloq' (bloqueadas) o 'sinPregunta' (el celular no mostró la pregunta)
+  const ayuda = (motivo = 'bloq') => {
+    const old = $('#pushFull'); if (old) old.remove();
+    ls.set('wa_push_bloq', Date.now());
     const d = document.createElement('div'); d.id = 'pushFull'; d.className = 'llamada'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Activa los avisos');
-    const pasos = ios ? ['Abre <strong>Ajustes</strong> del iPhone', 'Baja y toca <strong>Water App</strong>', 'Toca <strong>Notificaciones</strong>', 'Activa <strong>Permitir notificaciones</strong>']
-      : ['Mantén presionado el ícono de <strong>Water App</strong>', 'Toca <strong>Información de la app</strong> (ⓘ)', 'Toca <strong>Notificaciones</strong>', 'Actívalas y vuelve a la app'];
+    const sinP = motivo === 'sinPregunta';
     d.innerHTML = `<span class="ico" style="width:96px;height:96px;border-radius:30px;background:var(--aqua)">${ic('bell','#10303d',52)}</span>
-<h2 class="t" style="font-size:26px;max-width:330px">Los avisos están apagados</h2>
-<p style="margin:0;max-width:330px;line-height:1.5">Tu celular los tiene bloqueados para Water App. Actívalos así:</p>
-<ol style="text-align:left;max-width:320px;margin:0;padding-left:22px;line-height:1.9;font-size:16px">${pasos.map(p => `<li>${p}</li>`).join('')}</ol>
-<button class="btn aq" id="pfOk" style="min-width:260px;min-height:54px;font-size:15px;margin-top:10px">Listo</button>
+<h2 class="t" style="font-size:26px;max-width:330px">${sinP ? 'Tu celular no mostró la pregunta' : 'Los avisos están apagados'}</h2>
+<p style="margin:0;max-width:330px;line-height:1.5">${sinP ? 'Pasa en algunos celulares. Actívalos así:' : 'Tu celular los tiene bloqueados para Water App. Actívalos así:'}</p>
+<ol style="text-align:left;max-width:320px;margin:0;padding-left:22px;line-height:1.9;font-size:16px">${pasosAjustes().map(p => `<li>${p}</li>`).join('')}</ol>
+<button class="btn aq" id="pfOk" style="min-width:260px;min-height:54px;font-size:15px;margin-top:10px">Ya las activé</button>
+${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:46px;font-size:14px">Intentar de nuevo</button>` : ''}
 <button id="pfNo" style="background:none;border:none;color:var(--muted);font:inherit;font-size:14px;padding:10px;cursor:pointer">Ahora no</button>`;
     document.body.appendChild(d);
-    $('#pfOk').onclick = () => d.remove(); $('#pfNo').onclick = () => d.remove();
+    const ok = $('#pfOk');
+    ok.onclick = async () => {
+      if (estado() !== 'granted') { toast('Todavía están apagadas en el celular. Sigue los pasos y vuelve a tocar el botón.'); return; }
+      ok.disabled = true; ok.textContent = 'Activando…';
+      try { await suscribir(); track('push-activado'); d.remove(); toast('¡Listo! Te llegarán los avisos de Water App.'); render(); }
+      catch (e) { ok.disabled = false; ok.textContent = 'Ya las activé'; toast(e.message); }
+    };
+    const otra = $('#pfOtra');
+    if (otra) otra.onclick = async () => { otra.disabled = true; otra.textContent = 'Esperando tu respuesta…'; try { await activar(); d.remove(); toast('¡Listo! Te llegarán los avisos de Water App.'); render(); } catch (e) { if (e.code) ayuda(e.code); else { otra.disabled = false; otra.textContent = 'Intentar de nuevo'; toast(e.message); } } };
+    $('#pfNo').onclick = () => d.remove();
   };
   // al volver a la app después de un rato (sin recargar), se vuelve a mostrar
   let ocultaDesde = 0;
@@ -1374,18 +1641,19 @@ const PUSH = (() => {
     pantallaVista = true;
     setTimeout(() => {
       if (!S.token || S.sos || $('#pushFull')) return;
-      if (estado() === 'denied') return bloqueadas();
+      // bloqueadas: la explicación sale como mucho una vez por semana, para no insistir en cada apertura
+      if (estado() === 'denied') { if (Date.now() - ls.get('wa_push_bloq', 0) > 7 * 864e5) ayuda('bloq'); return; }
       if (estado() !== 'default') return;
       const d = document.createElement('div'); d.id = 'pushFull'; d.className = 'llamada'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Activa los avisos');
       d.innerHTML = `<span class="ico" style="width:96px;height:96px;border-radius:30px;background:var(--aqua)">${ic('bell','#10303d',52)}</span>
 <h2 class="t" style="font-size:28px;max-width:320px">Activa los avisos de Water App</h2>
-<p style="margin:0;max-width:330px;line-height:1.5;font-size:16px">Te contamos cuando el mar esté bueno para zarpar, de eventos, de promociones de los proveedores y de lo nuevo en la app.</p>
+<p style="margin:0;max-width:330px;line-height:1.5;font-size:16px">Te contamos cuando el mar esté bueno para zarpar, cuando llega un nuevo proveedor Water Pro Certified, de eventos, de promociones y de lo nuevo en la app.</p>
 <p class="mut" style="margin:0;max-width:330px;font-size:13px">Tu celular te va a preguntar: toca <strong>Permitir</strong>. Las puedes apagar cuando quieras en Mi perfil.</p>
 <button class="btn aq" id="pfSi" style="min-width:260px;min-height:54px;font-size:15px;margin-top:10px">Activar avisos</button>
 <button id="pfNo" style="background:none;border:none;color:var(--muted);font:inherit;font-size:14px;padding:10px;cursor:pointer">Ahora no</button>`;
       document.body.appendChild(d);
       const cerrar = () => d.remove();
-      $('#pfSi').onclick = async () => { const b = $('#pfSi'); b.disabled = true; try { await activar(); cerrar(); toast('¡Listo! Te llegarán los avisos de Water App.'); render(); } catch (e) { cerrar(); toast(e.message); } };
+      $('#pfSi').onclick = async () => { const b = $('#pfSi'); b.disabled = true; b.textContent = 'Esperando tu respuesta…'; try { await activar(); cerrar(); toast('¡Listo! Te llegarán los avisos de Water App.'); render(); } catch (e) { if (e.code) ayuda(e.code); else { cerrar(); toast(e.message); } } };
       $('#pfNo').onclick = cerrar;
     }, 1200);
   };
@@ -1395,13 +1663,13 @@ const PUSH = (() => {
     const on = e === 'granted' && activo;
     const sub = e === 'instalar' ? 'En iPhone primero agrega Water App a tu pantalla de inicio.' : e === 'denied' ? 'Están bloqueadas. Actívalas en los ajustes del celular.' : on ? 'Activadas en este celular' : 'Desactivadas';
     const sw = `<button id="pushBtn" role="switch" aria-checked="${on}" aria-label="Notificaciones" style="width:56px;height:32px;border-radius:99px;border:none;cursor:pointer;flex-shrink:0;position:relative;background:${on ? 'var(--lime)' : '#555'}"><span style="position:absolute;top:3px;left:${on ? '27px' : '3px'};width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s"></span></button>`;
-    const btn = e === 'instalar' ? `<button class="btn aq" id="pushBtn" style="min-height:36px;padding:0 14px">Instalar</button>` : e === 'denied' ? '' : sw;
+    const btn = e === 'instalar' ? `<button class="btn aq" id="pushBtn" style="min-height:36px;padding:0 14px">Instalar</button>` : e === 'denied' ? `<button class="btn sec" id="pushBtn" style="min-height:36px;padding:0 14px">Cómo activarlas</button>` : sw;
     return `<div class="cd row" style="margin-top:12px">${ic('bell','var(--aqua)')}<span style="flex:1"><strong style="display:block">Notificaciones</strong><span class="mut" style="font-size:13px">${sub}</span></span>${btn}</div>`;
   };
   // hoja que abre la campana de Inicio: prender o apagar los avisos (y atajos del administrador)
   const ajustes = () => {
     const adm = S.datos && S.datos.usuario.admin;
-    modal(`<h2 class="t" style="font-size:22px">Notificaciones</h2>${adm && SOLN ? `<a class="cd lnk" href="#/solicitudes" data-close style="margin-top:12px;align-items:center;border:1px solid var(--lime)">${ic('cert','var(--lime)')}<span style="flex:1"><strong style="display:block">${SOLN === 1 ? 'Hay 1 proveedor nuevo' : `Hay ${SOLN} proveedores nuevos`} por revisar</strong><span class="mut" style="font-size:14px">Toca para aprobar o rechazar</span></span></a>` : ''}<p class="mut" style="margin:6px 0 0;line-height:1.45">Avisos de clima, eventos y novedades de Water App.</p>${filaPerfil() || '<p class="mut">Este navegador no permite notificaciones.</p>'}
+    modal(`<h2 class="t" style="font-size:22px">Notificaciones</h2>${adm && SOLN ? `<a class="cd lnk" href="#/solicitudes" data-close style="margin-top:12px;align-items:center;border:1px solid var(--lime)">${ic('cert','var(--lime)')}<span style="flex:1"><strong style="display:block">${SOLN === 1 ? 'Hay 1 proveedor nuevo' : `Hay ${SOLN} proveedores nuevos`} por revisar</strong><span class="mut" style="font-size:14px">Toca para aprobar o rechazar</span></span></a>` : ''}<p class="mut" style="margin:6px 0 0;line-height:1.45">Avisos de clima, nuevos proveedores certificados, eventos y novedades de Water App.</p>${filaPerfil() || '<p class="mut">Este navegador no permite notificaciones.</p>'}
 ${adm ? `<p class="k mut" style="margin:20px 0 0;font-weight:400">Solo administradores</p><a class="cd lnk" href="#/avisos" data-close style="margin-top:10px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación</strong></a><a class="cd lnk" href="#/solicitudes" data-close style="margin-top:10px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores</strong><span class="solBadge" style="display:${SOLN ? 'inline-flex' : 'none'}">${SOLN}</span></a><a class="cd lnk" href="#/admin" data-close style="margin-top:10px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica</strong></a>` : ''}
 <button type="button" class="btn sec w" data-close style="margin-top:16px">Cerrar</button>`, m => { montarPerfil(); m.addEventListener('click', e => { if (e.target.closest('#pushBtn')) setTimeout(() => { if (document.body.contains(m)) { m.remove(); } }, 1500); }); });
   };
@@ -1409,6 +1677,7 @@ ${adm ? `<p class="k mut" style="margin:20px 0 0;font-weight:400">Solo administr
     const b = $('#pushBtn'); if (!b) return;
     const e = estado();
     if (e === 'instalar') b.onclick = () => INST.mostrar(true);
+    else if (e === 'denied') b.onclick = () => ayuda('bloq');
     else if (e === 'granted' && activo) b.onclick = () => boton(b, desactivar, 'Notificaciones apagadas en este celular.');
     else b.onclick = () => { ls.set('wa_push_off', 0); boton(b, activar, '¡Listo! Te llegarán las notificaciones de Water App.'); };
   };
@@ -1468,7 +1737,7 @@ const PTR = (() => {
     ocupado = true; el.className = 'carga'; el.innerHTML = GIRO; pos(56, true);
     try {
       if (await versionNueva()) { location.reload(); return; }
-      S.wx = null; SOL = null; SUG = null; AV = null;
+      S.wx = null; SOL = null; SUG = null; AV = null; AVL = null;
       await cargar(true);
       await render();
       toast('¡Listo, todo al día!');

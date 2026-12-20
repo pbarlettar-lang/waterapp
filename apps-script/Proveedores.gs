@@ -79,7 +79,8 @@ function enviarCorreoProv_(correo, asunto, texto, html, adjuntos) {
  * El logo se guarda en "Foto (URL)" como imagen pequeña (data URL, < 45 KB), sin usar Drive.
  * En Postulaciones, el logo queda en la columna O (15).
  */
-const PROV_EXTRA_COLS = ['Página web', 'Redes', 'Correo'];
+const PROV_EXTRA_COLS = ['Página web', 'Redes', 'Correo', 'Disponibilidad'];   // Disponibilidad: solo capitanes (Disponible / Ocupado)
+const ocupado_ = v => /ocup|contrat|no disp/i.test(String(v || ''));
 const LOGO_OK_ = s => typeof s === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(s) && s.length < 45000;
 const urlOk_ = s => { s = String(s || '').trim(); if (!s) return ''; if (!/^https?:\/\//i.test(s)) s = 'https://' + s; return /^https?:\/\/[^\s"<>]+\.[^\s"<>]+$/i.test(s) ? s.slice(0, 200) : ''; };
 const lineaDe_ = (txt, k) => { const m = String(txt || '').match(new RegExp('^' + k + ':\\s*(.*)$', 'm')); return m ? m[1].trim() : ''; };
@@ -132,9 +133,22 @@ function completarProveedor_(idProv, filaPost, r, opt) {
   if (LOGO_OK_(logo)) ps.getRange(n, 10).setValue(logo);
   const web = urlOk_(opt.web != null ? opt.web : lineaDe_(r[7], 'Web'));
   const redes = limpio_(opt.redes != null ? opt.redes : lineaDe_(r[7], 'Redes'), 200);
-  ps.getRange(n, cols + 1, 1, 3).setValues([[web, redes, limpio_(r[6], 120)]]);
+  if (ps.getRange(1, cols + 4).getValue() !== PROV_EXTRA_COLS[3]) ps.getRange(1, cols + 4).setValue(PROV_EXTRA_COLS[3]).setFontWeight('bold');
+  const disp = /^Licencia:/m.test(String(r[7])) ? (ocupado_(lineaDe_(r[7], 'Disponibilidad')) ? 'Ocupado' : 'Disponible') : '';
+  ps.getRange(n, cols + 1, 1, 4).setValues([[web, redes, limpio_(r[6], 120), disp]]);
   CacheService.getScriptCache().remove('prov_extras');
 }
+
+/* Redes del proveedor → enlaces. "@cuenta" o "cuenta" (sin @) es Instagram; un dominio (facebook.com/x) o URL va tal cual.
+ * Separadas por coma; un texto con espacios que no son cuentas (ej. "Carlos Orozco") se ignora. */
+const redesUrls_ = txt => String(txt || '').split(/[,;\n]+/).flatMap(parte => {
+  const t = parte.trim().split(/\s+/).filter(String);
+  return t.length > 1 && !t.every(x => /^@|^https?:\/\/|\.[a-z]{2,}(\/|$)/i.test(x)) ? [] : t;
+}).slice(0, 4).map(x => {
+  if (/^https?:\/\//i.test(x)) return urlOk_(x);
+  if (/^@?[\w.]{2,30}$/.test(x) && !/\.(com|co|net|org|io|app|me|tv)(\.[a-z]{2})?$/i.test(x)) return 'https://instagram.com/' + encodeURIComponent(x.replace(/^@/, '').replace(/\.+$/, ''));
+  return urlOk_(x);
+}).filter(String);
 
 /** appDatos: datos extra de cada proveedor por ID. */
 function extrasProveedores_() {
@@ -142,14 +156,10 @@ function extrasProveedores_() {
   if (c) return JSON.parse(c);
   const sh = H('proveedores'), n = sh.getLastRow(), cols = T.proveedores.length, out = {};
   if (n >= 2 && sh.getLastColumn() > cols) {
-    sh.getRange(2, 1, n - 1, cols + 3).getValues().forEach(r => {
+    sh.getRange(2, 1, n - 1, cols + 4).getValues().forEach(r => {
       if (!r[0]) return;
-      const redes = String(r[cols + 1] || '').split(/[,\s]+/).filter(String).slice(0, 4).map(x => {
-        if (/^https?:\/\//i.test(x)) return x;
-        if (/^@/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x.slice(1));
-        return urlOk_(x);
-      }).filter(String);
-      out[String(r[0])] = { web: urlOk_(r[cols]), redes: redes, correo: String(r[cols + 2] || '') };
+      const redes = redesUrls_(r[cols + 1]);
+      out[String(r[0])] = { web: urlOk_(r[cols]), redes: redes, correo: String(r[cols + 2] || ''), ocupado: ocupado_(r[cols + 3]) };
     });
   }
   try { cache.put('prov_extras', JSON.stringify(out), 600); } catch (e) {}
@@ -185,7 +195,7 @@ function appCertificado(id) {
 }
 
 /** Administradores: certifica al proveedor y le envía el correo con el sello Water Pro Certified. */
-function appCertificar(token, id, enviar) {
+function appCertificar(token, id, enviar, avisar) {
   return conSesion_(token, u => {
     if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden certificar proveedores.' };
     const p = filaProveedor_(id);
@@ -195,8 +205,14 @@ function appCertificar(token, id, enviar) {
     sh.getRange(p.fila, 7, 1, 2).setValues([['Sí', 'desde el ' + fecha]]);
     const extra = sh.getLastColumn() >= T.proveedores.length + 3 ? sh.getRange(p.fila, T.proveedores.length + 3).getValue() : '';
     const correo = enviar === false ? false : correoCertificado_(String(extra || ''), String(p.r[2]), String(p.r[0]), fecha);
-    avisar_('Proveedor CERTIFICADO: ' + p.r[2], 'Certificado por ' + u.correo + ' el ' + fecha + '\nCertificado: ' + CERT_BASE + 'certificado.html?id=' + p.r[0] + '\nCorreo enviado: ' + (correo ? 'sí' : 'no'));
-    return { ok: true, correo: correo, fecha: fecha };
+    // aviso push a todos los usuarios: "Nuevo proveedor Water Pro Certified" (abre su perfil)
+    let push = null;
+    if (avisar === true) {
+      try { const a = avisoCertificado_(p); push = enviarAviso_(u, a.titulo, a.texto, a.url, false); }
+      catch (err) { console.error('push certificado: ' + err); push = { ok: false, error: String(err) }; }
+    }
+    avisar_('Proveedor CERTIFICADO: ' + p.r[2], 'Certificado por ' + u.correo + ' el ' + fecha + '\nCertificado: ' + CERT_BASE + 'certificado.html?id=' + p.r[0] + '\nCorreo enviado: ' + (correo ? 'sí' : 'no') + '\nAviso push: ' + (push && push.ok ? push.enviados + ' celulares' : 'no'));
+    return { ok: true, correo: correo, fecha: fecha, push: push && push.ok ? push.enviados : 0 };
   });
 }
 
@@ -290,5 +306,26 @@ function reenviarRedesCertificados() {
     const ok = correoRedes_(p[0], p[1], p[2], p[3]);
     correoRedes_(ADMIN_CORREO, p[1], p[2], p[3]);
     console.log(p[1] + ' -> ' + p[0] + ': ' + ok);
+  });
+}
+
+
+/* ---------- Capitanes: disponibilidad ----------
+ * El capitán se marca "Ocupado" (con contrato fijo) o "Disponible" desde Mi perfil.
+ * Ocupado: sigue en el registro con su certificación, pero appDatos no entrega su WhatsApp, correo ni redes,
+ * y no se puede reservar. Columna "Disponibilidad" (la 4.ª extra) de la pestaña Proveedores.
+ */
+function appMiDisponibilidad(token, ocupado) {
+  return conSesion_(token, u => {
+    const c = norm_(u.correo);
+    const ids = filasPost_().map(postObj_).filter(p => /aprob/i.test(p.estado) && p.idProv && /^Licencia:/m.test(String(p.mensaje))
+      && ((p.codigo && p.codigo === u.codigo) || (c && norm_(p.correo) === c))).map(p => String(p.idProv));
+    if (!ids.length) return { ok: false, error: 'No encontramos tu perfil de capitán publicado.' };
+    const sh = H('proveedores'), cols = T.proveedores.length, n = sh.getLastRow();
+    if (sh.getRange(1, cols + 4).getValue() !== PROV_EXTRA_COLS[3]) sh.getRange(1, cols + 4).setValue(PROV_EXTRA_COLS[3]).setFontWeight('bold');
+    const idsHoja = sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]));
+    idsHoja.forEach((id, i) => { if (ids.indexOf(id) >= 0) sh.getRange(i + 2, cols + 4).setValue(ocupado ? 'Ocupado' : 'Disponible'); });
+    CacheService.getScriptCache().remove('prov_extras');
+    return { ok: true, ocupado: !!ocupado };
   });
 }
