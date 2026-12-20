@@ -139,6 +139,17 @@ function completarProveedor_(idProv, filaPost, r, opt) {
   CacheService.getScriptCache().remove('prov_extras');
 }
 
+/* Redes del proveedor → enlaces. "@cuenta" o "cuenta" (sin @) es Instagram; un dominio (facebook.com/x) o URL va tal cual.
+ * Separadas por coma; un texto con espacios que no son cuentas (ej. "Carlos Orozco") se ignora. */
+const redesUrls_ = txt => String(txt || '').split(/[,;\n]+/).flatMap(parte => {
+  const t = parte.trim().split(/\s+/).filter(String);
+  return t.length > 1 && !t.every(x => /^@|^https?:\/\/|\.[a-z]{2,}(\/|$)/i.test(x)) ? [] : t;
+}).slice(0, 4).map(x => {
+  if (/^https?:\/\//i.test(x)) return urlOk_(x);
+  if (/^@?[\w.]{2,30}$/.test(x) && !/\.(com|co|net|org|io|app|me|tv)(\.[a-z]{2})?$/i.test(x)) return 'https://instagram.com/' + encodeURIComponent(x.replace(/^@/, '').replace(/\.+$/, ''));
+  return urlOk_(x);
+}).filter(String);
+
 /** appDatos: datos extra de cada proveedor por ID. */
 function extrasProveedores_() {
   const cache = CacheService.getScriptCache(), c = cache.get('prov_extras');
@@ -147,11 +158,7 @@ function extrasProveedores_() {
   if (n >= 2 && sh.getLastColumn() > cols) {
     sh.getRange(2, 1, n - 1, cols + 4).getValues().forEach(r => {
       if (!r[0]) return;
-      const redes = String(r[cols + 1] || '').split(/[,\s]+/).filter(String).slice(0, 4).map(x => {
-        if (/^https?:\/\//i.test(x)) return x;
-        if (/^@/.test(x)) return 'https://instagram.com/' + encodeURIComponent(x.slice(1));
-        return urlOk_(x);
-      }).filter(String);
+      const redes = redesUrls_(r[cols + 1]);
       out[String(r[0])] = { web: urlOk_(r[cols]), redes: redes, correo: String(r[cols + 2] || ''), ocupado: ocupado_(r[cols + 3]) };
     });
   }
@@ -209,11 +216,27 @@ function appCertificar(token, id, enviar, avisar) {
   });
 }
 
+/* Correos al proveedor con el diseño Water Pro. Los fondos van con tablas y bgcolor (no solo CSS)
+ * para que se vean igual en Gmail, Outlook y Hotmail, en modo claro y oscuro. */
+const escH_ = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function marcoCorreo_(interior) {
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#2e2e2e" style="background-color:#2e2e2e"><tr><td align="center" style="padding:24px 12px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0c2a3a" style="max-width:560px;background-color:#0c2a3a;border:2px solid #e3b64a;border-radius:18px">' +
+    '<tr><td align="center" style="padding:28px 24px;color:#ebe3d8;font-family:Arial,Helvetica,sans-serif;text-align:center">' + interior + '</td></tr></table>' +
+    '</td></tr></table>';
+}
+function botonCorreo_(url, txt) {
+  return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:20px auto 0"><tr>' +
+    '<td align="center" bgcolor="#e3b64a" style="background-color:#e3b64a;border-radius:999px">' +
+    '<a href="' + url + '" target="_blank" style="display:inline-block;padding:13px 26px;color:#10303d;text-decoration:none;font-weight:bold;font-size:16px;font-family:Arial,Helvetica,sans-serif">' + txt + '</a>' +
+    '</td></tr></table>';
+}
+
 function correoCertificado_(correo, empresa, id, fecha) {
   correo = String(correo || '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return false;
-  const e = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const url = CERT_BASE + 'certificado.html?id=' + encodeURIComponent(id);
+  const e = escH_;
+  const url = CERT_BASE + 'certificado.html?id=' + encodeURIComponent(id) + '&v=' + Date.now().toString(36);   // v= evita que el celular muestre una versión vieja guardada
   const asunto = '¡Felicitaciones, ' + empresa + '! Ya eres Water Pro Certified';
   const texto =
     '¡Felicitaciones, ' + empresa + '!\n\n' +
@@ -222,23 +245,68 @@ function correoCertificado_(correo, empresa, id, fecha) {
     'Te adjuntamos el sello Water Pro Certified para que lo uses en tus redes, tu página y tu punto de atención.\n' +
     'En el Directorio de Water App tu perfil ya muestra el sello de proveedor certificado.\n\n' +
     '— El equipo de Water App by Water Pro\n(Código de proveedor: ' + id + ' · certificado el ' + fecha + ')';
-  const html =
-    '<div style="background:#2e2e2e;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">' +
-    '<div style="max-width:560px;margin:0 auto;background:#0c2a3a;border:2px solid #e3b64a;border-radius:18px;padding:28px 24px;color:#ebe3d8;text-align:center">' +
+  const html = marcoCorreo_(
     '<p style="margin:0;color:#e3b64a;font-weight:bold;letter-spacing:2px;font-size:12px">WATER PRO CERTIFIED</p>' +
     '<h1 style="margin:8px 0 0;font-size:28px;color:#f2cf63">¡Felicitaciones, ' + e(empresa) + '!</h1>' +
-    '<p style="font-size:16px;line-height:1.5;margin:10px 0 0">Completaste el proceso de certificación y hoy recibes tu</p>' +
-    '<img src="' + CERT_BASE + 'sello.jpg" width="240" alt="Sello Water Pro Certified" style="display:block;margin:16px auto 6px;width:240px;max-width:70%;height:auto">' +
+    '<p style="font-size:16px;line-height:1.5;margin:10px 0 0;color:#ebe3d8">Completaste el proceso de certificación y hoy recibes tu</p>' +
+    '<img src="' + CERT_BASE + 'sello.jpg" width="240" alt="Sello Water Pro Certified" style="display:block;margin:16px auto 6px;width:240px;max-width:70%;height:auto;border:0">' +
     '<p style="margin:0;font-size:22px;font-weight:bold;color:#ffffff">Water Pro Certified</p>' +
-    '<p style="font-size:16px;line-height:1.5">Ya eres proveedor certificado de la familia Water Pro. En el Directorio de Water App tu perfil ya muestra el sello.</p>' +
-    '<p style="margin:20px 0 0"><a href="' + url + '" style="display:inline-block;background:#e3b64a;color:#10303d;text-decoration:none;font-weight:bold;padding:13px 24px;border-radius:999px">Ver y descargar mi certificado</a></p>' +
-    '<p style="font-size:14px;line-height:1.5;margin:12px 0 0">En la misma página bajas tu <strong>imagen para redes</strong> con tu logo, lista para publicar en Instagram (post e historia).</p>' +
-    '<p style="font-size:14px;line-height:1.5;color:#c9c0b4;margin:18px 0 0">Te adjuntamos el sello <strong>Water Pro Certified</strong> para que lo uses en tus redes, tu página y tu punto de atención.</p>' +
-    '<p style="margin:22px 0 0;font-size:12px;color:#c9c0b4">Código de proveedor: ' + e(id) + ' · Certificado el ' + e(fecha) + '</p>' +
-    '</div></div>';
+    '<p style="font-size:16px;line-height:1.5;color:#ebe3d8">Ya eres proveedor certificado de la familia Water Pro. En el Directorio de Water App tu perfil ya muestra el sello.</p>' +
+    botonCorreo_(url, 'Ver y descargar mi certificado') +
+    '<p style="font-size:15px;line-height:1.5;margin:16px 0 0;color:#ebe3d8">En la misma página bajas tu <strong style="color:#ffffff">imagen para redes</strong> con tu logo, lista para publicar en Instagram (publicación e historia).</p>' +
+    '<p style="font-size:14px;line-height:1.5;color:#c9c0b4;margin:18px 0 0">Te adjuntamos el sello <strong style="color:#ffffff">Water Pro Certified</strong> para que lo uses en tus redes, tu página y tu punto de atención.</p>' +
+    '<p style="margin:22px 0 0;font-size:12px;color:#c9c0b4">Código de proveedor: ' + e(id) + ' · Certificado el ' + e(fecha) + '</p>');
   const adj = [];
   try { adj.push(UrlFetchApp.fetch(CERT_BASE + 'sello_water_pro.png').getBlob().setName('Sello Water Pro Certified.png')); } catch (err) { console.warn('sello: ' + err); }
   return enviarCorreoProv_(correo, asunto, texto, html, adj);
+}
+
+/** Correo "ya puedes publicar tu imagen para redes" para proveedores ya certificados. */
+function correoRedes_(correo, empresa, id, sinLogo) {
+  const url = CERT_BASE + 'certificado.html?id=' + encodeURIComponent(id) + '&v=' + Date.now().toString(36);   // v= evita que el celular muestre una versión vieja guardada
+  const asunto = empresa + ', ya puedes publicar que eres Water Pro Certified';
+  const texto = '¡Hola, ' + empresa + '!\n\nComo proveedor Water Pro Certified, ya tienes lista tu imagen para redes' + (sinLogo ? '' : ', con tu logo') + ' y el sello dorado. Súbela a tu Instagram, Facebook y estados de WhatsApp.\n\n' +
+    'Viene en dos formatos: publicación para tu feed e historia para historias y estados. Bájala aquí: ' + url + '\n\n' +
+    (sinLogo ? 'Todavía no tenemos tu logo. Respóndenos este correo con tu logo y tu imagen saldrá con él, igual que tu perfil en Water App.\n\n' : '') +
+    'Cuando la publiques, etiquétanos en @waterprofest y usa #WaterProCertified. En la misma página está tu certificado en PDF.\n\n¡Gracias por ser parte de la familia Water Pro!\nEl equipo de Water App by Water Pro';
+  const html = marcoCorreo_(
+    '<p style="margin:0;color:#e3b64a;font-weight:bold;letter-spacing:2px;font-size:12px">WATER PRO CERTIFIED</p>' +
+    '<h1 style="margin:8px 0 0;font-size:26px;color:#f2cf63">¡Hola, ' + escH_(empresa) + '!</h1>' +
+    '<p style="font-size:16px;line-height:1.5;color:#ebe3d8">Como proveedor <strong style="color:#ffffff">Water Pro Certified</strong>, ya tienes lista tu imagen para redes' + (sinLogo ? '' : ', con tu logo') + ' y el sello dorado. Súbela a tu Instagram, Facebook y estados de WhatsApp.</p>' +
+    '<img src="' + CERT_BASE + 'sello.jpg" width="160" alt="Sello Water Pro Certified" style="display:block;margin:8px auto;width:160px;height:auto;border:0">' +
+    '<p style="font-size:15px;line-height:1.5;margin:0;color:#ebe3d8">Viene en dos formatos: <strong style="color:#ffffff">publicación</strong> para tu feed e <strong style="color:#ffffff">historia</strong> para historias y estados. Ábrela en tu celular y compártela directo.</p>' +
+    botonCorreo_(url, 'Bajar mi imagen para redes') +
+    (sinLogo ? '<p style="font-size:15px;line-height:1.5;margin:18px 0 0;color:#ebe3d8">Todavía no tenemos tu logo. <strong style="color:#ffffff">Respóndenos este correo con tu logo</strong> y tu imagen saldrá con él, igual que tu perfil en Water App.</p>' : '') +
+    '<p style="font-size:14px;line-height:1.5;color:#c9c0b4;margin:18px 0 0">Cuando la publiques, etiquétanos en <strong style="color:#ffffff">@waterprofest</strong> y usa <strong style="color:#ffffff">#WaterProCertified</strong>. En la misma página está tu certificado en PDF.</p>' +
+    '<p style="margin:22px 0 0;font-size:14px;color:#ebe3d8">¡Gracias por ser parte de la familia Water Pro!<br>El equipo de Water App by Water Pro</p>');
+  return enviarCorreoProv_(correo, asunto, texto, html, []);
+}
+
+/** PRUEBA: manda los dos correos (certificación y redes) solo a ADMIN_CORREO, para revisarlos antes de enviar a proveedores. */
+function pruebaCorreosCertificado() {
+  correoRedes_(ADMIN_CORREO, 'LP BOATS', 'PV-261218203635', false);
+}
+
+/** Muestra a Juan Camilo (admin) los correos que ahora reciben los proveedores. */
+function muestraCorreosJuanCamilo() {
+  const jc = 'gerencia.snapideas@gmail.com';
+  correoCertificado_(jc, 'LP BOATS', 'PV-261218203635', '18 de diciembre de 2026');
+  correoRedes_(jc, 'LP BOATS', 'PV-261218203635', false);
+}
+
+/** Envío único (19 dic 2026): correo de imagen para redes a los 4 ya certificados, con copia a ADMIN_CORREO. */
+function reenviarRedesCertificados() {
+  const lista = [
+    ['luchopuello@hotmail.com', 'LP BOATS', 'PV-261218203635', false],
+    ['jdavidlb@outlook.com', 'Audioboa Marine & Car', 'PV-261218221419', false],
+    ['schmidandres97@gmail.com', 'KROBi', 'PV-261218222437', false],
+    ['boatfixer247@gmail.com', 'Boat fixer', 'PV-261218190648', true]
+  ];
+  lista.forEach(p => {
+    const ok = correoRedes_(p[0], p[1], p[2], p[3]);
+    correoRedes_(ADMIN_CORREO, p[1], p[2], p[3]);
+    console.log(p[1] + ' -> ' + p[0] + ': ' + ok);
+  });
 }
 
 

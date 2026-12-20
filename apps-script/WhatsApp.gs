@@ -403,7 +403,7 @@ function appSOSChat(token, idSOS, mensajes, lat, lon) {
       const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
         method: 'post', contentType: 'application/json', muteHttpExceptions: true,
         headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-        payload: JSON.stringify({ model: MODELO, max_tokens: 300, system: PROMPT_SOS + '\n\nLa persona se llama ' + u.nombre + '.', messages: msgs })
+        payload: JSON.stringify({ model: MODELO, max_tokens: 1500, output_config: { effort: 'low' }, system: PROMPT_SOS + '\n\nLa persona se llama ' + u.nombre + '.', messages: msgs })
       });
       if (res.getResponseCode() === 200) {
         const t = (JSON.parse(res.getContentText()).content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
@@ -490,7 +490,9 @@ const postObj_ = (r, i) => ({ fila: i + 2, f: fmtF_(r[0]), nombre: r[1], empresa
 function appPostulaciones(token) {
   return conSesion_(token, u => {
     if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden aprobar proveedores.' };
-    return { ok: true, lista: filasPost_().map(postObj_).filter(p => p.nombre).reverse() };
+    // Incluye el logo o foto (columna O) para revisar la solicitud antes de aprobarla.
+    const sh = H('postulaciones'), n = sh.getLastRow(), logos = n < 2 || sh.getMaxColumns() < 15 ? [] : sh.getRange(2, 15, n - 1, 1).getValues();
+    return { ok: true, lista: filasPost_().map((r, i) => Object.assign(postObj_(r, i), { logo: String((logos[i] || [])[0] || '') })).filter(p => p.nombre).reverse() };
   });
 }
 
