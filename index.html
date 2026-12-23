@@ -634,7 +634,7 @@ function mostrarExito(r){
   $('exRef').textContent = r.repetido ? 'ya estabas afiliado, aquí tienes tus datos.' : (r.referidos ? 'ya has invitado a ' + r.referidos + '.' : 'cada amigo que se afilie con tu enlace cuenta para ti.');
   $('exLink').value = r.link || '';
   $('exito').scrollIntoView({block:'center'});
-  const url = '/app/?id=' + encodeURIComponent(r.correo || '') + (MODO_CAPITAN ? '#/capitanes/unirme' : '');
+  const url = '/app/?id=' + encodeURIComponent(r.correo || r.codigo || '') + (MODO_CAPITAN ? '#/capitanes/unirme' : '');
   if (MODO_CAPITAN) $('bApp').textContent = 'Seguir: mi perfil de capitán →';
   $('bApp').href = url;
   let n = 6; clearTimeout(tReg);

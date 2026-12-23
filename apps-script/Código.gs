@@ -137,7 +137,7 @@ function registrar(d) {
   try {
     const todas = filas_();
     const ya = todas.find(r => norm_(r[6]) === norm_(d.correo) || dig_(r[5]) === dig_(d.celular));
-    if (ya) return Object.assign(aObjeto_(ya, todas), { repetido: true });
+    if (ya) return Object.assign(publico_(aObjeto_(ya, todas)), { repetido: true });
 
     const numero = todas.length + 1;
     let codigo;
@@ -161,8 +161,16 @@ function registrar(d) {
   }
 }
 
+/** Pública (página web): sin celular ni correo, porque el código de socio viaja en los enlaces de invitación. */
+function publico_(u) {
+  const r = Object.assign({}, u);
+  delete r.celular; delete r.correo;
+  return r;
+}
+
 function ingresar(id) {
-  return buscar_(id) || { ok: false };
+  const u = buscar_(id);
+  return u ? publico_(u) : { ok: false };
 }
 
 function chatCapitan(codigo, mensajes) {
@@ -178,7 +186,7 @@ function chatCapitan(codigo, mensajes) {
 
   const msgs = (mensajes || []).slice(-12)
     .filter(m => m && (m.role === 'user' || m.role === 'assistant') && m.content)
-    .map(m => ({ role: m.role, content: String(m.content).slice(0, 1500) }));
+    .map((m, i, a) => ({ role: m.role, content: String(m.content).slice(0, i === a.length - 1 ? 4000 : 1500) }));   // el último trae los datos del mar en vivo
   while (msgs.length && msgs[0].role !== 'user') msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return { ok: false, error: 'Mensaje vacío.' };
 
@@ -191,7 +199,7 @@ function chatCapitan(codigo, mensajes) {
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
     payload: JSON.stringify({
       model: MODELO,
-      max_tokens: 2000, output_config: { effort: 'medium' },   // haiku-5-5 piensa antes: con 500 se cortaban las respuestas; 'low' confundía servicios
+      max_tokens: 4000, output_config: { effort: 'medium' },   // haiku-5-5 piensa antes: con 500 se cortaban las respuestas; 'low' confundía servicios
       system: PROMPT_CAPITAN.replace(REGLA_VIEJA_PROVEEDORES_, REGLA_NUEVA_PROVEEDORES_) + '\n\n' + contextoCapitan_() + '\n\nEl afiliado con quien hablas se llama ' + u.nombre + '.',
       messages: msgs
     }),

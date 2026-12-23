@@ -59,12 +59,22 @@ function appPushQuitar(token, endpoint) {
   });
 }
 
-/** El celular la llama al recibir el toque, para saber qué mostrar. Los avisos son para todos, no son privados. */
-function appPushUltimo() {
+/** El celular la llama al recibir el toque, para saber qué mostrar: el último aviso que es para él.
+ *  Los avisos de administradores (traen nombres y sugerencias) y las pruebas solo se entregan a sus dueños.
+ *  Una versión vieja de la app no manda su endpoint: si el último aviso no es para todos, recibe un texto genérico. */
+function appPushUltimo(endpoint) {
   const sh = avisosHoja_(), n = sh.getLastRow();
   if (n < 2) return { ok: true, aviso: null };
-  const r = sh.getRange(n, 1, 1, AVISO_COLS.length).getValues()[0];
-  return { ok: true, aviso: { id: String(r[1]), titulo: String(r[2]), texto: String(r[3]), url: String(r[4] || '/app/') } };
+  const filas = sh.getRange(Math.max(2, n - 29), 1, Math.min(30, n - 1), AVISO_COLS.length).getValues().reverse();
+  const aviso = r => ({ id: String(r[1]), titulo: String(r[2]), texto: String(r[3]), url: String(r[4] || '/app/') });
+  const sub = endpoint ? pushFilas_().find(r => String(r[3]) === String(endpoint)) : null;
+  if (!sub) {
+    const r = filas[0];
+    return { ok: true, aviso: String(r[5]) === 'Todos' ? aviso(r) : { id: String(r[1]), titulo: 'Water App', texto: 'Tienes una novedad en Water App. Toca para verla.', url: '/app/' } };
+  }
+  const f = filas_().find(x => String(x[2]) === String(sub[1])), admin = !!f && esAdmin_({ correo: f[6] });
+  const r = filas.find(x => { const t = String(x[5]); return t === 'Todos' || (admin && (t === 'Administradores' || (t === 'Prueba' && String(x[8]) === String(sub[2])))); });
+  return { ok: true, aviso: r ? aviso(r) : null };
 }
 
 /** Panel del administrador: cuántos están suscritos y los últimos avisos. */

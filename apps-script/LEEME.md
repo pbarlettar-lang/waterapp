@@ -21,6 +21,14 @@ copiados del editor. Los demás archivos ya estaban aquí. Comparados con el edi
 - `Voz.gs`: el del editor es **más viejo** (no tiene la herramienta `consultar_mar`). La llamada funciona porque el
   agente de ElevenLabs ya quedó configurado, pero no corran `crearAgenteCapitan()` desde el editor sin pegar antes
   el `Voz.gs` de esta carpeta.
-- `CorreoCertificados.gs`: el de esta carpeta tiene el tope de 60 correos al día (`CORREO_NOV_MAX_DIA`) y el del
-  editor no; el del editor tiene la línea `List-Unsubscribe` y el de aquí no.
 - `Push.gs`: misma función, ordenada distinto en el editor.
+
+## Revisión del 22 de diciembre de 2026, 11:26 p. m. (en vivo, versión 40)
+
+Solo `Voz.gs` sigue distinto en el editor (más viejo). Cambios publicados:
+
+- `Código.gs`: `ingresar` y `registrar` ya no devuelven celular ni correo (`publico_`); el último mensaje al Capitán
+  admite 4000 caracteres (los datos de la ruta se cortaban en 1500); `max_tokens` 4000.
+- `Push.gs`, `appPushUltimo(endpoint)`: cada celular recibe solo los avisos que son para él. Los de administradores
+  y las pruebas ya no le salen a otra persona.
+- `CorreoCertificados.gs`: archivo unido (tope de 60 al día + `List-Unsubscribe`).
