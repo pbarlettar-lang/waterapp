@@ -130,6 +130,7 @@ function correoCertificadosA_(correo, nombre, provs) {
     const key = props.getProperty('RESEND_API_KEY'), de = props.getProperty('CORREO_REMITENTE');
     if (!key || !de) return { ok: false, error: 'Falta RESEND_API_KEY o CORREO_REMITENTE' };
     const payload = { from: de, to: [correo], reply_to: ADMIN_CORREO, subject: asunto, text: texto, html: html };
+    payload.headers = { 'List-Unsubscribe': '<mailto:' + ADMIN_CORREO + '?subject=No%20m%C3%A1s%20novedades>' };
     if (adj.length) payload.attachments = adj;
     const res = UrlFetchApp.fetch('https://api.resend.com/emails', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + key }, payload: JSON.stringify(payload)

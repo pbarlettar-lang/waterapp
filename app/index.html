@@ -184,9 +184,14 @@ const STAR1 = s => ANCLA(s, '#f5c451');
 const rating = p => p.votos ? `<span class="row" style="gap:4px;font-size:13px;font-weight:700">${STAR1(14)}${p.estrellas} <span class="mut" style="font-weight:500">(${p.votos})</span></span>` : `<span class="mut" style="font-size:12px">Sin calificaciones</span>`;
 
 /* ---------- utilidades ---------- */
+/* Con mala señal una consulta puede quedarse colgada: se corta para que la app siga respondiendo. */
+const ESPERA = { appSOS: 20000, appSOSChat: 25000 };
 async function api(fn, ...args) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
-  const j = await r.json();
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ESPERA[fn] || 60000);
+  let j;
+  try { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }), signal: ac.signal }); j = await r.json(); }
+  catch (e) { throw new Error('No pudimos conectarnos. Revisa tu señal e intenta de nuevo.'); }
+  finally { clearTimeout(t); }
   if (j.error) throw new Error(j.error);
   const res = j.r;
   if (res && res.sesion === false) { salir(); throw new Error(res.error); }
@@ -330,12 +335,13 @@ async function viento(pts, extra) {
   return arr(await fetch(`https://api.open-meteo.com/v1/forecast?${q}&${extra}`).then(x => x.json()).catch(() => null));
 }
 const lugarGuardado = () => ls.get('wa_lugar', null);
+const WX_VIGENTE = 20 * 60e3;   // el clima se vuelve a pedir pasados 20 minutos
 async function clima(force) {
-  if (S.wx && !force) return S.wx;
+  if (S.wx && !force && Date.now() - S.wx.t < WX_VIGENTE) return S.wx;
   const L = lugarGuardado();
   const p = L || S.pos || await posicion(6000) || { lat: 11.0, lon: -74.8, def: true };
   const [fs, ms] = await Promise.all([
-    viento([p], 'current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=wind_speed_10m,wind_gusts_10m&forecast_days=2'),
+    viento([p], 'current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=wind_speed_10m,wind_gusts_10m&daily=sunrise,sunset&forecast_days=2'),
     mar([p], 'current=wave_height,wave_period,wave_direction,sea_surface_temperature&hourly=wave_height&forecast_days=2')
   ]);
   const f = fs[0], m = ms[0], c = f && f.current || {}, mc = m && m.current || {};
@@ -344,7 +350,9 @@ async function clima(force) {
   w.estimado = w.ola == null;
   w.dg = w.ola != null ? douglas(w.ola) : douglasViento(w.viento);
   w.estado = w.viento == null && w.ola == null ? 'Sin datos' : veredicto(w.dg, w.rafaga || w.viento);
-  S.wx = w; return w;
+  w.sol = f && f.daily && f.daily.sunrise ? [f.daily.sunrise[0], f.daily.sunset[0]].map(x => String(x).slice(11, 16)) : null;
+  w.t = Date.now(); if (w.estado !== 'Sin datos') S.wx = w;   // si falló, se intenta de nuevo la próxima vez
+  return w;
 }
 const rumbo = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d / 45) % 8];
 const nn = x => x == null ? '--' : Math.round(x * 10) / 10;
@@ -874,20 +882,22 @@ ${t('shield','Seguridad y botón de pánico','Recomendaciones y SOS a Guardacost
 ${ad('checklist')}</div>`;
 };
 
-V.clima = () => `${cab('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="horas" style="margin-top:14px"></div>
+V.clima = () => `${cab('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="sol"></div><div id="horas" style="margin-top:14px"></div>
 <div class="cd" style="margin-top:14px"><p class="k" style="margin:0 0 8px;color:var(--lime)">Escala Douglas</p>${DG.slice(0, 8).map((x, i) => `<div class="rp" style="padding:6px 0"><span class="dgs" style="background:${DGCOL[i]};color:${i >= 7 ? '#fff' : '#10303d'}">${i}</span><span class="mini">${olaSVG(i)}</span><span><strong>${x[0]}</strong> <span class="mut" style="font-size:13px">· ${['0 m','hasta 0,1 m','0,1 a 0,5 m','0,5 a 1,25 m','1,25 a 2,5 m','2,5 a 4 m','4 a 6 m','6 a 9 m'][i]}</span><span class="mut" style="display:block;font-size:12px">${x[1]}</span></span></div>`).join('')}<p class="mut" style="font-size:13px;margin:8px 0 0">8 y 9: mar montañosa y enorme (más de 9 m).</p></div></div>`;
 V.clima.mount = async () => {
-  const pinta = w => { $('#wx2').innerHTML = wxCard(w, true); montarCambio(pinta); $('#horas').innerHTML = w.horas.length ? `<div class="cd"><p class="k" style="margin:0 0 6px;color:var(--lime)">Próximas horas</p>${w.horas.map(h => `<div class="rp"><span class="dgs" style="background:${h.d == null ? '#c9c0b4' : DGCOL[h.d]};color:${h.d >= 7 ? '#fff' : '#10303d'}">${h.d == null ? '–' : h.d}</span><strong style="width:48px">${h.h}</strong><span style="flex:1">${ic('wind','var(--aqua)',16)} ${Math.round(h.v)} kn <span class="mut">(ráf. ${Math.round(h.g)})</span></span><span>${ic('wave','var(--aqua)',16)} ${h.o == null ? '--' : h.o + ' m'}</span></div>`).join('')}</div>` : ''; };
+  const pinta = w => { if (!$('#wx2')) return; $('#wx2').innerHTML = wxCard(w, true); montarCambio(pinta); $('#sol').innerHTML = w.sol ? `<div class="cd row" style="margin-top:14px">${ic('sun','var(--lime)')}<span style="flex:1"><span class="mut" style="display:block;font-size:13px">Sale el sol</span><strong>${w.sol[0]}</strong></span><span style="flex:1"><span class="mut" style="display:block;font-size:13px">Se oculta el sol</span><strong>${w.sol[1]}</strong></span></div>` : ''; $('#horas').innerHTML = w.horas.length ? `<div class="cd"><p class="k" style="margin:0 0 6px;color:var(--lime)">Próximas horas</p>${w.horas.map(h => `<div class="rp"><span class="dgs" style="background:${h.d == null ? '#c9c0b4' : DGCOL[h.d]};color:${h.d >= 7 ? '#fff' : '#10303d'}">${h.d == null ? '–' : h.d}</span><strong style="width:48px">${h.h}</strong><span style="flex:1">${ic('wind','var(--aqua)',16)} ${Math.round(h.v)} kn <span class="mut">(ráf. ${Math.round(h.g)})</span></span><span>${ic('wave','var(--aqua)',16)} ${h.o == null ? '--' : h.o + ' m'}</span></div>`).join('')}</div>` : ''; };
   try { pinta(await clima()); } catch (e) { toast('No pudimos cargar el clima.'); }
 };
 
 const hoyISO = (d = 0) => { const x = new Date(Date.now() + d * 864e5); return new Date(x.getTime() - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+/* Salida sugerida: 8 a. m. de hoy; si ya pasó, la próxima hora en punto; desde las 4 p. m., mañana a las 8. */
+const proxSalida = () => { const h = new Date().getHours(); return h < 8 ? [hoyISO(), '08:00'] : h < 16 ? [hoyISO(), String(h + 1).padStart(2, '0') + ':00'] : [hoyISO(1), '08:00']; };
 const RT = { o: null, d: null };
 V.ruta = () => `${cab('Revisar mi ruta','herramientas')}<div class="pad">
 <div class="row cd" style="background:var(--sand);color:var(--ink)"><img src="${CAP}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><p style="margin:0;font-size:15px">Dime de dónde sales y a dónde vas. Te digo cómo va a estar el mar en todo el trayecto, según la escala Douglas.</p></div>
 <form id="fruta"><label class="f">Salgo desde</label><button type="button" class="pick" id="pO">${ic('pin','var(--aqua)')}<span id="tO">${RT.o ? esc(RT.o.n) : '<span class="mut">Elige el punto de salida</span>'}</span></button>
 <label class="f">Voy hacia</label><button type="button" class="pick" id="pD">${ic('pin','var(--lime)')}<span id="tD">${RT.d ? esc(RT.d.n) : '<span class="mut">Elige el destino</span>'}</span></button>
-<div class="grid2"><label class="f">Fecha<input class="in" type="date" name="f" required value="${hoyISO()}" min="${hoyISO()}" max="${hoyISO(6)}"></label><label class="f">Hora de salida<input class="in" type="time" name="h" required value="08:00"></label></div>
+<div class="grid2"><label class="f">Fecha<input class="in" type="date" name="f" required value="${proxSalida()[0]}" min="${hoyISO()}" max="${hoyISO(6)}"></label><label class="f">Hora de salida<input class="in" type="time" name="h" required value="${proxSalida()[1]}"></label></div>
 <label class="f">Velocidad crucero (nudos)<input class="in" type="number" name="v" min="2" max="60" value="20"></label>
 <button class="btn w" style="margin-top:14px">Revisar ruta</button></form>
 <div id="rres" style="margin-top:16px"></div>
@@ -898,16 +908,18 @@ V.ruta.mount = () => {
   $('#fruta').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
     if (!RT.o || !RT.d) return toast('Elige la salida y el destino.');
     const R = $('#rres'); R.innerHTML = '<div class="cd mut">Revisando el mar en tu ruta…</div>';
-    let a; try { a = await analizarRuta(RT.o, RT.d, f.f, f.h, +f.v || 20); } catch (err) { R.innerHTML = '<div class="cd mut">No pudimos revisar la ruta. Intenta de nuevo.</div>'; return; }
+    const ro = RT.o, rd = RT.d;
+    let a; try { a = await analizarRuta(ro, rd, f.f, f.h, +f.v || 20); } catch (err) { R.innerHTML = '<div class="cd mut">No pudimos revisar la ruta. Intenta de nuevo.</div>'; return; }
     const p = a.peor, hh = Math.floor(a.horas), mm = Math.round((a.horas - hh) * 60);
     R.innerHTML = `<div class="cd" style="border:2px solid ${VCOL[a.estado]}"><p class="k" style="margin:0;color:${VCOL[a.estado]}">${a.estado}</p>
-    <p style="margin:6px 0 0;font-size:15px">${esc(RT.o.n)} → ${esc(RT.d.n)}</p><p class="mut" style="margin:2px 0 0;font-size:13px">${Math.round(a.dist * 10) / 10} millas náuticas · unas ${hh ? hh + ' h ' : ''}${mm} min a ${+f.v || 20} nudos</p>
+    <p style="margin:6px 0 0;font-size:15px">${esc(ro.n)} → ${esc(rd.n)}</p><p class="mut" style="margin:2px 0 0;font-size:13px">${Math.round(a.dist * 10) / 10} millas náuticas · unas ${hh ? hh + ' h ' : ''}${mm} min a ${+f.v || 20} nudos</p>
     ${p ? `<div class="row" style="margin-top:12px"><span class="dgn" style="background:${DGCOL[p.dg]};color:${p.dg >= 7 ? '#fff' : '#10303d'}">${p.dg}</span><span><span class="k mut" style="font-weight:400">Lo más fuerte del trayecto</span><strong style="display:block;font-size:18px">${DG[p.dg][0]}</strong><span style="font-size:13px">${DG[p.dg][1]} ${p.nombre}, ${p.hora}.</span></span></div>` : '<p class="mut">No hay pronóstico para esa fecha y hora.</p>'}
     <div style="margin-top:12px">${a.res.map(r => `<div class="rp"><span class="dgs" style="background:${r.dg == null ? '#c9c0b4' : DGCOL[r.dg]};color:${r.dg >= 7 ? '#fff' : '#10303d'}">${r.dg == null ? '–' : r.dg}</span><span style="flex:1"><strong>${r.nombre}</strong> <span class="mut">${r.hora}</span><span class="mut" style="display:block;font-size:12px">${r.dg == null ? 'Sin datos' : DG[r.dg][0] + (r.est ? ' (estimada por viento)' : '')}</span></span><span style="text-align:right;font-size:13px">${r.ola == null ? '' : r.ola + ' m · '}${r.v == null ? '--' : Math.round(r.v)} kn<span class="mut" style="display:block;font-size:12px">ráf. ${r.g == null ? '--' : Math.round(r.g)}</span></span></div>`).join('')}</div>
     <button class="btn aq w" id="rCap" style="margin-top:14px">Pedir consejo al Capitán Monkey</button>
     <p class="mut" style="font-size:12px;margin:10px 0 0">Pronóstico de Open-Meteo en línea recta entre los dos puntos, solo orientativo. Confirma con el boletín de la DIMAR antes de zarpar.</p></div>`;
     $('#rCap').onclick = () => {
-      const txt = `Quiero zarpar el ${f.f} a las ${f.h} desde ${RT.o.n} hacia ${RT.d.n} (${Math.round(a.dist)} millas, a ${f.v} nudos). Según el pronóstico, en la ruta el mar llega a Douglas ${p ? p.dg + ' (' + DG[p.dg][0] + ')' : 'sin datos'} y ráfagas de hasta ${Math.round(a.rafMax)} nudos. Estado: ${a.estado}. ¿Qué me recomiendas: hora de salida y regreso, ruta, combustible, qué revisar antes del zarpe y precauciones?`;
+      const txt = `Quiero zarpar el ${f.f} a las ${f.h} desde ${ro.n} hacia ${rd.n} (${Math.round(a.dist)} millas, a ${+f.v || 20} nudos). Según el pronóstico, en la ruta el mar llega a Douglas ${p ? p.dg + ' (' + DG[p.dg][0] + ')' : 'sin datos'} y ráfagas de hasta ${Math.round(a.rafMax)} nudos. Estado: ${a.estado}. ¿Qué me recomiendas: hora de salida y regreso, ruta, combustible, qué revisar antes del zarpe y precauciones?`;
+      S.rutaCap = { txt, q: { o: ro, d: rd, fecha: f.f, hora: f.h, velocidad: +f.v || 20 } };
       S.chat.push({ role: 'user', content: txt }); ls.set('wa_chat', S.chat); location.hash = '#/chat'; };
   };
 };
@@ -1026,7 +1038,7 @@ function cuando(txt) {
   if (/pasado manana/.test(t)) d = 2; else if (/\bmanana\b/.test(t.replace(/\b(la|de|en|por) manana\b/g, ''))) d = 1;
   const dias = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'], m = t.match(/\b(domingo|lunes|martes|miercoles|jueves|viernes|sabado)\b/);
   if (m) { d = (dias.indexOf(m[1]) - new Date().getDay() + 7) % 7; }
-  const iso = /^\d{4}-\d{2}-\d{2}$/.test(String(txt).trim()) ? String(txt).trim() : hoyISO(Math.min(d, 6));
+  const fx = String(txt).match(/\b\d{4}-\d{2}-\d{2}\b/), iso = fx ? fx[0] : hoyISO(Math.min(d, 6));
   let h = null; const hm = t.match(/(?:a las|las|a la)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|de la tarde|de la noche|de la manana)?/) || t.match(/\b(\d{1,2}):(\d{2})\b/);
   if (hm) { let H = +hm[1]; if (/pm|tarde|noche/.test(hm[3] || '') && H < 12) H += 12; h = String(H).padStart(2, '0') + ':' + (hm[2] || '00'); }
   return { fecha: iso, hora: h };
@@ -1038,9 +1050,9 @@ async function consultaMar(q) {
   q = q || {}; const c = cuando([q.fecha, q.hora && 'a las ' + q.hora].filter(Boolean).join(' '));
   const fecha = /^\d{4}-\d{2}-\d{2}$/.test(q.fecha || '') ? q.fecha : c.fecha;
   const ahora = new Date(), hora = q.hora && /^\d{1,2}:\d{2}$/.test(q.hora) ? q.hora.padStart(5, '0') : c.hora || (fecha === hoyISO() ? String(ahora.getHours()).padStart(2, '0') + ':00' : '07:00');
-  const o = q.origen ? await resolverLugar(q.origen) : await lugarActual();
+  const o = q.o || (q.origen ? await resolverLugar(q.origen) : await lugarActual());
   if (!o) return 'No encontré el lugar "' + q.origen + '". Pide al afiliado un pueblo o ciudad cercana.';
-  const d = q.destino ? await resolverLugar(q.destino) : null;
+  const d = q.d || (q.destino ? await resolverLugar(q.destino) : null);
   if (q.destino && !d) return 'No encontré el destino "' + q.destino + '". Pide al afiliado un pueblo o ciudad cercana.';
   const pie = 'Fuente: Open-Meteo, consultado ' + ahora.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) + '. Es pronóstico orientativo: el aviso oficial es el boletín de la DIMAR.';
   if (d) {
@@ -1067,6 +1079,7 @@ async function contextoMar(msg) {
   else if (rx && !/^(hoy|manana|la|el)$/.test(rx[1].trim())) { q.origen = rx[1]; q.destino = rx[2]; }
   else if (enc.length === 1 && /\b(hasta|hacia|rumbo|ir a|ir al|llegar|voy|vamos|navegar a|cruzar)/.test(t)) { q.destino = LUGARES[enc[0]].n; }
   else if (enc.length === 1) { q.origen = LUGARES[enc[0]].n; }
+  if (S.rutaCap && S.rutaCap.txt === msg) q = S.rutaCap.q;   // viene de "Revisar mi ruta": los mismos puntos, fecha y hora
   let datos = ''; try { datos = await consultaMar(q); } catch (e) { return ''; }
   return `\n\n[DATOS EN VIVO DE WATER APP (no los escribió el afiliado). Úsalos para responder sobre clima, mar, marea o rutas. Describe el estado del mar con la escala Douglas. No inventes condiciones que no estén aquí; si falta algo, dilo. Recuerda que el boletín oficial es el de la DIMAR.]\n${datos}`;
 }
@@ -1162,18 +1175,36 @@ async function activarSOS() {
   S.sos = { id: '', inicio: new Date().toISOString(), personas, bote: b.nombre || '', chat: [], lat: null, lon: null };
   ls.set('wa_sos', S.sos); render(); track('sos-activado');
   const p = await posicion(8000); if (p) { S.sos.lat = p.lat; S.sos.lon = p.lon; }
-  try { const r = await api('appSOS', S.token, { lat: S.sos.lat, lon: S.sos.lon, bote: S.sos.bote, personas }); S.sos.id = r.id; } catch (e) { S.sos.id = 'SIN-RED-' + Date.now(); }
-  ls.set('wa_sos', S.sos);
+  await registrarSOS(); if (!S.sos) return;
   S.sos.chat.push({ role: 'user', content: `Activé el SOS. ${S.sos.bote ? 'Bote: ' + S.sos.bote + '. ' : ''}Personas a bordo: ${personas || 'sin dato'}.${S.sos.lat ? ' Ubicación: ' + S.sos.lat + ', ' + S.sos.lon + '.' : ' No tengo ubicación GPS.'}` });
   render();
 }
+/* Sin señal la alerta queda pendiente en el celular y se reintenta sola hasta que llega. */
+let sosEnviando = false;
+const sosPendiente = () => !!S.sos && (!S.sos.id || /^SIN-RED/.test(S.sos.id));
+async function registrarSOS() {
+  if (sosEnviando || !S.token || !S.sos) return;
+  sosEnviando = true; const s = S.sos;
+  try { const r = await api('appSOS', S.token, { lat: s.lat, lon: s.lon, bote: s.bote, personas: s.personas, nota: 'Activado ' + new Date(s.inicio).toLocaleString('es-CO') }); if (!r.ok || !r.id) throw new Error('sos'); s.id = r.id; }
+  catch (e) { s.id = s.id || 'SIN-RED-' + Date.now(); }
+  sosEnviando = false;
+  if (S.sos === s) ls.set('wa_sos', s);
+}
+async function reintentarSOS() {
+  if (!sosPendiente() || sosEnviando || Date.now() - new Date(S.sos.inicio).getTime() < 30000) return;
+  if (S.sos.lat == null) { const p = await posicion(5000); if (p && S.sos) { S.sos.lat = p.lat; S.sos.lon = p.lon; } }
+  await registrarSOS();
+  if (S.sos && !sosPendiente()) { toast('Volvió la señal: tu alerta SOS ya quedó registrada.'); const e = $('#sosReg'); if (e) e.textContent = S.sos.id; }
+}
+setInterval(reintentarSOS, 20000);
+window.addEventListener('online', reintentarSOS);
 const mensajeGC = () => { const s = S.sos, u = S.datos.usuario, b = S.datos.bote || {}; return `🚨 EMERGENCIA EN EL MAR – reportada desde Water App\nNombre: ${u.nombre}\nBote: ${s.bote || 'sin dato'}${b.eslora ? ' (' + b.eslora + ')' : ''}\nPersonas a bordo: ${s.personas || 'sin dato'}\nUbicación: ${s.lat ? 'https://maps.google.com/?q=' + s.lat + ',' + s.lon : 'sin GPS'}\nHora: ${new Date().toLocaleString('es-CO')}`; };
 V.sosActivo = () => {
   const s = S.sos, b = S.datos.bote || {};
   return `<header class="top" style="background:var(--red);color:#fff;margin-bottom:12px"><h1 class="t" style="flex:1;font-size:22px">SOS activo</h1><button class="btn" id="fin" style="background:#fff;color:var(--red);min-height:40px">Estoy a salvo</button></header>
 <div class="pad"><div class="grid2" style="gap:8px"><a class="btn" href="tel:146" style="background:#fff;color:var(--ink)">${ic('phone','var(--ink)',18)}Llamar al 146</a><a class="btn aq" target="_blank" rel="noopener" href="https://wa.me/${GC_WA}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','#10303d',18)}WhatsApp GC</a></div>
 ${b.contactoCel ? `<a class="btn sec w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/57${esc(String(b.contactoCel).replace(/\D/g,'').slice(-10))}?text=${encodeURIComponent(mensajeGC())}">Avisar a ${esc(b.contacto || 'mi contacto')}</a>` : ''}
-<p class="mut" style="font-size:12px;margin:8px 0 0">${s.lat ? 'Ubicación: ' + s.lat + ', ' + s.lon : 'Buscando tu ubicación…'} · Registro ${esc(s.id || '…')}</p></div>
+<p class="mut" style="font-size:12px;margin:8px 0 0">${s.lat ? 'Ubicación: ' + s.lat + ', ' + s.lon : 'Buscando tu ubicación…'} · Registro <span id="sosReg">${esc(/^SIN-RED/.test(s.id) ? 'sin señal, reintentando. Llama al 146' : s.id || '…')}</span></p></div>
 <div class="msgs" id="msgs" style="margin-top:12px;padding-bottom:140px">${burbujas(s.chat)}</div>
 <div class="composer"><div class="wrap"><div class="chips" style="padding-top:0">${['Ya llamé al 146','Alguien cayó al agua','Entra agua al bote','Hay un herido','Se dañó el motor','Hay fuego'].map(q => `<button class="ch" data-q="${q}">${q}</button>`).join('')}</div><form id="fsos" class="row pad"><input class="in" name="m" placeholder="Cuéntale al Capitán qué pasa…" autocomplete="off" style="margin:0;flex:1"><button class="ib" aria-label="Enviar" style="background:var(--red)">${ic('send','#fff')}</button></form></div></div>`;
 };
@@ -1463,13 +1494,26 @@ V.perfil.mount = () => { montarMisEmpresas(); $('#salir').onclick = salir; if (S
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
 const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+/* La app abre al instante con lo último guardado y se pone al día por detrás. */
+const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
+async function refrescar() {
+  try { await cargar(true); } catch (e) { return; }
+  const v = location.hash.replace(/^#\/?/, '').split('/')[0], a = document.activeElement;
+  if (!S.token || S.sos || !VISTAS_LISTA.includes(v) || document.querySelector('.modal') || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
+  const y = window.scrollY; await render(); window.scrollTo(0, y);
+}
+/* Si la app quedó abierta en segundo plano, al volver el clima se actualiza. */
+document.addEventListener('visibilitychange', () => {
+  const v = location.hash.replace(/^#\/?/, '').split('/')[0];
+  if (document.visibilityState === 'visible' && S.token && S.datos && S.wx && Date.now() - S.wx.t > WX_VIGENTE && ['', 'inicio', 'clima'].includes(v) && !document.querySelector('.modal')) { const y = window.scrollY; render().then(() => window.scrollTo(0, y)); }
+});
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
   if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
     if (!S.datos) app.innerHTML = `<div class="empty" style="padding-top:40vh">Cargando Water App…</div>`;
-    try { await cargar(true); } catch (e) { if (!S.datos) { app.innerHTML = `<div class="empty" style="padding-top:30vh">No pudimos conectarnos.<br><button class="btn" onclick="render()" style="margin-top:14px">Reintentar</button></div>`; return; } }
+    if (S.datos) refrescar(); else try { await cargar(true); } catch (e) { if (!S.datos) { app.innerHTML = `<div class="empty" style="padding-top:30vh">No pudimos conectarnos.<br><button class="btn" onclick="render()" style="margin-top:14px">Reintentar</button></div>`; return; } }
     if (!S.token) return;
   }
   const [r, arg] = location.hash.replace(/^#\/?/, '').split('/');
