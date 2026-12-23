@@ -23,13 +23,12 @@ copiados del editor. Los demás archivos ya estaban aquí. Comparados con el edi
   el `Voz.gs` de esta carpeta.
 - `Push.gs`: misma función, ordenada distinto en el editor.
 
-## Revisión del 22 de diciembre de 2026: cambios por publicar en el editor
+## Revisión del 22 de diciembre de 2026, 11:26 p. m. (en vivo, versión 40)
 
-Aplicar como cambios puntuales y luego Implementar › Administrar implementaciones › lápiz › Nueva versión.
-Publicar esto **antes** o a la vez que la app (`sw.js` v44): es compatible con la versión vieja de la app.
+Solo `Voz.gs` sigue distinto en el editor (más viejo). Cambios publicados:
 
 - `Código.gs`: `ingresar` y `registrar` ya no devuelven celular ni correo (`publico_`); el último mensaje al Capitán
   admite 4000 caracteres (los datos de la ruta se cortaban en 1500); `max_tokens` 4000.
 - `Push.gs`, `appPushUltimo(endpoint)`: cada celular recibe solo los avisos que son para él. Los de administradores
   y las pruebas ya no le salen a otra persona.
-- `CorreoCertificados.gs`: archivo unido (tope de 60 al día + `List-Unsubscribe`). Pegar completo. No necesita versión nueva.
+- `CorreoCertificados.gs`: archivo unido (tope de 60 al día + `List-Unsubscribe`).
