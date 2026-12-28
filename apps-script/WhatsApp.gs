@@ -160,7 +160,7 @@ Escríbenos a fundacionwaterpro@gmail.com o por el WhatsApp de Water App con el 
 
 /** API para la página publicada fuera de Google (GitHub Pages): POST ?api=1 con {fn, args}. */
 function api_(e) {
-  const permitidas = { contar: contar, registrar: registrar, ingresar: ingresar, chatCapitan: chatCapitan,
+  const permitidas = { contar: contar, contarProveedores: contarProveedores, registrar: registrar, ingresar: ingresar, chatCapitan: chatCapitan,
     appPedirCodigo: appPedirCodigo, appVerificar: appVerificar, appDatos: appDatos, appCalificar: appCalificar,
     appBote: appBote, appBitacora: appBitacora, appReservar: appReservar, appPedido: appPedido, appSOS: appSOS, appSOSChat: appSOSChat,
     appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
@@ -269,6 +269,11 @@ const conSesion_ = (token, fn) => {
 };
 
 /* ---------- Datos de la app ---------- */
+/** Pública: cuántos proveedores activos hay (sin los capitanes, igual que el Directorio). Solo devuelve el número. */
+function contarProveedores() {
+  return filasDe_('proveedores').filter(r => r[0] && si_(r[12]) && !/^(Licencia|Disponible en):/m.test(String(r[3] || ''))).length;
+}
+
 function appDatos(token) {
   return conSesion_(token, u => {
     const cal = filasDe_('calificaciones');

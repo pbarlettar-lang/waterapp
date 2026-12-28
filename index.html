@@ -86,19 +86,16 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px;white-space:nowrap}
   <span style="display:flex;gap:8px;align-items:center"><script>document.write(WA_LANG_BTN("color:#ebe3d8"))</script><a class="btn" href="/app/" style="background:transparent;border:1.5px solid currentColor" aria-label="Entrar a la app">Entrar</a><a class="btn" href="#afiliate"><span class="largo">Afíliate gratis</span><span class="corto">Afíliate</span></a></span>
 </nav>
 <style>
-.pronto{position:relative;z-index:4;background:oklch(87.9% .163 137.5);color:#1f2a12;padding:12px max(5vw,16px);text-align:center;border-bottom:3px solid #2e2e2e}
-.pronto .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap}
-.pronto .pill{display:inline-flex;align-items:center;gap:8px;background:#2e2e2e;color:oklch(87.9% .163 137.5);border-radius:99px;padding:4px 12px;font:400 11px "Bowlby One",sans-serif;letter-spacing:.12em}
-.pronto .pill i{width:8px;height:8px;border-radius:50%;background:oklch(87.9% .163 137.5);animation:pr 1.4s ease-in-out infinite}
-@keyframes pr{50%{opacity:.25}}
-.pronto strong{font:400 clamp(16px,2.4vw,20px)/1.15 "Bowlby One",sans-serif;letter-spacing:.01em}
-.pronto span.t{font-size:15px;font-weight:600}
+.somos{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 18px;background:var(--verde);color:#1f2a12;text-decoration:none;padding:10px max(5vw,16px);text-align:center;font:400 clamp(15px,1.7vw,20px)/1.3 "Bowlby One",sans-serif}
+.somos b{font-weight:400;font-size:1.45em;line-height:1}
+.somos u{font:700 16px Barlow,sans-serif;text-underline-offset:3px}
+.somos span{text-wrap:balance}
+@media(max-width:700px){.somos u{display:none}}
 .pronto-box{display:flex;gap:12px;align-items:flex-start;background:#2e2e2e;color:#ebe3d8;border-left:6px solid oklch(87.9% .163 137.5);border-radius:16px;padding:14px 16px;margin:18px 0;font-size:15px;line-height:1.45}
 .pronto-box b{display:block;font:400 15px "Bowlby One",sans-serif;color:oklch(87.9% .163 137.5);letter-spacing:.03em;margin-bottom:2px}
-@media(max-width:760px){.pronto{padding:8px 16px}.pronto .in{gap:6px 10px}.pronto .pill{font-size:9px;padding:3px 9px}.pronto strong{font-size:14px}.pronto span.t{display:none}.feria{display:block!important;font-size:13px!important;padding:7px 16px!important;line-height:1.35}.feria>span:first-child{display:none}}
 </style>
-<div class="pronto" role="note"><div class="in"><span class="pill"><i></i>EN CONSTRUCCIÓN</span><strong>¡Próximamente, gran lanzamiento de Water App!</strong><span class="t">Pero si eres de la familia Water Pro, ya puedes subir a bordo. Afíliate y entra antes que nadie.</span></div></div>
-<a class="feria" href="#agenda-feria" style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#1ea7e1;color:#06243a;text-decoration:none;padding:10px 16px;font-weight:700;font-size:15px;text-align:center;position:relative;z-index:4"><span style="background:#06243a;color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;letter-spacing:.06em">DESTACADO</span>Feria Internacional Colombia Náutica 2027 · 9 al 12 de julio · Cartagena <span style="text-decoration:underline">Ver →</span></a>
+<a class="somos" href="#afiliate"><span>¡Ya somos <b id="nAfiliados">125</b> afiliados y <b id="nProveedores">16</b> proveedores a bordo!</span><u>Súmate →</u></a>
+
 
 <header id="inicio" class="band">
   <picture class="mar"><source media="(max-width:700px)" width="1080" height="1920" srcset="portada-mar-movil.webp"><img src="portada-mar.webp" alt="" width="1920" height="1080" fetchpriority="high"></picture>
@@ -109,7 +106,6 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px;white-space:nowrap}
       <p class="lead">Navega, disfruta y cuida el agua. Water Pro cambia el destino.</p>
       <p class="sub">Proveedores certificados, capitanes, marinas y eventos en un solo lugar.</p>
       <div class="ctas"><a class="btn" href="#afiliate">Quiero ser afiliado fundador</a><a class="btn alt" href="/app/">Entrar a la app →</a></div>
-      <div class="count" id="conteo" hidden><strong id="nAfiliados"></strong><span>afiliados fundadores ya a bordo</span></div>
     </div>
   </div>
 </header>
@@ -406,11 +402,9 @@ nav .corto{display:none}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .ctas .btn{background:var(--verde)}
 .ctas .btn.alt{background:rgba(4,24,42,.35);color:#fff}
-.count{display:flex;align-items:baseline;gap:10px;margin-top:24px;color:#e8f3f7}
-.count strong{font:400 clamp(30px,4vw,42px) "Bowlby One",sans-serif;color:var(--verde)}
 @media(min-width:701px) and (max-width:1000px){.hero .copy{max-width:430px}.mar img{object-position:60% 50%}}
 @media(max-width:700px){
-#inicio{align-items:flex-start;min-height:calc(404px + 75vw);background:#03152f}
+#inicio{align-items:flex-start;min-height:calc(350px + 75vw);background:#03152f}
 #inicio .kick,.ctas .btn.alt{display:none}
 .mar img{position:absolute;left:0;bottom:-70px;height:auto;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
 .mar::after{background:linear-gradient(180deg,rgba(4,24,42,.35) 40%,rgba(4,24,42,0) 72%)}
@@ -599,7 +593,12 @@ if (!GAS) {
 }
 
 cargarCapitan();
-const pintarConteo = () => api.contar().then(n => { if (!Number(n)) return; $('nAfiliados').textContent = Number(n).toLocaleString('es-CO'); $('conteo').hidden = false; }).catch(()=>{});
+// Los números escritos en la página son el último dato conocido; si el sistema responde, se actualizan solos.
+const poner = (id, n) => { if (Number(n) > 0) $(id).textContent = Number(n).toLocaleString('es-CO'); };
+const pintarConteo = () => {
+  api.contar().then(n => poner('nAfiliados', n)).catch(()=>{});
+  if (GAS) run('contarProveedores').then(n => poner('nProveedores', n)).catch(()=>{});
+};
 pintarConteo();
 
 /* ---------- Registro ---------- */
