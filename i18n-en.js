@@ -51,7 +51,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "¡Ya somos":"We're already",
 "afiliados y":"members and",
 "proveedores a bordo!":"providers aboard!",
-"Proveedores certificados, capitanes, marinas y eventos en un solo lugar.":"Certified providers, captains, marinas and events, all in one place.",
+"Proveedores certificados, capitanes, clima y seguridad en un solo lugar.":"Certified providers, captains, weather and safety, all in one place.",
 "Afíliate":"Join",
 "Quiero ser afiliado fundador":"I want to be a founding member",
 "Entrar a la app →":"Open the app →",
