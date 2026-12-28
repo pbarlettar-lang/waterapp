@@ -33,6 +33,7 @@ Solo `Voz.gs` sigue distinto en el editor (más viejo). Cambios publicados:
   y las pruebas ya no le salen a otra persona.
 - `CorreoCertificados.gs`: archivo unido (tope de 60 al día + `List-Unsubscribe`).
 
-## Pendiente de pasar al editor (28 dic 2026)
+## Revisión del 28 de diciembre de 2026, 6:16 p. m. (en vivo, versión 41)
 
-`WhatsApp.gs`: función pública `contarProveedores` y su entrada en `permitidas` (la usa el aviso de arriba de la página). Mientras no esté publicada, la página muestra el número escrito en `index.html` (`nProveedores`).
+- `WhatsApp.gs`: función pública `contarProveedores` (proveedores activos, sin capitanes) para el aviso de arriba de la página.
+- Siguen distintos en el editor solo `Voz.gs` (más viejo) y `Push.gs` (misma función, en otro orden).
