@@ -32,3 +32,7 @@ Solo `Voz.gs` sigue distinto en el editor (más viejo). Cambios publicados:
 - `Push.gs`, `appPushUltimo(endpoint)`: cada celular recibe solo los avisos que son para él. Los de administradores
   y las pruebas ya no le salen a otra persona.
 - `CorreoCertificados.gs`: archivo unido (tope de 60 al día + `List-Unsubscribe`).
+
+## Pendiente de pasar al editor (28 dic 2026)
+
+`WhatsApp.gs`: función pública `contarProveedores` y su entrada en `permitidas` (la usa el aviso de arriba de la página). Mientras no esté publicada, la página muestra el número escrito en `index.html` (`nProveedores`).
