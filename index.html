@@ -112,6 +112,25 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px;white-space:nowrap}
 <div class="marq" aria-hidden="true"><div>NAVEGA ✦ CUIDA ✦ COMUNIDAD ✦ EVIDENCIA ✦ PEDAGOGÍA ✦ TERRITORIO ✦ ACCIÓN ✦ NAVEGA ✦ CUIDA ✦ COMUNIDAD ✦ EVIDENCIA ✦ PEDAGOGÍA ✦ TERRITORIO ✦ ACCIÓN ✦</div></div>
 
 <style>
+#app{background:var(--sand)}
+.funcs{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.funcs li{background:var(--paper);border-radius:22px;padding:22px}
+.funcs svg{width:52px;height:52px;padding:12px;border-radius:16px;background:#06243a;color:#4fd0f5;margin-bottom:14px}
+.funcs h3{font-size:18px;margin-bottom:6px}
+.funcs p{margin:0;color:#4a4640;font-size:16px;line-height:1.45}
+.pronto-l{margin:20px 0 0;font-size:16px;color:#4a4640}
+@media(max-width:1000px){.funcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.funcs{grid-template-columns:1fr;gap:0;background:var(--paper);border-radius:22px;padding:4px 18px}.funcs li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;padding:16px 0;background:none;border-radius:0;border-top:1px solid #d9d0c4}.funcs li:first-child{border-top:0}.funcs svg{width:48px;height:48px;padding:11px;margin:0}.funcs p{font-size:15px}}
+</style>
+<section id="app" class="band">
+  <div class="wrap">
+    <span class="kick">Dentro de la app</span><h2>Todo lo que encuentras en Water App</h2>
+    <ul class="funcs" id="funcs"></ul>
+    <p class="pronto-l"><b>Muy pronto:</b> <span>la Tienda y descuentos para afiliados.</span></p>
+  </div>
+</section>
+
+<style>
 #instalar{background:#06243a;color:#fff}
 #instalar .kick{border-color:var(--verde);color:var(--verde)}
 #instalar h2{color:#fff}
@@ -171,28 +190,6 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px;white-space:nowrap}
   </div>
 </section>
 
-<style>
-#viene{background:var(--sand)}
-.viene{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:clamp(24px,5vw,64px)}
-.viene>div>p{color:var(--soft);font-size:17px}
-.items{display:grid;gap:0;margin:0;padding:0;list-style:none}
-.items li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid var(--line)}
-.items li:last-child{border-bottom:1px solid var(--line)}
-.items h3{font-size:20px;margin-bottom:6px}
-.items p{margin:0;color:var(--soft)}
-.items svg{width:48px;height:48px}
-.fase{display:inline-block;font-size:13px;font-weight:600;color:#b8323d;margin-bottom:4px}
-@media(max-width:760px){.viene{grid-template-columns:1fr}}
-</style>
-<section id="viene" class="band">
-  <div class="wrap viene">
-    <div>
-      <span class="kick">Lo que viene</span><h2>Lo que viene en Water App</h2>
-      <p>Estamos construyendo la base de datos náutica más confiable para navegantes de Colombia y del mundo: mar, ríos y lagos. Arrancamos en el Caribe colombiano y vamos por más. Los afiliados fundadores la estrenan primero.</p>
-    </div>
-    <ul class="items" id="items"></ul>
-  </div>
-</section>
 
 
 <style>
@@ -475,10 +472,6 @@ nav .corto{display:none}
 .marq{background:var(--cyan);color:var(--deep);overflow:hidden;white-space:nowrap;padding:12px 0;font:400 15px "Bowlby One",sans-serif;letter-spacing:.1em}
 .marq div{display:inline-block;animation:mq 40s linear infinite}
 @keyframes mq{to{transform:translateX(-50%)}}
-#viene{background:var(--sand)}
-.items li,.items li:last-child{border-color:oklch(31% 0 0/.18)}
-.items h3{font-size:18px}
-.fase{font:400 11px "Bowlby One",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#b8323d}
 #mision{background:var(--verde);color:var(--deep)}
 #mision a:not(.btn){color:var(--deep);font-weight:700}
 .mis blockquote{font:400 clamp(20px,2.6vw,28px)/1.15 "Bowlby One",sans-serif}
@@ -553,14 +546,17 @@ const sIns = $('instalar'), verTel = t => { sIns.dataset.tel = t; sIns.querySele
 sIns.querySelectorAll('.ins-tabs button').forEach(b => { b.onclick = () => verTel(b.dataset.tel); });
 if (/Android/i.test(navigator.userAgent)) verTel('and');
 
-const ITEMS = [
-  {t:'Proveedores certificados Water Pro', d:'Talleres de motores, marinas, fibra y tapicería, electrónica, combustible, escuelas y charters. Solo entran los que pasan nuestra certificación.', f:'Al lanzamiento', i:'<path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="#0098ce"/><path d="M17 24l5 5 10-11" fill="none" stroke="#c9f1ee" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'},
-  {t:'Calificaciones reales', d:'Cada servicio lo califican los mismos afiliados. Así sabes a quién llevarle tu bote antes de llevarlo.', f:'Al lanzamiento', i:'<path d="M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ff737c"/>'},
-  {t:'Eventos, regatas y torneos', d:'El calendario náutico en un solo lugar: regatas, torneos de pesca, competencias de surf y kite, y jornadas de la Fundación Water Pro.', f:'Al lanzamiento', i:'<rect x="6" y="10" width="36" height="32" rx="5" fill="#0098ce"/><path d="M6 18h36" stroke="#c9f1ee" stroke-width="3"/><path d="M15 6v8M33 6v8" stroke="#ff737c" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="30" r="5" fill="#c9f1ee"/>'},
-  {t:'Descuentos para afiliados', d:'Estamos negociando beneficios con los proveedores aliados. Los fundadores los reciben primero, con su carnet digital.', f:'Muy pronto', i:'<rect x="4" y="12" width="40" height="26" rx="5" fill="#ff737c"/><circle cx="16" cy="25" r="5" fill="#fffaf1"/><path d="M26 21h12M26 29h8" stroke="#fffaf1" stroke-width="3" stroke-linecap="round"/>'},
-  {t:'El Capitán Monkey, siempre a bordo', d:'El experto del mar de Water App: responde tus dudas de navegación y te recuerda cuidar el agua. Ya disponible para afiliados.', f:'Disponible hoy', i:'<path d="M8 30q8-8 16 0t16 0" fill="none" stroke="#0098ce" stroke-width="4" stroke-linecap="round"/><path d="M24 6v18M16 14h16" stroke="#ff737c" stroke-width="4" stroke-linecap="round"/><path d="M8 40q8-8 16 0t16 0" fill="none" stroke="#14879a" stroke-width="4" stroke-linecap="round"/>'}
+const FUNCIONES = [
+  {t:'Proveedores certificados', d:'Talleres, repuestos, alquiler de botes, paseos, restaurantes y seguros, calificados por los afiliados. El sello dorado te dice cuáles ya están certificados.', i:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'},
+  {t:'Capitanes', d:'Elige tu ciudad, mira su experiencia y escríbeles por WhatsApp.', i:'<circle cx="12" cy="5" r="2.5"/><path d="M12 7.5V21M7 11h10M4 14c0 4 3.5 7 8 7s8-3 8-7"/>'},
+  {t:'Clima y mar', d:'Viento, oleaje y pronóstico por horas, para la playa o para el bote.', i:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 17q2.5-2 5 0t5 0"/>'},
+  {t:'Revisa tu ruta', d:'Mira cómo estará el mar desde la salida hasta tu destino.', i:'<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/>'},
+  {t:'Checklist y bitácora', d:'Qué revisar antes de zarpar, y el mantenimiento de tu bote con aviso del cambio de aceite.', i:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5h6v3H9zM8.5 13l2.5 2.5 4.5-5"/>'},
+  {t:'Botón SOS', d:'En una emergencia, ten a la mano tu ubicación y la llamada a Guardacostas.', i:'<circle cx="12" cy="12" r="9.5"/><path d="M12 7v6M12 16.5v.1"/>'},
+  {t:'Reservas', d:'Pide tu fecha a los capitanes y proveedores que aceptan reservas.', i:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/>'},
+  {t:'Capitán Monkey', d:'Pregúntale lo que quieras del mar, por chat o por llamada.', i:'<path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L3 21l1.5-5A8.5 8.5 0 1 1 21 12z"/>'}
 ];
-$('items').innerHTML = ITEMS.map(x => `<li><svg viewBox="0 0 48 48" aria-hidden="true">${x.i}</svg><div><span class="fase">${x.f}</span><h3>${x.t}</h3><p>${x.d}</p></div></li>`).join('');
+$('funcs').innerHTML = FUNCIONES.map(x => `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x.i}</svg><div><h3>${x.t}</h3><p>${x.d}</p></div></li>`).join('');
 
 
 const ACCIONES = [
