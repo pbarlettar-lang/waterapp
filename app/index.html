@@ -217,11 +217,19 @@ async function cargar(force) {
   S.datos = await api('appDatos', S.token);
   ls.set('wa_cache', S.datos);
 }
-function posicion(timeout) {
+function posicion(timeout, aprox) {
   return new Promise(res => {
     if (!navigator.geolocation) return res(null);
-    navigator.geolocation.getCurrentPosition(p => { S.pos = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }; res(S.pos); }, () => res(null), { enableHighAccuracy: true, timeout: timeout || 8000, maximumAge: 60000 });
+    navigator.geolocation.getCurrentPosition(p => { S.pos = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }; S.posT = Date.now(); S.posNo = false; res(S.pos); }, e => { S.posNo = !!e && e.code === 1; res(null); }, { enableHighAccuracy: !aprox, timeout: timeout || 8000, maximumAge: aprox ? 300000 : 60000 });
   });
+}
+/* Dónde está la persona ahora, para el clima: primero la ubicación rápida (antenas y wifi) y, si no sale, el GPS.
+   Vale 10 minutos. Si no contesta el permiso, a los 20 segundos se sigue sin ubicación. */
+async function ubicar() {
+  if (S.pos && Date.now() - (S.posT || 0) < 10 * 60e3) return S.pos;
+  let t; const tope = new Promise(r => { t = setTimeout(() => r(null), 20000); });
+  const p = await Promise.race([(async () => await posicion(7000, true) || (S.posNo ? null : await posicion(12000)))(), tope]);
+  clearTimeout(t); return p;
 }
 /* Mientras haya una ventana abierta, la pantalla de atrás queda quieta (en iPhone el gesto se pasaba a la lista de fondo). */
 (() => {
@@ -346,18 +354,25 @@ async function viento(pts, extra) {
   const q = `latitude=${pts.map(p => p.lat).join(',')}&longitude=${pts.map(p => p.lon).join(',')}&timezone=auto&wind_speed_unit=kn`;
   return arr(await fetch(`https://api.open-meteo.com/v1/forecast?${q}&${extra}`).then(x => x.json()).catch(() => null));
 }
+/* El clima sigue la ubicación actual. S.lugar es el lugar elegido en "Cambiar" (dura esta visita);
+   el último elegido queda en wa_lugar y solo se usa si el celular no da la ubicación. */
 const lugarGuardado = () => ls.get('wa_lugar', null);
+async function lugarClima() {
+  if (S.lugar) return S.lugar;
+  const p = await ubicar(); if (S.lugar) return S.lugar;   // eligió un lugar mientras se buscaba
+  return p ? { n: 'Mi ubicación actual', lat: p.lat, lon: p.lon, gps: true } : lugarGuardado();
+}
 const WX_VIGENTE = 20 * 60e3;   // el clima se vuelve a pedir pasados 20 minutos
 async function clima(force) {
   if (S.wx && !force && Date.now() - S.wx.t < WX_VIGENTE) return S.wx;
-  const L = lugarGuardado();
-  const p = L || S.pos || await posicion(6000) || { lat: 11.0, lon: -74.8, def: true };
+  const p = await lugarClima();
+  if (!p) { S.wx = null; return { sinLugar: true, horas: [] }; }   // nunca se muestra el clima de otra ciudad por defecto
   const [fs, ms] = await Promise.all([
     viento([p], 'current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=wind_speed_10m,wind_gusts_10m&daily=sunrise,sunset&forecast_days=2'),
     mar([p], 'current=wave_height,wave_period,wave_direction,sea_surface_temperature&hourly=wave_height&forecast_days=2')
   ]);
   const f = fs[0], m = ms[0], c = f && f.current || {}, mc = m && m.current || {};
-  const w = { lugar: L ? L.n : p.def ? 'Barranquilla (elige tu lugar)' : 'Mi ubicación actual', lat: p.lat, lon: p.lon, viento: c.wind_speed_10m, rafaga: c.wind_gusts_10m, dir: c.wind_direction_10m, temp: c.temperature_2m, ola: mc.wave_height, periodo: mc.wave_period, agua: mc.sea_surface_temperature, horas: [] };
+  const w = { lugar: p.n, gps: !!p.gps, lat: p.lat, lon: p.lon, viento: c.wind_speed_10m, rafaga: c.wind_gusts_10m, dir: c.wind_direction_10m, temp: c.temperature_2m, ola: mc.wave_height, periodo: mc.wave_period, agua: mc.sea_surface_temperature, horas: [] };
   if (f && f.hourly) { const now = Date.now(); f.hourly.time.forEach((t, i) => { const ms2 = new Date(t).getTime(); if (ms2 > now - 36e5 && w.horas.length < 12) { const o = m && m.hourly ? m.hourly.wave_height[m.hourly.time.indexOf(t)] : null; w.horas.push({ h: t.slice(11, 16), v: f.hourly.wind_speed_10m[i], g: f.hourly.wind_gusts_10m[i], o, d: o != null ? douglas(o) : douglasViento(f.hourly.wind_speed_10m[i]) }); } }); }
   w.estimado = w.ola == null;
   w.dg = w.ola != null ? douglas(w.ola) : douglasViento(w.viento);
@@ -369,9 +384,13 @@ async function clima(force) {
 const rumbo = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d / 45) % 8];
 const nn = x => x == null ? '--' : Math.round(x * 10) / 10;
 const escala = d => `<div class="dgbar">${DGCOL.map((c, i) => `<i style="background:${c};${i === d ? 'outline:3px solid #10303d;transform:scaleY(1.7)' : ''}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;font-size:10px;font-weight:700;margin-top:3px"><span>0 Calma</span><span>9 Enorme</span></div>`;
+const usarUbi = () => `<button class="btn dk" id="usaUbi" style="flex:1;min-height:44px;font-size:13px">${ic('pin','var(--aqua)',18)}<span>Usar mi ubicación</span></button>`;
 function wxCard(w, acc) {
+  if (w.sinLugar) return `<div class="wx"><p class="k" style="margin:0">Condiciones ahora</p><p style="margin:8px 0 0;font-family:'Bowlby One',sans-serif;font-size:19px;line-height:1.15">¿Dónde estás?</p><p style="margin:6px 0 0;font-size:14px;line-height:1.4">${S.posNo ? 'Tu celular tiene apagado el permiso de ubicación. Actívalo o elige un lugar para ver el mar.' : 'No pudimos encontrar tu ubicación. Intenta de nuevo o elige un lugar para ver el mar.'}</p>
+  <div class="row" style="margin-top:14px;gap:8px">${usarUbi()}<button class="btn" id="cambiaLugar" style="flex:1;min-height:44px;font-size:13px;background:rgba(255,255,255,.45);color:#10303d">Elegir lugar</button></div></div>`;
   const d = w.dg;
   return `<div class="wx"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><p class="k" style="margin:0">Condiciones ahora</p><p style="margin:4px 0 0;font-size:14px;font-weight:700">${ic('pin','#10303d',14)} ${esc(w.lugar)}</p></div>${acc ? `<button class="chg" id="cambiaLugar">Cambiar</button>` : ''}</div>
+  ${acc && !w.gps ? `<div class="row" style="margin-top:12px">${usarUbi()}</div>` : ''}
   <div class="dgbox"><div class="dgn" style="background:${d == null ? '#c9c0b4' : DGCOL[d]};color:${d >= 7 ? '#fff' : '#10303d'}">${d == null ? '–' : d}</div><div style="flex:1;min-width:0"><p style="margin:0;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Escala Douglas${w.estimado && d != null ? ' · estimada por viento' : ''}</p><p style="margin:2px 0 0;font-family:'Bowlby One',sans-serif;font-size:19px;line-height:1.1">${d == null ? 'Sin datos' : DG[d][0]}</p><p style="margin:3px 0 0;font-size:13px;line-height:1.3">${d == null ? '' : DG[d][1]}</p></div></div>
   ${d == null ? '' : `<div class="olabox">${olaSVG(d)}<span>Así se ve el mar hoy: ${DG[d][0].toLowerCase()}</span></div>` + escala(d)}
   <div class="row" style="margin-top:12px;gap:8px"><div class="c"><p style="font-size:12px;font-weight:600">Viento</p><p style="font-size:18px;font-weight:800">${nn(w.viento)} kn</p><p style="font-size:11px">${rumbo(w.dir)} · ráf. ${nn(w.rafaga)}</p></div><div class="c"><p style="font-size:12px;font-weight:600">Oleaje</p><p style="font-size:18px;font-weight:800">${nn(w.ola)} m</p><p style="font-size:11px">${w.periodo ? nn(w.periodo) + ' s' : ''}</p></div><div class="c"><p style="font-size:12px;font-weight:600">Para lanchas</p><p style="font-size:15px;font-weight:800;line-height:1.15">${w.estado}</p></div></div>
@@ -398,7 +417,7 @@ function elegirLugar(titulo, conGps, cb, centro) {
   <p class="k mut" style="margin:18px 0 8px;font-weight:400">Lugares frecuentes</p>
   <div style="display:flex;flex-wrap:wrap;gap:8px">${LUGARES.map((l, i) => `<button class="ch" data-lg="${i}">${esc(l.n)}</button>`).join('')}</div>`, m => {
     const fin = l => { m.remove(); cb(l); };
-    const g = m.querySelector('#lgGps'); if (g) g.onclick = async () => { const s = g.querySelector('span'); s.textContent = 'Buscando…'; const p = await posicion(10000); if (!p) { s.textContent = 'Mi ubicación'; return toast('Activa el permiso de ubicación.'); } fin({ n: 'Mi ubicación actual', lat: p.lat, lon: p.lon, gps: true }); };
+    const g = m.querySelector('#lgGps'); if (g) g.onclick = async () => { const s = g.querySelector('span'); s.textContent = 'Buscando…'; const p = await posicion(10000) || (S.posNo ? null : await posicion(7000, true)); if (!p) { s.textContent = 'Mi ubicación'; return sinPermiso(); } fin({ n: 'Mi ubicación actual', lat: p.lat, lon: p.lon, gps: true }); };
     m.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => fin(LUGARES[+b.dataset.lg]));
     m.querySelector('#lgMapa').onclick = () => { m.remove(); elegirEnMapa(titulo, centro, cb); };
     const Q = m.querySelector('#lgQ'), R = m.querySelector('#lgR'); let turno = 0, espera = 0;
@@ -461,9 +480,22 @@ function elegirEnMapa(titulo, centro, cb) {
     b.onclick = () => { const x = mp.getCenter(), p = { lat: +x.lat.toFixed(5), lon: +x.lng.toFixed(5) }, s = RUTAS.SITIOS.map(y => ({ y, d: RUTAS.dist(p, y) })).sort((a, z) => a.d - z.d)[0]; m.remove(); cb({ n: s.d < 0.15 ? s.y.n : s.d < 8 ? 'Punto cerca de ' + s.y.n : 'Punto en el mapa', ...p }); };
   });
 }
+/* Si el permiso está apagado, el celular ya no vuelve a preguntar: se explica dónde prenderlo. */
+function sinPermiso() {
+  if (!S.posNo) return toast('No encontramos tu ubicación. Revisa que el GPS esté prendido e intenta de nuevo.');
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const pasos = ios ? ['Abre <strong>Ajustes</strong> del iPhone', 'Toca <strong>Privacidad y seguridad</strong> y luego <strong>Localización</strong>', /CriOS/.test(ua) ? 'Toca <strong>Chrome</strong>' : 'Toca <strong>Sitios web de Safari</strong>', 'Elige <strong>Al usar la app</strong>']
+    : app && /Android/.test(ua) ? ['Mantén presionado el ícono de <strong>Water App</strong>', 'Toca <strong>Información de la app</strong>', 'Toca <strong>Permisos</strong> y luego <strong>Ubicación</strong>', 'Elige <strong>Permitir</strong>']
+    : ['Toca el ícono a la izquierda de la dirección', 'Toca <strong>Permisos</strong>', 'Permite la <strong>Ubicación</strong>'];
+  modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">Activa tu ubicación</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
+  <ol style="margin:14px 0 0;padding-left:22px;line-height:1.9;font-size:16px">${pasos.map(p => `<li>${p}</li>`).join('')}</ol>
+  <button class="btn w" style="margin-top:16px" id="ubiYa">Ya la activé</button>`, m => { m.querySelector('#ubiYa').onclick = () => location.reload(); });
+}
 function montarCambio(pinta) {
-  const b = $('#cambiaLugar'); if (!b) return;
-  b.onclick = e => { e.preventDefault(); elegirLugar('¿Dónde quieres ver el mar?', true, async l => { ls.set('wa_lugar', l.gps ? null : l); if (l.gps) S.pos = { lat: l.lat, lon: l.lon }; try { pinta(await clima(true)); } catch (err) { toast('No pudimos cargar el clima.'); } }); };
+  const poner = async l => { S.lugar = l.gps ? null : l; ls.set('wa_lugar', S.lugar); try { pinta(await clima(true)); } catch (err) { toast('No pudimos cargar el clima.'); } };
+  const b = $('#cambiaLugar'), u = $('#usaUbi');
+  if (b) b.onclick = e => { e.preventDefault(); elegirLugar('¿Dónde quieres ver el mar?', true, poner); };
+  if (u) u.onclick = async () => { const s = u.querySelector('span'); u.disabled = true; s.textContent = 'Buscando…'; const p = await ubicar(); if (p) return poner({ gps: true }); u.disabled = false; s.textContent = 'Usar mi ubicación'; sinPermiso(); };
 }
 /* Ruta: va por el agua (RUTAS.trazar) y revisa viento, ola y Douglas a lo largo del trayecto */
 async function analizarRuta(o, d, fecha, hora, vel) {
@@ -1176,7 +1208,7 @@ async function resolverLugar(txt) {
   const g = async extra => { const j = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(txt.trim())}&count=1&language=es${extra}`).then(r => r.json()).catch(() => null); const x = j && j.results && j.results[0]; return x ? { n: x.name + (x.admin1 ? ', ' + x.admin1 : ''), lat: +x.latitude.toFixed(4), lon: +x.longitude.toFixed(4) } : null; };
   return await g('&countryCode=CO') || await g('');
 }
-async function lugarActual() { const L = lugarGuardado(); if (L) return L; const p = S.pos || await posicion(6000); return p ? { n: 'la ubicación actual del afiliado', lat: p.lat, lon: p.lon } : { n: 'Barranquilla', lat: 11.0, lon: -74.8 }; }
+async function lugarActual() { const l = await lugarClima(); return l && l.gps ? { ...l, n: 'la ubicación actual del afiliado' } : l; }
 function cuando(txt) {
   const t = sinTilde(txt); let d = 0;
   if (/pasado manana/.test(t)) d = 2; else if (/\bmanana\b/.test(t.replace(/\b(la|de|en|por) manana\b/g, ''))) d = 1;
@@ -1195,6 +1227,7 @@ async function consultaMar(q) {
   const fecha = /^\d{4}-\d{2}-\d{2}$/.test(q.fecha || '') ? q.fecha : c.fecha;
   const ahora = new Date(), hora = q.hora && /^\d{1,2}:\d{2}$/.test(q.hora) ? q.hora.padStart(5, '0') : c.hora || (fecha === hoyISO() ? String(ahora.getHours()).padStart(2, '0') + ':00' : '07:00');
   const o = q.o || (q.origen ? await resolverLugar(q.origen) : await lugarActual());
+  if (!o && !q.origen) return 'La app no tiene la ubicación del afiliado (permiso apagado o sin señal). Pregúntale en qué lugar está; no supongas ninguna ciudad.';
   if (!o) return 'No encontré el lugar "' + q.origen + '". Pide al afiliado un pueblo o ciudad cercana.';
   const d = q.d || (q.destino ? await resolverLugar(q.destino) : null);
   if (q.destino && !d) return 'No encontré el destino "' + q.destino + '". Pide al afiliado un pueblo o ciudad cercana.';
@@ -1656,6 +1689,7 @@ async function refrescar() {
 /* Si la app quedó abierta en segundo plano, al volver el clima se actualiza. */
 document.addEventListener('visibilitychange', () => {
   const v = location.hash.replace(/^#\/?/, '').split('/')[0];
+  if (document.visibilityState === 'visible' && S.lugar && S.wx && Date.now() - S.wx.t > WX_VIGENTE) S.lugar = null;   // vuelve un rato después: otra vez su ubicación actual
   if (document.visibilityState === 'visible' && S.token && S.datos && S.wx && Date.now() - S.wx.t > WX_VIGENTE && ['', 'inicio', 'clima'].includes(v) && !document.querySelector('.modal')) { const y = window.scrollY; render().then(() => window.scrollTo(0, y)); }
 });
 async function render() {
