@@ -2593,4 +2593,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Quitar esta foto":"Remove this photo",
 "Fotos de esta publicación":"Photos in this post",
 "Preparando…":"Getting ready…",
+"Responder":"Reply",
+"Respondes a":"Replying to",
+"Ese comentario es tuyo.":"That comment is yours.",
 };

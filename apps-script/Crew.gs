@@ -23,7 +23,7 @@
  */
 const CREW_COLS = ['ID', 'Fecha', 'Código', 'Nombre', 'Tipo', 'Texto', 'Lugar', 'Archivo de la foto', 'Proporción', 'Con nota (Sí/No)', 'Instagram (Sí/No)', 'Estado', 'Motivo', 'Revisado por', 'Milisegundos', 'Más fotos'];
 const CREWV_COLS = ['Publicación', 'Código', 'Nota', 'Milisegundos', 'Con nombre (Sí/No)'];   // Con nombre: dio Cool sabiendo que quien publicó verá quién fue
-const CREWC_COLS = ['ID', 'Fecha', 'Publicación', 'Código', 'Nombre', 'Texto', 'Estado', 'Revisado por', 'Milisegundos'];
+const CREWC_COLS = ['ID', 'Fecha', 'Publicación', 'Código', 'Nombre', 'Texto', 'Estado', 'Revisado por', 'Milisegundos', 'Responde a'];
 const CREWR_COLS = ['ID', 'Fecha', 'Tipo (post/com/persona)', 'Reportado', 'Código', 'Nombre', 'Motivo', 'Estado', 'Código reportado'];
 const CREWB_COLS = ['Código', 'Bloqueado', 'ID', 'Fecha'];   // Código "*" = suspendido por un administrador: no puede publicar ni comentar
 const CREWA_COLS = ['Código', 'Nombre', 'Fecha', 'Texto que aceptó'];
@@ -47,7 +47,7 @@ const crewPost_ = r => ({ id: String(r[0]), cod: String(r[2]), q: puntoLee_(r[3]
 /** Todas las fotos de una publicación: la primera con el ID de la publicación y las demás con ~2, ~3… "Más fotos" guarda en qué archivo quedó cada una (a0,a0). */
 const crewFotosDe_ = p => [{ id: p.id, arch: p.arch }].concat((p.x || []).map((a, i) => ({ id: p.id + '~' + (i + 2), arch: a })));
 const crewViva_ = p => p.tipo !== 'historia' || p.f > Date.now() - 864e5;   // las historias duran 24 horas
-const crewCom_ = r => ({ id: String(r[0]), post: String(r[2]), cod: String(r[3]), q: puntoLee_(r[4]), t: puntoLee_(r[5]), est: String(r[6]), f: Number(r[8]) });
+const crewCom_ = r => ({ id: String(r[0]), post: String(r[2]), cod: String(r[3]), q: puntoLee_(r[4]), t: puntoLee_(r[5]), est: String(r[6]), f: Number(r[8]), a: String(r[9] || '') });
 const crewId_ = (id, pre) => new RegExp('^' + pre + '-[a-z0-9]{8,40}$').test(String(id || ''));
 const crewCerrada_ = () => si_(PropertiesService.getScriptProperties().getProperty('CREW_CERRADA') || '');
 const crewNombre_ = u => { const f = filas_().find(r => String(r[2]) === String(u.codigo)); return f ? nombreCorto_(f) : String(u.nombre || '').trim().split(/\s+/)[0]; };
@@ -71,7 +71,7 @@ function appCrew(token, antes, una) {
     const verV = crewVideoPara_(u), VI = verV ? crewVideoMapa_(todos) : {}; if (!verV) for (let i = todos.length - 1; i >= 0; i--) if (todos[i].tipo === 'video') todos.splice(i, 1);
     const V = {}; crewF_(crewH_('v')).forEach(r => { const id = String(r[0]), x = V[id] = V[id] || { n: 0, s: 0, mio: 0 }, n = Number(r[2]) || 0; if (!n) return; x.n++; x.s += n; if (String(r[1]) === yo) x.mio = n; });
     const P = crewPerfiles_(), PID = {}, ver = (cod, q) => ({ q: (P[cod] && P[cod].apodo) || q, av: (P[cod] && P[cod].av) || '', u: PID[cod] = PID[cod] || crewPid_(cod) });   // u: con qué se abre su perfil, nunca el código
-    const C = {}; crewF_(crewH_('c')).map(crewCom_).forEach(c => { if (c.est === 'Publicado' && !ocultos[c.cod] && !repMios[c.id]) (C[c.post] = C[c.post] || []).push(Object.assign({ id: c.id, t: c.t, f: c.f, mio: c.cod === yo }, ver(c.cod, c.q))); });
+    const C = {}; crewF_(crewH_('c')).map(crewCom_).forEach(c => { if (c.est === 'Publicado' && !ocultos[c.cod] && !repMios[c.id]) (C[c.post] = C[c.post] || []).push(Object.assign({ id: c.id, t: c.t, f: c.f, mio: c.cod === yo, a: c.a, n: (V[c.id] || { n: 0 }).n, v: (V[c.id] || { mio: 0 }).mio }, ver(c.cod, c.q))); });
     const E = crewEtFilas_(yo, ocultos, ver);
     const caps = capitanesAprobados_(), estrella = {};
     crewF_(cursosHoja_()).forEach(r => { if (si_(r[6])) estrella[String(r[1])] = (estrella[String(r[1])] || 0) + (Number(r[5]) || 0); });
@@ -246,10 +246,28 @@ function appCrewComentar(token, d) {
     if (crewCuenta_(F, 3, 8, yo) >= CREW_COM_DIA) return { ok: false, error: 'Ya comentaste mucho hoy. Sigue mañana.' };
     if (!crewAceptar_(u, d.acepta)) return { ok: false, reglas: true, error: 'Acepta las reglas para comentar.' };
     const ia = crewRevisaIA_(txt, null); if (ia && !ia.ok) return { ok: false, error: 'Ese comentario no va con las reglas de Crew. Cámbialo e intenta de nuevo.' };
+    /* d.a: el comentario al que responde. Las respuestas a una respuesta quedan bajo el mismo comentario, pero el aviso es para la persona a quien le respondieron */
+    const pre = d.a ? F.map(crewCom_).find(c => c.id === String(d.a) && c.post === p.id && c.est === 'Publicado') : null, raiz = pre ? pre.a || pre.id : '';
     const nombre = crewNombre_(u), pf = crewPerfiles_()[yo] || {};
-    crewLock_(() => crewH_('c').appendRow([id, hoy_(), p.id, yo, puntoTexto_(nombre, 60), puntoTexto_(txt, 300), 'Publicado', '', Date.now()]));
-    if (p.cod !== yo && crewAjustes_()(p.cod).conmigo) { const cache = CacheService.getScriptCache(), k = 'crewcom_' + p.id; if (!cache.get(k)) { cache.put(k, '1', 21600); try { enviarAviso_({ codigo: yo, nombre: 'Crew' }, (pf.apodo || nombre) + ' comentó lo que publicaste', 'Toca para leerlo en Crew.', '/app/#/crew/' + p.id, false, '', false, [p.cod]); } catch (e) { console.error(e); } } }   // máximo un aviso cada 6 horas por publicación
-    return { ok: true, q: pf.apodo || nombre, av: pf.av || '' };
+    crewLock_(() => crewH_('c').appendRow([id, hoy_(), p.id, yo, puntoTexto_(nombre, 60), puntoTexto_(txt, 300), 'Publicado', '', Date.now(), raiz]));
+    if (pre && pre.cod !== yo && crewAjustes_()(pre.cod).conmigo && !crewOcultos_(crewF_(crewH_('b')), yo)[pre.cod]) { const cache = CacheService.getScriptCache(), k = 'crewres_' + pre.id + '_' + yo; if (!cache.get(k)) { cache.put(k, '1', 3600); try { enviarAviso_({ codigo: yo, nombre: 'Crew' }, (pf.apodo || nombre) + ' te respondió en Crew', 'Toca para leerlo.', '/app/#/crew/' + p.id, false, '', false, [pre.cod]); } catch (e) { console.error(e); } } }
+    if (p.cod !== yo && !(pre && pre.cod === p.cod) && crewAjustes_()(p.cod).conmigo) { const cache = CacheService.getScriptCache(), k = 'crewcom_' + p.id; if (!cache.get(k)) { cache.put(k, '1', 21600); try { enviarAviso_({ codigo: yo, nombre: 'Crew' }, (pf.apodo || nombre) + ' comentó lo que publicaste', 'Toca para leerlo en Crew.', '/app/#/crew/' + p.id, false, '', false, [p.cod]); } catch (e) { console.error(e); } } }   // máximo un aviso cada 6 horas por publicación
+    return { ok: true, q: pf.apodo || nombre, av: pf.av || '', a: raiz };
+  });
+}
+
+/** Cool a un comentario (o quitarlo). Se guarda en "Crew votos" con el ID del comentario; no suma puntos ni manda aviso. */
+function appCrewComCool(token, id, si) {
+  return conSesion_(token, u => {
+    if (crewCerrada_()) return CREW_ERR.cer;
+    const yo = String(u.codigo), r = crewF_(crewH_('c')).find(x => String(x[0]) === String(id)), c = r && crewCom_(r);
+    if (!c || c.est !== 'Publicado' || crewOcultos_(crewF_(crewH_('b')), yo)[c.cod]) return CREW_ERR.ido;
+    if (c.cod === yo) return { ok: false, error: 'Ese comentario es tuyo.' };
+    return crewLock_(() => {
+      const sh = crewH_('v'), V = crewF_(sh), i = V.findIndex(x => String(x[0]) === c.id && String(x[1]) === yo), n = si === true ? 1 : 0;
+      if (i >= 0) { sh.getRange(i + 2, 3, 1, 2).setValues([[n, Date.now()]]); V[i][2] = n; } else if (n) { sh.appendRow([c.id, yo, n, Date.now(), 'No']); V.push([c.id, yo, n]); }
+      return { ok: true, v: n, n: V.filter(x => String(x[0]) === c.id && Number(x[2])).length };
+    });
   });
 }
 

@@ -180,3 +180,7 @@ Con el primer reporte la IA mira otra vez y, si es grave, se esconde. Con tres r
 ## Crew: varias fotos en una publicación
 
 Solo cambia `Crew.gs`: hasta 5 fotos. La primera se guarda con el ID de la publicación y las demás con `~2`, `~3`…; la columna 16 de "Crew" ("Más fotos") dice en qué archivo quedó cada una. Una nota para toda la publicación. Primero el servidor y después la app.
+
+## Crew: responder comentarios y darles Cool
+
+Cambian `Crew.gs` y `WhatsApp.gs` (`appCrewComCool` en `permitidas`). La columna 10 de "Crew comentarios" ("Responde a") guarda el ID del comentario; el Cool va en "Crew votos" con el ID del comentario y no suma puntos.
