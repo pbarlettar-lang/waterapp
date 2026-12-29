@@ -1,7 +1,7 @@
 /* Water App · Aprende: cursos cortos, examen y estrellas, y el top (#/aprende).
    Usa ic, esc, ls, api, cab, toast, track y S de index.html. Los textos en inglés van en /i18n-en.js.
    Para agregar un curso: súmalo a CURSOS aquí y su id a CURSOS_IDS en apps-script/Cursos.gs.
-   En cada pregunta la primera respuesta es la correcta; en pantalla salen en desorden. */
+   En cada pregunta la primera respuesta es la correcta; en pantalla salen en desorden. Un cuarto dato es el dibujo que la acompaña. */
 const APRENDE = (() => {
   const NOMBRE = '<span style="font-size:22px">Escuela Water Pro</span>';
   const N_EXAMEN = 5;
@@ -52,6 +52,53 @@ const APRENDE = (() => {
     basura: dib('Bolsa con botellas y vasos recogidos en la playa', `${agua(92, mar)}<path d="M0 124q80-16 160 0t160 0v56H0z" fill="${arena}"/><path d="M118 66h84l12 94H106z" fill="#7cc96a" stroke="${tinta}" stroke-width="3" stroke-linejoin="round"/><path d="M136 66c0-34 48-34 48 0" fill="none" stroke="${tinta}" stroke-width="5"/><path d="M144 112a18 18 0 0131-9M176 116a18 18 0 01-31 9M176 92v12h-12M144 136v-12h12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(66 144) rotate(-72)"><rect x="-9" y="-18" width="18" height="38" rx="5" fill="#bfe6f2" stroke="${tinta}" stroke-width="2.5"/><path d="M-4-26h8v8h-8z" fill="${coral}"/></g><path d="M242 138h28l-5 28h-18z" fill="#fff" stroke="${tinta}" stroke-width="2.5"/><path d="M238 136h36" stroke="${tinta}" stroke-width="5" stroke-linecap="round"/>`),
     blanco: dib('Coral con color junto a coral blanqueado', `${fondo}${ramas(58, 158, coral)}${cerebro(116, 160, 28, '#f5c451', '#c78f1c')}${pez(88, 60, '#ffd02e')}<path d="M160 24v118" stroke="#fff" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>${ramas(212, 158, '#fff')}${cerebro(270, 160, 28, '#fff', '#c5cfd2')}`)
   });
+
+  /* "Nudos de lancha": cada nudo es el recorrido real de la cuerda, puntos x,y,z. En cada cruce pasa por encima el
+     tramo con mayor z; con objeto (poste o cornamusa), z menor o igual a 0 queda por detrás o por debajo de él.
+     Cambiar un z cambia el nudo: comprobar contra las fuentes del curso. "hasta" corta la cuerda en ese punto. */
+  const NUDO = {
+    ocho: '-12,150,0 50,150,0 110,150,0 190,150,0 258,144,0 286,100,0 256,54,0 212,76,0 164,150,1 130,198,1 90,206,0 66,150,-1 76,100,0 120,86,.6 202,93,1.2 242,106,.6 284,116,-1 311,122,-1',
+    guia: '150,-12,0 150,20,0 150,66,0 150,120,0 202,160,0 248,114,0 212,70,0 150,66,1 100,74,1 62,124,0 72,200,0 130,236,0 204,232,0 236,192,0 224,152,-1 211,104,.5 200,68,1.2 182,34,.5 150,24,-1 120,38,.5 114,70,2 126,92,2 151,99,1.7 179,112,.5 187,148,-1 176,196,-1',
+    balle: '-12,150,1 60,150,1 160,152,1 208,158,.6 206,168,-1 160,176,-2 114,182,-1 122,176,1 160,128,2.4 196,84,1 206,74,-1 160,72,-2 114,76,-1 122,82,1 160,100,1 202,122,1 260,140,1 296,150,1',
+    corna: '-12,240,-.5 80,212,-.5 170,196,-.5 248,176,-.5 276,125,-1 248,64,-.5 160,50,-.5 72,64,-.5 44,125,-1 54,158,0 82,166,.05 112,152,.4 160,125,1 222,84,1 246,108,0 250,125,-1 246,142,0 222,168,1.6 160,125,2 104,84,2 82,108,0 78,125,-1 84,142,0 112,172,1.6 176,140,1.5 226,112,3 296,82,3'
+  };
+  const curva = P => { const Q = [P[0], ...P, P[P.length - 1]], o = [];
+    for (let i = 1; i < Q.length - 2; i++) { const [a, b, c, d] = Q.slice(i - 1, i + 3);
+      for (let k = 0; k < 24; k++) { const t = k / 24, f = j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); o.push([f(0), f(1), b[2] + (c[2] - b[2]) * t, i - 1 + t]); } }
+    o.push([...P[P.length - 1], P.length - 1]); return o; };
+  const cuerda = (nombre, { hasta = 99, objeto = '', flecha, tapa = [], sobre = '' }) => {
+    const S = curva(NUDO[nombre].split(' ').map(p => p.split(',').map(Number))).filter(p => p[3] <= hasta + 1e-9), L = [0], N = S.length;
+    for (let i = 1; i < N; i++) L.push(L[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]));
+    const punta = L.findIndex(l => l >= L[N - 1] - 34), linea = s => 'M' + s.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+    const tramo = (a, b) => { const s = S.slice(a, b + 1); if (s.length < 2) return ''; const d = linea(s);
+      return `<path class="nA" d="${d}"/><path class="nB" d="${d}"/><path class="nC" stroke-dashoffset="${(L[a] % 9).toFixed(1)}" d="${d}"/>${b > punta ? `<path class="nP" d="${linea(S.slice(Math.max(a, punta), b + 1))}"/>` : ''}`; };
+    let k = tramo(0, N - 1);
+    if (objeto) { k += objeto; for (let i = 0; i < N; i++) if (S[i][2] > 0) { let j = i; while (j + 1 < N && S[j + 1][2] > 0) j++; k += tramo(i, j); i = j; } }
+    const X = [];
+    for (let i = 0; i < N - 1; i++) for (let j = i + 3; j < N - 1; j++) { const a = S[i], b = S[i + 1], c = S[j], d = S[j + 1], D = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]);
+      if (Math.abs(D) < 1e-9) continue;
+      const t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / D, u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / D;
+      if (t >= 0 && t < 1 && u >= 0 && u < 1) { const z = a[2] + t * (b[2] - a[2]), w = c[2] + u * (d[2] - c[2]); X.push([Math.max(z, w), z > w ? i : j]); } }
+    X.sort((a, b) => a[0] - b[0]).forEach(([z, c]) => { if (objeto && z < 0) return; let a = c, b = c; while (a > 0 && L[c] - L[a] < 13) a--; while (b < N - 1 && L[b] - L[c] < 13) b++; k += tramo(a, b); });
+    if (flecha) { const F = curva(flecha), [x, y] = F[F.length - 1], q = F[F.length - 9], g = Math.atan2(y - q[1], x - q[0]), h = s => `${(x - 14 * Math.cos(g + s)).toFixed(1)} ${(y - 14 * Math.sin(g + s)).toFixed(1)}`;
+      k += `<path class="nF" d="${linea(F)}M${h(.6)}L${x} ${y}L${h(-.6)}"/>${sobre}`;
+      tapa.forEach(([a, b]) => { const i = S.findIndex(p => p[3] >= a); let j = i; while (j + 1 < N && S[j + 1][3] <= b) j++; k += tramo(i, j); }); }
+    return k; };
+  const poste = `<path d="M118-4h84v258h-84z" fill="#a9764a" stroke="${tinta}" stroke-width="3"/><path d="M136 0v250M160 0v250M184 0v250" stroke="#8a5c36" stroke-width="3" opacity=".7"/>`;
+  const cornamusa = `<path d="M36 125c0-10 8-15 20-15h208c12 0 20 5 20 15s-8 15-20 15H56c-12 0-20-5-20-15z" fill="#c9d3d6" stroke="${tinta}" stroke-width="3"/><rect x="124" y="100" width="72" height="50" rx="12" fill="#c9d3d6" stroke="${tinta}" stroke-width="3"/><path d="M122 111.5h76v27h-76z" fill="#c9d3d6"/>`;
+  const dibNudo = (id, alt, nombre, o) => Object.defineProperty(D, id, { enumerable: true, get: () => dib(alt, `<path d="M0 0h320v250H0z" fill="${mar2}"/>${cuerda(nombre, o)}`).replace('0 0 320 180', '0 0 320 250').replace('background:' + cielo, 'background:' + mar2) });
+  dibNudo('ocho1', 'Un lazo; la flecha lleva la punta por debajo de la cuerda', 'ocho', { hasta: 9.5, flecha: [[98, 208], [68, 186], [64, 120]], tapa: [[1, 1.6]] });
+  dibNudo('ocho2', 'La flecha mete la punta en el lazo por encima y la saca por debajo', 'ocho', { hasta: 13.1, flecha: [[136, 85], [220, 97], [308, 121]], tapa: [[4.6, 5.1]] });
+  dibNudo('ocho3', 'Nudo de ocho terminado', 'ocho', {});
+  dibNudo('guia1', 'Un hueco pequeño; la flecha sube la punta por el hueco', 'guia', { hasta: 13.3, flecha: [[228, 164], [212, 112], [202, 46]], tapa: [[3.95, 4.7]] });
+  dibNudo('guia2', 'La punta ya rodeó la cuerda larga; la flecha la vuelve a meter en el hueco', 'guia', { hasta: 20, flecha: [[117, 84], [132, 95], [172, 107], [187, 136], [184, 180]], tapa: [[3.3, 4.1]] });
+  dibNudo('guia3', 'As de guía terminado', 'guia', {});
+  dibNudo('balle1', 'Una vuelta al poste que cruza por encima; la flecha sigue hacia atrás', 'balle', { hasta: 8, objeto: poste, flecha: [[172, 110], [200, 78], [240, 70]] });
+  dibNudo('balle2', 'Segunda vuelta al poste; la flecha pasa la punta por debajo del cruce', 'balle', { hasta: 13.55, objeto: poste, flecha: [[148, 97], [200, 122], [270, 143]], tapa: [[8.1, 8.8]] });
+  dibNudo('balle3', 'Ballestrinque terminado', 'balle', { objeto: poste });
+  dibNudo('corna1', 'La cuerda rodea los dos brazos de la cornamusa; la flecha cruza por encima', 'corna', { hasta: 9.9, objeto: cornamusa, flecha: [[84, 164], [160, 125], [226, 84]] });
+  dibNudo('corna2', 'La cuerda hace un ocho sobre la cornamusa; la flecha sigue por debajo del brazo', 'corna', { hasta: 19, objeto: cornamusa, flecha: [[96, 82], [74, 125], [96, 170]], sobre: '<path d="M56 110h50v30H56z" fill="#c9d3d6"/><path d="M56 110h50M56 140h50" stroke="#10303d" stroke-width="3"/>' });
+  dibNudo('corna3', 'La punta queda debajo del último cruce', 'corna', { objeto: cornamusa });
 
   /* ---------- cursos ---------- */
   const CURSOS = [{
@@ -123,6 +170,35 @@ const APRENDE = (() => {
       ['¿Cuántas especies del mar viven en los arrecifes?', ['Cerca de una de cada cuatro', 'Cerca de una de cada cien', 'Casi ninguna'], 'Son cerca de una cuarta parte, en menos del 1 % del océano.']
     ],
     fuentes: 'Ministerio de Ambiente de Colombia: arrecifes coralinos y recomendaciones de diciembre de 2026. NOAA y EPA: cómo proteger los arrecifes.'
+  }, {
+    id: 'nudos', titulo: 'Nudos de lancha', sub: '4 nudos · 12 pasos · 5 minutos', portada: 'guia3',
+    lecciones: [
+      ['ocho1', 'Nudo de ocho · 1 de 3', 'Es un tope: evita que la cuerda se escape por un hueco o una polea. Haz un lazo. Lleva la punta por debajo de la cuerda.'],
+      ['ocho2', 'Nudo de ocho · 2 de 3', 'Mete la punta en el lazo. Entra por encima y sale por debajo.'],
+      ['ocho3', 'Nudo de ocho · 3 de 3', 'Hala las dos puntas. Debe verse como un ocho. Reto: hazlo tres veces seguidas sin mirar el dibujo.'],
+      ['guia1', 'As de guía · 1 de 3', 'Hace un lazo que no se corre, para amarrar la lancha a una argolla o a un poste. Haz un hueco pequeño: la cuerda cruza por encima de sí misma. Sube la punta por el hueco, desde abajo.'],
+      ['guia2', 'As de guía · 2 de 3', 'Pasa la punta por detrás de la cuerda larga. Vuelve a meterla en el hueco, ahora desde arriba.'],
+      ['guia3', 'As de guía · 3 de 3', 'Aprieta halando la cuerda larga y el lazo. Deja una punta larga. Con carga no se puede soltar. Reto: amárralo a la pata de una mesa y hala fuerte.'],
+      ['balle1', 'Ballestrinque · 1 de 3', 'Es rápido y sirve para un rato, como colgar las defensas. Dale una vuelta al poste. Cruza por encima y sigue hacia atrás.'],
+      ['balle2', 'Ballestrinque · 2 de 3', 'Da la segunda vuelta en el mismo sentido. Mete la punta por debajo del cruce.'],
+      ['balle3', 'Ballestrinque · 3 de 3', 'Hala las dos puntas. Se puede correr o soltar: no dejes la lancha amarrada solo con este nudo. Reto: hazlo en un palo de escoba.'],
+      ['corna1', 'Cornamusa · 1 de 3', 'Así se amarra la lancha al muelle. Pasa la cuerda primero por el brazo más lejano y luego por el otro. Después cruza por encima.'],
+      ['corna2', 'Cornamusa · 2 de 3', 'Da la vuelta por debajo del otro brazo y cruza de nuevo: queda un ocho. Con viento u oleaje, haz más ochos antes de cerrar.'],
+      ['corna3', 'Cornamusa · 3 de 3', 'Cierra metiendo la punta por debajo del último cruce. No hagas este cierre si vas a remolcar: puede trabarse. Reto: en tu próxima salida, amarra tú la lancha.']
+    ],
+    preguntas: [
+      ['¿Cuál nudo es este?', ['Nudo de ocho', 'As de guía', 'Ballestrinque'], 'Tiene la forma de un ocho y sirve de tope.', 'ocho3'],
+      ['¿Cómo se llama este nudo?', ['As de guía', 'Ballestrinque', 'Nudo de ocho'], 'Se reconoce por el lazo fijo.', 'guia3'],
+      ['¿Qué nudo ves en el poste?', ['Ballestrinque', 'Nudo de ocho', 'As de guía'], 'Son dos vueltas al poste con la cuerda cruzada por encima.', 'balle3'],
+      ['¿Qué nudo evita que la cuerda se escape por una polea?', ['El nudo de ocho', 'El ballestrinque', 'La cornamusa'], 'Queda más grueso que el hueco y hace de tope.'],
+      ['Necesitas un lazo que no se corra. ¿Cuál haces?', ['As de guía', 'Ballestrinque', 'Nudo de ocho'], 'El as de guía hace un lazo fijo y después se suelta fácil.'],
+      ['En el as de guía, ¿qué hace la punta al salir del hueco?', ['Pasa por detrás de la cuerda larga y vuelve al hueco', 'Da dos vueltas al lazo', 'Se queda por fuera'], 'Rodea la cuerda larga y entra otra vez por el mismo hueco.'],
+      ['La lancha está halando la cuerda con fuerza. ¿Puedes soltar el as de guía?', ['No, primero hay que quitarle la carga', 'Sí, con una mano', 'Sí, halando la punta'], 'Con carga no se puede hacer ni soltar.'],
+      ['¿Dejas la lancha toda la noche con un ballestrinque solo?', ['No, se puede soltar', 'Sí, es el más seguro', 'Sí, si la cuerda es nueva'], 'Es para un rato. Para dejarla amarrada, usa la cornamusa o un as de guía.'],
+      ['En la cornamusa, ¿por dónde pasas la cuerda primero?', ['Por el brazo más lejano', 'Por el brazo más cercano', 'Por encima, en cruz'], 'Empezar por el más lejano evita que la cuerda se trabe.'],
+      ['Vas a remolcar otra lancha. ¿Cierras la cornamusa metiendo la punta por debajo?', ['No, puede trabarse', 'Sí, siempre', 'Sí, si la cuerda es delgada'], 'En un remolque hay que poder soltar la cuerda rápido.']
+    ],
+    fuentes: 'BoatUS (Tying It All Together), Animated Knots y Boat-Ed. Los dibujos son de Water Pro.'
   }];
   const curso = id => CURSOS.find(c => c.id === id);
 
@@ -156,6 +232,7 @@ const APRENDE = (() => {
 .apPop{animation:apPop .5s cubic-bezier(.3,1.6,.5,1) both}.apPop:nth-child(2){animation-delay:.18s}.apPop:nth-child(3){animation-delay:.36s}
 @keyframes apPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}@media (prefers-reduced-motion:reduce){.apPop{animation:none}}`;
   css.textContent += `.apPue{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}.apMed{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px}.apNom{font-size:14px;line-height:1.2;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}`;
+  css.textContent += `.nA,.nB,.nC,.nP,.nF{fill:none;stroke-linejoin:round}.nA{stroke:#10303d;stroke-width:17}.nB{stroke:#f3ead8;stroke-width:12}.nC{stroke:#c9b48c;stroke-width:12;stroke-dasharray:1.5 7.5}.nP{stroke:#ffc21f;stroke-width:12}.nF{stroke:#c9f58a;stroke-width:6;stroke-linecap:round}`;
   document.head.appendChild(css);
   const barra = (i, n) => `<header class="top" style="gap:14px"><button class="ib back" id="apAtras" aria-label="Volver">${ic('back')}</button><span class="apSeg" role="img" aria-label="${i + 1} de ${n}">${Array.from({ length: n }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</span></header>`;
   const tabs = t => `<div role="tablist" class="row" style="background:var(--card);border-radius:999px;padding:4px;gap:0;margin-bottom:16px">${[['', 'Cursos'], ['top', 'Top']].map(x => `<a role="tab" aria-selected="${t === x[0]}" class="ch ${t === x[0] ? 'on' : ''}" href="#/aprende${x[0] ? '/' + x[0] : ''}" style="flex:1;justify-content:center;border:none">${x[1]}</a>`).join('')}</div>`;
@@ -199,14 +276,14 @@ ${NUBE ? `<button class="cd row" id="apVis" role="switch" aria-checked="${vis}" 
 
   let E = null;   // curso abierto: { id, paso, ex: { q, i, ok, elegida } }
   const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const nuevoExamen = c => ({ i: 0, ok: 0, elegida: null, q: mezclar(c.preguntas).slice(0, N_EXAMEN).map(p => ({ t: p[0], ops: mezclar(p[1]), ok: p[1][0], por: p[2] })) });
+  const nuevoExamen = c => ({ i: 0, ok: 0, elegida: null, q: mezclar(c.preguntas).slice(0, N_EXAMEN).map(p => ({ t: p[0], ops: mezclar(p[1]), ok: p[1][0], por: p[2], dib: p[3] })) });
 
   const leccion = c => { const l = c.lecciones[E.paso], n = c.lecciones.length, fin = E.paso === n - 1; return `${barra(E.paso, n)}<div class="pad">${D[l[0]]}
 <h1 class="t" style="margin:20px 0 10px">${l[1]}</h1><div style="font-size:18px;line-height:1.5">${l[2].split(/(?<=[.?]) /).map(f => `<p style="margin:0 0 8px">${f}</p>`).join('')}</div>
 <button class="btn w" id="apSig" style="margin-top:14px;min-height:54px;font-size:15px">${fin ? 'Hacer el examen' : 'Siguiente'}</button>
 ${fin ? `<details class="det" style="margin-top:12px"><summary>Fuentes</summary><p class="mut" style="margin:0;font-size:14px;line-height:1.5">${c.fuentes}</p></details>` : ''}</div>`; };
 
-  const pregunta = () => { const x = E.ex, q = x.q[x.i], r = x.elegida; return `${barra(x.i, N_EXAMEN)}<div class="pad">
+  const pregunta = () => { const x = E.ex, q = x.q[x.i], r = x.elegida; return `${barra(x.i, N_EXAMEN)}<div class="pad">${q.dib ? D[q.dib].replace(/aria-label="[^"]*"/, 'aria-label="Dibujo de un nudo"').replace('width:100%', 'width:100%;max-height:30vh') : ''}
 <h1 style="margin:10px 0 18px;font-size:23px;line-height:1.3">${q.t}</h1><div class="list" style="gap:10px">${q.ops.map((o, k) => `<button class="apOp ${r == null ? '' : o === q.ok ? 'si' : k === r ? 'no' : ''}" data-op="${k}" ${r == null ? '' : 'disabled'}>${o}</button>`).join('')}</div>
 <div aria-live="polite">${r == null ? '' : `<p style="margin:18px 0 0;font-size:17px;line-height:1.45"><strong style="display:block;color:${q.ops[r] === q.ok ? 'var(--lime)' : 'var(--coral)'}">${q.ops[r] === q.ok ? '¡Correcto!' : 'No era esa.'}</strong><span>${q.por}</span></p>`}</div>
 ${r == null ? '' : `<button class="btn w" id="apSig" style="margin-top:18px;min-height:54px;font-size:15px">${x.i === N_EXAMEN - 1 ? 'Ver mis estrellas' : 'Siguiente'}</button>`}</div>`; };
