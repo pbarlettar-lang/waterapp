@@ -12,7 +12,7 @@
  * Lo adelanta el celular mientras la app está abierta y, si la cierran, crewVideoReloj (un activador que solo existe mientras hay videos por revisar).
  * Al borrarlo o quitarlo también se borra de Mux.
  *
- * API (lista "permitidas" de WhatsApp.gs): appCrewVideoSubir, appCrewVideoListo.
+ * API (lista "permitidas" de WhatsApp.gs): appCrewVideoSubir, appCrewVideoListo, appCrewVideoBajar.
  */
 const CREWVI_COLS = ['ID', 'Fecha', 'Código', 'Subida en Mux', 'Video en Mux', 'Original por borrar', 'Código para verlo', 'Empieza (segundos)', 'Dura (segundos)', 'Estado', 'Revisión automática', 'Milisegundos', 'Datos'];
 const CREWVI_SEG = 30, CREWVI_DIA = 2, CREWVI_HORA = 36e5, CREWVI_FIN = /^(Borrado|Falló|Bloqueado)$/;
@@ -96,6 +96,22 @@ function appCrewVideoListo(token, id) {
     });
     if (nuevo) crewViReloj_();
     return { ok: true, estado: 'En revisión' };
+  });
+}
+
+/** Su dueño lo quiere compartir en Instagram o WhatsApp: Mux arma el archivo MP4 la primera vez y se repite hasta que esté. Solo para quien lo publicó. */
+function appCrewVideoBajar(token, id) {
+  return conSesion_(token, u => {
+    const v = crewViDe_(id); if (!v || v.cod !== String(u.codigo) || v.est !== 'Listo') return CREW_ERR.ido;
+    const r = crewF_(crewH_('p')).find(x => String(x[0]) === v.id); if (!r || crewPost_(r).est !== 'Publicado') return CREW_ERR.ido;
+    try {
+      const a = crewViMux_('get', 'assets/' + encodeURIComponent(v.as)); if (!a) return CREW_ERR.ido;
+      const f = ((a.static_renditions || {}).files || []).find(x => /\.mp4$/.test(x.name || ''));
+      if (f && f.status === 'ready') return { ok: true, url: 'https://stream.mux.com/' + v.ver + '/' + f.name };
+      if (f && /^(errored|skipped)$/.test(f.status)) return { ok: false, error: 'No pudimos preparar este video. Manda el enlace.' };
+      if (!f) crewLock_(() => crewViMux_('post', 'assets/' + encodeURIComponent(v.as) + '/static-renditions', { resolution: 'highest' }));
+      return { ok: false, espera: true };
+    } catch (e) { console.error(e); return { ok: false, error: 'No pudimos preparar el video. Intenta más tarde.' }; }
   });
 }
 

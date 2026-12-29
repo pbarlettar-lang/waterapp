@@ -75,6 +75,16 @@ const CREW = (() => {
       }
     } finally { bajando = false; }
   }
+  /* las fotos de una publicación, para compartirlas como archivo */
+  async function archivos(p) {
+    const l = []; let c = null; try { c = await caches.open(CACHE); } catch (e) {}
+    for (const i of [p.id, ...Array.from({ length: Number(p.x) || 0 }, (_, k) => `${p.id}~${k + 2}`)]) {
+      let b = null; if (mem.get(i)) b = await (await fetch(mem.get(i))).blob(); else { let r = null; try { r = c && await c.match(llave(i)); } catch (e) {} if (r) b = await r.blob(); }
+      if (!b) { const r = await api('appCrewFotos', S.token, [i]); if (!r.ok || !r.fotos[i]) throw new Error(r.error || 'No pudimos cargar la foto. Revisa tu señal e intenta de nuevo.'); b = await (await fetch(r.fotos[i])).blob(); }
+      l.push(b);
+    }
+    return l;
+  }
   const mira = 'IntersectionObserver' in window ? new IntersectionObserver(l => { l.forEach(x => { if (x.isIntersecting) { mira.unobserve(x.target); pedirFoto(x.target.dataset.foto); } }); }, { rootMargin: '600px' }) : null;
   const pedirFoto = i => { if (mem.has(i)) pon(i, mem.get(i)); else { cola.add(i); baja(); } };
   const fotos = raiz => raiz.querySelectorAll('[data-foto]:not([data-ya])').forEach(e => { e.dataset.ya = 1; if (mem.has(e.dataset.foto) || !mira) pedirFoto(e.dataset.foto); else mira.observe(e); });
@@ -90,7 +100,7 @@ const CREW = (() => {
   }
   const avisoEst = p => !p.estado ? '' : `<div class="crB"><div class="cd" style="padding:12px 14px;border:1.5px solid var(--gold);font-size:15px;line-height:1.4">${p.estado === 'Quitado' ? `<strong style="display:block">${p.tipo === 'video' ? 'Este video no está en Crew' : 'El equipo quitó esta publicación'}</strong><span>${esc(p.mot || 'No va con las reglas de Crew')}</span>` : p.tipo === 'video' ? '<strong style="display:block">Estamos preparando tu video</strong><span>Sale solo en un momento. Por ahora solo lo ves tú.</span>' : '<strong style="display:block">La estamos revisando</strong><span>Por ahora solo la ves tú. Te avisamos cuando salga.</span>'}</div></div>`;
   const quien = p => `<strong translate="no">${esc(p.q)}</strong>${p.cap || p.est ? ` <span style="color:var(--gold);font-weight:700;font-size:13px;white-space:nowrap">${p.cap ? 'Capitán' : ''}${p.cap && p.est ? ' · ' : ''}${p.est ? p.est + ' ★' : ''}</span>` : ''}`;
-  const pie = p => p.estado ? '' : `<div class="crAc">${p.nota ? '' : p.mio ? `<span>${ic('wave', 'currentColor', 26)}<span>${p.tipo === 'texto' ? `${p.n} buena historia` : `${p.n} cool`}</span></span>` : `<button type="button" class="${p.v ? 'on' : ''}" data-buena aria-pressed="${!!p.v}">${ic('wave', 'currentColor', 26)}<span>${p.tipo === 'texto' ? 'Buena historia' : 'Cool'}</span>${p.n ? `<span>${p.n}</span>` : ''}</button>`}<button type="button" data-com aria-label="Comentarios">${ic('chat', 'currentColor', 25)}${p.nc ? `<span>${p.nc}</span>` : ''}</button></div>`;
+  const pie = p => p.estado ? '' : `<div class="crAc">${p.nota ? '' : p.mio ? `<span>${ic('wave', 'currentColor', 26)}<span>${p.tipo === 'texto' ? `${p.n} buena historia` : `${p.n} cool`}</span></span>` : `<button type="button" class="${p.v ? 'on' : ''}" data-buena aria-pressed="${!!p.v}">${ic('wave', 'currentColor', 26)}<span>${p.tipo === 'texto' ? 'Buena historia' : 'Cool'}</span>${p.n ? `<span>${p.n}</span>` : ''}</button>`}<button type="button" data-com aria-label="Comentarios">${ic('chat', 'currentColor', 25)}${p.nc ? `<span>${p.nc}</span>` : ''}</button><button type="button" data-sh aria-label="Compartir">${ic('send', 'currentColor', 24)}</button></div>`;
   const platica = p => p.estado ? '' : `${p.nc > 2 ? `<button type="button" class="crEs" data-com>${`Ver los ${p.nc} comentarios`}</button>` : ''}${p.cs.slice(-2).map(c => `<p class="crCo" translate="no"><strong>${alPerfil(c.u, esc(c.q))}</strong> ${esc(c.t)}</p>`).join('')}<button type="button" class="crEs" data-com>Escribe un comentario…</button>`;
   /* etiquetas: quiénes salen. El autor ve también a quien todavía no da permiso; la persona etiquetada decide ahí mismo */
   const con = p => { const l = p.et || []; return `${l.length ? `<p class="crW">${ic('user', 'var(--aqua)', 19)}<span><span>Con</span> ${l.map(e => `<strong translate="no">${alPerfil(e.pend ? '' : e.u, esc(e.q))}</strong>${e.pend ? ' <span class="mut">(falta su permiso)</span>' : ''}`).join(', ')}</span></p>` : ''}${p.yoEt === 'Pendiente' ? `<div class="cd" style="padding:12px 14px;margin:0 0 12px;border:1.5px solid var(--gold)"><strong style="display:block">Te etiquetaron aquí</strong><span style="display:block;font-size:15px;margin:3px 0 10px">¿Quieres que salga tu nombre?</span><div class="grid2" style="gap:8px"><button type="button" class="btn aq" data-et="1" style="padding:0 8px">Sí</button><button type="button" class="btn sec" data-et="0" style="padding:0 8px">No</button></div></div>` : ''}`; };
@@ -119,7 +129,7 @@ const CREW = (() => {
       if (A0) { const p = busca(A0.dataset.post), ya = Date.now(); if (p && cual === p.id && ya - ult < 350) { ult = 0; if (!p.mio && !p.estado && p.tipo === 'foto') { if (p.v) marea(A0, p.v, !p.nota); else votar(p, p.nota ? 10 : 1, A0); } } else { ult = ya; cual = p ? p.id : ''; } return; }
       const b = e.target.closest('button'); if (!b || !C.contains(b)) return; if (b.dataset.ir) return abrirPost(b.dataset.ir);
       const a = b.closest('[data-post]'), p = a && busca(a.dataset.post); if (!p) return;
-      if (b.dataset.et) { a.querySelectorAll('[data-et]').forEach(x => x.disabled = true); etiqueta(p, b.dataset.et === '1'); } else if (b.dataset.voto) votar(p, +b.dataset.voto, a); else if ('cambia' in b.dataset) repinta(p.id, true); else if ('buena' in b.dataset) votar(p, p.v ? 0 : 1, a); else if ('com' in b.dataset) comentarios(p); else if ('menu' in b.dataset) menu(p);
+      if (b.dataset.et) { a.querySelectorAll('[data-et]').forEach(x => x.disabled = true); etiqueta(p, b.dataset.et === '1'); } else if (b.dataset.voto) votar(p, +b.dataset.voto, a); else if ('cambia' in b.dataset) repinta(p.id, true); else if ('buena' in b.dataset) votar(p, p.v ? 0 : 1, a); else if ('com' in b.dataset) comentarios(p); else if ('sh' in b.dataset) COMPARTIR.abrir(p); else if ('menu' in b.dataset) menu(p);
     };
   }
   async function votar(p, n, a) {
@@ -181,7 +191,7 @@ const CREW = (() => {
       sinTeclado(); pinta();
       f.querySelectorAll('[data-ti]').forEach(x => x.onclick = () => { tipo = x.dataset.ti; pinta(); }); f.querySelectorAll('[data-ge]').forEach(x => x.onclick = () => { gente = x.dataset.ge === '1'; pinta(); });
       m.querySelector('#crEt').onclick = () => elegir(et, l => { et = l; const n = m.querySelector('#crEn'); n.textContent = l.length ? l.map(x => x.q).join(', ') : 'Etiquetar personas (opcional)'; n.setAttribute('translate', l.length ? 'no' : 'yes'); });
-      f.querySelector('[type=file]').onchange = async e => {
+      f.querySelector('#crFi1 [type=file]').onchange = async e => {
         const a = e.target.files[0]; if (!a) return; const T = m.querySelector('#crFt'); T.textContent = 'Preparando la foto…'; b.disabled = true;
         try { foto = await achicar(a); const im = new Image(); im.alt = 'Tu foto'; im.src = foto.d; im.style.cssText = 'display:block;width:100%;max-height:300px;object-fit:contain;border-radius:14px;margin-top:10px;background:var(--ink2)'; m.querySelector('#crVe').replaceChildren(im); T.textContent = 'Cambiar foto'; }
         catch (x) { foto = null; m.querySelector('#crVe').textContent = ''; T.textContent = 'Escoger foto'; toast('No pudimos abrir esa foto. Prueba con otra.'); }
@@ -225,7 +235,7 @@ const CREW = (() => {
       const pinta = () => { m.querySelector('#crPc').innerHTML = cara(f.apodo.value.trim() || y.nombre, foto === undefined ? y.av : ''); const c = m.querySelector('#crPc .crI'); c.style.width = c.style.height = '104px'; c.style.fontSize = '34px'; if (foto) { const im = new Image(); im.alt = ''; im.src = foto; c.replaceChildren(im); } else fotos(m.querySelector('#crPc')); m.querySelector('#crPt').textContent = hay() ? 'Cambiar foto' : 'Poner foto'; m.querySelector('#crPq').hidden = !hay(); m.querySelector('#crPq').style.display = hay() ? '' : 'none'; };
       m.querySelector('#crPa').onclick = () => { m.remove(); avisos(); };
       sinTeclado(); pinta(); f.apodo.oninput = () => { if (!hay()) pinta(); }; m.querySelector('#crPq').onclick = () => { foto = ''; pinta(); };
-      f.querySelector('[type=file]').onchange = async e => { const a = e.target.files[0]; if (!a) return; try { foto = await cuadrada(a); pinta(); } catch (x) { toast('No pudimos abrir esa foto. Prueba con otra.'); } e.target.value = ''; };
+      f.querySelector('#crFi1 [type=file]').onchange = async e => { const a = e.target.files[0]; if (!a) return; try { foto = await cuadrada(a); pinta(); } catch (x) { toast('No pudimos abrir esa foto. Prueba con otra.'); } e.target.value = ''; };
       f.onsubmit = async e => {
         e.preventDefault(); if (f.acepta && !f.acepta.checked) return toast('Acepta las reglas para guardar.'); b.disabled = true; b.textContent = 'Guardando…';
         const d = { apodo: f.apodo.value.trim(), acepta: !!f.acepta || !!y.acepto }; if (foto !== undefined) d.foto = foto;
@@ -277,8 +287,9 @@ const CREW = (() => {
     });
   }
   function menu(p) {
-    if (p.mio) return modal(`${cabeza(p.tipo === 'historia' ? 'Tu historia' : 'Tu publicación')}${p.tipo === 'video' || p.tipo === 'historia' || p.estado === 'Quitado' || p.estado === 'Escondido' ? '' : '<button type="button" class="crO" id="crEq" style="margin-top:10px"><span>Etiquetar personas</span><small>Agrega o quita a quien sale aquí</small></button>'}<button type="button" class="crO" id="crBo" style="margin-top:10px"><span>Borrar</span><small>${p.tipo === 'historia' ? 'Se va para todos' : 'Se va para todos, con su foto y sus comentarios'}</small></button>`, m => {
+    if (p.mio) return modal(`${cabeza(p.tipo === 'historia' ? 'Tu historia' : 'Tu publicación')}${p.tipo === 'video' || p.tipo === 'historia' || p.estado === 'Quitado' || p.estado === 'Escondido' ? '' : '<button type="button" class="crO" id="crEq" style="margin-top:10px"><span>Etiquetar personas</span><small>Agrega o quita a quien sale aquí</small></button>'}${p.tipo === 'historia' && !p.estado ? '<button type="button" class="crO" id="crCm" style="margin-top:10px"><span>Compartir</span><small>En Instagram, WhatsApp o donde quieras</small></button>' : ''}<button type="button" class="crO" id="crBo" style="margin-top:10px"><span>Borrar</span><small>${p.tipo === 'historia' ? 'Se va para todos' : 'Se va para todos, con su foto y sus comentarios'}</small></button>`, m => {
       const q = m.querySelector('#crEq'); if (q) q.onclick = () => { m.remove(); elegir(p.et || [], async l => { try { const r = await api('appCrewEtiquetar', S.token, p.id, l.map(x => x.id)); if (!r.ok) throw new Error(r.error); track('crew-etiquetar'); iguales(p.id, x => { x.et = l.map(y => ({ id: y.id, q: y.q, pend: 'pend' in y ? y.pend : !y.dentro })); }); guarda(); repinta(p.id); toast('Etiquetas guardadas.'); } catch (e) { toast(e.message); } }); };
+      const cm = m.querySelector('#crCm'); if (cm) cm.onclick = () => { m.remove(); COMPARTIR.abrir(p); };
       let seguro = false; const b = m.querySelector('#crBo'); b.onclick = async () => { if (!seguro) { seguro = true; b.firstElementChild.textContent = 'Toca otra vez para borrar'; return; } b.disabled = true; try { const r = await api('appCrewBorrar', S.token, 'post', p.id); if (!r.ok && !r.falta) throw new Error(r.error); quitarLocal(p.id); try { (await caches.open(CACHE)).delete(llave(p.id)); } catch (e) {} m.remove(); toast(p.tipo === 'historia' ? 'Historia borrada.' : 'Publicación borrada.'); } catch (e) { toast(e.message); b.disabled = false; } };
     });
     modal(`${cabeza('Opciones')}${p.yoEt ? '<button type="button" class="crO" id="crQt" style="margin-top:10px"><span>Quitar mi etiqueta</span><small>Tu nombre deja de salir aquí</small></button>' : ''}<button type="button" class="crO" id="crRe" style="margin-top:10px"><span>Reportar</span><small>La revisa el equipo de Water Pro</small></button><button type="button" class="crO" id="crBl"><span>Bloquear a esta persona</span><small>Dejan de verse en Crew. No le avisamos</small></button>`, m => {
@@ -396,6 +407,7 @@ const CREW = (() => {
     if (abrir) { const x = abrir; abrir = ''; if (x === '+') publicar(); else abrirPost(x); }
     const antes = D && JSON.stringify([D.lista, D.mejores, D.yo, D.etiquetas, D.historias]);
     try { await traer(); } catch (e) { const C = $('#crM'); if (C && !D) { C.innerHTML = `<div class="empty">${esc(e.message)}<br><button type="button" class="btn" style="margin-top:14px">Reintentar</button></div>`; C.querySelector('button').onclick = () => render(); } return; }
+    COMPARTIR.recibir(publicar, !!(D && D.videos));
     const aqui = location.hash.replace(/^#\/?/, ''); if (aqui === (mejor ? 'crew/mejor' : 'crew') && JSON.stringify([D.lista, D.mejores, D.yo, D.etiquetas, D.historias]) !== antes) { const y = window.scrollY; armar(mejor); window.scrollTo(0, y); }
   };
   async function revisar() {
@@ -420,6 +432,6 @@ const CREW = (() => {
   const globo = () => { const a = document.querySelector('#tabsin a[href="#/crew"]'); if (!a) return; const n = nuevas(), x = a.querySelector('.crGl'); if (x) x.remove(); if (n && !/^#\/crew/.test(location.hash)) { a.style.position = 'relative'; a.insertAdjacentHTML('beforeend', `<span class="crGl" aria-hidden="true">${n >= 12 ? '12+' : n}</span>`); } };
   let abrir = '';
   const montarTarjeta = async () => { const pinta = () => { const E = $('#crewIni'); if (!E) return; const h = tarjeta(); if (E.dataset.h !== h) { E.dataset.h = h; E.innerHTML = h; fotos(E); E.onclick = e => { const b = e.target.closest('[data-ab]'); if (b) { abrir = b.dataset.ab; location.hash = '#/crew'; } }; } globo(); }; pinta(); try { await traer(); pinta(); } catch (e) {} };
-  const salir = () => { D = null; PER.clear(); t = 0; mem.clear(); cola.clear(); try { localStorage.removeItem('wa_crew'); localStorage.removeItem('wa_crew_vista'); caches.delete(CACHE); } catch (e) {} };
-  return { achicar, vista, globo, perfil, avisos, tarjeta: () => { try { return tarjeta(); } catch (e) { console.warn(e); return ''; } }, montarTarjeta, salir, cara, fotos, hace };
+  const salir = () => { D = null; PER.clear(); t = 0; mem.clear(); cola.clear(); try { localStorage.removeItem('wa_crew'); localStorage.removeItem('wa_crew_vista'); caches.delete(CACHE); COMPARTIR.salir(); } catch (e) {} };
+  return { achicar, archivos, vista, globo, perfil, avisos, tarjeta: () => { try { return tarjeta(); } catch (e) { console.warn(e); return ''; } }, montarTarjeta, salir, cara, fotos, hace };
 })();

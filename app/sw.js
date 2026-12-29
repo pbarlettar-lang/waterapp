@@ -1,8 +1,8 @@
-const C = 'waterapp-v88';
+const C = 'waterapp-v89';
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
-const SHELL = ['/app/', '/i18n.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/mapas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/juego.js', '/app/mar.js', '/app/crew.js', '/app/crew-video.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png'];
+const SHELL = ['/app/', '/i18n.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/mapas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/juego.js', '/app/mar.js', '/app/crew.js', '/app/crew-video.js', '/app/compartir.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(x => new Request(x, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'wa-crew-fotos' && x !== 'wa-ir').map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'wa-crew-fotos' && x !== 'wa-ir' && x !== 'wa-recibir').map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
@@ -10,6 +10,24 @@ self.addEventListener('fetch', e => {
   /* La página siempre se pide fresca al servidor (sin caché del navegador) para que los cambios lleguen al instante. */
   const red = e.request.mode === 'navigate' ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : /\.js$/.test(u.pathname) ? fetch(e.request.url, { cache: 'no-cache' }) : fetch(e.request);
   e.respondWith(red.then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('/app/'))));
+});
+
+/* Menú Compartir de Android: el celular manda aquí las fotos o el video. Se guardan un momento en el mismo celular y la app abre "Publicar en Crew" (compartir.js). */
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'POST' || new URL(e.request.url).pathname !== '/app/recibir') return;
+  e.respondWith((async () => {
+    const d = { t: Date.now(), n: 0, a: [], texto: '' };
+    try {
+      await caches.delete('wa-recibir'); const c = await caches.open('wa-recibir');
+      try {
+        const f = await e.request.formData(); d.texto = ['texto', 'enlace'].map(k => f.get(k)).filter(x => typeof x === 'string' && x).join(' ').slice(0, 800);
+        const l = f.getAll('archivos').filter(x => typeof x !== 'string' && x.size).slice(0, 5);
+        for (const x of l) { await c.put('/recibir/' + d.n, new Response(x)); d.a.push({ nombre: x.name, tipo: x.type }); d.n++; }
+      } catch (_) { d.error = 1; }
+      await c.put('/recibir/datos', new Response(JSON.stringify(d)));
+    } catch (_) {}
+    return Response.redirect('/app/#/crew', 303);
+  })());
 });
 
 /* Notificaciones push: el servidor manda un "toque" sin contenido y aquí se trae el aviso más reciente. */
