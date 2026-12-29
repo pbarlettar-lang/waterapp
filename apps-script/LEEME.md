@@ -235,3 +235,11 @@ Archivo nuevo `CrewGrupos.gs` (pestaña "Crew grupos", se crea sola); cambian `C
 
 ## Listo para el lanzamiento (hilo "Dejar la app lista para el lanzamiento")
 Pegar ANTES de unir el PR: `CorreoCodigo.gs` completo y, en `WhatsApp.gs`, solo la función `appPedirCodigo`. Guardar y nueva versión. Como toca el correo de los códigos, después se pide UN código real para comprobar.
+
+## Rutas hechas a mano por la gente
+
+1. Archivo nuevo `RutasGente.gs` (usa funciones de `Puntos.gs` y `Crew.gs`); cambian `WhatsApp.gs` (siete funciones `appRuta…` en `permitidas` y tres en las bloqueadas al revisor), `Juego.gs` (puntos por compartir rutas) y `CapitanApp.gs` (guía).
+2. Versión nueva de la implementación y después publicar la app (subir la versión de `sw.js`). Las pestañas "Rutas" y "Rutas votos" se crean solas.
+
+Topes: 100 puntos por ruta, 10 rutas al día. Con 3 reportes se esconde sola y ahí se avisa a los administradores, que la revisan desde la app (Rutas).
+Si alguien pide borrar su cuenta, borrar también sus filas de "Rutas" y "Rutas votos".
