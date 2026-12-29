@@ -75,13 +75,14 @@ function appPushUltimo(endpoint) {
   }
   const f = filas_().find(x => String(x[2]) === String(sub[1])), admin = !!f && esAdmin_({ correo: f[6] });
   const mio = x => { const t = String(x[5]); return t === 'Todos' || t === 'Persona ' + sub[1] || (admin && (t === 'Administradores' || (t === 'Prueba' && String(x[8]) === String(sub[2])))); };
-  let r = filas.find(x => mio(x) || crewEsPara_(x[5], sub[1]));
-  if (r && /^Crew/.test(r[5])) {   // un aviso de Crew nunca le tapa a nadie un SOS o un trayecto que su celular todavía no ha recibido
+  let mar = null;   // El mar de hoy (Mar.gs): el texto de la zona de esta persona
+  let r = filas.find(x => mio(x) || crewEsPara_(x[5], sub[1]) || (String(x[5]) === 'Mar' && (mar = marAviso_(String(x[1]), sub[1]))));
+  if (r && /^(Crew|Mar$)/.test(r[5])) {   // un aviso de Crew o del mar nunca le tapa a nadie un SOS o un trayecto que su celular todavía no ha recibido
     const desde = 'AV-' + Utilities.formatDate(new Date(Date.now() - 864e5), ZONA, 'yyyyMMddHHmmss');
     const u = filas.find(x => mio(x) && ['SOS', 'Trayecto', 'Water App'].indexOf(String(x[8])) >= 0 && String(x[1]) >= desde);
     if (u) { const sl = lectHoja_(), k = sl.getLastRow(), L = k < 2 ? [] : sl.getRange(Math.max(2, k - 1999), 2, Math.min(2000, k - 1), 6).getValues(); if (!L.some(l => String(l[0]) === String(u[1]) && String(l[5]) === String(endpoint))) r = u; }
   }
-  return { ok: true, aviso: r ? aviso(r) : null };
+  return { ok: true, aviso: r ? (String(r[5]) === 'Mar' ? mar : aviso(r)) : null };
 }
 
 /** Panel del administrador: cuántos están suscritos y los últimos avisos. */
@@ -187,7 +188,7 @@ function enviarPush_(endpoints, urgente, tema) {   // urgente: el SOS despierta 
     const reqs = lote.map(ep => {
       const aud = ep.match(/^https:\/\/[^\/]+/)[0];
       jwts[aud] = jwts[aud] || jwtVapid_(aud, k);
-      const headers = { Authorization: 'vapid t=' + jwts[aud] + ', k=' + k.publica, TTL: '86400', Urgency: urgente ? 'high' : 'normal' };
+      const headers = { Authorization: 'vapid t=' + jwts[aud] + ', k=' + k.publica, TTL: tema === 'mar' ? '14400' : '86400', Urgency: urgente ? 'high' : 'normal' };
       if (!/push\.apple\.com/i.test(aud)) headers.Topic = tema || 'aviso';   // Apple rechaza el Topic (400 BadWebPushTopic): sin esto no les llegaba nada a los iPhone
       return { url: ep, method: 'post', muteHttpExceptions: true, followRedirects: false, headers: headers };
     });

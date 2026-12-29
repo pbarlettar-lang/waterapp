@@ -147,3 +147,15 @@ Si alguien pide borrar su cuenta, borrar también sus filas de "Puntos votos".
 3. Versión nueva de la implementación, publicar la app (subir la versión de `sw.js`) y al final ejecutar una vez `prenderAvisosJuego` (mediodía y 6 p. m.).
 
 El total no se guarda: se calcula de las hojas, así que borrar algo le resta sus puntos. Para apagar los avisos, borrar la propiedad `JUEGO_AVISO`.
+
+## El mar de hoy (28 de diciembre de 2026)
+
+`Mar.gs` es un archivo nuevo: cada mañana, cerca de las 6, manda una notificación con las olas y el viento de la zona de cada persona.
+
+1. En el editor: crear "Mar", y pegar `Push.gs`, `CapitanApp.gs` (guía) y la línea `permitidas` de `WhatsApp.gs` (`appMar`).
+2. Ejecutar `probarMar`: no envía nada y muestra el texto de cada zona. Open-Meteo limita por dirección y Google comparte las suyas:
+   si sale "SIN PRONÓSTICO" o error 429, no instalar el aviso todavía.
+3. Ejecutar `probarMarEnMiCelular`: solo le llega al administrador.
+4. Publicar versión nueva, después la app, y al final `crearAvisoMar` una vez. Para parar: `quitarAvisoMar`.
+
+`Push.gs`: el aviso del mar vence a las 4 horas, no reemplaza a otro en espera y nunca va antes que un SOS sin entregar.
