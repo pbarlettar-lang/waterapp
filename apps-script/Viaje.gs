@@ -25,11 +25,17 @@ function viajeFila_(sh, clave) {
   const i = sh.getRange(2, 1, n - 1, 1).getValues().findIndex(r => String(r[0]) === clave);
   return i < 0 ? null : { fila: i + 2, r: sh.getRange(i + 2, 1, 1, VIAJES_COLS.length).getValues()[0] };
 }
-const viajeVencido_ = (r, ahora) => r[3] === 'activo' && (ahora - Number(r[4] || r[2]) > VIAJE_VENCE || ahora - Number(r[2]) > VIAJE_MAX);
+// si se vigila la llegada, no vence antes de poder avisar ni en las 24 horas siguientes
+const viajeVencido_ = (r, ahora) => { if (r[3] !== 'activo') return false; const h = llegadaHasta_(r[5]); return ahora - Math.max(Number(r[4] || r[2]), h) > VIAJE_VENCE || ahora > Math.max(Number(r[2]) + VIAJE_MAX, h + VIAJE_VENCE); };
 /** Cierra el viaje y borra la ruta y las posiciones. Quedan el nombre, el destino y el estado, para que el enlace diga qué pasó. */
 function viajeCerrar_(sh, fila, r, estado) {
   let d = {}; try { d = JSON.parse(r[5]); } catch (e) {}
-  sh.getRange(fila, 4, 1, 4).setValues([[estado, Date.now(), JSON.stringify({ nombre: d.nombre, destino: { n: (d.destino || {}).n } }), '[]']]);
+  const x = { nombre: d.nombre, destino: { n: (d.destino || {}).n } };
+  // si ya se les había avisado que no llegaba, hay que decirles que respondió (Llegada.gs). Si solo venció, se guarda a quién, por si responde después
+  if (estado === 'venció') { if (d.lleg && d.lleg.alerta) x.lleg = { alerta: d.lleg.alerta, ok: d.lleg.ok }; if (d.cierre) x.cierre = d.cierre; }
+  else { llegadaRespondio_(d, estado === 'llegó' ? 'llego' : 'cerro'); if (d.cierre) x.cierre = d.cierre; }
+  if (d.ay) x.ay = d.ay;
+  sh.getRange(fila, 4, 1, 4).setValues([[estado, Date.now(), JSON.stringify(x), '[]']]);
   CacheService.getScriptCache().remove('vj_' + r[0]);
 }
 function viajeConLock_(fn) {
@@ -47,6 +53,8 @@ function appViajeIniciar(token, d) {
     const con = d.con || {}, cels = (Array.isArray(con.contactos) ? con.contactos : []).map(dig_);
     datos.con = genteCodigos_(u.codigo, con.gente).slice(0, 30);
     datos.contactos = contactosSOS_(u.codigo).filter(c => cels.indexOf(dig_(c.cel)) >= 0).map(c => ({ nombre: c.nombre, correo: c.correo }));
+    const vigila = d.llegada && datos.llega ? llegadaConfig_() : null;   // solo si la app ya le dijo que esto pasa
+    if (vigila) datos.lleg = { rec: vigila.rec, ale: vigila.ale, com: !!d.comunidad };
     const clave = 'f' + Utilities.getUuid().replace(/-/g, '').toLowerCase().slice(1);   // empieza por letra: la hoja no la confunde con un número
     return viajeConLock_(() => {
       const sh = viajesHoja_(), n = sh.getLastRow();
@@ -56,7 +64,7 @@ function appViajeIniciar(token, d) {
         else if (viajeVencido_(r, ahora)) viajeCerrar_(sh, i + 2, r, 'venció');
       });
       sh.appendRow([clave, u.codigo, ahora, 'activo', '', JSON.stringify(datos), '[]']);
-      return { ok: true, clave: clave };
+      return { ok: true, clave: clave, vigila: vigila };
     });
   });
 }
@@ -124,7 +132,7 @@ function viajeActivo_(sh, codigo) {
 function viajeAcompanantes_(codigo) { const v = viajeActivo_(viajesHoja_(), codigo); return v ? v.d.con || [] : []; }
 /** Quien mira el trayecto ve que hay un SOS activo (o que ya pasó). */
 function viajeMarcarSOS_(codigo, activo) {
-  viajeConLock_(() => { const sh = viajesHoja_(), v = viajeActivo_(sh, codigo); if (!v) return; v.d.sos = activo ? v.d.sos || Date.now() : null; sh.getRange(v.fila, 6).setValues([[JSON.stringify(v.d)]]); CacheService.getScriptCache().remove('vj_' + v.r[0]); });
+  viajeConLock_(() => { const sh = viajesHoja_(), v = viajeActivo_(sh, codigo); if (!v) return; v.d.sos = activo ? v.d.sos || Date.now() : null; if (!activo && v.d.lleg) llegadaReinicia_(v.d, Math.max(v.d.llega, Date.now() + 36e5), 'salvo'); sh.getRange(v.fila, 6).setValues([[JSON.stringify(v.d)]]); CacheService.getScriptCache().remove('vj_' + v.r[0]); });
 }
 /** Trayectos activos que otras personas le comparten a este afiliado. */
 function viajesPara_(codigo) {
@@ -147,8 +155,9 @@ function appViajePunto(token, clave, puntos) {
       .filter(p => p[0] != null && p[1] != null).sort((a, b) => a[2] - b[2]);
     return viajeConLock_(() => {
       const sh = viajesHoja_(), f = viajeFila_(sh, clave);
-      if (!f || String(f.r[1]) !== String(u.codigo) || f.r[3] !== 'activo') return { ok: true, activo: false };
-      if (viajeVencido_(f.r, ahora)) { viajeCerrar_(sh, f.fila, f.r, 'venció'); return { ok: true, activo: false }; }
+      if (!f || String(f.r[1]) !== String(u.codigo)) return { ok: true, activo: false };
+      if (viajeVencido_(f.r, ahora)) { viajeCerrar_(sh, f.fila, f.r, 'venció'); f.r = viajeFila_(sh, clave).r; }
+      if (f.r[3] !== 'activo') return { ok: true, activo: false, porConfirmar: f.r[3] === 'venció' && !!JSON.parse(f.r[5]).lleg };   // sus contactos siguen esperando noticias
       let pts = JSON.parse(f.r[6] || '[]'), ult = pts.length ? pts[pts.length - 1][2] : 0;
       nuevos.forEach(p => { if (p[2] > ult + 1500) { pts.push(p); ult = p[2]; } });   // si se repite un envío, no se duplica
       while (pts.length > VIAJE_PUNTOS) pts = pts.filter((p, i) => i === 0 || i % 2 || i > pts.length - 60);   // lo viejo se aligera, lo reciente queda completo
@@ -165,15 +174,18 @@ function appViajeTerminar(token, clave, llego) {
     let con = [];
     viajeConLock_(() => {
       const sh = viajesHoja_(), f = viajeFila_(sh, clave);
-      if (f && String(f.r[1]) === String(u.codigo) && f.r[3] === 'activo') { if (llego) con = JSON.parse(f.r[5]).con || []; viajeCerrar_(sh, f.fila, f.r, llego ? 'llegó' : 'dejó de compartir'); }
+      if (!f || String(f.r[1]) !== String(u.codigo)) return; const d = JSON.parse(f.r[5]);
+      if (f.r[3] === 'activo') { const ya = (d.lleg || {}).ok || []; if (llego) con = (d.con || []).filter(c => ya.indexOf('app|' + c) < 0); viajeCerrar_(sh, f.fila, f.r, llego ? 'llegó' : 'dejó de compartir'); }
+      else if (f.r[3] === 'venció' && d.lleg) viajeCerrar_(sh, f.fila, f.r, llego ? 'llegó' : 'dejó de compartir');
     });
+    try { llegadaCierre_(clave); } catch (e) { console.error(e); }
     con.forEach(cod => { try { enviarAviso_({ codigo: cod, nombre: 'Trayecto' }, '✅ ' + String(u.nombre).trim().split(' ')[0] + ' ya llegó', 'Terminó su trayecto y ya no comparte su ubicación.', '/app/#/gente', false, cod); } catch (e) { console.error(e); } });
     return { ok: true };
   });
 }
 
 /** Lo que puede ver quien tiene el enlace: nunca a quién más se le avisó. */
-const viajePublico_ = d => ({ nombre: d.nombre, bote: d.bote, destino: d.destino, ruta: d.ruta, llega: d.llega, sos: d.sos || null });
+const viajePublico_ = d => ({ nombre: d.nombre, bote: d.bote, destino: d.destino, ruta: d.ruta, llega: d.llega, sos: d.sos || null, tarde: !!(d.lleg && d.lleg.alerta), pide: !!(d.lleg && d.lleg.alerta && d.lleg.com && !d.ay), ayuda: !!(d.ay && !d.ay.fin) });
 /** Pública: lo que ve quien tiene el enlace. */
 function appViajeVer(clave) {
   if (!viajeClaveOk_(clave)) return { ok: false };
