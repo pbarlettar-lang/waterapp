@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Water App">
 <script src="/i18n-en.js"></script><script src="/i18n.js"></script>
 <script src="/app/rutas.js"></script>
+<script src="/app/ripa.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1196,6 +1197,7 @@ V.seguridad = () => {
   return `${cab('Seguridad','herramientas')}<div class="pad">
 <a class="btn w" href="#/sos" style="background:var(--red);color:#fff;font-size:16px;min-height:56px">SOS · Botón de pánico</a>
 <a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
+<a class="cd lnk" href="#/ripa" style="margin-top:12px;align-items:center"><span class="ico">${ic('book','var(--aqua)',24)}</span><span style="flex:1"><strong style="display:block">Guía RIPA</strong><span class="mut" style="font-size:14px">Señales de auxilio, quién da paso, luces y sonidos</span></span></a>
 <div class="cd" style="margin-top:14px"><p class="k" style="margin:0 0 8px;color:var(--lime)">Líneas de emergencia</p>
 <a class="row" href="tel:146" style="color:var(--sand);text-decoration:none;padding:8px 0">${ic('phone','var(--coral)')}<span><strong>146</strong> · Guardacostas, Armada de Colombia (24 h)</span></a>
 <div class="row" style="padding:8px 0">${ic('radio','var(--aqua)')}<span><strong>VHF canal 16</strong> · llamada de socorro "MAYDAY"</span></div>
@@ -1362,10 +1364,12 @@ function cargarSDK() {
 }
 async function llamarCapitan() {
   if ($('.llamada')) return;
+  const sos = S.sos;   // en un SOS activo la llamada va en modo emergencia
   const d = document.createElement('div'); d.className = 'llamada'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Llamada con el Capitán Monkey');
   d.innerHTML = `<img class="cap" src="${CAP}" alt=""><div><strong style="font-family:'Bowlby One',sans-serif;font-size:24px;display:block">Capitán Monkey</strong><span id="llest" aria-live="polite">Conectando…</span></div><div id="lltiempo" class="mut" style="font-variant-numeric:tabular-nums">0:00</div>
-<div class="bts"><button type="button" id="llmic" aria-label="Silenciar micrófono" aria-pressed="false" style="background:#3a3a3a">${ic('mic','var(--sand)',26)}</button><button type="button" id="llcolgar" aria-label="Colgar" style="background:#e5484d">${ic('colgar','#fff',28)}</button></div>`;
+<div class="bts"><button type="button" id="llmic" aria-label="Silenciar micrófono" aria-pressed="false" style="background:#3a3a3a">${ic('mic','var(--sand)',26)}</button><button type="button" id="llcolgar" aria-label="Colgar" style="background:#e5484d">${ic('colgar','#fff',28)}</button></div>${sos ? `<a class="btn" href="tel:146" style="background:#fff;color:var(--ink);margin-top:10px">${ic('phone','var(--ink)',18)}Llamar al 146</a>` : ''}`;
   document.body.appendChild(d);
+  const al146 = d.querySelector('a[href="tel:146"]'); if (al146) al146.onclick = () => setTimeout(() => cerrar(), 300);   // suelta el micrófono para la llamada
   const est = t => { const e = d.querySelector('#llest'); if (e) e.textContent = t; };
   const img = d.querySelector('.cap');
   let conv = null, reloj = null, fin = false, inicio = 0;
@@ -1374,27 +1378,32 @@ async function llamarCapitan() {
   window.addEventListener('hashchange', alSalir);
   d.querySelector('#llcolgar').onclick = () => cerrar();
   d.querySelector('#llmic').onclick = e => { if (!conv) return; const b = e.currentTarget; const m = b.getAttribute('aria-pressed') !== 'true'; conv.setMicMuted(m); b.setAttribute('aria-pressed', m); b.innerHTML = ic(m ? 'micoff' : 'mic', 'var(--sand)', 26); b.style.background = m ? 'var(--sand)' : '#3a3a3a'; if (m) b.innerHTML = ic('micoff', '#10303d', 26); };
-  track('llamada-capitan');
+  track(sos ? 'llamada-capitan-sos' : 'llamada-capitan');
   try {
     // pedir el micrófono dentro del toque (iOS lo exige)
     const mic = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => { throw new Error('Para hablar con el Capitán, permite el uso del micrófono.'); });
     mic.getTracks().forEach(t => t.stop());
     if (fin) return;
-    const [r, SDK] = await Promise.all([api('appLlamada', S.token), cargarSDK()]);
+    const [r, SDK] = await Promise.all([api('appLlamada', S.token, !!sos), cargarSDK()]);
     if (!r.ok) { if (r.desactivada) { S.sinLlamada = true; const b = $('#llamar'); if (b) b.remove(); } throw new Error(r.error || 'El Capitán no puede atender ahora.'); }
     if (fin) return;
     conv = await SDK.Conversation.startSession({
       signedUrl: r.url,
       dynamicVariables: { nombre: r.nombre || 'marinero' },
+      ...(sos && r.saludo ? { overrides: { agent: { firstMessage: r.saludo } } } : {}),
+      onMessage: m => { if (!sos || S.sos !== sos || !m || !String(m.message || '').trim()) return; sos.chat.push({ role: m.source === 'user' ? 'user' : 'assistant', content: String(m.message) }); ls.set('wa_sos', sos); if ($('#fsos')) V.sosActivo.burbuja(); },
       clientTools: { consultar_mar: async p => { try { return await consultaMar(p); } catch (e) { return 'No pude consultar el pronóstico ahora. Recomienda revisar el boletín de la DIMAR.'; } } },
       onConnect: () => { inicio = Date.now(); est('En llamada'); reloj = setInterval(() => { const s = Math.floor((Date.now() - inicio) / 1000); const t = d.querySelector('#lltiempo'); if (t) t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000); },
       onModeChange: ({ mode }) => { const h = mode === 'speaking'; img.classList.toggle('hablando', h); est(h ? 'El Capitán está hablando' : 'Te escucho…'); },
       onDisconnect: () => cerrar(inicio ? 'Llamada terminada' : 'No se pudo conectar con el Capitán.'),
       onError: m => console.error('llamada', m)
     }).catch(e => { console.error('llamada', e); throw new Error('No se pudo conectar con el Capitán. Intenta de nuevo.'); });
-    if (fin) conv.endSession().catch(() => {});
+    if (fin) conv.endSession().catch(() => {}); else if (sos) conv.sendContextualUpdate(RIPA.contextoVoz(sos, window.WA_LANG === 'en'));
   } catch (err) { cerrar(err.message); }
 }
+
+V.ripa = arg => `${cab('RIPA', 'seguridad')}<div id="ripa">${RIPA.html(arg)}</div>`;
+V.ripa.mount = () => RIPA.montar();
 
 /* SOS */
 V.sos = () => {
@@ -1409,7 +1418,8 @@ V.sos = () => {
 <div class="cd row" style="padding:12px 14px"><img src="${CAP}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover"><span style="font-size:14px"><strong>El Capitán Monkey te guía paso a paso</strong> y todo queda registrado con tu ubicación</span></div>
 ${misContactos().length ? `<a class="cd row" href="#/contactos" style="padding:12px 14px;color:inherit;text-decoration:none">${ic('user','var(--lime)')}<span style="font-size:14px"><strong>Les avisamos a tus contactos</strong> con tu ubicación: <span translate="no">${esc(misContactos().map(c => c.nombre.split(' ')[0]).join(', '))}</span></span></a>`
  : `<a class="cd row" href="#/contactos" style="padding:12px 14px;color:inherit;text-decoration:none;border:1.5px solid var(--lime)">${ic('plus','var(--lime)')}<span style="font-size:14px"><strong>Registra a tus contactos de emergencia</strong> para que les llegue tu ubicación</span></a>`}</div>
-<div class="row cd" style="margin-top:14px;background:var(--sea);text-align:left">${ic('radio','var(--aqua)',26)}<span style="font-size:14px">¿Sin señal? Usa el <strong>radio VHF, canal 16</strong>: di "MAYDAY" tres veces y tu posición.</span></div></div>`;
+<div class="row cd" style="margin-top:14px;background:var(--sea);text-align:left">${ic('radio','var(--aqua)',26)}<span style="font-size:14px">¿Sin señal? Usa el <strong>radio VHF, canal 16</strong>: di "MAYDAY" tres veces y tu posición.</span></div>
+<a href="#/ripa" style="display:block;margin-top:14px;font-weight:700">Ver las señales de auxilio del RIPA</a></div>`;
 };
 V.sos.mount = () => {
   if (S.sos) return V.sosActivo.mount();
@@ -1525,7 +1535,7 @@ const mensajeGC = () => { const s = S.sos, u = S.datos.usuario, b = S.datos.bote
 V.sosActivo = () => `<header class="top" style="background:var(--red);color:#fff;margin-bottom:12px"><h1 class="t" style="flex:1;font-size:22px">SOS activo</h1><button class="btn" id="fin" style="background:#fff;color:var(--red);min-height:40px">Estoy a salvo</button></header>
 <div class="pad" id="sosInfo">${V.sosActivo.info()}</div>
 <div class="msgs" id="msgs" style="margin-top:12px;padding-bottom:140px">${burbujas(S.sos.chat)}</div>
-<div class="composer"><div class="wrap"><div class="chips" style="padding-top:0">${['Ya llamé al 146','Alguien cayó al agua','Entra agua al bote','Hay un herido','Se dañó el motor','Hay fuego'].map(q => `<button class="ch" data-q="${q}">${q}</button>`).join('')}</div><form id="fsos" class="row pad"><input class="in" name="m" placeholder="Cuéntale al Capitán qué pasa…" autocomplete="off" style="margin:0;flex:1"><button class="ib" aria-label="Enviar" style="background:var(--red)">${ic('send','#fff')}</button></form></div></div>`;
+<div class="composer"><div class="wrap"><div class="chips" style="padding-top:0"><a class="ch" href="#/ripa" style="border-color:var(--aqua)">Señales de auxilio</a>${['Ya llamé al 146','Alguien cayó al agua','Entra agua al bote','Hay un herido','Se dañó el motor','Hay fuego'].map(q => `<button class="ch" data-q="${q}">${q}</button>`).join('')}</div><form id="fsos" class="row pad"><input class="in" name="m" placeholder="Cuéntale al Capitán qué pasa…" autocomplete="off" style="margin:0;flex:1">${S.sinLlamada ? '' : `<button type="button" class="ib" id="llamar" aria-label="Hablar con el Capitán" title="Hablar con el Capitán" style="background:var(--aqua)">${ic('mic','#10303d')}</button>`}<button class="ib" aria-label="Enviar" style="background:var(--red)">${ic('send','#fff')}</button></form></div></div>`;
 V.sosActivo.info = () => {
   const s = S.sos;
   return `<a class="btn w" href="tel:146" style="background:#fff;color:var(--ink);min-height:56px;font-size:18px">${ic('phone','var(--ink)',20)}Llamar al 146</a>
@@ -1566,7 +1576,8 @@ V.sosActivo.mount = async () => {
     t.remove(); if (S.sos !== mio) return;   // cerró la alerta mientras tanto
     S.sos.chat.push({ role: 'assistant', content: texto }); ls.set('wa_sos', S.sos); burbuja(); abajo();
   }
-  V.sosActivo.enviar = enviar;
+  V.sosActivo.enviar = enviar; V.sosActivo.burbuja = () => { burbuja(); abajo(); };
+  const ll = $('#llamar'); if (ll) ll.onclick = llamarCapitan;
   $('#fsos').onsubmit = e => { e.preventDefault(); const v = e.target.m.value.trim(); if (!v) return; e.target.m.value = ''; enviar(v); };
   document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => enviar(b.dataset.q));
   $('#fin').onclick = async () => { if (!confirm('¿Confirmas que todos están a salvo? Si llamaste al 146, avísales también.')) return; S.sos.chat.push({ role: 'user', content: 'Estoy a salvo. Cierro la alerta.' }); try { await api('appSOSChat', S.token, S.sos.id, WA_HINT(S.sos.chat.slice(-20)), S.sos.lat, S.sos.lon); } catch (e) {} const cerrada = S.sos; S.sos = null; ls.set('wa_sos', null); toast('Alerta cerrada. ¡Qué bueno que estás bien!'); location.hash = '#/'; cerrarAviso(cerrada, 'cierre'); };
@@ -1914,7 +1925,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', contactos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -1931,7 +1942,7 @@ document.addEventListener('visibilitychange', () => {
 });
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
-  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos|chat)\b/.test(location.hash));
+  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos|chat|ripa)\b/.test(location.hash));
   if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
@@ -1948,7 +1959,7 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
-  CAPFAB.ver(!['chat', 'sos', 'mapa'].includes(view));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa'].includes(view));
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
 /* ---------- Capitán flotante ---------- */
@@ -2122,7 +2133,7 @@ ${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:
     if (pantallaVista || !S.token || (e0 !== 'default' && e0 !== 'denied') || ls.get('wa_push_off', 0) || $('#pushFull')) return;
     pantallaVista = true;
     setTimeout(() => {
-      if (!S.token || S.sos || /^#\/sos\b/.test(location.hash) || $('#pushFull')) return;
+      if (!S.token || S.sos || /^#\/(sos|ripa)\b/.test(location.hash) || $('#pushFull')) return;
       // bloqueadas: la explicación sale como mucho una vez por semana, para no insistir en cada apertura
       if (estado() === 'denied') { if (Date.now() - ls.get('wa_push_bloq', 0) > 7 * 864e5) ayuda('bloq'); return; }
       if (estado() !== 'default') return;
