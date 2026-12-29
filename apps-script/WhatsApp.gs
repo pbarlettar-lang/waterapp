@@ -177,7 +177,11 @@ function api_(e) {
   try {
     const b = JSON.parse(e.postData.contents || '{}');
     const f = permitidas[b.fn];
-    out = f ? { r: f.apply(null, b.args || []) } : { error: 'Función no permitida' };
+    if (f && REVISOR_BLOQUEADAS_.indexOf(b.fn) >= 0 && esSesionRevisor_(b.args || [])) {
+      out = { r: { ok: false, error: 'Cuenta de demostración: esta acción avisa a personas reales y está desactivada para revisores.' } };
+    } else {
+      out = f ? { r: f.apply(null, b.args || []) } : { error: 'Función no permitida' };
+    }
   } catch (err) {
     console.error(err);
     out = { error: 'Error del servidor' };
@@ -217,6 +221,24 @@ const avisar_ = (asunto, cuerpo) => { try { MailApp.sendEmail(ADMIN_CORREO, '[Wa
 
 /** Instala las pestañas (ejecutar una vez desde el editor). */
 function instalarApp() { Object.keys(T).forEach(H); }
+
+/* ---------- Cuenta de demostración para revisores de las tiendas ----------
+   Se activa con las propiedades REVISOR_CORREO y REVISOR_CODIGO (borrarlas la apaga).
+   Esa cuenta no puede avisar ni escribir a personas reales. */
+const REVISOR_BLOQUEADAS_ = ['appSOS', 'appAvisarSOS', 'appProbarSOS', 'appSOSChat', 'appGenteInvitar', 'appContactoInvitar', 'appGuardarContactos',
+  'appReservar', 'appPedido', 'appPostular', 'appViajeIniciar', 'appViajeAvisar', 'appViajeDemora', 'appInvitarEnlace', 'appListaPermiso',
+  'appPuntoGuardar', 'appCalificar', 'appPushEnviar'];
+function esSesionRevisor_(args) {
+  const correo = String(PropertiesService.getScriptProperties().getProperty('REVISOR_CORREO') || '').trim().toLowerCase();
+  if (!correo) return false;
+  const u = buscar_(correo);
+  if (!u) return false;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (typeof a === 'string' && a.length >= 30) { try { if (sesion_(a).codigo === u.codigo) return true; } catch (e) {} }
+  }
+  return false;
+}
 
 /* ---------- Ingreso con código por correo ---------- */
 function appPedirCodigo(id) {
