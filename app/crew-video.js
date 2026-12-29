@@ -85,7 +85,7 @@ const CREWVID = (() => {
       await new Promise(x => setTimeout(x, 8000)); if (!S.token) return; if (document.hidden) continue;
       let r; try { r = await api('appCrewVideoListo', S.token, id); } catch (e) { continue; }
       if (!r.ok) { if (r.falta) return; continue; } if (r.estado === 'En revisión') continue;
-      toast(r.estado === 'Publicado' ? '¡Listo! Tu video ya está en Crew.' : 'Tu video no salió. En Crew te decimos por qué.'); return luego();
+      toast(r.estado === 'Publicado' ? '¡Listo! Tu video ya está en Crew.' : 'Tu video no salió. En Crew te decimos por qué.'); return luego(r.estado === 'Publicado');
     }
   }
 

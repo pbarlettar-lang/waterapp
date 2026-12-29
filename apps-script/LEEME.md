@@ -143,6 +143,14 @@ Cambian `Puntos.gs` (función nueva `appPuntoCalificar`) y `WhatsApp.gs` (esa fu
 Primero el servidor y después la app; la app anterior sigue funcionando. La pestaña "Puntos votos" se crea sola.
 Si alguien pide borrar su cuenta, borrar también sus filas de "Puntos votos".
 
+## El juego: un solo total de puntos, niveles y actividad
+
+1. Archivo nuevo `Juego.gs`; cambian `Referidos.gs` (`capitanesReferidos_`), `Crew.gs` (`appCrewVotar` guarda "Con nombre"), `Puntos.gs` (`pj` es el total) y `WhatsApp.gs` (`appJuego` en `permitidas`).
+2. En la pestaña "Crew votos", escribir `Con nombre (Sí/No)` en la celda E1. Los votos anteriores quedan sin esa marca y siguen anónimos.
+3. Versión nueva de la implementación, publicar la app (subir la versión de `sw.js`) y al final ejecutar una vez `prenderAvisosJuego` (mediodía y 6 p. m.).
+
+El total no se guarda: se calcula de las hojas, así que borrar algo le resta sus puntos. Para apagar los avisos, borrar la propiedad `JUEGO_AVISO`.
+
 ## El mar de hoy (28 de diciembre de 2026)
 
 `Mar.gs` es un archivo nuevo: cada mañana, cerca de las 6, manda una notificación con las olas y el viento de la zona de cada persona.

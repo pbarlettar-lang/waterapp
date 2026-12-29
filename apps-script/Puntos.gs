@@ -76,12 +76,13 @@ function puntoCon_(id, fn) {
 function appPuntos(token) {
   return conSesion_(token, u => {
     const adm = esAdmin_(u), F = puntosFilas_(puntosHoja_()).filter(r => r[9] === 'Publicado'), V = puntosVotos_(u.codigo), S = puntaje_(F, V);
+    let J = S; try { J = juegoTotales_(); } catch (e) { console.error(e); }   // pj es el total del juego (Juego.gs); si fallara, el mapa sale igual
     const yo = String(u.codigo), oc = crewOcultos_(crewF_(crewH_('b')), yo), FT = {}, fotos = puntosFotosFilas_(puntosFotosHoja_()).filter(r => !oc[String(r[3])] && (r[6] === 'Publicado' || ((adm || String(r[3]) === yo) && /^(En revisión|Escondido)$/.test(r[6]))));
     const A = puntosAutores_(F.concat(fotos.map(r => ['', '', r[3], ''])));
     fotos.forEach(r => { const a = A[String(r[3])], rep = puntoReportes_(r[8]), o = { id: String(r[0]), p: Number(r[5]) || 1, q: a.q, u: a.u, f: Number(r[10]), mio: String(r[3]) === yo }; if (r[6] !== 'Publicado') o.est = String(r[6]); if (rep.some(x => x.c === yo)) o.yaRep = true; if (adm) { o.rep = rep.length; o.mot = puntoLee_(r[7]); } (FT[String(r[2])] = FT[String(r[2])] || []).push(o); });
     const lista = F.slice(-PUNTOS_MAX).reverse().map(r => {
       const rep = puntoReportes_(r[10]), nombre = puntoLee_(r[3]), cod = String(r[2]), v = V[r[0]];
-      const p = { id: String(r[0]), t: String(r[4]), n: puntoLee_(r[5]), d: puntoLee_(r[6]), lat: Number(r[7]), lon: Number(r[8]), q: A[cod].q, u: A[cod].u, cp: A[cod].cp, pj: S[cod] || 0, v: v ? v.n : 0, c: v && v.n ? Math.round(v.s / v.n * 10) / 10 : 0, mv: v ? v.mio : 0, malo: puntoMalo_(v), f: Number(r[12]), mio: String(r[2]) === String(u.codigo), rep: rep.length, yaRep: rep.some(x => x.c === String(u.codigo)) };
+      const p = { id: String(r[0]), t: String(r[4]), n: puntoLee_(r[5]), d: puntoLee_(r[6]), lat: Number(r[7]), lon: Number(r[8]), q: A[cod].q, u: A[cod].u, cp: A[cod].cp, pj: J[cod] || 0, v: v ? v.n : 0, c: v && v.n ? Math.round(v.s / v.n * 10) / 10 : 0, mv: v ? v.mio : 0, malo: puntoMalo_(v), f: Number(r[12]), mio: String(r[2]) === String(u.codigo), rep: rep.length, yaRep: rep.some(x => x.c === String(u.codigo)) };
       if (FT[p.id]) p.ft = FT[p.id];
       if (adm) { p.quien = nombre + ' · ' + r[2]; p.reportes = rep.map(x => ({ n: x.n, t: x.t, f: x.f })); }
       return p;

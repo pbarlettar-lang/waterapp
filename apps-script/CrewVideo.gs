@@ -129,7 +129,8 @@ function crewVideoReloj() {
 /** Se corre a mano una vez: vuelve a revisar, con estas reglas, los videos que esperaban a un administrador. */
 function crewVideoPonerAlDia() {
   const P = crewF_(crewH_('p')).filter(r => String(r[4]) === 'video' && String(r[11]) === 'En revisión').map(r => String(r[0])), L = crewViTodos_().filter(v => P.indexOf(v.id) >= 0 && /^(Listo|Preparando)$/.test(v.est));
-  L.forEach(v => { if (v.est === 'Listo') { crewViPon_(v, 'ia', ''); crewViPon_(v, 'est', 'Preparando'); } }); crewVideoReloj(); console.log('Videos revisados de nuevo: ' + L.length + '. ' + L.map(v => v.est).join(', '));
+  L.forEach(v => { if (v.est === 'Listo') { crewViPon_(v, 'ia', ''); crewViPon_(v, 'est', 'Preparando'); } }); crewVideoReloj();
+  const Q = crewF_(crewH_('p')); console.log('Videos revisados de nuevo: ' + L.length + '. ' + L.map(v => { const r = Q.find(x => String(x[0]) === v.id); return r[11] + (r[12] ? ' (' + r[12] + ')' : ''); }).join(', '));
 }
 
 /** Adelanta un video que se está preparando: lo recorta si pasa de 30 segundos, y cuando está listo lo revisa la IA y sale o se bloquea. */
