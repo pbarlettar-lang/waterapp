@@ -14,6 +14,7 @@
 <script src="/i18n-en.js"></script><script src="/i18n.js"></script>
 <script src="/app/riesgos.js"></script>
 <script src="/app/rutas.js"></script>
+<script src="/app/ripa.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -105,6 +106,9 @@ body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .mapa .leaflet-control-attribution{font-size:10px;color:#333}.mapa .leaflet-control-attribution a{color:#14607f}
 .mapa .amp{position:absolute;right:10px;top:10px;z-index:1000;background:#10303d;color:#fff;border:none;border-radius:99px;min-height:40px;padding:0 14px;font-weight:700;font-size:13px;cursor:pointer}
 .mapa .mira{position:absolute;left:50%;top:50%;z-index:1000;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.mapa .loc{position:absolute;right:10px;bottom:28px;z-index:1000;width:48px;height:48px;border-radius:50%;border:none;background:#10303d;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.4)}.mapa .loc.on{background:var(--aqua);color:#10303d}
+.yo{position:relative;width:22px;height:22px}.yo i{position:absolute;inset:0;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5)}.yo::before{content:"";position:absolute;inset:0;border-radius:50%;background:#1a73e8;animation:yo 2s ease-out infinite}.yo b{position:absolute;left:50%;top:50%;width:0;height:0;margin:-24px 0 0 -8px;border:8px solid transparent;border-top:0;border-bottom:13px solid #1a73e8;transform-origin:8px 24px;filter:drop-shadow(0 0 1px #fff)}.yo.viejo i{background:#8a8a8a}.yo.viejo::before,.yo.viejo b{display:none}
+@keyframes yo{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(3)}}@media (prefers-reduced-motion:reduce){.yo::before{animation:none;opacity:0}}
 .mapa.full{height:min(62vh,520px)}
 .mk{display:flex;align-items:center;justify-content:center;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);font:800 13px/1 Barlow,sans-serif;color:#10303d}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.trio>div{background:var(--ink2);border-radius:12px;padding:10px;min-width:0}.trio span{display:block;font-size:12px;color:var(--muted)}.trio strong{display:block;font-size:18px;line-height:1.15;margin-top:2px}
@@ -159,7 +163,7 @@ body.fab-on{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 <button type="button" id="capFab" hidden aria-label="Hablar con el Capitán Monkey"><img src="/capitan.jpg" alt=""><span class="on"></span><span class="tip">¿Te ayudo, marinero?</span></button>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
-const GC_WA = '573175765798'; // WhatsApp de Guardacostas publicado por la DIMAR — confirmar con la Armada
+const GC_WA = '573175765798'; // SIN CONFIRMAR: el 28 dic 2026 no aparece en las páginas oficiales de la DIMAR (solo publican 146 y VHF 16). Confirmar con la Armada.
 const CAP = '/capitan.jpg';
 const LOGO = '/app/logo.svg';
 const $ = s => document.querySelector(s);
@@ -176,6 +180,7 @@ const P = {
  tools:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/>',
  res:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', shop:'<path d="M5 7h14l-1 13H6z"/><path d="M9 7a3 3 0 016 0"/>',
  wind:'<path d="M3 8h11a3 3 0 10-3-3"/><path d="M3 12h16a3 3 0 11-3 3"/><path d="M3 16h7"/>', wave:'<path d="M2 12c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/><path d="M2 17c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/>',
+ mira:'<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
  fuel:'<path d="M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M4 11h10"/><path d="M14 8h2a2 2 0 012 2v6a1.5 1.5 0 003 0V9l-3-3"/>', mapa:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
  route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 000-6H9a3 3 0 010-6h7"/>', check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', book:'<path d="M4 4h11a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M4 17a3 3 0 013-3h11"/>',
@@ -200,7 +205,7 @@ const rating = p => p.votos ? `<span class="row" style="gap:4px;font-size:13px;f
 
 /* ---------- utilidades ---------- */
 /* Con mala señal una consulta puede quedarse colgada: se corta para que la app siga respondiendo. */
-const ESPERA = { appSOS: 20000, appSOSChat: 25000 };
+const ESPERA = { appSOS: 20000, appSOSChat: 25000, appAvisarSOS: 45000 };
 async function api(fn, ...args) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ESPERA[fn] || 60000);
   let j;
@@ -468,9 +473,49 @@ function dibujarRuta(el, o, d, tz, extra, libre) {
   L.marker(ll[0], { icon: marca('A', '#22b5e3', 30), title: o.n, zIndexOffset: 900, interactive: libre }).addTo(m).bindPopup(esc(o.n)); L.marker(ll[ll.length - 1], { icon: marca('B', '#bde682', 30), title: d.n, zIndexOffset: 900, interactive: libre }).addTo(m).bindPopup(esc(d.n));
   return m;
 }
+/* ---------- mi ubicación en vivo ----------
+   Pone en el mapa un punto azul que se mueve con la persona. Sigue solo mientras el mapa está abierto y a la vista:
+   un navegador no deja rastrear con la pantalla apagada, así que se pide que no se apague (wakeLock).
+   op.boton: botón para centrar · op.seguir: el mapa se mueve con la persona · op.pedir: pide el permiso de una vez · op.alMover(p) */
+function enVivo(m, op) {
+  op = op || {}; const caja = m.getContainer().parentElement; let id = null, mk = null, circ = null, sigue = false, centrar = false, luz = null, ult = null, fin = false, b = null;
+  const vivo = () => !fin && caja.isConnected;
+  const cerrar = () => { fin = true; parar(); clearInterval(reloj); document.removeEventListener('visibilitychange', cambio); };
+  const parar = () => { if (id != null) navigator.geolocation.clearWatch(id); id = null; if (luz) luz.release().catch(() => {}); luz = null; };
+  const pinta = () => { if (b) { b.classList.toggle('on', sigue); b.setAttribute('aria-pressed', sigue); } };
+  const llega = g => {
+    if (!vivo()) return cerrar();
+    const c = g.coords, ll = [c.latitude, c.longitude], nudos = c.speed != null && c.speed >= 0 ? c.speed * 1.94384 : null, rumbo = nudos > 1 && c.heading != null && !isNaN(c.heading) ? c.heading : null;
+    ult = { lat: c.latitude, lon: c.longitude, nudos, rumbo, prec: c.accuracy, t: g.visto || Date.now() }; if (!g.visto) S.fix = { coords: c, visto: ult.t };
+    S.pos = { lat: +c.latitude.toFixed(5), lon: +c.longitude.toFixed(5) }; S.posT = ult.t; S.posNo = false;
+    if (!mk) { circ = L.circle(ll, { radius: c.accuracy, color: '#1a73e8', weight: 1, fillOpacity: .12, interactive: false }).addTo(m); mk = L.marker(ll, { icon: L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11], html: '<div class="yo"><b hidden></b><i></i></div>' }), title: 'Estás aquí', zIndexOffset: 1500, interactive: false }).addTo(m); }
+    mk.setLatLng(ll); circ.setLatLng(ll).setRadius(c.accuracy);
+    const e = mk.getElement(); if (e) { e.firstChild.classList.remove('viejo'); const f = e.querySelector('b'); f.hidden = rumbo == null; if (rumbo != null) f.style.transform = `rotate(${rumbo}deg)`; }
+    if (centrar) { m.setView(ll, Math.max(m.getZoom(), 14), { animate: false }); centrar = false; } else if (sigue) m.panTo(ll);
+    if (op.alMover) op.alMover(ult);
+  };
+  const falla = e => { if (!vivo()) return cerrar(); if (e.code === 1) { S.posNo = true; parar(); } if (mk && mk.getElement() && (e.code === 1 || Date.now() - ult.t > 60000)) mk.getElement().firstChild.classList.add('viejo'); if (centrar && (e.code === 1 || !ult)) { centrar = sigue = false; pinta(); sinPermiso(); } if (op.alFallar && !ult) op.alFallar(e); };
+  const despierta = async () => { try { if (!luz && navigator.wakeLock) { const l = await navigator.wakeLock.request('screen'); if (id == null) return l.release(); luz = l; l.addEventListener('release', () => { if (luz === l) luz = null; }); } } catch (e) {} };
+  const empezar = () => { if (id != null || !navigator.geolocation) return; id = navigator.geolocation.watchPosition(llega, falla, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }); if (op.despierta) despierta(); };
+  const cambio = () => { if (!vivo()) return cerrar(); if (document.hidden) { activo = id != null; parar(); } else if (activo) empezar(); };
+  let activo = false; document.addEventListener('visibilitychange', cambio);
+  /* si el mapa se cerró, se apaga el GPS (un celular quieto puede no mandar posiciones nuevas: el punto solo queda gris si el GPS falla) */
+  const reloj = setInterval(() => { if (!vivo()) cerrar(); }, 1000);
+  const ir = () => { centrar = true; sigue = !!op.seguir; pinta(); if (ult) { centrar = false; m.setView([ult.lat, ult.lon], Math.max(m.getZoom(), 14)); } if (id == null) { if (!navigator.geolocation) { centrar = sigue = false; pinta(); return sinPermiso(); } empezar(); } };
+  if (op.boton) { b = document.createElement('button'); b.type = 'button'; b.className = 'loc'; b.setAttribute('aria-label', 'Mi ubicación'); b.innerHTML = ic('mira', 'currentColor', 24); b.onclick = ir; caja.append(b); m.on('dragstart', () => { sigue = false; pinta(); }); }
+  /* otro mapa ya la tenía hace poco: se pinta de una vez, sin esperar al GPS */
+  if (S.fix && Date.now() - S.fix.visto < 60000) llega(S.fix);
+  if (op.pedir) ir(); else if (S.pos) empezar(); else if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(p => { if (p.state === 'granted' && vivo()) empezar(); }).catch(() => {});
+  return { ir, ultima: () => ult };
+}
+const coordTxt = p => [[p.lat, 'N', 'S'], [p.lon, 'E', 'W']].map(([v, a, z]) => { const x = Math.abs(v), g = Math.floor(x); return `${g}° ${((x - g) * 60).toFixed(3)}' ${v >= 0 ? a : z}`; }).join(' · ');
+
 function verMapaGrande(o, d, tz, extra) {
   modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">Tu ruta</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div><div class="mapa full" style="margin-top:12px"><div></div></div>
-  <p class="mut" style="font-size:13px;line-height:1.45;margin:12px 0 0">Los números son la escala Douglas en cada tramo. ${ic('fuel','var(--gold)',14)} combustible · ${ic('anchor','var(--sand)',14)} marina o Guardacostas.</p>`, m => dibujarRuta(m.querySelector('.mapa>div'), o, d, tz, extra, true));
+  <p class="mut" style="font-size:13px;line-height:1.45;margin:12px 0 0">Los números son la escala Douglas en cada tramo. ${ic('fuel','var(--gold)',14)} combustible · ${ic('anchor','var(--sand)',14)} marina o Guardacostas.</p>`, m => {
+    const mp = dibujarRuta(m.querySelector('.mapa>div'), o, d, tz, extra, true), L0 = RUTAS.largo(tz.pts), q = document.createElement('p'); q.style.cssText = 'margin:12px 0 0;font-size:15px;font-weight:700;line-height:1.4'; q.hidden = true; m.querySelector('.mapa').after(q);
+    enVivo(mp, { boton: true, seguir: true, despierta: true, alMover: p => { const j = RUTAS.junto(p, tz.pts), falta = L0 - j.en + j.d; q.hidden = false; q.textContent = j.d > 5 ? `Estás a ${una(j.d)} mn de esta ruta` : `Te faltan ${una(falta)} mn` + (p.nudos > 2 ? ` · llegas en ${durac(falta / p.nudos)} a ${Math.round(p.nudos)} nudos` : ''); } });
+  });
 }
 function elegirEnMapa(titulo, centro, cb) {
   modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">${titulo}</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
@@ -479,7 +524,7 @@ function elegirEnMapa(titulo, centro, cb) {
   <button class="btn w" id="emOk" style="margin-top:14px" disabled>Usar este punto</button>`, async m => {
     try { await cargarMapa(); } catch (e) { m.remove(); return toast('No pudimos cargar el mapa. Revisa tu conexión.'); }
     if (!m.isConnected) return;
-    const c = centro || S.pos || { lat: 10.98, lon: -74.95 }, mp = crearMapa(m.querySelector('.mapa>div'), true).setView([c.lat, c.lon], centro || S.pos ? 12 : 10), b = m.querySelector('#emOk'); b.disabled = false;
+    const c = centro || S.pos || { lat: 10.98, lon: -74.95 }, mp = crearMapa(m.querySelector('.mapa>div'), true).setView([c.lat, c.lon], centro || S.pos ? 12 : 10), b = m.querySelector('#emOk'); b.disabled = false; enVivo(mp, { boton: true });
     b.onclick = () => { const x = mp.getCenter(), p = { lat: +x.lat.toFixed(5), lon: +x.lng.toFixed(5) }, s = RUTAS.SITIOS.map(y => ({ y, d: RUTAS.dist(p, y) })).sort((a, z) => a.d - z.d)[0]; m.remove(); cb({ n: s.d < 0.15 ? s.y.n : s.d < 8 ? 'Punto cerca de ' + s.y.n : 'Punto en el mapa', ...p }); };
   });
 }
@@ -1012,6 +1057,7 @@ V.herramientas = () => {
   return `${cab('Herramientas')}<div class="pad list">
 ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
 ${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde tanquear','ruta')}
+${t('mira','Dónde estoy','Tu ubicación en vivo en el mapa','mapa')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
 ${t('book','Bitácora del bote','Zarpes, mantenimientos, arreglos y horas de motor','bitacora')}
 ${t('shield','Seguridad y botón de pánico','Recomendaciones y SOS a Guardacostas','seguridad','var(--coral)')}
@@ -1028,6 +1074,24 @@ V.clima.mount = async () => {
 const hoyISO = (d = 0) => { const x = new Date(Date.now() + d * 864e5); return new Date(x.getTime() - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 /* Salida sugerida: 8 a. m. de hoy; si ya pasó, la próxima hora en punto; desde las 4 p. m., mañana a las 8. */
 const proxSalida = () => { const h = new Date().getHours(); return h < 8 ? [hoyISO(), '08:00'] : h < 16 ? [hoyISO(), String(h + 1).padStart(2, '0') + ':00'] : [hoyISO(1), '08:00']; };
+V.mapa = () => `${cab('Dónde estoy','herramientas')}<div class="pad"><div class="mapa full" style="height:min(46vh,440px)"><div></div></div>
+<div class="trio"><div><span>Velocidad</span><strong id="yV">--</strong><span>nudos</span></div><div><span>Rumbo</span><strong id="yR">--</strong><span id="yRt">&nbsp;</span></div><div><span>Precisión</span><strong id="yP">--</strong><span>metros</span></div></div>
+<p id="yC" class="mut" style="margin:12px 0 0;font-size:15px;text-align:center" aria-live="off">Buscando tu ubicación…</p>
+<div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn sec" id="yE" aria-label="Enviar mi ubicación por WhatsApp" disabled style="flex:1;padding:0 10px;font-size:12px">${ic('wa','var(--sand)',18)}<span>Enviar</span></button><button type="button" class="btn aq" id="yRu" disabled style="flex:1;padding:0 10px;font-size:12px">${ic('route','#10303d',18)}<span>Ruta desde aquí</span></button></div>
+<p class="mut" style="font-size:12px;line-height:1.45;margin:12px 0 0">El punto se mueve contigo mientras tengas esta pantalla abierta. Si apagas la pantalla o cambias de app, se detiene y sigue cuando vuelvas.</p></div>`;
+V.mapa.mount = async () => {
+  const caja = document.querySelector('#app .mapa');
+  try { await cargarMapa(); } catch (e) { if (caja.isConnected) $('#yC').textContent = 'No pudimos cargar el mapa. Revisa tu conexión.'; return; }
+  if (!caja.isConnected) return;
+  const c = S.pos || { lat: 10.7, lon: -75.2 }, m = crearMapa(caja.firstElementChild, true).setView([c.lat, c.lon], S.pos ? 14 : 8);
+  RUTAS.SITIOS.filter(s => s.comb || s.t === 'marina' || s.t === 'guardacostas').forEach(s => L.marker([s.lat, s.lon], { icon: marca(ic(s.comb ? 'fuel' : 'anchor', '#10303d', 14), s.comb ? '#f5c451' : '#ebe3d8', 26), title: s.n }).addTo(m).bindPopup(`<strong>${esc(s.n)}</strong><br>${esc(s.comb ? s.d : RUTAS.TIPO[s.t])}`));
+  const v = enVivo(m, { boton: true, seguir: true, pedir: true, despierta: true,
+    alMover: p => { if (!$('#yV')) return; $('#yV').textContent = p.nudos == null ? '--' : una(p.nudos); $('#yR').textContent = p.rumbo == null ? '--' : String(Math.round(p.rumbo) % 360).padStart(3, '0') + '°'; $('#yRt').textContent = p.rumbo == null ? '\u00a0' : rumbo(p.rumbo); $('#yP').textContent = '± ' + Math.round(p.prec); $('#yC').textContent = coordTxt(p); $('#yE').disabled = $('#yRu').disabled = false; },
+    alFallar: () => { if ($('#yC')) $('#yC').textContent = 'No tenemos tu ubicación. Toca el botón redondo del mapa para intentar de nuevo.'; } });
+  $('#yE').onclick = () => { const p = v.ultima(); if (!p) return; track('mapa-enviar'); const en = window.WA_LANG === 'en'; window.open('https://wa.me/?text=' + encodeURIComponent(`${en ? 'I am here' : 'Estoy aquí'} (Water App)\n${coordTxt(p)}\nhttps://maps.google.com/?q=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`), '_blank', 'noopener'); };
+  $('#yRu').onclick = () => { const p = v.ultima(); if (!p) return; RT.o = { n: 'Mi ubicación actual', lat: +p.lat.toFixed(5), lon: +p.lon.toFixed(5), gps: true }; location.hash = '#/ruta'; };
+};
+
 const RT = { o: null, d: null };
 const durac = h => { let m = Math.max(1, Math.round(h * 60)); const x = Math.floor(m / 60); m -= x * 60; return (x ? x + ' h' : '') + (x && m ? ' ' : '') + (m || !x ? m + ' min' : ''); };
 const una = x => Math.round(x * 10) / 10;
@@ -1046,9 +1110,9 @@ const utiles = tz => { const c = RUTAS.cerca(tz.pts, s => s.comb, 5), r = RUTAS.
 let turnoMapa = 0;
 async function pintarMapaRuta(res) {
   const M = $('#rmapa'), o = RT.o, d = RT.d, t = ++turnoMapa; if (!M) return;
-  if (!o || !d) { M.innerHTML = ''; return; }
+  if (!o || !d) { M.innerHTML = `<a class="btn sec w" href="#/mapa" style="margin-top:14px;font-size:12px">${ic('mira','var(--sand)',18)}<span>Ver dónde estoy en el mapa</span></a>`; return; }
   if (RUTAS.dist(o, d) < 0.05) { M.innerHTML = ''; return toast('La salida y el destino son el mismo punto.'); }
-  if (!M.firstChild) M.innerHTML = '<div class="cd mut" style="margin-top:14px">Trazando tu ruta por el agua…</div>';
+  if (!M.querySelector('.mapa')) M.innerHTML = '<div class="cd mut" style="margin-top:14px">Trazando tu ruta por el agua…</div>';
   const tz = await RUTAS.trazar(o, d); if (t !== turnoMapa || !M.isConnected) return;
   const u = utiles(tz), dist = RUTAS.largo(tz.pts), vel = +$('#fruta').v.value || 20, i = tz.pts.findIndex((p, k) => k && RUTAS.dist(tz.pts[0], p) > Math.min(1, dist / 3)), rb = RUTAS.rumboG(tz.pts[0], tz.pts[i < 1 ? 1 : i]);
   M.innerHTML = `<div class="mapa" style="margin-top:14px"><div></div><button type="button" class="amp">Ampliar</button></div>
@@ -1056,7 +1120,7 @@ async function pintarMapaRuta(res) {
   ${!tz.agua ? '<p class="mut" style="font-size:13px;margin:10px 0 0">Aquí no tenemos el mapa de la costa: la línea es recta y puede cruzar tierra.</p>' : tz.lejos > 1 ? `<p class="mut" style="font-size:13px;margin:10px 0 0">Uno de tus puntos queda a ${una(tz.lejos)} mn del agua navegable. Si puedes, elige un muelle o una playa.</p>` : ''}`;
   $('#fruta').v.oninput = e => { const v = +e.target.value; if (v > 0 && $('#rTpo')) { $('#rTpo').textContent = durac(dist / v); $('#rVel').textContent = 'a ' + v + ' nudos'; } };
   const caja = M.querySelector('.mapa'), extra = { sitios: u.sitios, res };
-  try { await cargarMapa(); if (t !== turnoMapa || !caja.isConnected) return; dibujarRuta(caja.firstElementChild, o, d, tz, extra, false); caja.querySelector('.amp').onclick = () => verMapaGrande(o, d, tz, extra); }
+  try { await cargarMapa(); if (t !== turnoMapa || !caja.isConnected) return; enVivo(dibujarRuta(caja.firstElementChild, o, d, tz, extra, false)); caja.querySelector('.amp').onclick = () => verMapaGrande(o, d, tz, extra); }
   catch (e) { caja.remove(); }   // sin mapa igual quedan la distancia y el tiempo
 }
 const llamarA = s => s.wa ? `<a class="ib" style="background:var(--ink2)" target="_blank" rel="noopener" href="https://wa.me/${s.wa}" aria-label="WhatsApp ${esc(s.n)}">${ic('wa','var(--lime)')}</a>` : s.tel ? `<a class="ib" style="background:var(--ink2)" href="tel:${s.tel}" aria-label="Llamar ${esc(s.n)}">${ic('phone','var(--aqua)')}</a>` : '';
@@ -1135,6 +1199,8 @@ V.seguridad = () => {
   const tips = [['Revisa el pronóstico','Consulta el boletín meteomarino oficial de la DIMAR y las condiciones de viento y oleaje. Si el mar no está para salir, no se sale.'],['Avisa tu plan','Cuéntale a alguien en tierra tu ruta, cuántos van a bordo y a qué hora regresas.'],['Chaleco para todos','Uno de la talla correcta por persona, a la mano. Los niños, siempre puesto.'],['Regla de los tercios','Un tercio del combustible para ir, uno para volver y uno de reserva.'],['Equipo de seguridad','Radio VHF, luces, bengalas, botiquín, ancla con suficiente cabo, agua y linterna.'],['Respeta a los demás','Baja la velocidad cerca de bañistas, kayaks y zonas de buceo. Nada de alcohol para quien lleva el timón.'],['Ancla con cuidado','Nunca sobre coral ni pastos marinos.'],['Deja el mar mejor','Lleva bolsa para tu basura y recoge lo que encuentres flotando.']];
   return `${cab('Seguridad','herramientas')}<div class="pad">
 <a class="btn w" href="#/sos" style="background:var(--red);color:#fff;font-size:16px;min-height:56px">SOS · Botón de pánico</a>
+<a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
+<a class="cd lnk" href="#/ripa" style="margin-top:12px;align-items:center"><span class="ico">${ic('book','var(--aqua)',24)}</span><span style="flex:1"><strong style="display:block">Guía RIPA</strong><span class="mut" style="font-size:14px">Señales de auxilio, quién da paso, luces y sonidos</span></span></a>
 <div class="cd" style="margin-top:14px"><p class="k" style="margin:0 0 8px;color:var(--lime)">Líneas de emergencia</p>
 <a class="row" href="tel:146" style="color:var(--sand);text-decoration:none;padding:8px 0">${ic('phone','var(--coral)')}<span><strong>146</strong> · Guardacostas, Armada de Colombia (24 h)</span></a>
 <div class="row" style="padding:8px 0">${ic('radio','var(--aqua)')}<span><strong>VHF canal 16</strong> · llamada de socorro "MAYDAY"</span></div>
@@ -1161,7 +1227,7 @@ V.bitacora.mount = () => {
   const b = S.datos.bote || {};
   $('#editbote').onclick = () => modal(`<h2 class="t" style="font-size:22px">Mi bote</h2><form id="fb"><label class="f">Nombre del bote<input class="in" name="nombre" value="${esc(b.nombre||'')}" required></label><label class="f">Tipo<input class="in" name="tipo" value="${esc(b.tipo||'')}" placeholder="Lancha, velero, jet ski…"></label><label class="f">Eslora<input class="in" name="eslora" value="${esc(b.eslora||'')}" placeholder="Ej. 24 pies"></label><label class="f">Motores<input class="in" name="motores" value="${esc(b.motores||'')}" placeholder="Ej. 2 x 150 HP fuera de borda"></label>
 <label class="f">Horas de motor actuales<input class="in" type="number" name="horas" min="0" value="${esc(b.horas||0)}"></label><label class="f">Cambio de aceite cada (horas)<input class="in" type="number" name="intervalo" min="10" value="${esc(b.intervalo||100)}"></label><label class="f">Horas en el último cambio de aceite<input class="in" type="number" name="ultimoAceite" min="0" value="${esc(b.ultimoAceite||0)}"></label>
-<label class="f">Contacto de emergencia<input class="in" name="contacto" value="${esc(b.contacto||'')}"></label><label class="f">Celular del contacto<input class="in" name="contactoCel" inputmode="tel" value="${esc(b.contactoCel||'')}"></label>
+<input type="hidden" name="contacto" value="${esc(b.contacto||'')}"><input type="hidden" name="contactoCel" value="${esc(b.contactoCel||'')}">
 <button class="btn w" style="margin-top:14px">Guardar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
     m.querySelector('#fb').onsubmit = async e => { e.preventDefault(); try { await api('appBote', S.token, Object.fromEntries(new FormData(e.target))); m.remove(); toast('Bote guardado'); await cargar(true); render(); } catch (err) { toast(err.message); } };
   });
@@ -1301,10 +1367,12 @@ function cargarSDK() {
 }
 async function llamarCapitan() {
   if ($('.llamada')) return;
+  const sos = S.sos;   // en un SOS activo la llamada va en modo emergencia
   const d = document.createElement('div'); d.className = 'llamada'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Llamada con el Capitán Monkey');
   d.innerHTML = `<img class="cap" src="${CAP}" alt=""><div><strong style="font-family:'Bowlby One',sans-serif;font-size:24px;display:block">Capitán Monkey</strong><span id="llest" aria-live="polite">Conectando…</span></div><div id="lltiempo" class="mut" style="font-variant-numeric:tabular-nums">0:00</div>
-<div class="bts"><button type="button" id="llmic" aria-label="Silenciar micrófono" aria-pressed="false" style="background:#3a3a3a">${ic('mic','var(--sand)',26)}</button><button type="button" id="llcolgar" aria-label="Colgar" style="background:#e5484d">${ic('colgar','#fff',28)}</button></div>`;
+<div class="bts"><button type="button" id="llmic" aria-label="Silenciar micrófono" aria-pressed="false" style="background:#3a3a3a">${ic('mic','var(--sand)',26)}</button><button type="button" id="llcolgar" aria-label="Colgar" style="background:#e5484d">${ic('colgar','#fff',28)}</button></div>${sos ? `<a class="btn" href="tel:146" style="background:#fff;color:var(--ink);margin-top:10px">${ic('phone','var(--ink)',18)}Llamar al 146</a>` : ''}`;
   document.body.appendChild(d);
+  const al146 = d.querySelector('a[href="tel:146"]'); if (al146) al146.onclick = () => setTimeout(() => cerrar(), 300);   // suelta el micrófono para la llamada
   const est = t => { const e = d.querySelector('#llest'); if (e) e.textContent = t; };
   const img = d.querySelector('.cap');
   let conv = null, reloj = null, fin = false, inicio = 0;
@@ -1313,27 +1381,32 @@ async function llamarCapitan() {
   window.addEventListener('hashchange', alSalir);
   d.querySelector('#llcolgar').onclick = () => cerrar();
   d.querySelector('#llmic').onclick = e => { if (!conv) return; const b = e.currentTarget; const m = b.getAttribute('aria-pressed') !== 'true'; conv.setMicMuted(m); b.setAttribute('aria-pressed', m); b.innerHTML = ic(m ? 'micoff' : 'mic', 'var(--sand)', 26); b.style.background = m ? 'var(--sand)' : '#3a3a3a'; if (m) b.innerHTML = ic('micoff', '#10303d', 26); };
-  track('llamada-capitan');
+  track(sos ? 'llamada-capitan-sos' : 'llamada-capitan');
   try {
     // pedir el micrófono dentro del toque (iOS lo exige)
     const mic = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => { throw new Error('Para hablar con el Capitán, permite el uso del micrófono.'); });
     mic.getTracks().forEach(t => t.stop());
     if (fin) return;
-    const [r, SDK] = await Promise.all([api('appLlamada', S.token), cargarSDK()]);
+    const [r, SDK] = await Promise.all([api('appLlamada', S.token, !!sos), cargarSDK()]);
     if (!r.ok) { if (r.desactivada) { S.sinLlamada = true; const b = $('#llamar'); if (b) b.remove(); } throw new Error(r.error || 'El Capitán no puede atender ahora.'); }
     if (fin) return;
     conv = await SDK.Conversation.startSession({
       signedUrl: r.url,
       dynamicVariables: { nombre: r.nombre || 'marinero' },
+      ...(sos && r.saludo ? { overrides: { agent: { firstMessage: r.saludo } } } : {}),
+      onMessage: m => { if (!sos || S.sos !== sos || !m || !String(m.message || '').trim()) return; sos.chat.push({ role: m.source === 'user' ? 'user' : 'assistant', content: String(m.message) }); ls.set('wa_sos', sos); if ($('#fsos')) V.sosActivo.burbuja(); },
       clientTools: { consultar_mar: async p => { try { return await consultaMar(p); } catch (e) { return 'No pude consultar el pronóstico ahora. Recomienda revisar el boletín de la DIMAR.'; } } },
       onConnect: () => { inicio = Date.now(); est('En llamada'); reloj = setInterval(() => { const s = Math.floor((Date.now() - inicio) / 1000); const t = d.querySelector('#lltiempo'); if (t) t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000); },
       onModeChange: ({ mode }) => { const h = mode === 'speaking'; img.classList.toggle('hablando', h); est(h ? 'El Capitán está hablando' : 'Te escucho…'); },
       onDisconnect: () => cerrar(inicio ? 'Llamada terminada' : 'No se pudo conectar con el Capitán.'),
       onError: m => console.error('llamada', m)
     }).catch(e => { console.error('llamada', e); throw new Error('No se pudo conectar con el Capitán. Intenta de nuevo.'); });
-    if (fin) conv.endSession().catch(() => {});
+    if (fin) conv.endSession().catch(() => {}); else if (sos) conv.sendContextualUpdate(RIPA.contextoVoz(sos, window.WA_LANG === 'en'));
   } catch (err) { cerrar(err.message); }
 }
+
+V.ripa = arg => `${cab('RIPA', 'seguridad')}<div id="ripa">${RIPA.html(arg)}</div>`;
+V.ripa.mount = () => RIPA.montar();
 
 /* SOS */
 V.sos = () => {
@@ -1346,8 +1419,10 @@ V.sos = () => {
 <div class="list" style="gap:8px;text-align:left;margin-top:16px">
 <div class="cd row" style="padding:12px 14px">${ic('phone','var(--red)')}<span style="font-size:14px"><strong>Llama al 146</strong>, Guardacostas de la Armada (24 h)</span></div>
 <div class="cd row" style="padding:12px 14px"><img src="${CAP}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover"><span style="font-size:14px"><strong>El Capitán Monkey te guía paso a paso</strong> y todo queda registrado con tu ubicación</span></div>
-<div class="cd row" style="padding:12px 14px">${ic('wa','var(--lime)')}<span style="font-size:14px"><strong>Mensaje a Guardacostas por WhatsApp</strong> con tu ubicación GPS${b && b.contacto ? ', y aviso a ' + esc(b.contacto) : ''}</span></div></div>
-<div class="row cd" style="margin-top:14px;background:var(--sea);text-align:left">${ic('radio','var(--aqua)',26)}<span style="font-size:14px">¿Sin señal? Usa el <strong>radio VHF, canal 16</strong>: di "MAYDAY" tres veces y tu posición.</span></div></div>`;
+${misContactos().length ? `<a class="cd row" href="#/contactos" style="padding:12px 14px;color:inherit;text-decoration:none">${ic('user','var(--lime)')}<span style="font-size:14px"><strong>Les avisamos a tus contactos</strong> con tu ubicación: <span translate="no">${esc(misContactos().map(c => c.nombre.split(' ')[0]).join(', '))}</span></span></a>`
+ : `<a class="cd row" href="#/contactos" style="padding:12px 14px;color:inherit;text-decoration:none;border:1.5px solid var(--lime)">${ic('plus','var(--lime)')}<span style="font-size:14px"><strong>Registra a tus contactos de emergencia</strong> para que les llegue tu ubicación</span></a>`}</div>
+<div class="row cd" style="margin-top:14px;background:var(--sea);text-align:left">${ic('radio','var(--aqua)',26)}<span style="font-size:14px">¿Sin señal? Usa el <strong>radio VHF, canal 16</strong>: di "MAYDAY" tres veces y tu posición.</span></div>
+<a href="#/ripa" style="display:block;margin-top:14px;font-weight:700">Ver las señales de auxilio del RIPA</a></div>`;
 };
 V.sos.mount = () => {
   if (S.sos) return V.sosActivo.mount();
@@ -1362,14 +1437,14 @@ async function activarSOS() {
   const personas = +($('#personas') && $('#personas').value) || '';
   ls.set('wa_personas', personas);
   const b = S.datos.bote || {};
-  S.sos = { id: '', inicio: new Date().toISOString(), personas, bote: b.nombre || '', chat: [], lat: null, lon: null };
+  S.sos = { id: '', inicio: new Date().toISOString(), personas, bote: b.nombre || '', chat: [], lat: null, lon: null, avisoEn: Date.now() + AVISO_ESPERA };
   ls.set('wa_sos', S.sos); render(); track('sos-activado');
   const p = await posicion(8000); if (p) { S.sos.lat = p.lat; S.sos.lon = p.lon; }
   await registrarSOS(); if (!S.sos) return;
   const aviso = `Activé el SOS. ${S.sos.bote ? 'Bote: ' + S.sos.bote + '. ' : ''}Personas a bordo: ${personas || 'sin dato'}.${S.sos.lat ? ' Ubicación: ' + S.sos.lat + ', ' + S.sos.lon + '.' : ' No tengo ubicación GPS.'}`;
   // sin redibujar la pantalla: la persona puede estar escribiendo
   const info = $('#sosInfo');
-  if (info && $('#fsos')) { info.innerHTML = V.sosActivo.info(); await V.sosActivo.enviar(aviso); }
+  if (info && $('#fsos')) { info.innerHTML = V.sosActivo.info(); pintarAviso(); await V.sosActivo.enviar(aviso); }
   else { S.sos.chat.push({ role: 'user', content: aviso }); render(); }
 }
 /* Sin señal la alerta queda pendiente en el celular y se reintenta sola hasta que llega. */
@@ -1390,20 +1465,107 @@ async function reintentarSOS() {
   if (S.sos && !sosPendiente()) { toast('Volvió la señal: tu alerta SOS ya quedó registrada.'); const e = $('#sosReg'); if (e) e.textContent = S.sos.id; }
 }
 setInterval(reintentarSOS, 20000);
+
+/* ---------- aviso a los contactos de emergencia ----------
+   Al activar el SOS hay unos segundos para cancelar si fue sin querer. Después el servidor les escribe solo.
+   Sin señal se reintenta hasta que salga. El estado vive en S.sos para que sobreviva si la app se cierra. */
+const AVISO_ESPERA = 10000;
+const misContactos = () => (S.datos && S.datos.contactosSOS) || [];
+/* para SMS y WhatsApp también sirve el contacto que ya estaba en los datos del bote */
+const contactosTel = () => { const l = misContactos(), b = (S.datos && S.datos.bote) || {}; return l.length ? l : b.contactoCel ? [{ nombre: b.contacto || 'Mi contacto', cel: telWa(b.contactoCel), correo: '' }] : []; };
+const telWa = v => { const d = String(v || '').replace(/\D/g, ''); return /^3\d{9}$/.test(d) ? '57' + d : d; };
+const smsTodos = texto => { const n = contactosTel().map(c => '+' + telWa(c.cel)), ios = /iPhone|iPad|iPod/.test(navigator.userAgent), t = encodeURIComponent(texto); return ios ? (n.length > 1 ? `sms:/open?addresses=${n.join(',')}&body=${t}` : `sms:${n[0]}&body=${t}`) : `sms:${n.join(',')}?body=${t}`; };
+const mensajeContacto = () => { const s = S.sos, u = S.datos.usuario, en = window.WA_LANG === 'en', m = s.lat != null ? 'https://maps.google.com/?q=' + s.lat + ',' + s.lon : ''; return en
+  ? `EMERGENCY. This is ${u.nombre}. I need help on the water. ${m ? 'My location: ' + m : 'No GPS location yet.'} Call me. If I don't answer, call the Colombian Coast Guard: 146.`
+  : `EMERGENCIA. Soy ${u.nombre} y necesito ayuda en el agua. ${m ? 'Mi ubicación: ' + m : 'Aún sin ubicación GPS.'} Llámame. Si no contesto, llama a Guardacostas: 146.`; };
+let avisando = null;
+async function avisarContactos(ya) {
+  const s = S.sos;
+  if (!s || !s.avisoEn || s.aviso || avisando || !S.token) return;   // sin avisoEn: la alerta empezó antes de esta versión
+  if (ya) s.avisoEn = Date.now();
+  if (Date.now() < s.avisoEn) return;
+  if (sosPendiente()) { pintarAviso(); return; }                     // primero tiene que quedar registrada
+  avisando = (async () => {
+    pintarAviso();
+    try {
+      const r = await api('appAvisarSOS', S.token, s.id, 'alerta', { lat: s.lat, lon: s.lon });
+      if (r.ok) { const falta = r.avisos.some(a => a.correo === false); s.avisos = r.avisos; s.gc = !!r.gc; s.avisoT = Date.now(); s.avisoN = (s.avisoN || 0) + 1; if (!falta || s.avisoN >= 4) s.aviso = 'listo'; if (r.conUbicacion) s.ubic = { lat: s.lat, lon: s.lon, t: Date.now() }; }
+      else { s.avisoError = 1; if (r.limite) s.aviso = 'limite'; }
+    } catch (e) { s.avisoError = 1; }
+  })();
+  await avisando; avisando = null;
+  if (S.sos === s) { ls.set('wa_sos', s); const i = $('#sosInfo'); if (s.gc && i) i.innerHTML = V.sosActivo.info(); pintarAviso(); }
+}
+/* Si apareció el GPS o la corriente movió a la persona más de 1 km, los contactos reciben la ubicación nueva. */
+let ubicando = false;
+async function seguirUbicacion() {
+  const s = S.sos; if (!s || s.aviso !== 'listo' || ubicando || avisando || document.visibilityState !== 'visible') return;
+  if (!(s.avisos || []).some(a => a.correo || a.app)) return;
+  const u = s.ubic; if (Date.now() - Math.max(u ? u.t : 0, s.ubicRev || 0) < (u ? 5 * 60e3 : 30e3)) return;
+  ubicando = true; s.ubicRev = Date.now();
+  try {
+    const p = await posicion(15000); if (!p || S.sos !== s) return;
+    s.lat = p.lat; s.lon = p.lon; ls.set('wa_sos', s);
+    const km = u ? Math.hypot((p.lat - u.lat) * 111, (p.lon - u.lon) * 111 * Math.cos(p.lat * Math.PI / 180)) : 99;
+    if (km < 1 || (u && Date.now() - u.t < 15 * 60e3)) return;
+    const r = await api('appAvisarSOS', S.token, s.id, 'ubicacion', { lat: p.lat, lon: p.lon });
+    if (r.ok && S.sos === s) { s.ubic = { lat: p.lat, lon: p.lon, t: Date.now() }; ls.set('wa_sos', s); pintarAviso(); }
+  } catch (e) {} finally { ubicando = false; }
+}
+/* "Estoy a salvo" y "Fue sin querer" también tienen que llegar aunque no haya señal en ese momento. */
+async function mandarCierres() {
+  const l = ls.get('wa_sos_cierres', []); if (!l.length || !S.token || mandarCierres.on) return; mandarCierres.on = true;
+  try { for (const c of l) { const r = await api('appAvisarSOS', S.token, c.id, c.tipo, {}); if (!r.ok && !/No encontramos/.test(r.error || '')) break; ls.set('wa_sos_cierres', ls.get('wa_sos_cierres', []).filter(x => x.id !== c.id)); } } catch (e) {}
+  mandarCierres.on = false;
+}
+async function cerrarAviso(s, tipo) {
+  if (avisando) await avisando;   // si justo estaba saliendo la alerta, el "ya pasó" va después
+  if (!s.id || /^SIN-RED/.test(s.id)) return;
+  ls.set('wa_sos_cierres', [...ls.get('wa_sos_cierres', []), { id: s.id, tipo }]); await mandarCierres();
+}
+function pintarAviso() {
+  const box = $('#sosAv'); if (!box || !S.sos) return;
+  const h = V.sosActivo.aviso(); if (box.dataset.h === h) return; box.dataset.h = h; box.innerHTML = h;
+  const ya = $('#avYa'), no = $('#avNo');
+  if (ya) ya.onclick = () => avisarContactos(true);
+  if (no) no.onclick = async () => { const s = S.sos; if (!s) return; S.sos = null; ls.set('wa_sos', null); toast('SOS cancelado. No se le avisó a ningún contacto.'); location.hash = '#/'; while (sosEnviando) await new Promise(r => setTimeout(r, 300)); cerrarAviso(s, 'falsa'); };
+}
+setInterval(() => { if (S.sos && S.sos.avisoEn && !S.sos.aviso) { const f = S.sos.avisoEn - Date.now(); if (f > 0) pintarAviso(); else if (!S.sos.avisoN && !S.sos.avisoError) avisarContactos(); } }, 1000);
+setInterval(() => { avisarContactos(); seguirUbicacion(); mandarCierres(); }, 20000);
+window.addEventListener('online', () => { avisarContactos(); mandarCierres(); });
 window.addEventListener('online', reintentarSOS);
 const mensajeGC = () => { const s = S.sos, u = S.datos.usuario, b = S.datos.bote || {}; return `🚨 EMERGENCIA EN EL MAR – reportada desde Water App\nNombre: ${u.nombre}\nBote: ${s.bote || 'sin dato'}${b.eslora ? ' (' + b.eslora + ')' : ''}\nPersonas a bordo: ${s.personas || 'sin dato'}\nUbicación: ${s.lat ? 'https://maps.google.com/?q=' + s.lat + ',' + s.lon : 'sin GPS'}\nHora: ${new Date().toLocaleString('es-CO')}`; };
 V.sosActivo = () => `<header class="top" style="background:var(--red);color:#fff;margin-bottom:12px"><h1 class="t" style="flex:1;font-size:22px">SOS activo</h1><button class="btn" id="fin" style="background:#fff;color:var(--red);min-height:40px">Estoy a salvo</button></header>
 <div class="pad" id="sosInfo">${V.sosActivo.info()}</div>
 <div class="msgs" id="msgs" style="margin-top:12px;padding-bottom:140px">${burbujas(S.sos.chat)}</div>
-<div class="composer"><div class="wrap"><div class="chips" style="padding-top:0">${['Ya llamé al 146','Alguien cayó al agua','Entra agua al bote','Hay un herido','Se dañó el motor','Hay fuego'].map(q => `<button class="ch" data-q="${q}">${q}</button>`).join('')}</div><form id="fsos" class="row pad"><input class="in" name="m" placeholder="Cuéntale al Capitán qué pasa…" autocomplete="off" style="margin:0;flex:1"><button class="ib" aria-label="Enviar" style="background:var(--red)">${ic('send','#fff')}</button></form></div></div>`;
+<div class="composer"><div class="wrap"><div class="chips" style="padding-top:0"><a class="ch" href="#/ripa" style="border-color:var(--aqua)">Señales de auxilio</a>${['Ya llamé al 146','Alguien cayó al agua','Entra agua al bote','Hay un herido','Se dañó el motor','Hay fuego'].map(q => `<button class="ch" data-q="${q}">${q}</button>`).join('')}</div><form id="fsos" class="row pad"><input class="in" name="m" placeholder="Cuéntale al Capitán qué pasa…" autocomplete="off" style="margin:0;flex:1">${S.sinLlamada ? '' : `<button type="button" class="ib" id="llamar" aria-label="Hablar con el Capitán" title="Hablar con el Capitán" style="background:var(--aqua)">${ic('mic','#10303d')}</button>`}<button class="ib" aria-label="Enviar" style="background:var(--red)">${ic('send','#fff')}</button></form></div></div>`;
 V.sosActivo.info = () => {
-  const s = S.sos, b = S.datos.bote || {};
-  return `<div class="grid2" style="gap:8px"><a class="btn" href="tel:146" style="background:#fff;color:var(--ink)">${ic('phone','var(--ink)',18)}Llamar al 146</a><a class="btn aq" target="_blank" rel="noopener" href="https://wa.me/${GC_WA}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','#10303d',18)}WhatsApp GC</a></div>
-${b.contactoCel ? `<a class="btn sec w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/57${esc(String(b.contactoCel).replace(/\D/g,'').slice(-10))}?text=${encodeURIComponent(mensajeGC())}">Avisar a ${esc(b.contacto || 'mi contacto')}</a>` : ''}
+  const s = S.sos;
+  return `<a class="btn w" href="tel:146" style="background:#fff;color:var(--ink);min-height:56px;font-size:18px">${ic('phone','var(--ink)',20)}Llamar al 146</a>
+<p class="mut" style="font-size:13px;line-height:1.4;margin:6px 0 0">${s.gc ? 'Le enviamos la alerta a Guardacostas. Llama igual para confirmar.' : 'Guardacostas no recibe avisos de la app: tienes que llamar o usar el VHF 16.'}</p>
+<div id="sosAv" style="margin-top:10px">${V.sosActivo.aviso()}</div>
+<a class="btn sec w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${GC_WA}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','currentColor',18)}WhatsApp a Guardacostas</a>
 <p class="mut" style="font-size:12px;margin:8px 0 0">${s.lat ? 'Ubicación: ' + s.lat + ', ' + s.lon : 'Buscando tu ubicación…'} · Registro <span id="sosReg">${esc(/^SIN-RED/.test(s.id) ? 'sin señal, reintentando. Llama al 146' : s.id || '…')}</span></p>`;
 };
+/* Bloque de contactos: dice solo lo que de verdad pasó con cada aviso. */
+V.sosActivo.aviso = () => {
+  const s = S.sos, l = misContactos(), auto = l.length > 0, tel = contactosTel();
+  const falta = s.avisoEn && !s.aviso ? Math.ceil((s.avisoEn - Date.now()) / 1000) : 0;
+  const boton = tel.length ? `<a class="btn aq w" style="margin-top:8px" href="${esc(smsTodos(mensajeContacto()))}">${ic('chat','#10303d',18)}SMS a mis contactos</a>` : `<a class="btn aq w" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(mensajeContacto())}">${ic('wa','#10303d',18)}Mandar mi ubicación a alguien</a>`;
+  if (falta > 0) return `<div class="cd" style="padding:12px 14px"><strong>${auto ? `Avisamos a tus contactos en ${falta} s` : `¿Fue sin querer? Tienes ${falta} s`}</strong><div class="grid2" style="gap:8px;margin-top:10px"><button class="btn sec" id="avNo">Fue sin querer</button>${auto ? `<button class="btn aq" id="avYa">Avisar ya</button>` : ''}</div></div>`;
+  let est = '';
+  if (auto && s.avisoEn) {
+    const fila = (ok, n, t) => `<div class="row" style="gap:8px;padding:4px 0;font-size:14px">${ic(ok ? 'ok' : 'bell', ok ? 'var(--lime)' : 'var(--gold)', 18)}<span><strong translate="no">${esc(n)}</strong> · <span>${t}</span></span></div>`;
+    if (s.avisos) est = s.avisos.map(a => a.correo || a.app ? fila(1, a.nombre, a.correo && a.app ? 'correo y notificación enviados' : a.correo ? 'correo enviado' : 'notificación enviada') : fila(0, a.nombre, a.correo === false ? (s.aviso ? 'no salió el correo: escríbele o llámale' : 'no salió el correo, reintentando') : 'no tiene correo: mándale el SMS')).join('');
+    else est = `<p style="margin:0;font-size:14px">${s.aviso === 'limite' ? 'No pudimos enviar más avisos hoy. Usa el SMS.' : avisando ? 'Avisando a tus contactos…' : 'Aún no sale el aviso a tus contactos. Seguimos intentando: usa el SMS.'}</p>`;
+    est = `<div class="cd" style="padding:10px 14px">${est}</div>`;
+  }
+  return est + boton;
+};
 V.sosActivo.mount = async () => {
-  const abajo = () => window.scrollTo(0, document.body.scrollHeight);
+  delete ($('#sosAv') || { dataset: {} }).dataset.h; pintarAviso();
+  /* al activar, la pantalla se queda arriba, en "Llamar al 146"; baja al chat cuando la persona ya está conversando */
+  const abajo = () => (S.sos && S.sos.chat.filter(m => m.role === 'user').length > 1) && window.scrollTo(0, document.body.scrollHeight);
   const burbuja = () => { const box = $('#msgs'); if (box) box.insertAdjacentHTML('beforeend', burbujas([S.sos.chat[S.sos.chat.length - 1]])); };
   async function enviar(v) {
     const mio = S.sos;
@@ -1417,13 +1579,50 @@ V.sosActivo.mount = async () => {
     t.remove(); if (S.sos !== mio) return;   // cerró la alerta mientras tanto
     S.sos.chat.push({ role: 'assistant', content: texto }); ls.set('wa_sos', S.sos); burbuja(); abajo();
   }
-  V.sosActivo.enviar = enviar;
+  V.sosActivo.enviar = enviar; V.sosActivo.burbuja = () => { burbuja(); abajo(); };
+  const ll = $('#llamar'); if (ll) ll.onclick = llamarCapitan;
   $('#fsos').onsubmit = e => { e.preventDefault(); const v = e.target.m.value.trim(); if (!v) return; e.target.m.value = ''; enviar(v); };
   document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => enviar(b.dataset.q));
-  $('#fin').onclick = async () => { if (!confirm('¿Confirmas que todos están a salvo? Si llamaste al 146, avísales también.')) return; S.sos.chat.push({ role: 'user', content: 'Estoy a salvo. Cierro la alerta.' }); try { await api('appSOSChat', S.token, S.sos.id, WA_HINT(S.sos.chat.slice(-20)), S.sos.lat, S.sos.lon); } catch (e) {} S.sos = null; ls.set('wa_sos', null); toast('Alerta cerrada. ¡Qué bueno que estás bien!'); location.hash = '#/'; };
+  $('#fin').onclick = async () => { if (!confirm('¿Confirmas que todos están a salvo? Si llamaste al 146, avísales también.')) return; S.sos.chat.push({ role: 'user', content: 'Estoy a salvo. Cierro la alerta.' }); try { await api('appSOSChat', S.token, S.sos.id, WA_HINT(S.sos.chat.slice(-20)), S.sos.lat, S.sos.lon); } catch (e) {} const cerrada = S.sos; S.sos = null; ls.set('wa_sos', null); toast('Alerta cerrada. ¡Qué bueno que estás bien!'); location.hash = '#/'; cerrarAviso(cerrada, 'cierre'); };
   abajo();
   const last = S.sos.chat[S.sos.chat.length - 1];
   if (last && last.role === 'user' && S.sos.id && S._sosUlt !== S.sos.chat.length) { S._sosUlt = S.sos.chat.length; await enviar(); }
+};
+
+/* Mis contactos de emergencia: a quién se le avisa cuando la persona activa el SOS. */
+V.contactos = () => {
+  const l = misContactos();
+  return `${cab('Contactos de emergencia', 'seguridad')}<div class="pad">
+<p style="margin:0 0 14px;line-height:1.5">Si activas el SOS, les llega un correo con tu nombre, tu bote y <strong>tu ubicación</strong>.</p>
+${l.length ? `<div class="list" style="gap:10px">${l.map((c, i) => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0" translate="no"><strong style="font-size:17px">${esc(c.nombre)}</strong>${c.parentesco ? `<span class="mut" style="font-size:14px"> · ${esc(c.parentesco)}</span>` : ''}<p class="mut" style="margin:4px 0 0;font-size:14px;overflow-wrap:anywhere">+${esc(c.cel)}${c.correo ? '<br>' + esc(c.correo) : ''}</p></div><button class="ib" data-ed="${i}" aria-label="Editar contacto">${ic('wrench')}</button></div>${c.correo ? '' : `<p style="margin:8px 0 0;font-size:14px;color:var(--gold)">Sin correo no le llega solo: tendrías que mandarle el SMS tú.</p>`}<a href="https://wa.me/${esc(c.cel)}?text=${encodeURIComponent(contarle(c))}" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;font-size:14px;font-weight:700">Contarle por WhatsApp</a></div>`).join('')}</div>` : `<div class="empty" style="padding:24px 0">Todavía no tienes contactos registrados.</div>`}
+${l.length < 5 ? `<button class="btn w" id="ctAdd" style="margin-top:14px">${ic('plus','currentColor',18)}Agregar contacto</button>` : ''}
+${l.length ? `<button class="btn sec w" id="ctPrueba" style="margin-top:10px">Mandarme una prueba a mí</button><p class="mut" style="font-size:13px;line-height:1.45;margin:8px 0 0">La prueba solo te llega a ti, para que veas cómo se ve.</p>` : ''}
+<div class="row cd" style="margin-top:16px;background:var(--sea)">${ic('phone','var(--aqua)')}<span style="font-size:14px;line-height:1.45">Esto no le avisa a Guardacostas. En una emergencia, <strong>llama primero al 146</strong> o usa el VHF 16.</span></div></div>`;
+};
+const contarle = c => window.WA_LANG === 'en' ? `Hi ${c.nombre.split(' ')[0]}, I added you as my emergency contact in Water App. If I press SOS on the water, you'll get an email from admin@waterpro.com.co with my location. Please save that address so it doesn't go to spam.`
+  : `Hola ${c.nombre.split(' ')[0]}, te puse como mi contacto de emergencia en Water App. Si activo el SOS en el agua, te llega un correo de admin@waterpro.com.co con mi ubicación. Guarda esa dirección en tus contactos para que no caiga en spam.`;
+async function guardarContactos(l) {
+  const r = await api('appGuardarContactos', S.token, l.map(c => ({ ...c, autoriza: true })));
+  if (!r.ok) throw new Error(r.error);
+  S.datos.contactosSOS = r.contactos; ls.set('wa_cache', S.datos);
+}
+function editarContacto(i) {
+  const l = misContactos(), b = S.datos.bote || {}, c = l[i] || (!l.length && b.contactoCel ? { nombre: b.contacto || '', cel: b.contactoCel } : {}), nuevo = !l[i];
+  modal(`<h2 class="t" style="font-size:22px">${nuevo ? 'Agregar contacto' : 'Editar contacto'}</h2><form id="fct"><label class="f">Nombre<input class="in" name="nombre" maxlength="60" value="${esc(c.nombre || '')}" required></label><label class="f">Quién es para ti (opcional)<input class="in" name="parentesco" maxlength="30" value="${esc(c.parentesco || '')}" placeholder="Ej. mi hermana"></label><label class="f">Celular<input class="in" name="cel" type="tel" inputmode="tel" value="${esc(c.cel || '')}" placeholder="300 123 4567" required></label><label class="f">Correo (ahí le llega el aviso)<input class="in" name="correo" type="email" inputmode="email" autocapitalize="off" value="${esc(c.correo || '')}"></label>
+<label class="row" style="gap:10px;margin-top:14px;align-items:flex-start;font-size:14px;line-height:1.45"><input type="checkbox" name="autoriza" required style="width:22px;height:22px;flex-shrink:0"${nuevo ? '' : ' checked'}><span>Esta persona está de acuerdo con que la registre y con recibir mis avisos de emergencia.</span></label>
+<p id="ctErr" style="color:var(--gold);font-size:14px;margin:10px 0 0"></p><button class="btn w" style="margin-top:6px">Guardar</button>${nuevo ? '' : `<button type="button" class="btn sec w" id="ctDel" style="margin-top:10px">Quitar contacto</button>`}<button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+    const err = t => { m.querySelector('#ctErr').textContent = t; m.querySelectorAll('button').forEach(x => x.disabled = false); };
+    const poner = async (lista, msg) => { m.querySelectorAll('button').forEach(x => x.disabled = true); try { await guardarContactos(lista); m.remove(); toast(msg); render(); } catch (e) { err(e.message); } };
+    m.querySelector('#fct').onsubmit = e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), n = { nombre: f.nombre.trim(), parentesco: f.parentesco.trim(), cel: telWa(f.cel), correo: f.correo.trim().toLowerCase() };
+      if (n.cel.length < 10) return err('Revisa el celular: faltan números.');
+      const x = l.slice(); if (nuevo) x.push(n); else x[i] = n; track('contacto-sos', nuevo ? 'nuevo' : 'editado'); poner(x, 'Contacto guardado'); };
+    const d = m.querySelector('#ctDel'); if (d) d.onclick = () => poner(l.filter((_, j) => j !== i), 'Contacto quitado');
+  });
+}
+V.contactos.mount = () => {
+  const a = $('#ctAdd'); if (a) a.onclick = () => editarContacto(-1);
+  document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editarContacto(+b.dataset.ed));
+  const p = $('#ctPrueba'); if (p) p.onclick = async () => { p.disabled = true; p.textContent = 'Enviando la prueba…'; try { const g = await posicion(8000), r = await api('appProbarSOS', S.token, { lat: g && g.lat, lon: g && g.lon, personas: ls.get('wa_personas', '') }); if (!r.ok) throw new Error(r.error); toast(`Prueba enviada a tu correo ${r.correo}`); } catch (e) { toast(e.message); } p.disabled = false; p.textContent = 'Mandarme una prueba a mí'; };
 };
 
 V.admin = () => `${cab('Analítica','inicio')}<div class="empty">Cargando…</div>`;
@@ -1696,6 +1895,7 @@ async function montarInvCap() {
 }
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
 <div id="misEmp">${misEmpresas()}</div>
+<a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
 <button class="cd lnk" id="invCap" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('send','var(--lime)')}<span style="flex:1"><strong style="display:block">Invitar a un capitán</strong><span class="mut" id="invCapN" style="font-size:13px">Con tu enlace queda registrado que lo trajiste tú</span></span></button>
 ${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a><a class="cd lnk" href="#/solicitudes" style="margin-top:12px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores (solo administrador)</strong><span class="solBadge" style="display:none"></span></a>` : ''}<div class="cd row" style="margin-top:12px;justify-content:space-between" translate="no"><strong>${WA_LANG === 'en' ? 'Language' : 'Idioma'}</strong>${WA_LANG_BTN()}</div>${PUSH.filaPerfil()}<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center">${ic('idea','var(--lime)')}<strong>Buzón de sugerencias${u.admin ? ' · ver respuestas' : ''}</strong></a><a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('ig','var(--aqua)')}<strong>Instagram de Water Pro · @waterprofest</strong></a><a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
 ${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-top:12px;align-items:center">${ic('home','var(--lime)')}<strong>Instalar Water App en el celular</strong></a>` : ''}<a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
@@ -1728,7 +1928,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -1745,7 +1945,7 @@ document.addEventListener('visibilitychange', () => {
 });
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
-  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos|chat)\b/.test(location.hash));
+  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos|chat|ripa)\b/.test(location.hash));
   if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
@@ -1762,7 +1962,7 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
-  CAPFAB.ver(view !== 'chat' && view !== 'sos');
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa'].includes(view));
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
 /* ---------- Capitán flotante ---------- */
@@ -1936,7 +2136,7 @@ ${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:
     if (pantallaVista || !S.token || (e0 !== 'default' && e0 !== 'denied') || ls.get('wa_push_off', 0) || $('#pushFull')) return;
     pantallaVista = true;
     setTimeout(() => {
-      if (!S.token || S.sos || /^#\/sos\b/.test(location.hash) || $('#pushFull')) return;
+      if (!S.token || S.sos || /^#\/(sos|ripa)\b/.test(location.hash) || $('#pushFull')) return;
       // bloqueadas: la explicación sale como mucho una vez por semana, para no insistir en cada apertura
       if (estado() === 'denied') { if (Date.now() - ls.get('wa_push_bloq', 0) > 7 * 864e5) ayuda('bloq'); return; }
       if (estado() !== 'default') return;
