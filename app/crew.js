@@ -263,7 +263,7 @@ const CREW = (() => {
       let seguro = false; const b = m.querySelector('#crBl'); b.onclick = async () => { if (!seguro) { seguro = true; b.firstElementChild.textContent = 'Toca otra vez para bloquear'; return; } b.disabled = true; try { const r = await api('appCrewBloquear', S.token, 'post', p.id); if (!r.ok) throw new Error(r.error); track('crew-bloquear'); m.remove(); toast('Listo, ya no se ven en Crew.'); await traer(true).catch(() => {}); if (/^#\/crew/.test(location.hash)) render(); } catch (e) { toast(e.message); b.disabled = false; } };
     });
   }
-  const abrirPost = i => { const p = busca(i); if (!p) return; modal(`<div class="row" style="justify-content:flex-end"><button type="button" class="ib" data-close aria-label="Cerrar">✕</button></div><div style="margin:0 -18px">${post(p)}</div>`, m => { const C = m.querySelector('.sheet'); oye(C); fotos(C); }); };
+  const abrirPost = i => { const p = busca(i); if (!p) return; modal(`<div class="row" style="justify-content:flex-end"><button type="button" class="ib" data-close aria-label="Cerrar">✕</button></div><div style="margin:0 -18px">${post(p)}</div>`, m => { const C = m.querySelector('.sheet'); oye(C); fotos(C); }).classList.add('crUna'); };
 
   /* ---------- pantallas ---------- */
   const cab2 = (titulo, atras) => cab(titulo, atras, '<a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a>');
@@ -284,7 +284,12 @@ const CREW = (() => {
   };
   /* publicaciones donde falta que la persona diga si sale con su nombre */
   const avisoEt = () => { const T = $('#crTe'), l = (D && D.etiquetas) || []; if (!T) return; T.innerHTML = l.length ? `<button type="button" class="cd lnk" style="width:100%;margin-top:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--gold);background:var(--card);color:var(--sand);text-align:left;font:inherit">${ic('user', 'var(--gold)')}<span style="flex:1"><strong style="display:block">Te etiquetaron en Crew</strong><span class="mut" style="font-size:14px">Mira y decide si sale tu nombre</span></span></button>` : ''; const b = T.firstElementChild; if (b) b.onclick = () => abrirPost(l[0].id); };
-  async function abrirDe(i) { if (!busca(i)) { toast('Abriendo la publicación…'); try { if (!D) await traer(); const r = await api('appCrew', S.token, 0, i); if (!r.ok) return toast(r.error); if (!D) return; D.una = r.post; } catch (e) { return toast(e.message); } } if (/^#\/crew/.test(location.hash)) abrirPost(i); }
+  async function abrirDe(i) {
+    document.querySelectorAll('.modal.crUna').forEach(x => x.remove()); if (busca(i)) return abrirPost(i);
+    let m = modal(`${cabeza('Crew')}<div class="empty">Abriendo la publicación…</div>`); m.classList.add('crUna');
+    try { const r = await api('appCrew', S.token, 0, i); if (!m.isConnected) return; if (!r.ok) throw new Error(r.error); if (!D) await traer(); if (!m.isConnected) return; D.una = r.post; m.remove(); abrirPost(i); }
+    catch (e) { if (m.isConnected) m.querySelector('.empty').textContent = e.message; }
+  }
   const caraYo = () => cara((D && D.yo && D.yo.q) || S.datos.usuario.nombre, D && D.yo && D.yo.av);
   const armar = mejor => {
     const C = $('#crM'); if (!C) return; const Y = $('#crYo'); if (Y) { Y.innerHTML = caraYo(); Y.onclick = perfil; fotos(Y); } C.innerHTML = muro(mejor); oye(C); fotos(C); avisoEt();

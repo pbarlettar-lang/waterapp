@@ -2645,6 +2645,18 @@ const PTR = (() => {
   }
   return { actualizar };
 })();
+/* Tocaron una notificación: ir a lo que anotó sw.js (el iPhone no siempre abre la pantalla que se le pide). */
+const irAviso = async (inicio) => {
+  try {
+    if (!('caches' in window)) return; const c = await caches.open('wa-ir'), r = await c.match('/wa-ir'); if (!r) return;
+    const d = await r.json(); if (!(await c.delete('/wa-ir')) || Date.now() - d.t > 120000) return;
+    const u = new URL(d.url); if (u.origin !== location.origin || (inicio && u.hash === inicio)) return;
+    if ((location.hash || '#/') === (u.hash || '#/')) render(); else location.hash = u.hash || '#/';
+  } catch (e) { console.warn(e); }
+};
+irAviso(location.hash || '#/');
+document.addEventListener('visibilitychange', () => { if (!document.hidden) irAviso(); }); addEventListener('focus', () => irAviso()); addEventListener('pageshow', e => { if (e.persisted) irAviso(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.ir) irAviso(); });
 const HIST = [location.hash || '#/'];
 window.addEventListener('hashchange', () => { const h = location.hash || '#/'; if (HIST.length > 1 && HIST[HIST.length - 2] === h) HIST.pop(); else if (HIST[HIST.length - 1] !== h) HIST.push(h); render(); window.scrollTo(0, 0); });
 document.addEventListener('click', e => { const a = e.target.closest('a.back'); if (a && HIST.length > 1) { e.preventDefault(); history.back(); } });

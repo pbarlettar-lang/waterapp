@@ -2,7 +2,7 @@ const C = 'waterapp-v76';
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
 const SHELL = ['/app/', '/i18n.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/crew.js', '/app/crew-video.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(x => new Request(x, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'wa-crew-fotos').map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'wa-crew-fotos' && x !== 'wa-ir').map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
@@ -38,12 +38,17 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  let url = '/app/';
+  let url = new URL('/app/', self.location.origin).href;
   try { const u = new URL((e.notification.data && e.notification.data.url) || '/app/', self.location.origin); if (u.protocol === 'https:') url = u.href; } catch (_) {}
   const id = e.notification.data && e.notification.data.id;
-  e.waitUntil(Promise.all([anotar(id, 'abierto'), clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async l => {
-    const w = l.find(c => c.url.startsWith(self.location.origin + '/app'));
-    if (w && new URL(url).origin === self.location.origin) { try { await w.navigate(url); } catch (_) {} return w.focus(); }
-    return clients.openWindow(url);
-  })]));
+  /* El iPhone abre la app en Inicio aunque se le pida otra pantalla. Por eso el destino queda anotado y la app lo lee al abrir o al volver. */
+  const ir = async () => {
+    const u = new URL(url); if (u.origin !== self.location.origin || !u.pathname.startsWith('/app')) return clients.openWindow(url);
+    try { await (await caches.open('wa-ir')).put('/wa-ir', new Response(JSON.stringify({ url, t: Date.now() }))); } catch (_) {}
+    const w = (await clients.matchAll({ type: 'window', includeUncontrolled: true })).find(c => c.url.startsWith(self.location.origin + '/app'));
+    if (!w) return clients.openWindow(url);
+    w.postMessage({ ir: 1 }); try { await w.focus(); } catch (_) { return clients.openWindow(url); }
+    w.postMessage({ ir: 1 });
+  };
+  e.waitUntil(Promise.all([ir(), anotar(id, 'abierto')]));
 });
