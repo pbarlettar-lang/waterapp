@@ -1,8 +1,8 @@
-const C = 'waterapp-v72';
+const C = 'waterapp-v77';
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
-const SHELL = ['/app/', '/i18n.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/mapas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png'];
+const SHELL = ['/app/', '/i18n.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/mapas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/crew.js', '/app/crew-video.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'wa-crew-fotos').map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);

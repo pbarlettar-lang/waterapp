@@ -18,6 +18,7 @@
 <script src="/app/ripa.js"></script>
 <script src="/app/anclaje.js"></script>
 <script src="/app/puntos.js"></script>
+<script src="/app/crew.js"></script><script src="/app/crew-video.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -209,6 +210,7 @@ let S = { token: ls.get('wa_token', ''), datos: null, carrito: ls.get('wa_carrit
 const P = {
   ig: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>',
   idea: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+ foto:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 5"/><circle cx="15.5" cy="8.5" r="1.3"/>',
  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', dir:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
  tools:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/>',
  res:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', shop:'<path d="M5 7h14l-1 13H6z"/><path d="M9 7a3 3 0 016 0"/>',
@@ -253,7 +255,7 @@ async function api(fn, ...args) {
   return res;
 }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
-function salir() { ANCLAJE.soltar(); if (VIAJE.v) { api('appViajeTerminar', S.token, VIAJE.v.clave, false).catch(() => {}); VIAJE.soltar(); } S.token = ''; ls.set('wa_token', ''); S.datos = null; location.hash = '#/'; render(); }
+function salir() { ANCLAJE.soltar(); CREW.salir(); if (VIAJE.v) { api('appViajeTerminar', S.token, VIAJE.v.clave, false).catch(() => {}); VIAJE.soltar(); } S.token = ''; ls.set('wa_token', ''); S.datos = null; location.hash = '#/'; render(); }
 async function cargar(force) {
   if (!S.token) return;
   if (S.datos && !force) return;
@@ -705,6 +707,7 @@ V.inicio = () => {
 <div class="pad"><a href="#/buzon" class="row" style="gap:8px;text-decoration:none;color:var(--sand);background:var(--ink2);border:1px solid #4a5a3a;border-radius:99px;padding:7px 12px;font-size:13px;margin-bottom:14px"><span aria-hidden="true">🚧</span><span style="flex:1">Prelanzamiento: ¿qué te hace falta?</span><strong style="color:var(--lime);white-space:nowrap">Cuéntanos →</strong></a>
 <p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
 <a class="btn aq w" href="#/mapa" style="margin:14px 0 4px;min-height:60px;font-size:17px;gap:10px">${ic('mira','#10303d',24)}<span>Navegar</span></a>
+<div id="crewIni">${CREW.tarjeta()}</div>
 ${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
 ${buscarBotones()}
 <div id="wx" style="margin-top:20px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
@@ -724,6 +727,7 @@ V.inicio.mount = async () => {
   $('#historia').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); };
   PUSH.montarTarjeta();
   APRENDE.montarTop3();
+  CREW.montarTarjeta();
   $('#campana').onclick = () => PUSH.ajustes();
   if (S.datos.usuario.admin) cargarSol().then(n => { const b = $('#solN'), t = $('#solTxt'); if (b && n) { b.textContent = n; b.style.display = 'inline-flex'; } if (t) t.textContent = n ? `${n} pendiente${n > 1 ? 's' : ''} por revisar` : 'No hay solicitudes pendientes'; });
   const pinta = w => { const el = $('#wx'); if (el) { el.innerHTML = wxCard(w, true); montarCambio(pinta); } };
@@ -1174,6 +1178,7 @@ V.viaje.mount = V.mapa.mount;
 /* alarma de ancla: todo está en /app/anclaje.js */
 V.ancla = () => ANCLAJE.vista(); V.ancla.mount = () => ANCLAJE.montar();
 V.puntos = PUNTOS.vista;
+V.crew = CREW.vista;
 
 /* ---------- compartir el trayecto en vivo ----------
    Mientras hay un viaje activo, la app toma la posición y la manda cada minuto; sin señal la guarda y la manda después.
@@ -2287,18 +2292,19 @@ async function montarInvCap() {
 }
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
 <a class="cd lnk" href="#/aprende" style="margin-top:12px;align-items:center">${APRENDE.estrella(22, true)}<strong style="flex:1">Mis estrellas</strong><strong style="font-size:18px">${APRENDE.total()}</strong></a>
+<button type="button" class="cd lnk" id="crewPerfil" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('foto','var(--gold)')}<strong>Mi foto y apodo en Crew</strong></button>
 <div id="misEmp">${misEmpresas()}</div>
 <a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
 <a class="cd lnk" href="#/gente" style="margin-top:12px;align-items:center">${ic('user','var(--aqua)')}<strong>Mi gente en Water App</strong></a>
 <a class="cd lnk" href="#/aparecer" style="margin-top:12px;align-items:center">${ic('dir','var(--aqua)')}<strong style="flex:1">Aparecer en la lista</strong><span class="mut">${S.datos.enLista ? 'Sí' : 'No'}</span></a>
 <button class="cd lnk" id="invCap" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('send','var(--lime)')}<span style="flex:1"><strong style="display:block">Invitar a un capitán</strong><span class="mut" id="invCapN" style="font-size:13px">Con tu enlace queda registrado que lo trajiste tú</span></span></button>
-${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a><a class="cd lnk" href="#/solicitudes" style="margin-top:12px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores (solo administrador)</strong><span class="solBadge" style="display:none"></span></a><a class="cd lnk" href="#/puntos" style="margin-top:12px;align-items:center">${ic('pin','var(--lime)')}<strong>Puntos del mapa (solo administrador)</strong></a>` : ''}<div class="cd row" style="margin-top:12px;justify-content:space-between" translate="no"><strong>${WA_LANG === 'en' ? 'Language' : 'Idioma'}</strong>${WA_LANG_BTN()}</div>${PUSH.filaPerfil()}<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center">${ic('idea','var(--lime)')}<strong>Buzón de sugerencias${u.admin ? ' · ver respuestas' : ''}</strong></a><a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('ig','var(--aqua)')}<strong>Instagram de Water Pro · @waterprofest</strong></a><a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
+${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a><a class="cd lnk" href="#/solicitudes" style="margin-top:12px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores (solo administrador)</strong><span class="solBadge" style="display:none"></span></a><a class="cd lnk" href="#/puntos" style="margin-top:12px;align-items:center">${ic('pin','var(--lime)')}<strong>Puntos del mapa (solo administrador)</strong></a><a class="cd lnk" href="#/crew/revisar" style="margin-top:12px;align-items:center">${ic('shield','var(--lime)')}<strong>Revisar Crew (solo administrador)</strong></a>` : ''}<div class="cd row" style="margin-top:12px;justify-content:space-between" translate="no"><strong>${WA_LANG === 'en' ? 'Language' : 'Idioma'}</strong>${WA_LANG_BTN()}</div>${PUSH.filaPerfil()}<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center">${ic('idea','var(--lime)')}<strong>Buzón de sugerencias${u.admin ? ' · ver respuestas' : ''}</strong></a><a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('ig','var(--aqua)')}<strong>Instagram de Water Pro · @waterprofest</strong></a><a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
 ${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-top:12px;align-items:center">${ic('home','var(--lime)')}<strong>Instalar Water App en el celular</strong></a>` : ''}<a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
 <a class="cd lnk" href="https://fundacionwaterpro.org/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('wave','var(--aqua)')}<strong>Fundación Water Pro</strong></a>
 <p class="mut" style="font-size:13px;line-height:1.5;margin-top:16px">Tus datos se tratan según la Ley 1581 de 2012. Water App es operada por ILTS S.A.S. <a href="/privacidad/" target="_blank" rel="noopener">Política de privacidad</a>.</p>
 <button class="btn sec w" id="salir" style="margin-top:10px">Cerrar sesión</button>
 <button class="btn sec w" id="borrarCuenta" style="margin-top:10px;background:transparent;color:var(--muted);border:1px solid var(--line, #444)">Eliminar mi cuenta</button></div>`; };
-V.perfil.mount = () => { montarMisEmpresas(); montarInvCap(); $('#salir').onclick = salir; $('#borrarCuenta').onclick = borrarCuenta; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil(); $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
+V.perfil.mount = () => { $('#crewPerfil').onclick = () => CREW.perfil(); montarMisEmpresas(); montarInvCap(); $('#salir').onclick = salir; $('#borrarCuenta').onclick = borrarCuenta; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil(); $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
 
 /* Eliminar cuenta (lo exigen Google Play y App Store): la solicitud llega al buzón de los administradores, que borran los datos en máx. 15 días hábiles. */
 function borrarCuenta() {
@@ -2322,7 +2328,7 @@ function borrarCuenta() {
 }
 
 /* ---------- router ---------- */
-const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
+const TABS = [['', 'Inicio', 'home'], ['crew', 'Crew', 'foto'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
 const GRUPO = { admin: '', puntos: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
@@ -2353,11 +2359,11 @@ async function render() {
   const view = ruta === 'p' ? 'prov' : (V[ruta] ? ruta : 'inicio');
   const g = GRUPO[ruta] != null ? GRUPO[ruta] : ruta;
   tabs.hidden = false;
-  $('#tabsin').innerHTML = TABS.filter(t => t[0] !== 'tienda' || (S.datos.productos || []).length || g === 'tienda').map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join('');
+  $('#tabsin').innerHTML = TABS.filter(t => t[0] !== 'tienda' || (S.datos.productos || []).length || g === 'tienda').map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join(''); CREW.globo();
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }

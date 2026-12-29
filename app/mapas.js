@@ -1,9 +1,9 @@
 /* Fondo de todos los mapas: satélite (Esri World Imagery) o dibujado (OpenStreetMap), con las señales de OpenSeaMap encima.
    CLAVE: llave pública de ArcGIS Location Platform (cuenta gratis: 2 millones de cuadros al mes; sin tarjeta no cobra, solo deja de responder).
-   La llave debe tener solo el permiso de mapas base, estar limitada a waterpro.com.co y vence máximo al año: hay que renovarla.
+   La llave es visible para todos: solo tiene permiso de mapas base. Vence máximo al año: hay que renovarla en location.arcgis.com (elemento "Water App mapas").
    Sin llave, o si el satélite falla o tarda, sale el mapa dibujado. */
 const MAPAS = (() => {
-  const CLAVE = '';
+  const CLAVE = 'AAPTaRnnHVeD1ZNRmJEdm6NaeIg..KHJfHRykIC2xhqpvma84GtVWSgXcBzsKLHG0uhOPAfBPIPj1KIhaYp18tEeiHgH8ctRF6tmL5OFzzCXYUoudF8i7tsX-lW3vEK8IuABeaUa1K3zGoF3icwjIOkzixA4amAUrPjMiKVOa9-H8L-TCYf-3jgebiXs0utbS9OLC1siXLbTV1hNIdQZsV9-VGhWxlIAZFijbHaGwL5CD-_a9MnzZGuYB5VRoAMJDar59PFtjv5d1Pcg.AT1_l2WBBD8t';   // vence el 20 de diciembre de 2027
   const SAT = 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=' + CLAVE;
   const enl = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
   const lee = () => { try { return localStorage.getItem('wa_fondo'); } catch (e) { return null; } };
