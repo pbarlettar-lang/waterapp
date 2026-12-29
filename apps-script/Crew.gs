@@ -193,9 +193,9 @@ function crewFiltro_(texto, foto) {
 
 /* ---------- publicar, votar, comentar ---------- */
 const crewCuenta_ = (F, iCod, iMs, codigo) => F.filter(r => String(r[iCod]) === codigo && Date.now() - Number(r[iMs]) < 864e5).length;
-function crewAceptar_(u, acepta) {
+function crewAceptar_(u, acepta, texto) {
   if (crewAceptadas_(u.codigo)) return true; if (acepta !== true) return false;
-  crewLock_(() => { if (!crewAceptadas_(u.codigo)) crewH_('a').appendRow([u.codigo, puntoTexto_(crewNombre_(u), 60), hoy_(), CREW_TEXTO]); }); return true;
+  crewLock_(() => { if (!crewAceptadas_(u.codigo)) crewH_('a').appendRow([u.codigo, puntoTexto_(crewNombre_(u), 60), hoy_(), texto || CREW_TEXTO]); }); return true;
 }
 
 /** d: { id, tipo: 'foto'|'texto', t, lu, foto (data URL ya reducida y sin ubicación), p (alto/ancho), gente, ig, acepta, et (IDs de appCrewGente) }. El id lo pone el celular para no duplicar si se repite el envío. */
