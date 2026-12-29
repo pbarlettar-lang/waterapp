@@ -163,7 +163,7 @@ function api_(e) {
   const permitidas = { contar: contar, contarProveedores: contarProveedores, registrar: registrar, ingresar: ingresar, chatCapitan: chatCapitan,
     appPedirCodigo: appPedirCodigo, appVerificar: appVerificar, appDatos: appDatos, appCalificar: appCalificar,
     appBote: appBote, appBitacora: appBitacora, appReservar: appReservar, appPedido: appPedido, appSOS: appSOS, appSOSChat: appSOSChat,
-    appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
+    appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appLeerLicencia: appLeerLicencia, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
     appPushClave: appPushClave, appPushGuardar: appPushGuardar, appPushQuitar: appPushQuitar, appPushUltimo: appPushUltimo, appPushEstado: appPushEstado, appPushEnviar: appPushEnviar, appPushCertificado: appPushCertificado,
     appSugerir: appSugerir, appSugerencias: appSugerencias, appPushVisto: appPushVisto, appPushLecturas: appPushLecturas };
   let out;

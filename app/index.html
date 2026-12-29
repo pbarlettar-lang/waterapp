@@ -741,11 +741,12 @@ function capFormulario() {
 <fieldset style="border:none;padding:0;margin:14px 0 0"><legend style="font-size:14px;font-weight:600">Países donde estás disponible para trabajar *</legend>${capChecks('paises', CAP_OPC.paises)}<input class="in" name="paisOtro" placeholder="Otro país o región" style="margin-top:8px"></fieldset>
 <label class="f">Años de experiencia como capitán *<input class="in" name="anios" type="number" min="0" max="70" inputmode="numeric" required placeholder="Ej. 8"></label>
 <p class="k mut" style="margin:20px 0 0;font-weight:400">Tu licencia</p>
+<p style="margin:10px 0 0;font-size:14px;font-weight:600">Foto de tu licencia (frente) *</p><p class="mut" style="margin:2px 0 0;font-size:13px">📸 Súbela primero y <b>llenamos tus datos por ti</b>. Solo la ve el equipo Water Pro para verificarla; no se publica.</p>${capFotoBox('lic1', 'Tomar o subir foto del frente', 'Tómale foto ahora o elige una de tu galería')}
+<p id="licLee" class="hide" role="status" style="margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:14px;background:var(--ink2)"></p>
+<p style="margin:14px 0 0;font-size:14px;font-weight:600">Reverso de la licencia (si tiene)</p>${capFotoBox('lic2', 'Tomar o subir foto del reverso', 'Opcional · cámara o galería')}
 <label class="f">Tipo de licencia *<select class="in" name="lic" required><option value="">Elige</option>${CAP_OPC.lic.map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
 <div class="grid2" style="gap:8px"><label class="f">Número de licencia *<input class="in" name="licN" required></label><label class="f">Vigente hasta *<input class="in" name="licV" type="date" required></label></div>
 <label class="f">Autoridad que la expidió<input class="in" name="licA" value="DIMAR (Colombia)"></label>
-<p style="margin:14px 0 0;font-size:14px;font-weight:600">Foto de tu licencia (frente) *</p><p class="mut" style="margin:2px 0 0;font-size:13px">Que se lean bien los datos. Solo la ve el equipo Water Pro para verificarla; no se publica.</p>${capFotoBox('lic1', 'Subir foto del frente', 'Foto o captura de la licencia')}
-<p style="margin:14px 0 0;font-size:14px;font-weight:600">Reverso de la licencia (si tiene)</p>${capFotoBox('lic2', 'Subir foto del reverso', 'Opcional')}
 <p class="k mut" style="margin:20px 0 0;font-weight:400">Cómo navegas</p>
 <fieldset style="border:none;padding:0;margin:10px 0 0"><legend style="font-size:14px;font-weight:600">Embarcaciones que manejas *</legend>${capChecks('botes', CAP_OPC.botes)}</fieldset>
 <label class="f">Eslora máxima que has capitaneado (pies)<input class="in" name="eslora" type="number" min="5" max="400" inputmode="numeric" placeholder="Ej. 45"></label>
@@ -759,14 +760,27 @@ function capFormulario() {
 <label class="f">Correo *<input class="in" name="correo" type="email" required autocomplete="email"></label>
 <label class="f">Instagram u otra red social *<input class="in" name="ig" required autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@tucuenta"></label>
 <label class="f">Cuéntanos de ti<textarea class="in" name="bio" maxlength="300" placeholder="Tu historia en el mar, rutas que conoces, lo que te diferencia"></textarea></label>
-<label class="row cd" style="margin-top:14px;padding:12px;gap:10px;cursor:pointer;font-size:14px;line-height:1.4;align-items:flex-start"><input type="checkbox" name="ok" required style="width:22px;height:22px;flex-shrink:0">Confirmo que mis datos y mi licencia son reales y autorizo a Water Pro a verificarlos y a publicar mi perfil de capitán en el Directorio.</label>
+<label class="row cd" style="margin-top:14px;padding:12px;gap:10px;cursor:pointer;font-size:14px;line-height:1.4;align-items:flex-start"><input type="checkbox" name="ok" required style="width:22px;height:22px;flex-shrink:0">Confirmo que mis datos y mi licencia son reales y autorizo a Water Pro a verificarlos y a publicar mi perfil de capitán en el Directorio. La foto de mi licencia se lee automáticamente para llenar mis datos.</label>
 <button class="btn aq w" style="margin-top:14px">Enviar mi inscripción</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
     const fotos = { cara: '', lic1: '', lic2: '' };
+    // lee la licencia con IA y llena los datos; el capitán los revisa
+    const leerLic = async img => {
+      const st = m.querySelector('#licLee'), f = m.querySelector('#fcap');
+      st.classList.remove('hide'); st.style.color = 'var(--sand)'; st.textContent = '⏳ Leyendo tu licencia…';
+      try {
+        const r = await api('appLeerLicencia', S.token, img); if (!r || !r.ok) throw new Error(r && r.error || '');
+        const d = r.datos, puso = [];
+        const pon = (n, v, siVacio) => { const el = f.elements[n]; if (!el || !v || (siVacio && el.value.trim())) return; el.value = v; el.style.outline = '2px solid var(--lime)'; puso.push(n); };
+        pon('nombre', d.nombre, true); pon('lic', d.tipo); pon('licN', d.numero); pon('licV', d.vence); pon('licA', d.autoridad);
+        if (!puso.length) throw new Error('');
+        st.style.color = 'var(--lime)'; st.textContent = '✓ Llenamos los datos de tu licencia (marcados en verde). Revisa que estén bien y corrige si hace falta.';
+      } catch (err) { st.style.color = 'var(--muted)'; st.textContent = 'No pudimos leer la foto automáticamente. Escribe los datos de tu licencia abajo.'; }
+    };
     ['cara', 'lic1', 'lic2'].forEach(k => {
       m.querySelector(`[name=${k}]`).onchange = async ev => {
         fotos[k] = ''; const fl = ev.target.files[0], im = m.querySelector(`#${k}Img`), tx = m.querySelector(`#${k}Txt`);
         im.classList.add('hide'); tx.classList.remove('hide'); if (!fl) return;
-        try { fotos[k] = await (k === 'cara' ? fotoCara(fl) : fotoDoc(fl)); im.src = fotos[k]; im.classList.remove('hide'); tx.classList.add('hide'); m.querySelector(`#${k}Box`).style.borderStyle = 'solid'; }
+        try { fotos[k] = await (k === 'cara' ? fotoCara(fl) : fotoDoc(fl)); im.src = fotos[k]; im.classList.remove('hide'); tx.classList.add('hide'); m.querySelector(`#${k}Box`).style.borderStyle = 'solid'; if (k === 'lic1') leerLic(fotos.lic1); }
         catch (err) { toast('No pudimos leer esa imagen. Prueba con otra.'); ev.target.value = ''; }
       };
     });
