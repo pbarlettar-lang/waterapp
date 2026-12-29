@@ -329,3 +329,40 @@ function appMiDisponibilidad(token, ocupado) {
     return { ok: true, ocupado: !!ocupado };
   });
 }
+
+/* ---------- Leer la licencia del capitán con IA (llena el formulario) ----------
+ * La app manda la foto del frente (data URL JPEG/PNG, ya reducida); devolvemos los datos para que
+ * el capitán los revise. La foto no se guarda aquí (solo llega al correo del admin al enviar la inscripción).
+ * Límite: 8 lecturas por persona al día. Requiere ANTHROPIC_API_KEY y MODELO (Código.gs).
+ */
+const LIC_TIPOS_ = ['Capitán de yate', 'Patrón de yate', 'Capitán / patrón de embarcación de recreo', 'Oficial o capitán de marina mercante', 'Patrón de pesca', 'Otra licencia DIMAR'];
+function appLeerLicencia(token, img) {
+  return conSesion_(token, u => {
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(img || ''));
+    if (!m || m[2].length > 1400000) return { ok: false, error: 'Foto no válida.' };
+    const cache = CacheService.getScriptCache(), clave = 'licleer_' + u.codigo, usados = +(cache.get(clave) || 0);
+    if (usados >= 8) return { ok: false, error: 'Ya leímos varias fotos hoy. Escribe tus datos a mano.' };
+    const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
+    if (!key) return { ok: false, error: 'Lectura no disponible.' };
+    cache.put(clave, String(usados + 1), 86400);
+    const pide = 'Esta es la foto de una licencia de navegación (por ejemplo DIMAR, Colombia). Lee solo lo que se ve en la foto y responde ÚNICAMENTE un objeto JSON con estas claves: ' +
+      '"es_licencia" (true/false), "nombre" (nombre completo del titular), "tipo" (elige el más parecido de esta lista exacta: ' + JSON.stringify(LIC_TIPOS_) + '), ' +
+      '"numero" (número de la licencia), "vence" (fecha de vencimiento en formato AAAA-MM-DD), "autoridad" (quién la expidió, ej. "DIMAR (Colombia)"). ' +
+      'Si un dato no se lee con claridad, deja "" en esa clave. No inventes nada.';
+    const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      payload: JSON.stringify({ model: MODELO, max_tokens: 2000, output_config: { effort: 'low' },
+        messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } }, { type: 'text', text: pide }] }] })
+    });
+    if (res.getResponseCode() !== 200) { console.error(res.getContentText()); return { ok: false, error: 'No pudimos leerla.' }; }
+    const data = JSON.parse(res.getContentText());
+    if (data.stop_reason === 'refusal') return { ok: false, error: 'No pudimos leerla.' };
+    const txt = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    const j = (() => { try { return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)); } catch (e) { return null; } })();
+    if (!j || j.es_licencia === false) return { ok: false, error: 'No parece una licencia de navegación.' };
+    const s = (v, n) => String(v || '').replace(/[<>]/g, '').trim().slice(0, n);
+    const vence = /^\d{4}-\d{2}-\d{2}$/.test(String(j.vence || '')) ? String(j.vence) : '';
+    return { ok: true, datos: { nombre: s(j.nombre, 80), tipo: LIC_TIPOS_.indexOf(j.tipo) >= 0 ? j.tipo : '', numero: s(j.numero, 40), vence: vence, autoridad: s(j.autoridad, 60) } };
+  });
+}
