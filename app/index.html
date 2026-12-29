@@ -2691,7 +2691,9 @@ const sa = document.createElement('script'); sa.src = 'admin.js?v=5'; sa.onload 
 /* Versión nueva publicada: se instala sola y la app se recarga en cuanto no haya un formulario abierto. */
 if ('serviceWorker' in navigator) {
   let recargar = false;
-  const intentar = () => { if (recargar && !ANCLAJE.v && !document.querySelector('.modal')) location.reload(); };
+  /* Nunca recarga en medio de un SOS, un viaje, el mapa, el chat, un examen, una historia o algo a medio escribir: espera a que salga de ahí. */
+  const ocupada = () => ANCLAJE.v || document.querySelector('.modal,.crVz') || /^#\/(sos|viaje|mapa|ruta|chat|ripa|ancla|aprende)/.test(location.hash) || [...document.querySelectorAll('textarea,input')].some(x => !/^(checkbox|radio|file|hidden)$/.test(x.type) && x.value !== x.defaultValue);
+  const intentar = () => { if (recargar && !ocupada()) location.reload(); };
   if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { recargar = true; intentar(); });
   new MutationObserver(intentar).observe(document.body, { childList: true });
   let ult = Date.now();
