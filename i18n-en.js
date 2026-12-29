@@ -2582,6 +2582,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Por ahora no se pueden subir fotos. Intenta más tarde.":"Photos can't be added right now. Try later.",
 "No la podemos publicar: {0}":"We can't post it: {0}",
 "No pudimos revisarla en este momento. Intenta de nuevo en un minuto.":"We couldn't check it right now. Try again in a minute.",
+"Fotos":"Photos",
 "Escoger fotos":"Choose photos",
 "Agregar otra foto":"Add another photo",
 "Ya son 5 fotos":"That's 5 photos",
