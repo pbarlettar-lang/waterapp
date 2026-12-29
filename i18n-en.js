@@ -1254,7 +1254,6 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Rumbo":"Heading",
 "Precisión":"Accuracy",
 "metros":"meters",
-"Enviar":"Send",
 "Ruta desde aquí":"Route from here",
 "Estás aquí":"You are here",
 "El punto se mueve contigo mientras tengas esta pantalla abierta. Si apagas la pantalla o cambias de app, se detiene y sigue cuando vuelvas.":"The dot moves with you while this screen is open. If you turn the screen off or switch apps, it stops and picks up again when you come back.",
