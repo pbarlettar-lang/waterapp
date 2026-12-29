@@ -192,7 +192,7 @@ function enviarPush_(endpoints, urgente, tema) {   // urgente: el SOS despierta 
     const reqs = lote.map(ep => {
       const aud = ep.match(/^https:\/\/[^\/]+/)[0];
       jwts[aud] = jwts[aud] || jwtVapid_(aud, k);
-      const headers = { Authorization: 'vapid t=' + jwts[aud] + ', k=' + k.publica, TTL: tema === 'mar' ? '14400' : '86400', Urgency: urgente ? 'high' : 'normal' };
+      const headers = { Authorization: 'vapid t=' + jwts[aud] + ', k=' + k.publica, TTL: tema === 'mar' ? '14400' : '86400', Urgency: urgente || /push\.apple\.com/i.test(aud) ? 'high' : 'normal' };   // Apple solo entrega de inmediato con "high"; con "normal" el iPhone puede guardarlo para después
       if (!/push\.apple\.com/i.test(aud)) headers.Topic = tema || 'aviso';   // Apple rechaza el Topic (400 BadWebPushTopic): sin esto no les llegaba nada a los iPhone
       return { url: ep, method: 'post', muteHttpExceptions: true, followRedirects: false, headers: headers };
     });

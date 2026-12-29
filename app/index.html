@@ -19,15 +19,15 @@
   if (l ? l === 'en' : /^en\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || 'es')) document.write('<script src="/i18n-en.js"><\/script>');
 })();
 </script>
-<script src="/i18n.js"></script>
+<script src="/i18n.js"></script><script src="/autoriza.js"></script>
 <script src="/app/riesgos.js"></script>
 <script src="/app/rutas.js"></script><script src="/app/mapas.js"></script>
 <script src="/app/cursos.js"></script>
 <script src="/app/ripa.js"></script>
 <script src="/app/anclaje.js"></script>
-<script src="/app/puntos.js"></script><script src="/app/juego.js"></script>
+<script src="/app/puntos.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script>
 <script src="/app/mar.js"></script>
-<script src="/app/crew.js"></script><script src="/app/crew-chat.js"></script><script src="/app/crew-video.js"></script><script src="/app/crew-grupos.js"></script>
+<script src="/app/crew.js"></script><script src="/app/crew-chat.js"></script><script src="/app/zarpes.js"></script><script src="/app/crew-video.js"></script><script src="/app/compartir.js"></script><script src="/app/crew-grupos.js"></script>
 <style>/* Letras de la marca guardadas en la app: no se esperan de otro servidor. Barlow y Bowlby One, licencia SIL OFL 1.1. */
 @font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(/app/fuentes/barlow-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(/app/fuentes/barlow-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -101,6 +101,8 @@ nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
 nav.tabs a.on{color:var(--aqua)}
 /* Crew resalta en el menú: pastilla dorada; azul cuando estás ahí. El rojo queda solo para el SOS */
 nav.tabs a[href="#/crew"]{color:var(--gold);font-weight:800;font-size:13px;position:relative}nav.tabs a[href="#/crew"] svg{box-sizing:border-box;width:64px;height:64px;padding:13px;margin:-38px 0 -3px;border-radius:50%;background:var(--gold);color:#3a2a00;border:4px solid var(--ink2);box-shadow:0 -3px 12px rgba(0,0,0,.35)}
+/* en el mapa, el chat y el SOS el círculo no sube: tapaba los botones de esas pantallas */
+body.sin-inst .composer{padding-bottom:10px}body.sin-inst nav.tabs a[href="#/crew"] svg{width:42px;height:42px;padding:8px;margin:-14px 0 -3px;border-width:3px}body.sin-inst nav.tabs a[href="#/crew"] .crGl,body.sin-inst nav.tabs a[href="#/crew"] .jgP{top:-8px!important}
 nav.tabs a[href="#/crew"].on svg{border-color:var(--sand)}nav.tabs a[href="#/crew"] .crGl{top:-30px;left:calc(50% + 14px)}nav.tabs a[href="#/crew"] .jgP{top:-24px!important;left:calc(50% + 18px)!important}
 .sos{min-height:44px;padding:0 16px;border-radius:999px;background:var(--red);color:#fff;display:inline-flex;align-items:center;font-family:'Bowlby One',sans-serif;font-size:15px;text-decoration:none;border:none}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--sand);color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.4)}
@@ -179,7 +181,8 @@ body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 #inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:536px;margin:0 auto;background:#10303d;border:1.5px solid var(--aqua);border-radius:18px;padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #inst[hidden]{display:none}
 /* en el SOS y en el chat el aviso de instalar taparía la caja de texto */
-body.sin-inst #inst{display:none}
+body.sin-inst #inst,body.en-codigo #inst,body.en-codigo .pad>[role=note]{display:none!important}
+body.en-codigo .capL{width:84px!important;height:84px!important;margin-top:14px!important}
 nav.tabs:not([hidden]) ~ #inst{bottom:calc(78px + env(safe-area-inset-bottom))}
 #inst img{width:48px;height:48px;border-radius:12px;flex-shrink:0}
 #inst .tx{flex:1;font-size:14px;line-height:1.35}
@@ -280,12 +283,18 @@ const rating = p => p.votos ? `<span class="row" style="gap:4px;font-size:13px;f
 /* ---------- utilidades ---------- */
 /* Con mala señal una consulta puede quedarse colgada: se corta para que la app siga respondiendo. */
 const ESPERA = { appSOS: 20000, appSOSChat: 25000, appAvisarSOS: 45000 };
+/* Consultas que solo leen: si el sistema está lleno (mucha gente a la vez) se repiten solas, con pausas distintas en cada celular. Lo que guarda o avisa nunca se repite. */
+const SOLO_LEE = /^app(Datos|Crew|CrewFotos|Juego|Puntos|Gente|Cursos|Mar|ContactosEstado|ViajeVer|MisPostulaciones)$/;
 async function api(fn, ...args) {
-  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ESPERA[fn] || 60000);
   let j;
-  try { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }), signal: ac.signal }); j = await r.json(); }
-  catch (e) { const x = new Error('No pudimos conectarnos. Revisa tu señal e intenta de nuevo.'); x.red = true; throw x; }
-  finally { clearTimeout(t); }
+  for (let n = 0; ; n++) {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), ESPERA[fn] || 60000);
+    try { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }), signal: ac.signal }); j = await r.json(); break; }
+    catch (e) {
+      if (n > 1 || !SOLO_LEE.test(fn) || ac.signal.aborted || navigator.onLine === false) { const x = new Error('No pudimos conectarnos. Revisa tu señal e intenta de nuevo.'); x.red = true; throw x; }
+    } finally { clearTimeout(t); }
+    await new Promise(r => setTimeout(r, (1000 + Math.random() * 1500) * (n + 1)));
+  }
   if (j.error) throw new Error(j.error);
   const res = j.r;
   if (res && res.sesion === false) { salir(); throw new Error(res.error); }
@@ -296,7 +305,13 @@ function salir() { ANCLAJE.soltar(); CREW.salir(); if (VIAJE.v) { api('appViajeT
 async function cargar(force) {
   if (!S.token) return;
   if (S.datos && !force) return;
-  S.datos = await api('appDatos', S.token);
+  const k = S.token;
+  if (S.datos || !cargar.p || cargar.k !== k) { cargar.k = k; cargar.p = api('appDatos', k); }   // al entrar se pedía dos veces
+  const p = cargar.p; let d;
+  try { d = await p; } finally { if (cargar.p === p) cargar.p = null; }
+  if (!d || !d.usuario) throw new Error((d && d.error) || 'Error del servidor');   // una respuesta dañada nunca reemplaza lo guardado
+  if (S.token !== k) return;
+  S.datos = d;
   ls.set('wa_cache', S.datos);
 }
 function posicion(timeout, aprox) {
@@ -340,11 +355,11 @@ const EVQ = [];
 function track(sec, det) {
   if (!S.token) return;
   const mob = /Mobi|Android|iPhone/i.test(navigator.userAgent), app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  EVQ.push({ s: sec, d: det || '', t: Date.now(), dev: (mob ? 'celular' : 'computador') + (app ? '-app' : ''), lat: S.pos && S.pos.lat, lon: S.pos && S.pos.lon });
+  EVQ.push({ s: sec, d: det || '', t: Date.now(), dev: (mob ? 'celular' : 'computador') + (app ? '-app' : '') });   // sin ubicación: en Google Play se declara solo para funciones de la app
   if (EVQ.length >= 10) flushEv();
 }
 function flushEv() { if (!EVQ.length || !S.token) return; const lote = EVQ.splice(0, 30); api('appEvento', S.token, lote).catch(() => {}); }
-setInterval(flushEv, 15000);
+setInterval(flushEv, 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushEv(); });
 
 /* ---------- pauta ---------- */
@@ -535,12 +550,13 @@ const cargarMapa = () => window.L ? Promise.resolve() : mapaListo || (mapaListo 
   const j = document.createElement('script'); j.src = '/app/vendor/leaflet/leaflet.js'; j.onload = si; j.onerror = () => { mapaListo = null; c.remove(); no(new Error('mapa')); };
   document.head.append(c, j);
 }));
-function crearMapa(el, libre) {
+/* sinPuntos: los puntos se ven pero no se abren al tocarlos (al trazar una ruta, el toque es del mapa) */
+function crearMapa(el, libre, sinPuntos) {
   const m = L.map(el, { zoomControl: false, attributionControl: true, dragging: libre, touchZoom: libre, scrollWheelZoom: libre, doubleClickZoom: libre, boxZoom: libre, keyboard: libre, zoomSnap: 0.5 });
   m.attributionControl.setPrefix(false);
   if (libre) L.control.zoom({ position: 'bottomleft', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(m);
   MAPAS.fondo(m, libre);
-  PUNTOS.capa(m, libre);
+  PUNTOS.capa(m, libre && !sinPuntos);
   return m;
 }
 const marca = (txt, fondo, t, color) => L.divIcon({ className: '', iconSize: [t, t], iconAnchor: [t / 2, t / 2], html: `<div class="mk" style="width:${t}px;height:${t}px;background:${fondo};color:${color || '#10303d'}">${txt}</div>` });
@@ -621,7 +637,7 @@ function sinPermiso() {
     : ['Toca el ícono a la izquierda de la dirección', 'Toca <strong>Permisos</strong>', 'Permite la <strong>Ubicación</strong>'];
   modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">Activa tu ubicación</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
   <ol style="margin:14px 0 0;padding-left:22px;line-height:1.9;font-size:16px">${pasos.map(p => `<li>${p}</li>`).join('')}</ol>
-  <button class="btn w" style="margin-top:16px" id="ubiYa">Ya la activé</button>`, m => { m.querySelector('#ubiYa').onclick = () => location.reload(); });
+  <button class="btn w" style="margin-top:16px" id="ubiYa">Ya la activé</button>`, m => { m.querySelector('#ubiYa').onclick = () => location.reload(); addEventListener('hashchange', () => m.remove(), { once: true }); });   // al volver atrás no se queda tapando la otra pantalla (ni el SOS)
 }
 function montarCambio(pinta) {
   const poner = async l => { S.lugar = l.gps ? null : l; ls.set('wa_lugar', S.lugar); try { pinta(await clima(true)); } catch (err) { toast('No pudimos cargar el clima.'); } };
@@ -630,8 +646,11 @@ function montarCambio(pinta) {
   if (u) u.onclick = async () => { const s = u.querySelector('span'); u.disabled = true; s.textContent = 'Buscando…'; const p = await ubicar(); if (p) return poner({ gps: true }); u.disabled = false; s.textContent = 'Usar mi ubicación'; sinPermiso(); };
 }
 /* Ruta: va por el agua (RUTAS.trazar) y revisa viento, ola y Douglas a lo largo del trayecto */
+/* RT.m: ruta hecha a mano que la persona escogió seguir (trazos.js). Vale mientras no cambie la salida ni el destino. */
+const manoDe = (o, d) => RT.m && RT.m.o === o && RT.m.d === d ? RT.m : null;
+const trazarRuta = async (o, d) => { const m = manoDe(o, d); return m ? m.tz : RUTAS.trazar(o, d); };
 async function analizarRuta(o, d, fecha, hora, vel) {
-  const tz = await RUTAS.trazar(o, d), dist = RUTAS.largo(tz.pts), horas = dist / Math.max(vel, 1), N = Math.min(10, Math.max(3, Math.ceil(dist / 8) + 1));
+  const tz = await trazarRuta(o, d), dist = RUTAS.largo(tz.pts), horas = dist / Math.max(vel, 1), N = Math.min(10, Math.max(3, Math.ceil(dist / 8) + 1));
   const pts = RUTAS.muestras(tz.pts, N);
   const [fs, ms] = await Promise.all([viento(pts, 'hourly=wind_speed_10m,wind_gusts_10m&forecast_days=8'), mar(pts, 'hourly=wave_height&forecast_days=8')]);
   const horasDe = h => h && h.time ? h.time.map(x => new Date(x).getTime()) : [], TF = fs.map(f => horasDe(f && f.hourly)), TM = ms.map(m => horasDe(m && m.hourly));
@@ -664,7 +683,7 @@ const PRONTO = (compacto) => `<div role="note" style="display:flex;gap:12px;alig
 V.login = () => `
 <div class="pad" style="padding-top:calc(40px + var(--st));text-align:center;position:relative"><div style="position:absolute;top:calc(12px + var(--st));right:18px">${WA_LANG_BTN()}</div>
 <img src="${LOGO}" alt="Water App by Water Pro" style="height:86px;width:auto">
-<img src="${CAP}" alt="" style="display:block;width:130px;height:130px;border-radius:50%;object-fit:cover;margin:22px auto 0;border:4px solid var(--aqua)">
+<img class="capL" src="${CAP}" alt="" style="display:block;width:130px;height:130px;border-radius:50%;object-fit:cover;margin:22px auto 0;border:4px solid var(--aqua)">
 <h1 class="t" style="margin-top:18px">¡Buena mar, marinero!</h1>
 <p class="mut" style="line-height:1.5">Entra con el correo o celular con el que te afiliaste. Te enviamos un código a tu correo.</p>
 ${PRONTO()}
@@ -684,6 +703,8 @@ ${PRONTO()}
 </div>`;
 V.login.mount = () => {
   let id = '';
+  /* Con el código en camino queda solo lo necesario: el aviso de instalar tapaba la casilla del código. */
+  const paso2 = si => { $('#f1').classList.toggle('hide', si); $('#f2').classList.toggle('hide', !si); document.body.classList.toggle('en-codigo', si); };
   const qs = new URLSearchParams(location.search), pre = qs.get('id'), lu = qs.get('u'), lc = qs.get('c');
   const pend = ls.get('wa_pend', null);
   if (navigator.standalone === true) $('#pistaApp').classList.remove('hide');
@@ -697,20 +718,20 @@ V.login.mount = () => {
   if (lu && solo6(lc).length === 6) {
     // Botón "Entrar con un toque" del correo: el código ya viene en el enlace
     id = lu; history.replaceState(null, '', location.pathname + location.hash);
-    $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#enviado').textContent = 'Entrando con tu código…';
+    paso2(true); $('#enviado').textContent = 'Entrando con tu código…';
     otp.value = solo6(lc); setTimeout(() => $('#f2').requestSubmit(), 200);
   } else if (pend && Date.now() - pend.t < 600000) {
     // Volviste del correo (en iPhone la app se recarga): seguimos en la pantalla del código
     id = pend.id; $('#f1').id.value = pend.id; $('#enviado').textContent = 'Te enviamos un código a ' + pend.correo + '. Escríbelo aquí o pégalo.' + (/@(hotmail|outlook|live|msn)\./i.test(pend.correo) ? ' En Hotmail u Outlook revisa «Correo no deseado».' : '');
-    $('#f1').classList.add('hide'); $('#f2').classList.remove('hide');
+    paso2(true);
   } else if (pre) { $('#f1').id.value = pre; history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => $('#f1').requestSubmit(), 300); }
   $('#f1').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Enviando…';
-    try { id = e.target.id.value.trim(); const r = await api('appPedirCodigo', id); if (!r.ok) throw new Error(r.error); ls.set('wa_pend', { id, correo: r.correo, t: Date.now() }); $('#enviado').textContent = 'Te enviamos un código a ' + r.correo + '. Usa el del correo más reciente y revisa también la carpeta de spam.' + (/@(hotmail|outlook|live|msn)\./i.test(r.correo) ? ' En Hotmail u Outlook suele llegar a «Correo no deseado»: búscalo ahí y márcalo como «No es correo no deseado».' : ''); ultimo = ''; $('#f2').otp.value = ''; $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#f2').otp.focus(); }
+    try { id = e.target.id.value.trim(); const r = await api('appPedirCodigo', id); if (!r.ok) throw new Error(r.error); ls.set('wa_pend', { id, correo: r.correo, t: Date.now() }); $('#enviado').textContent = 'Te enviamos un código a ' + r.correo + '. Usa el del correo más reciente y revisa también la carpeta de spam.' + (/@(hotmail|outlook|live|msn)\./i.test(r.correo) ? ' En Hotmail u Outlook suele llegar a «Correo no deseado»: búscalo ahí y márcalo como «No es correo no deseado».' : ''); ultimo = ''; $('#f2').otp.value = ''; paso2(true); $('#f2').otp.focus(); }
     catch (err) { toast(err.message); } b.disabled = false; b.textContent = 'Enviarme el código'; };
   $('#f2').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button:not([type=button])'); if (b.disabled) return; b.disabled = true;
     try { ultimo = solo6(e.target.otp.value); const r = await api('appVerificar', id, ultimo); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); ls.set('wa_pend', null); { const dd = ls.get('wa_dest', null); ls.set('wa_dest', null); location.hash = dd && Date.now() - dd.t < 864e5 ? dd.h : '#/'; } await render(); PUSH.sincronizar(); }
     catch (err) { toast(err.message); } b.disabled = false; };
-  $('#otro').onclick = () => { ls.set('wa_pend', null); $('#f2').classList.add('hide'); $('#f1').classList.remove('hide'); };
+  $('#otro').onclick = () => { ls.set('wa_pend', null); paso2(false); };
 };
 
 // proveedores destacados: certificados primero, luego por estrellas (sin capitanes, que tienen su propia sección)
@@ -751,6 +772,7 @@ V.inicio = () => {
 <div class="pad"><a href="#/buzon" class="row" style="gap:8px;text-decoration:none;color:var(--sand);background:var(--ink2);border:1px solid #4a5a3a;border-radius:99px;padding:7px 12px;font-size:13px;margin-bottom:14px"><span aria-hidden="true">🚧</span><span style="flex:1">Prelanzamiento: ¿qué te hace falta?</span><strong style="color:var(--lime);white-space:nowrap">Cuéntanos →</strong></a>
 <p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
 <a class="btn aq w" href="#/mapa" style="margin:14px 0 4px;min-height:60px;font-size:17px;gap:10px">${ic('mira','#10303d',24)}<span>Map</span></a>
+<div id="jgPasa">${JUEGO.pasando()}</div>
 <div id="crewIni">${CREW.tarjeta()}</div>
 ${anioFila(true)}
 ${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
@@ -766,7 +788,7 @@ ${ad('inicio') ? `<div style="margin-top:20px">${ad('inicio')}</div>` : ''}
 </div>`;
 };
 V.inicio.mount = async () => {
-  LISTA.preguntar();
+  if (!PERMISO.falta()) LISTA.preguntar();
   capBannerMount();
   $('#compartir').onclick = async () => { const u = S.datos.usuario; const t = '¡Súmate a Water App by Water Pro! Afíliate gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } };
   $('#historia').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); };
@@ -774,7 +796,7 @@ V.inicio.mount = async () => {
   APRENDE.montarTop3();
   CREW.montarTarjeta();
   const aT = $('#anioT button'); if (aT) aT.onclick = () => { ls.set('wa_anio_no', new Date(Date.now() + 864e6).getFullYear()); $('#anioT').remove(); };
-  JUEGO.alAbrir();
+  JUEGO.alAbrir(); JUEGO.montarPasando();
   $('#campana').onclick = () => PUSH.ajustes();
   if (S.datos.usuario.admin) cargarSol().then(n => { const b = $('#solN'), t = $('#solTxt'); if (b && n) { b.textContent = n; b.style.display = 'inline-flex'; } if (t) t.textContent = n ? `${n} pendiente${n > 1 ? 's' : ''} por revisar` : 'No hay solicitudes pendientes'; });
   const pinta = w => { const el = $('#wx'); if (el) { el.innerHTML = wxCard(w, true); montarCambio(pinta); } };
@@ -1155,6 +1177,7 @@ ${t('mira','Map','Mapa en vivo, brújula, velocidad y alarma de ancla','mapa','v
 ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
 ${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde tanquear','ruta')}
 ${t('pez','Fishing','Qué está picando, cómo está el mar, Fish ID y vedas','pesca')}
+${t('pin','Rutas de la gente','Crea la tuya, compártela y navega las de los demás','rutas','var(--lime)')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
 ${t('book','Bitácora del bote','Zarpes, mantenimientos, arreglos y horas de motor','bitacora')}
 ${t('star','Escuela Water Pro','Cursos cortos: haz el examen y gana estrellas','aprende','var(--gold)')}
@@ -1191,7 +1214,7 @@ const horaTxt = t => new Date(t).toTimeString().slice(0, 5), proxSalida = () => 
    #/mapa y #/viaje abren lo mismo. Sin viaje: mapa, brújula, velocidad, ancla y SOS. Con viaje se suman el destino, cuánto falta y quién te ve. */
 const navBotones = medio => `<div class="navB"><a class="btn sec" href="#/ancla">${ic('anchor','var(--sand)',18)}<span>${ANCLAJE.v ? 'Ver ancla' : 'Anclé'}</span></a>${medio}<a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a></div>`;
 const navCoord = `<button type="button" class="navC" id="yCo" disabled><strong id="yC" aria-live="off">Buscando tu ubicación…</strong><span>Copiar</span></button>`;
-const navMapa = con => `<div class="mapa navM${con ? ' conV' : ''}"><div></div><button type="button" class="amp" id="yPto" style="background:var(--lime);color:var(--ink)">+ <span>Marcar punto</span></button></div>`;
+const navMapa = con => `<div class="mapa navM${con ? ' conV' : ''}"><div></div><button type="button" class="amp" id="yPto" style="background:var(--lime);color:var(--ink)">+ <span>Marcar punto</span></button><a class="amp" href="#/rutas" style="top:60px;display:flex;align-items:center;gap:6px;min-height:44px;text-decoration:none">${ic('route','#fff',16)}<span>Rutas</span></a></div>`;
 V.mapa = () => {
   const v = VIAJE.v; if (v) return navViaje(v);
   return `${cab('Map','inicio')}${navMapa(false)}<div class="pad">
@@ -1240,8 +1263,8 @@ V.viaje.mount = V.mapa.mount;
 
 /* alarma de ancla: todo está en /app/anclaje.js */
 V.ancla = () => ANCLAJE.vista(); V.ancla.mount = () => ANCLAJE.montar();
-V.puntos = PUNTOS.vista;
-V.juego = JUEGO.total; V.actividad = JUEGO.actividad; V.ganar = JUEGO.ganar;
+V.puntos = PUNTOS.vista; V.rutas = TRAZOS.vista;
+V.juego = JUEGO.total; V.actividad = JUEGO.actividad; V.ganar = JUEGO.ganar; V.tabla = JUEGO.posiciones;
 V.crew = CREW.vista;
 /* Tu año en el mar (anio.js): solo se carga al entrar. La tarjeta sale en Inicio y en Mi perfil del 26 de diciembre al 10 de enero */
 const ANIO_ON = false;   // apagada por Paolo (29 dic 2026) hasta que la gente tenga fotos y zarpes. En true vuelve la tarjeta y el enlace #/anio
@@ -1459,6 +1482,61 @@ const LISTA = {
     }, 2500);
   }
 };
+/* ---------- autorización única (textos en /autoriza.js) ----------
+   Sale una vez, en cualquiera de estas pantallas, a quien no la ha respondido. Nunca en un SOS, un viaje, el mapa ni la alarma de ancla, y lleva su propio botón SOS. */
+const PERMISO = {
+  aqui: () => ['', 'inicio', 'aparecer', 'gente', 'perfil', 'directorio', 'p', 'crew', 'herramientas', 'reservas', 'tienda'].includes(location.hash.replace(/^#\/?/, '').split('/')[0]),
+  falta: () => !!(S.datos && S.datos.autoriza !== undefined && S.datos.autoriza !== AUTORIZA.V && Date.now() > ls.get('wa_aut_luego', 0)),
+  async guardar(d) {
+    const r = await api('appAutorizar', S.token, d); if (!r.ok) throw new Error(r.error);
+    S.datos.autoriza = r.v; S.datos.enLista = r.lista; ls.set('wa_cache', S.datos); if (r.com) CREW.yaAcepto(); track('autoriza', d.com && d.nov ? 'todo' : 'parte'); return r;
+  },
+  preguntar() {
+    if (!this.falta() || !this.aqui()) return;
+    clearTimeout(this.r);
+    this.r = setTimeout(() => { const a = document.activeElement; if (S.token && !S.sos && !VIAJE.v && !ANCLAJE.v && this.falta() && this.aqui() && !document.querySelector('.modal,.llamada,.crVz') && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) this.abrir('app', () => render()); }, 1200);
+  },
+  abrir(de, listo) {
+    let elegir = false;
+    const luego = () => { if (de === 'app') ls.set('wa_aut_luego', Date.now() + 3 * 864e5); };
+    const m = modal('', () => {});
+    m.addEventListener('click', e => { if (!m.isConnected && !m.hecho) luego(); });
+    const caja = m.querySelector('.sheet');
+    const pinta = () => {
+      caja.innerHTML = `<div class="row" style="justify-content:space-between;gap:12px;margin-bottom:16px"><h2 class="t" style="font-size:22px">Tu permiso, una sola vez</h2><a class="sos" href="#/sos" data-close aria-label="Botón de pánico SOS">SOS</a></div>${AUTORIZA.lista(elegir)}${elegir ? '<p class="auN mut">Lo que ya habías aceptado en Crew o en la lista no cambia.</p>' : ''}<p id="auE" role="alert" style="color:var(--gold);font-size:14px;margin:0"></p><button type="button" class="btn aq w" id="auS" style="min-height:56px;font-size:16px">${elegir ? 'Guardar' : 'Acepto todo'}</button><button type="button" class="btn sec w" id="auX" style="margin-top:10px">${elegir ? 'Volver' : 'Escoger qué acepto'}</button><button type="button" data-close style="display:block;margin:6px auto 0;min-height:44px;padding:0 16px;background:none;border:none;color:var(--muted);font:inherit;font-size:15px;cursor:pointer">Ahora no</button>`;
+      caja.scrollTop = 0;
+      caja.querySelector('#auX').onclick = () => { elegir = !elegir; pinta(); };
+      caja.querySelector('#auS').onclick = async () => {
+        const d = elegir ? AUTORIZA.leer(caja, de) : AUTORIZA.todo(de), er = caja.querySelector('#auE'), B = caja.querySelectorAll('button');
+        if (!d.base) { er.textContent = 'Marca “Mi cuenta y la app” para seguir, o toca Ahora no.'; return; }
+        er.textContent = ''; B.forEach(b => b.disabled = true);
+        try { await PERMISO.guardar(d); m.hecho = true; m.remove(); toast('¡Listo! No te lo volvemos a preguntar.'); if (listo) listo(); }
+        catch (e) { er.textContent = e.message; B.forEach(b => b.disabled = false); }
+      };
+    };
+    pinta(); track('autoriza', 'vista');
+  }
+};
+V.permisos = () => `${cab('Mis autorizaciones','perfil')}<div class="pad" id="auV"><p class="mut">Cargando…</p></div>`;
+V.permisos.mount = async () => {
+  const c = $('#auV'), T = k => AUTORIZA.ITEMS.find(x => x.k === k);
+  const pinta = r => {
+    if (!c.isConnected) return;
+    const fila = (k, si) => `<div class="cd" style="padding:16px;margin-bottom:12px"><div class="row" style="justify-content:space-between;gap:12px"><strong style="font-size:17px">${T(k).t}</strong><span style="font-weight:700;color:var(${si ? '--lime' : '--muted'})">${si ? 'Aceptado' : 'Sin aceptar'}</span></div><p class="mut" style="font-size:14px;line-height:1.45;margin:8px 0 0">${T(k).d}</p>${si && k !== 'base' ? `<button type="button" class="btn sec" data-re="${k}" style="margin-top:12px;min-height:44px">Retirar</button>` : ''}</div>`;
+    const base = r.v === AUTORIZA.V;
+    c.innerHTML = fila('base', base) + fila('com', r.com) + fila('nov', r.nov)
+      + (base && r.com && r.nov ? '' : `<button type="button" class="btn aq w" id="auA" style="min-height:56px;font-size:16px">Dar mi permiso</button>`)
+      + `<a class="cd lnk" href="#/aparecer" style="margin-top:12px;align-items:center">${ic('dir','var(--aqua)')}<strong style="flex:1">Aparecer en la lista</strong><span class="mut">${r.lista ? 'Sí' : 'No'}</span></a><p class="mut" style="font-size:14px;line-height:1.45;margin:14px 0 0"><span>${AUTORIZA.APARTE}</span> <a href="/privacidad/" target="_blank" rel="noopener">Política de privacidad</a></p>`;
+    const a = c.querySelector('#auA'); if (a) a.onclick = () => PERMISO.abrir('perfil', () => render());
+    c.querySelectorAll('[data-re]').forEach(b => b.onclick = () => {
+      const k = b.dataset.re;
+      modal(`<h2 class="t" style="font-size:22px">¿Retirar tu permiso?</h2><p style="line-height:1.5;margin:10px 0 0">${k === 'com' ? 'Dejas de salir en el buscador de Crew y en la lista. Lo que ya publicaste sigue hasta que lo borres.' : 'Dejamos de enviarte novedades por WhatsApp y correo. Las notificaciones del celular se apagan aparte, en Mi perfil.'}</p><button type="button" class="btn aq w" id="auR" style="margin-top:16px">Retirar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button>`, m => {
+        m.querySelector('#auR').onclick = async e => { e.target.disabled = true; try { const x = await api('appAutorizaRetirar', S.token, k); if (!x.ok) throw new Error(x.error); S.datos.enLista = x.lista; ls.set('wa_cache', S.datos); if (k === 'com') CREW.salir(); m.remove(); toast('Listo, retiramos tu permiso.'); pinta(x); } catch (er) { toast(er.message); e.target.disabled = false; } };
+      });
+    });
+  };
+  try { const r = await api('appAutorizaciones', S.token); if (!r.ok) throw new Error(r.error); pinta(r); if (r.v !== AUTORIZA.V && c.isConnected && !S.sos && !document.querySelector('.modal')) PERMISO.abrir('perfil', () => render()); } catch (e) { if (c.isConnected) c.innerHTML = `<p class="mut">${esc(e.message)}</p>`; }
+};
 V.aparecer = () => { const si = S.datos.enLista === true; return `${cab('Aparecer en la lista','perfil')}<div class="pad"><div class="cd" style="padding:18px"><h2 style="font-size:20px;line-height:1.3;margin:0 0 10px">${si ? 'Tu gente ya te puede encontrar' : '¿Quieres que tu gente te encuentre para cuidarse en el mar?'}</h2>${LISTA.texto}<button class="btn ${si ? 'sec' : 'aq'} w" id="apB" style="margin-top:16px;min-height:56px;font-size:16px">${si ? 'Dejar de aparecer' : 'Sí, claro'}</button></div></div>`; };
 V.aparecer.mount = () => { const b = $('#apB'); b.onclick = async () => { b.disabled = true; try { await LISTA.permiso(S.datos.enLista !== true); toast(S.datos.enLista ? '¡Listo! Ya te pueden encontrar.' : 'Listo, no aparecerás en la lista.'); render(); } catch (e) { toast('No pudimos guardarlo. Intenta de nuevo.'); b.disabled = false; } }; };
 V.gente = () => { const g = miGente(), fila = (x, n, b) => `<div class="cd row" style="padding:12px 14px;gap:10px;margin-top:8px"><strong translate="no" style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(n)}</strong>${b}</div>`, quitar = (x, t) => `<button class="btn sec" data-gq="${esc(x.id)}" style="min-height:44px;padding:0 14px;font-size:12px">${t}</button>`;
@@ -1551,15 +1629,17 @@ const utiles = tz => { const c = RUTAS.cerca(tz.pts, s => s.comb, 5), r = RUTAS.
 let turnoMapa = 0;
 async function pintarMapaRuta(res) {
   const M = $('#rmapa'), o = RT.o, d = RT.d, t = ++turnoMapa; if (!M) return;
-  if (!o || !d) { M.innerHTML = `<a class="btn sec w" href="#/mapa" style="margin-top:14px;font-size:12px">${ic('mira','var(--sand)',18)}<span>Navegar sin destino</span></a>`; return; }
+  if (!o || !d) { M.innerHTML = `<div class="grid2" style="gap:8px;margin-top:14px"><a class="btn sec" href="#/rutas" style="padding:0 8px;font-size:12px">${ic('route','var(--sand)',18)}<span>Rutas de la gente</span></a><a class="btn sec" href="#/mapa" style="padding:0 8px;font-size:12px">${ic('mira','var(--sand)',18)}<span>Navegar sin destino</span></a></div>`; return; }
   if (RUTAS.dist(o, d) < 0.05) { M.innerHTML = ''; return toast('La salida y el destino son el mismo punto.'); }
   if (!M.querySelector('.mapa')) M.innerHTML = '<div class="cd mut" style="margin-top:14px">Trazando tu ruta por el agua…</div>';
-  const tz = await RUTAS.trazar(o, d); if (t !== turnoMapa || !M.isConnected) return;
+  const mano = manoDe(o, d), tz = await trazarRuta(o, d); if (t !== turnoMapa || !M.isConnected) return;
   const u = utiles(tz), dist = RUTAS.largo(tz.pts), vel = +$('#fruta').v.value || 20, i = tz.pts.findIndex((p, k) => k && RUTAS.dist(tz.pts[0], p) > Math.min(1, dist / 3)), rb = RUTAS.rumboG(tz.pts[0], tz.pts[i < 1 ? 1 : i]);
   M.innerHTML = `<div class="mapa" style="margin-top:14px"><div></div><button type="button" class="amp">Ampliar</button></div>
   <div class="trio"><div><span>Distancia</span><strong>${una(dist)} mn</strong><span>${una(dist * 1.852)} km</span></div><div><span>Tiempo</span><strong id="rTpo">${durac(dist / vel)}</strong><span id="rVel">a ${vel} nudos</span></div><div><span>Rumbo al salir</span><strong>${String(Math.round(rb) % 360).padStart(3, '0')}°</strong><span>${rumbo(rb)}</span></div></div>
+  ${mano ? `<div class="row" style="margin-top:10px;background:var(--ink2);border-radius:12px;padding:10px 12px">${ic('route','var(--lime)')}<span style="flex:1;min-width:0;font-size:14px;line-height:1.35"><span>Sigues la ruta</span> <strong translate="no" style="overflow-wrap:anywhere">${esc(mano.n)}</strong></span><button type="button" class="ch" id="rMano" style="min-height:44px">No seguirla</button></div>` : ''}
   ${!tz.agua ? '<p class="mut" style="font-size:13px;margin:10px 0 0">Aquí no tenemos el mapa de la costa: la línea es recta y puede cruzar tierra.</p>' : tz.lejos > 1 ? `<p class="mut" style="font-size:13px;margin:10px 0 0">Uno de tus puntos queda a ${una(tz.lejos)} mn del agua navegable. Si puedes, elige un muelle o una playa.</p>` : ''}`;
   $('#fruta').v.oninput = e => { const v = +e.target.value; if (v > 0 && $('#rTpo')) { $('#rTpo').textContent = durac(dist / v); $('#rVel').textContent = 'a ' + v + ' nudos'; } };
+  const rm = $('#rMano'); if (rm) rm.onclick = () => { RT.m = null; render(); };
   const caja = M.querySelector('.mapa'), extra = { sitios: u.sitios, res };
   try { await cargarMapa(); if (t !== turnoMapa || !caja.isConnected) return; enVivo(dibujarRuta(caja.firstElementChild, o, d, tz, extra, false)); caja.querySelector('.amp').onclick = () => verMapaGrande(o, d, tz, extra); }
   catch (e) { caja.remove(); }   // sin mapa igual quedan la distancia y el tiempo
@@ -1572,6 +1652,7 @@ V.ruta.mount = () => {
   $('#pO').onclick = () => elegirLugar('¿De dónde sales?', true, l => { RT.o = l; $('#tO').textContent = l.n; cambio(); }, RT.o || RT.d);
   $('#pD').onclick = () => elegirLugar('¿A dónde vas?', false, l => { RT.d = l; $('#tD').textContent = l.n; cambio(); }, RT.d || RT.o);
   RUTAS.cargar(); pintarMapaRuta();
+  if (RT.m && RT.m.ya) { RT.m.ya = false; setTimeout(() => $('#fruta') && $('#fruta').requestSubmit()); }   // viene de una ruta de la gente: se revisa el mar de una vez
   /* la hora avanza con el reloj hasta que la persona la cambie; el resultado ya abierto también */
   const F = $('#fruta');
   const alDia = () => { if (!ahora || F.contains(document.activeElement) && /^[fh]$/.test(document.activeElement.name)) return; const [f, h] = proxSalida(); if (F.f.value === f && F.h.value === h) return; F.f.min = f; F.f.max = hoyISO(6); F.f.value = f; F.h.value = h; if (alAvanzar) alAvanzar(); };
@@ -1587,7 +1668,7 @@ V.ruta.mount = () => {
     pintarMapaRuta(a.res);
     const p = a.peor, u = utiles(a.tz), hl0 = horaTxt(a.llegada), hd = a.llegada.getHours() + a.llegada.getMinutes() / 60, noche = hd >= 18 || hd < 5.5;
     const zv = a.zonas.map(z => [z.t, z.d, z.tipo === 'prohibido']), proh = zv.filter(z => z[2]);
-    const avisos = [...proh, ...(a.tz.bajos ? [['Arrecifes o bajos', 'La ruta pasa por zona de arrecife o poco fondo. Baja la velocidad y mira la carta náutica.']] : []), ...(noche ? [['Llegarías de noche', 'Con esta hora llegas sin luz. Sal más temprano si puedes.']] : []), ...zv.filter(z => !z[2])], nv = Math.max(3, proh.length);   // a la vista lo prohibido y lo más importante; el resto, plegado
+    const avisos = [...(a.tz.tierra ? [['Parece cruzar tierra', 'Mira bien el mapa antes de seguirla.']] : []), ...proh, ...(a.tz.bajos ? [['Arrecifes o bajos', 'La ruta pasa por zona de arrecife o poco fondo. Baja la velocidad y mira la carta náutica.']] : []), ...(noche ? [['Llegarías de noche', 'Con esta hora llegas sin luz. Sal más temprano si puedes.']] : []), ...zv.filter(z => !z[2])], nv = Math.max(3, proh.length);   // a la vista lo prohibido y lo más importante; el resto, plegado
     const avisoP = (x, i) => `<p style="margin:${i ? 10 : 0}px 0 0;font-size:14px;line-height:1.4"><strong style="display:block">${x[2] ? '<span>Prohibido</span>: ' : ''}<span>${x[0]}</span></strong><span>${x[1]}</span></p>`;
     const lejano = u.comb.length ? null : RUTAS.SITIOS.filter(s => s.comb).map(s => ({ s, ...RUTAS.junto(s, a.tz.pts) })).sort((x, y) => x.d - y.d)[0];
     const litros = gasto ? Math.ceil(gasto * a.horas) : 0;
@@ -1606,7 +1687,7 @@ V.ruta.mount = () => {
     <button class="btn aq w" id="rZarpa" style="margin-top:14px">${ic('mira','#10303d',18)}<span>Voy a zarpar</span></button>
     <button class="btn sec w" id="rCap" style="margin-top:10px">Pedir consejo al Capitán Monkey</button>
     <div class="row" style="margin-top:10px"><button class="btn sec" id="rAvisa" style="flex:1;padding:0 10px;font-size:12px">${ic('wa','var(--sand)',18)}<span>Avisar mi plan</span></button><button class="btn sec" id="rGpx" style="flex:1;padding:0 10px;font-size:12px">${ic('route','var(--sand)',18)}<span>Llevar al GPS</span></button></div>
-    <p class="mut" style="font-size:12px;line-height:1.45;margin:12px 0 0">Ruta sugerida solo como guía: no mira la profundidad ni reemplaza la carta náutica. Pronóstico de Open-Meteo. Confirma con el boletín de la DIMAR antes de zarpar.</p>`;
+    <p class="mut" style="font-size:12px;line-height:1.45;margin:12px 0 0">${a.tz.mano ? 'Ruta hecha a mano por un afiliado, sin verificar: no mira la profundidad ni reemplaza la carta náutica.' : 'Ruta sugerida solo como guía: no mira la profundidad ni reemplaza la carta náutica.'} Pronóstico de Open-Meteo. Confirma con el boletín de la DIMAR antes de zarpar.</p>`;
     let hl = hl0; alAvanzar = () => { [f.f, f.h] = proxSalida(); hl = horaTxt(Date.now() + a.horas * 36e5); $('#rSale').textContent = `Sales ${f.h} · llegas ${hl}`; };
     const rh = $('#rHora'); if (rh) rh.onclick = () => { ahora = false; $('#fruta').h.value = a.mejor.hora; $('#fruta').requestSubmit(); };
     $('#rZarpa').onclick = () => VIAJE.v ? (toast('Ya estás compartiendo un trayecto.'), location.hash = '#/viaje') : zarpar(rd, a.tz, Math.max(1, Math.round(a.horas * 60)));
@@ -1763,7 +1844,7 @@ async function consultaMar(q) {
   if (d) {
     const a = await analizarRuta(o, d, fecha, hora, +q.velocidad || 20);
     const [mo] = await mar([o, d], 'hourly=wave_height,sea_level_height_msl&forecast_days=8');
-    return `RUTA ${o.n} → ${d.n}, salida ${fecha} a las ${hora}, ${Math.round(a.dist * 10) / 10} millas náuticas ${a.tz.agua ? 'por el agua, rodeando la costa' : 'en línea recta'}, unas ${Math.round(a.horas * 10) / 10} h a ${+q.velocidad || 20} nudos.\n` +
+    return `RUTA ${o.n} → ${d.n}, salida ${fecha} a las ${hora}, ${Math.round(a.dist * 10) / 10} millas náuticas ${a.tz.mano ? 'siguiendo una ruta trazada a mano por un usuario, sin verificar' : a.tz.agua ? 'por el agua, rodeando la costa' : 'en línea recta'}, unas ${Math.round(a.horas * 10) / 10} h a ${+q.velocidad || 20} nudos.\n` +
       a.res.map(r => `- ${r.nombre} (${r.hora}): ${dgTxt(r.dg, r.est)}, ola ${r.ola == null ? '--' : r.ola + ' m'}, viento ${r.v == null ? '--' : Math.round(r.v)} kn, ráfagas ${r.g == null ? '--' : Math.round(r.g)} kn`).join('\n') +
       `\nLo más fuerte: ${a.peor ? dgTxt(a.peor.dg) + ' en ' + a.peor.nombre + ' hacia las ' + a.peor.hora : 'sin datos'}; ráfagas máximas ${Math.round(a.rafMax)} kn. Veredicto para lanchas recreativas: ${a.estado}.${a.mejor ? ` Hora más tranquila ese día: ${a.mejor.hora} (${dgTxt(a.mejor.peor.dg)}, ráfagas ${Math.round(a.mejor.rafMax)} kn).` : ''}\n${a.zonas.length ? 'RIESGOS Y ZONAS CERCA DE ESTA RUTA (nómbralos, primero lo prohibido):\n' + a.zonas.map(z => `- ${RIESGOS.ROTULO[z.tipo]}, milla ${Math.round(z.en)}: ${z.t}. ${z.d}${z.nivel === 'guia' ? ' (dato de navegantes, sin confirmar)' : ''}`).join('\n') : 'Riesgos y zonas cerca de esta ruta: ninguno en la lista de Water App (eso no significa que no haya).'}\nCombustible cerca de la ruta (que llame antes para confirmar): ${RUTAS.cerca(a.tz.pts, s => s.comb, 5).map(x => x.s.n + ' (milla ' + Math.round(x.en) + ', ' + x.s.d + ')').join('; ') || 'ninguno registrado'}.\n${mareaTxt(mo, fecha)}\n${pie}`;
   }
@@ -2373,7 +2454,7 @@ ${anioFila()}${JUEGO.fila()}<div id="misPtos"></div>
 <div id="misEmp">${misEmpresas()}</div>
 <a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
 <a class="cd lnk" href="#/gente" style="margin-top:12px;align-items:center">${ic('user','var(--aqua)')}<strong>Mi gente en Water App</strong></a>
-<a class="cd lnk" href="#/aparecer" style="margin-top:12px;align-items:center">${ic('dir','var(--aqua)')}<strong style="flex:1">Aparecer en la lista</strong><span class="mut">${S.datos.enLista ? 'Sí' : 'No'}</span></a>
+<a class="cd lnk" href="#/permisos" style="margin-top:12px;align-items:center">${ic('cert','var(--aqua)')}<strong>Mis autorizaciones</strong></a>
 <button class="cd lnk" id="invCap" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('send','var(--lime)')}<span style="flex:1"><strong style="display:block">Invitar a un capitán</strong><span class="mut" id="invCapN" style="font-size:13px">Con tu enlace queda registrado que lo trajiste tú</span></span></button>
 ${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a><a class="cd lnk" href="#/solicitudes" style="margin-top:12px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores (solo administrador)</strong><span class="solBadge" style="display:none"></span></a><a class="cd lnk" href="#/puntos" style="margin-top:12px;align-items:center">${ic('pin','var(--lime)')}<strong>Puntos del mapa (solo administrador)</strong></a><a class="cd lnk" href="#/crew/revisar" style="margin-top:12px;align-items:center">${ic('shield','var(--lime)')}<strong>Revisar Crew (solo administrador)</strong></a>` : ''}<div class="cd row" style="margin-top:12px;justify-content:space-between" translate="no"><strong>${WA_LANG === 'en' ? 'Language' : 'Idioma'}</strong>${WA_LANG_BTN()}</div>${PUSH.filaPerfil()}<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center">${ic('idea','var(--lime)')}<strong>Buzón de sugerencias${u.admin ? ' · ver respuestas' : ''}</strong></a><a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('ig','var(--aqua)')}<strong>Instagram de Water Pro · @waterprofest</strong></a><a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
 ${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-top:12px;align-items:center">${ic('home','var(--lime)')}<strong>Instalar Water App en el celular</strong></a>` : ''}<a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
@@ -2406,12 +2487,13 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Home', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Tools', 'tools'], ['reservas', 'Bookings', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
   const antes = JSON.stringify(S.datos);
   try { await cargar(true); } catch (e) { return; }
+  PERMISO.preguntar();   // lo guardado puede ser de antes de que existiera la autorización
   if (JSON.stringify(S.datos) === antes) return;   // nada cambió: no se vuelve a dibujar la pantalla
   const v = location.hash.replace(/^#\/?/, '').split('/')[0], a = document.activeElement;
   if (!S.token || S.sos || !VISTAS_LISTA.includes(v) || document.querySelector('.modal') || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
@@ -2425,7 +2507,8 @@ document.addEventListener('visibilitychange', () => {
 });
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
-  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos\b|chat\b|ripa\b|ancla\b|mapa\b|viaje\b|aprende\/.)/.test(location.hash));
+  document.body.classList.remove('en-codigo');
+  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos\b|chat\b|ripa\b|ancla\b|mapa\b|viaje\b|rutas\/.|aprende\/.)/.test(location.hash));
   if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
@@ -2441,8 +2524,8 @@ async function render() {
   $('#tabsin').innerHTML = TABS.filter(t => t[0] !== 'tienda' || (S.datos.productos || []).length || g === 'tienda').map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join(''); CREW.globo(); JUEGO.puntico();
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
-  if (!S.sos && view !== 'sos') PUSH.pantalla();
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'anio'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
+  if (!S.sos && view !== 'sos') { PERMISO.preguntar(); PUSH.pantalla(); }
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'tabla', 'anio'].includes(view) && !(view === 'rutas' && arg) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
@@ -2622,7 +2705,7 @@ ${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:
     const muestra = e0 === 'default' ? Promise.race([MAR.traer().catch(() => null), new Promise(f => setTimeout(() => f(null), 6000))]) : null;
     setTimeout(async () => {
       const mar = await muestra;
-      if (!enInicio() || document.querySelector('.modal')) { pantallaVista = false; return; }
+      if (!enInicio() || document.querySelector('.modal') || PERMISO.falta()) { pantallaVista = false; return; }
       if (!S.token || S.sos || (VIAJE.v && /^#\/(viaje|mapa)\b/.test(location.hash)) || /^#\/(sos|ripa)\b/.test(location.hash) || $('#pushFull')) return;
       // bloqueadas: la explicación sale como mucho una vez por semana, para no insistir en cada apertura
       if (estado() === 'denied') { if (Date.now() - ls.get('wa_push_bloq', 0) > 7 * 864e5) ayuda('bloq'); return; }

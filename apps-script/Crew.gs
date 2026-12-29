@@ -43,7 +43,7 @@ const crewPerfFilas_ = sh => { const n = sh.getLastRow(); return n < 2 ? [] : sh
 const crewPerfiles_ = () => { const o = {}; crewPerfFilas_(crewPerfHoja_()).forEach(r => { o[String(r[0])] = { apodo: puntoLee_(r[2]), av: r[3] ? r[1] + '.' + r[3] : '' }; }); return o; };
 const crewF_ = sh => { const n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues(); };
 const crewLock_ = fn => { const l = LockService.getScriptLock(); l.waitLock(15000); try { return fn(); } finally { SpreadsheetApp.flush(); l.releaseLock(); } };
-const crewPost_ = r => ({ id: String(r[0]), cod: String(r[2]), q: puntoLee_(r[3]), tipo: String(r[4]), t: puntoLee_(r[5]), lu: puntoLee_(r[6]), arch: r[7], p: Number(r[8]) || 1, nota: r[9] === 'Sí', est: String(r[11]), mot: puntoLee_(r[12]), f: Number(r[14]), x: String(r[15] || '').split(',').filter(Boolean).map(a => Number(a.slice(1))), g: String(r[16] || '').split('|')[0], gc: String(r[16] || '').split('|')[1] || '' });
+const crewPost_ = r => ({ id: String(r[0]), cod: String(r[2]), q: puntoLee_(r[3]), tipo: String(r[4]), t: puntoLee_(r[5]), lu: puntoLee_(r[6]), arch: r[7], pv: r[4] === 'video' || r[7] === 'video', p: Number(r[8]) || 1, nota: r[9] === 'Sí', est: String(r[11]), mot: puntoLee_(r[12]), f: Number(r[14]), x: String(r[15] || '').split(',').filter(Boolean).map(a => Number(a.slice(1))), g: String(r[16] || '').split('|')[0], gc: String(r[16] || '').split('|')[1] || '' });
 /** Todas las fotos de una publicación: la primera con el ID de la publicación y las demás con ~2, ~3… "Más fotos" guarda en qué archivo quedó cada una (a0,a0). */
 const crewFotosDe_ = p => [{ id: p.id, arch: p.arch }].concat((p.x || []).map((a, i) => ({ id: p.id + '~' + (i + 2), arch: a })));
 const crewViva_ = p => p.tipo !== 'historia' || p.f > Date.now() - 864e5;   // las historias duran 24 horas
@@ -68,7 +68,7 @@ function appCrew(token, antes, una) {
     R.forEach(r => { if (String(r[4]) === yo && r[2] !== 'persona') repMios[String(r[3])] = 1; });
     const todos = crewF_(crewH_('p')).map(crewPost_).filter(p => p.id && !ocultos[p.cod] && !repMios[p.id]);
     const historias = todos.filter(p => p.tipo === 'historia'); for (let i = todos.length - 1; i >= 0; i--) if (todos[i].tipo === 'historia') todos.splice(i, 1);   // nunca salen en el muro, en los perfiles ni en lo mejor
-    const verV = crewVideoPara_(u), VI = verV ? crewVideoMapa_(todos) : {}; if (!verV) for (let i = todos.length - 1; i >= 0; i--) if (todos[i].tipo === 'video') todos.splice(i, 1);
+    const verV = crewVideoPara_(u), VI = verV ? crewVideoMapa_(todos.concat(historias)) : {}; if (!verV) for (let i = todos.length - 1; i >= 0; i--) if (todos[i].tipo === 'video') todos.splice(i, 1);
     const V = {}; crewF_(crewH_('v')).forEach(r => { const id = String(r[0]), x = V[id] = V[id] || { n: 0, s: 0, mio: 0 }, n = Number(r[2]) || 0; if (!n) return; x.n++; x.s += n; if (String(r[1]) === yo) x.mio = n; });
     const P = crewPerfiles_(), PID = {}, ver = (cod, q) => ({ q: (P[cod] && P[cod].apodo) || q, av: (P[cod] && P[cod].av) || '', u: PID[cod] = PID[cod] || crewPid_(cod) });   // u: con qué se abre su perfil, nunca el código
     const C = {}; crewF_(crewH_('c')).map(crewCom_).forEach(c => { if (c.est === 'Publicado' && !ocultos[c.cod] && !repMios[c.id]) (C[c.post] = C[c.post] || []).push(Object.assign({ id: c.id, t: c.t, f: c.f, mio: c.cod === yo, a: c.a, n: (V[c.id] || { n: 0 }).n, v: (V[c.id] || { mio: 0 }).mio }, ver(c.cod, c.q))); });
@@ -104,9 +104,9 @@ function appCrew(token, antes, una) {
     const out = { ok: true, min: CREW_MIN, acepto: crewAceptadas_(yo), videos: verV, sg: crewSegPara_(u), men: chatPara_(u), gr: GR, yo: ver(yo, crewNombre_(u)), lista: resto.slice(0, CREW_PAGINA).map(sale), mas: resto.length > CREW_PAGINA };
     if (T0) return out;
     out.etiquetas = todos.filter(p => p.est === 'Publicado' && (E[p.id] || []).some(e => e.cod === yo && e.est === 'Pendiente')).slice(-5).map(sale);
-    const grupos = {}; historias.filter(p => crewViva_(p) && (p.est === 'Publicado' || (p.cod === yo && p.est === 'En revisión'))).sort((a, b) => a.f - b.f).forEach(p => (grupos[p.cod] = grupos[p.cod] || []).push(p));
+    const grupos = {}; historias.filter(p => crewViva_(p) && (verV || !p.pv) && (p.est === 'Publicado' || (p.cod === yo && p.est === 'En revisión'))).sort((a, b) => a.f - b.f).forEach(p => (grupos[p.cod] = grupos[p.cod] || []).push(p));
     const vistas = {}; if (grupos[yo]) crewF_(crewVistasH_()).forEach(r => { vistas[String(r[0])] = (vistas[String(r[0])] || 0) + 1; });
-    out.historias = Object.keys(grupos).map(c => { const l = grupos[c], w = ver(c, l[0].q); return { u: w.u, q: w.q, av: w.av, cap: !!caps[c], mio: c === yo, f: l[l.length - 1].f, l: l.map(p => { const x = V[p.id] || { n: 0, mio: 0 }, o = { id: p.id, u: w.u, q: w.q, av: w.av, tipo: 'historia', t: p.t, lu: p.lu, p: p.p, f: p.f, mio: c === yo, n: x.n, v: x.mio }; if (c === yo) o.vi = vistas[p.id] || 0; if (p.est !== 'Publicado') o.estado = p.est; return o; }) }; }).sort((a, b) => b.mio - a.mio || b.f - a.f);
+    out.historias = Object.keys(grupos).map(c => { const l = grupos[c], w = ver(c, l[0].q); return { u: w.u, q: w.q, av: w.av, cap: !!caps[c], mio: c === yo, f: l[l.length - 1].f, l: l.map(p => { const x = V[p.id] || { n: 0, mio: 0 }, o = { id: p.id, u: w.u, q: w.q, av: w.av, tipo: 'historia', t: p.t, lu: p.lu, p: p.p, f: p.f, mio: c === yo, n: x.n, v: x.mio }; if (c === yo) o.vi = vistas[p.id] || 0; if (p.pv) Object.assign(o, { video: true }, VI[p.id]); if (p.est !== 'Publicado') o.estado = p.est; return o; }) }; }).sort((a, b) => b.mio - a.mio || b.f - a.f);
     if (historias.some(p => !crewViva_(p) && p.est !== 'Borrado')) try { const cache = CacheService.getScriptCache(); if (!cache.get('crew_limpia')) { cache.put('crew_limpia', '1', 1800); crewHistLimpiar_(); } } catch (e) { console.error(e); }
     const puntaje = p => { const x = V[p.id]; return (x.s + 7 * 3) / (x.n + 3); };   // pocos votos no le ganan a muchos
     const mejores = (desde, hasta) => todos.filter(p => p.est === 'Publicado' && p.tipo === 'foto' && p.nota && p.f >= desde && p.f < hasta && V[p.id] && publica(V[p.id])).sort((a, b) => puntaje(b) - puntaje(a) || b.f - a.f);
@@ -117,6 +117,7 @@ function appCrew(token, antes, una) {
     const gana = mejores(lunes - 6048e5, lunes)[0];
     out.ganadora = gana ? conNota(gana) : null;
     try { out.reto = crewReto_({ todos: todos, V: V, sale: sale, yo: yo, adm: adm, lunes: lunes }); } catch (e) { console.error(e); }
+    try { out.zarpes = zarpesPara_(u); } catch (e) { console.error(e); }   // Zarpes.gs
     /* el aviso amarillo sale solo si algo ya se escondió o si alguien dice que lo publicaron sin permiso: eso no lo puede decidir la IA */
     if (adm) { const q = {}, esc = {}; todos.concat(historias).forEach(p => { if (p.est === 'Escondido') esc[p.id] = 1; }); crewF_(crewH_('c')).forEach(r => { if (r[6] === 'Escondido') esc[String(r[0])] = 1; }); R.forEach(r => { if (r[7] === 'Pendiente' && (/sin permiso/.test(r[6]) || esc[String(r[3])])) q[r[2] + r[3]] = 1; }); todos.concat(historias).forEach(p => { if (p.est === 'En revisión') q['post' + p.id] = 1; }); out.revisar = Object.keys(q).length; }
     return out;
@@ -152,7 +153,7 @@ function appCrewFotos(token, ids) {
     if (crewCerrada_()) return CREW_ERR.cer;
     ids = (Array.isArray(ids) ? ids : []).map(String); const caras = ids.filter(x => x.indexOf('CF-') === 0).slice(0, 12); ids = ids.filter(x => x.indexOf('CF-') !== 0).slice(0, 3); const adm = esAdmin_(u), fotos = {}, oc = crewOcultos_(crewF_(crewH_('b')), String(u.codigo));
     if (caras.length) { const sp = crewPerfHoja_(); crewPerfFilas_(sp).forEach((r, i) => { const k = r[1] + '.' + r[3]; if (r[3] && caras.indexOf(k) >= 0 && !oc[String(r[0])]) fotos[k] = String(sp.getRange(i + 2, 6).getValue()).slice(1); }); }
-    if (ids.length) crewF_(crewH_('p')).map(crewPost_).forEach(p => { if (ids.some(x => x.split('~')[0] === p.id) && (p.tipo === 'foto' || p.tipo === 'historia') && (adm || (crewViva_(p) && (p.cod === String(u.codigo) || (p.est === 'Publicado' && !oc[p.cod]))))) crewFotosDe_(p).forEach(x => { if (ids.indexOf(x.id) >= 0) fotos[x.id] = crewFotoLeer_(x); }); });
+    if (ids.length) crewF_(crewH_('p')).map(crewPost_).forEach(p => { if (ids.some(x => x.split('~')[0] === p.id) && !p.pv && (p.tipo === 'foto' || p.tipo === 'historia') && (adm || (crewViva_(p) && (p.cod === String(u.codigo) || (p.est === 'Publicado' && !oc[p.cod]))))) crewFotosDe_(p).forEach(x => { if (ids.indexOf(x.id) >= 0) fotos[x.id] = crewFotoLeer_(x); }); });
     return { ok: true, fotos: fotos };
   });
 }
@@ -193,9 +194,9 @@ function crewFiltro_(texto, foto) {
 
 /* ---------- publicar, votar, comentar ---------- */
 const crewCuenta_ = (F, iCod, iMs, codigo) => F.filter(r => String(r[iCod]) === codigo && Date.now() - Number(r[iMs]) < 864e5).length;
-function crewAceptar_(u, acepta) {
+function crewAceptar_(u, acepta, texto) {
   if (crewAceptadas_(u.codigo)) return true; if (acepta !== true) return false;
-  crewLock_(() => { if (!crewAceptadas_(u.codigo)) crewH_('a').appendRow([u.codigo, puntoTexto_(crewNombre_(u), 60), hoy_(), CREW_TEXTO]); }); return true;
+  crewLock_(() => { if (!crewAceptadas_(u.codigo)) crewH_('a').appendRow([u.codigo, puntoTexto_(crewNombre_(u), 60), hoy_(), texto || CREW_TEXTO]); }); return true;
 }
 
 /** d: { id, tipo: 'foto'|'texto', t, lu, foto (data URL ya reducida y sin ubicación), p (alto/ancho), gente, ig, acepta, et (IDs de appCrewGente) }. El id lo pone el celular para no duplicar si se repite el envío. */
@@ -302,20 +303,20 @@ function appCrewBorrar(token, tipo, id) {
       if (String(F[i][com ? 3 : 2]) !== yo) return { ok: false, error: 'Solo puedes borrar lo tuyo.' };
       sh.getRange(i + 2, 6).setValue(''); sh.getRange(i + 2, com ? 7 : 12).setValue('Borrado'); if (!com) p = crewPost_(F[i]); return { ok: true };
     });
-    if (p && (p.tipo === 'foto' || p.tipo === 'historia')) crewFotosDe_(p).forEach(crewFotoBorrar_); if (p && p.tipo === 'historia') crewLock_(() => crewVistasLimpiar_([p.id]));
-    if (p && p.tipo === 'video') crewVideoBorrar_(p.id);
+    if (p && !p.pv && (p.tipo === 'foto' || p.tipo === 'historia')) crewFotosDe_(p).forEach(crewFotoBorrar_); if (p && p.tipo === 'historia') crewLock_(() => crewVistasLimpiar_([p.id]));
+    if (p && p.pv) crewVideoBorrar_(p.id);
     return r;
   });
 }
 
 /* ---------- reportar y bloquear ---------- */
 /** De quién es una publicación o un comentario. La app nunca recibe códigos de otras personas. */
-function crewAutor_(tipo, id) { const com = tipo === 'com', r = crewF_(crewH_(com ? 'c' : 'p')).find(x => String(x[0]) === String(id)); return r ? { cod: String(r[com ? 3 : 2]), q: puntoLee_(r[com ? 4 : 3]), est: String(r[com ? 6 : 11]) } : null; }
+function crewAutor_(tipo, id) { if (tipo === 'zarpe') { const z = crewF_(zarpesHoja_()).map(zarpe_).find(x => x.id === String(id)); return z ? { cod: z.cod, q: z.q, est: z.est } : null; } const com = tipo === 'com', r = crewF_(crewH_(com ? 'c' : 'p')).find(x => String(x[0]) === String(id)); return r ? { cod: String(r[com ? 3 : 2]), q: puntoLee_(r[com ? 4 : 3]), est: String(r[com ? 6 : 11]) } : null; }
 
 /** Otra mirada de la IA a algo reportado. true si no debería verse. Los videos tienen su propia revisión. */
 function crewReMira_(tipo, id) {
   const com = tipo === 'com', r = crewF_(crewH_(com ? 'c' : 'p')).find(x => String(x[0]) === String(id)); if (!r) return false;
-  const p = com ? null : crewPost_(r); if (p && p.tipo === 'video') return false;
+  const p = com ? null : crewPost_(r); if (p && p.pv) return false;
   const fotos = p && p.tipo !== 'texto' ? crewFotosDe_(p).map(x => /^data:([^;]+);base64,(.+)$/.exec(crewFotoLeer_(x))).filter(Boolean).map(m => ({ tipo: m[1], b64: m[2] })) : [], ia = crewRevisaIA_(com ? puntoLee_(r[5]) : p.t, fotos.length ? fotos : null);
   return !!ia && !ia.ok;
 }
@@ -496,7 +497,7 @@ function crewAvisar_() {
   const texto = una ? (u.t ? u.t.replace(/\s+/g, ' ').slice(0, 110) : u.nota ? 'Toca para verla y ponerle nota.' : 'Toca para verla.') : uno ? 'Toca para verlas.' : 'De ' + autores.slice(0, 2).map(nom).join(autores.length > 2 ? ', ' : ' y ') + (autores.length > 2 ? ' y otros' : '') + '. Toca para verlas.';
   try { return enviarAviso_({ codigo: '', nombre: 'Crew' }, titulo, texto, '/app/#/crew' + (una ? '/' + u.id : ''), false, '', false, { muro: true, codigos: para }).enviados || 0; } catch (e) { console.error(e); return 0; }
 }
-function avisoCrewCadaHora() { crewAvisar_(); crewHistLimpiar_(); crewRetoCerrar_(); }
+function avisoCrewCadaHora() { crewAvisar_(); crewHistLimpiar_(); try { crewVideoPorBorrar_(); } catch (e) { console.error(e); } crewRetoCerrar_(); }
 /** Borra de verdad las historias que ya cumplieron 24 horas: el texto y la foto. Las reportadas o por revisar esperan al administrador, máximo 7 días. */
 function crewHistLimpiar_() {
   const L = crewLock_(() => {
@@ -504,7 +505,7 @@ function crewHistLimpiar_() {
     const l = []; crewF_(sh).forEach((r, i) => { const p = crewPost_(r); if (l.length < 10 && p.tipo === 'historia' && p.est !== 'Borrado' && !crewViva_(p) && (!(rep[p.id] || p.est === 'En revisión' || p.est === 'Escondido') || p.f < Date.now() - 7 * 864e5)) { sh.getRange(i + 2, 6).setValue(''); sh.getRange(i + 2, 12).setValue('Borrado'); l.push(p); } });
     return l;
   });
-  L.forEach(crewFotoBorrar_); if (L.length) crewLock_(() => crewVistasLimpiar_(L.map(p => p.id))); return L.length;
+  L.forEach(p => p.pv ? crewVideoBorrar_(p.id) : crewFotoBorrar_(p)); if (L.length) crewLock_(() => crewVistasLimpiar_(L.map(p => p.id))); return L.length;
 }
 /** Ejecutar UNA vez desde el editor, con el visto bueno de Paolo: prende los avisos para todos y revisa cada hora si quedó algo por avisar. Lo publicado hasta ahora no se avisa. */
 function prenderAvisosCrew() {
@@ -520,7 +521,7 @@ function appCrewRevision(token) {
   return conSesion_(token, u => {
     if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden revisar.' };
     const R = crewF_(crewH_('r')).filter(r => r[7] === 'Pendiente'), rep = {}; R.forEach(r => { (rep[String(r[3])] = rep[String(r[3])] || []).push({ n: puntoLee_(r[5]), t: String(r[6]) }); });
-    const P0 = crewPerfiles_(), arma = (x, tipo) => ({ id: x.id, tipo: tipo, foto: x.tipo === 'foto' || x.tipo === 'historia', hist: x.tipo === 'historia', p: x.p, x: (x.x || []).length, q: P0[x.cod] && P0[x.cod].apodo ? P0[x.cod].apodo + ' (' + x.q + ')' : x.q, t: x.t, est: x.est, mot: x.mot || '', rep: rep[x.id] || [], f: x.f });
+    const P0 = crewPerfiles_(), arma = (x, tipo) => ({ id: x.id, tipo: tipo, foto: !x.pv && (x.tipo === 'foto' || x.tipo === 'historia'), hist: x.tipo === 'historia', p: x.p, x: (x.x || []).length, q: P0[x.cod] && P0[x.cod].apodo ? P0[x.cod].apodo + ' (' + x.q + ')' : x.q, t: x.t, est: x.est, mot: x.mot || '', rep: rep[x.id] || [], f: x.f });
     const P = crewF_(crewH_('p')).map(crewPost_).filter(p => p.est !== 'Borrado' && p.est !== 'Quitado' && (p.est === 'En revisión' || rep[p.id])).map(p => Object.assign(arma(p, 'post'), crewVideoRevision_(p))).filter(x => !x.fallo);
     const C = crewF_(crewH_('c')).map(crewCom_).filter(c => c.est !== 'Borrado' && c.est !== 'Quitado' && rep[c.id]).map(c => arma(c, 'com'));
     return { ok: true, lista: P.concat(C).sort((a, b) => b.rep.length - a.rep.length || b.f - a.f) };
@@ -533,7 +534,7 @@ function appCrewResolver(token, tipo, id, accion, motivo) {
     if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden revisar.' };
     if (['ok', 'quitar', 'suspender'].indexOf(accion) < 0) return { ok: false, error: 'Acción no válida.' };
     const com = tipo === 'com', mot = CREW_MOTIVOS.indexOf(motivo) >= 0 ? motivo : 'No va con las reglas de Crew'; let a = null, antes = '', histo = false;
-    const vi = com ? null : crewF_(crewH_('p')).map(crewPost_).find(p => p.id === String(id) && p.tipo === 'video');
+    const vi = com ? null : crewF_(crewH_('p')).map(crewPost_).find(p => p.id === String(id) && p.pv);
     if (vi && accion === 'ok' && !crewVideoMapa_([vi])[vi.id]) return { ok: false, error: 'El video todavía se está preparando.' };
     const r = crewLock_(() => {
       const sh = crewH_(com ? 'c' : 'p'), F = crewF_(sh), i = F.findIndex(x => String(x[0]) === String(id)); if (i < 0) return CREW_ERR.ido;
