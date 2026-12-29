@@ -1,15 +1,43 @@
-const C = 'waterapp-v87';
+const C = 'waterapp-v88';
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
-const SHELL = ['/app/', '/i18n.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/mapas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/juego.js', '/app/mar.js', '/app/crew.js', '/app/crew-video.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png'];
+const SHELL = ['/app/', '/i18n.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/mapas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/juego.js', '/app/mar.js', '/app/crew.js', '/app/crew-video.js', '/app/admin.js', '/historia/historia.js', '/app/costa.bin', '/app/fuentes/barlow-400.woff2', '/app/fuentes/barlow-500.woff2', '/app/fuentes/barlow-600.woff2', '/app/fuentes/barlow-700.woff2', '/app/fuentes/barlow-800.woff2', '/app/fuentes/bowlby-one-400.woff2', '/app/logo.svg', '/capitan.jpg', '/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(x => new Request(x, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'wa-crew-fotos' && x !== 'wa-ir').map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'wa-crew-fotos' && x !== 'wa-ir' && x !== FIJO).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
+/* La app abre con lo que ya está guardado en el celular, sin esperar la red.
+   IMPORTANTE: al publicar un cambio hay que subir el número de C (arriba). Así el celular baja la versión nueva completa y la app se recarga sola.
+   Si a alguien se le olvida, repasar() trae los cambios por detrás y se ven en la siguiente apertura. */
+const FIJO = 'wa-fijo', ruta = u => u.pathname === '/app/index.html' ? '/app/' : u.pathname;
+let repaso = 0;
+async function repasar() {
+  if (Date.now() - repaso < 6e5) return; repaso = Date.now();
+  await new Promise(r => setTimeout(r, 6000));   // primero lo que la persona está esperando
+  try {
+    const l = await Promise.all(SHELL.map(async x => { const r = await fetch(x, { cache: 'no-cache' }); if (!r.ok) throw 0; return [x, r]; }));   // todo o nada: nunca mezcla versiones
+    if (!(await caches.has(C))) return;
+    const c = await caches.open(C); await Promise.all(l.map(([x, r]) => c.put(x, r)));
+  } catch (_) { repaso = 0; }
+}
+const deRed = async (e, cual, opt) => { const r = await fetch(e.request.mode === 'navigate' ? e.request.url : e.request, opt); if (r.ok && r.status === 200) { const cp = r.clone(); e.waitUntil(caches.open(cual).then(c => c.put(e.request, cp)).catch(() => {})); } return r; };
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  /* La página siempre se pide fresca al servidor (sin caché del navegador) para que los cambios lleguen al instante. */
-  const red = e.request.mode === 'navigate' ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : /\.js$/.test(u.pathname) ? fetch(e.request.url, { cache: 'no-cache' }) : fetch(e.request);
-  e.respondWith(red.then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('/app/'))));
+  const p = ruta(u), nav = e.request.mode === 'navigate';
+  if (SHELL.includes(p)) {
+    if (nav) e.waitUntil(repasar());
+    e.respondWith(caches.open(C).then(c => c.match(p)).catch(() => null).then(r => r || deRed(e, C, { cache: 'no-cache' })));
+    return;
+  }
+  /* Imágenes y librerías: se muestra la guardada y se revisa por detrás si cambió. */
+  if (!nav && /\.(png|jpe?g|webp|svg|woff2|css|js)$/.test(p)) {
+    e.respondWith(caches.open(FIJO).then(c => c.match(e.request)).catch(() => null).then(r => {
+      const red = deRed(e, FIJO, r ? { cache: 'no-cache' } : undefined);
+      if (!r) return red;
+      e.waitUntil(red.catch(() => {})); return r;
+    }));
+    return;
+  }
+  e.respondWith(deRed(e, C, nav ? { cache: 'no-cache', credentials: 'same-origin' } : undefined).catch(() => caches.match(e.request).then(r => r || (nav ? caches.match('/app/') : Response.error()))));
 });
 
 /* Notificaciones push: el servidor manda un "toque" sin contenido y aquí se trae el aviso más reciente. */
