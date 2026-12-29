@@ -74,7 +74,7 @@ function appCrewVideoSubir(token, d) {
       s = crewViMux_('post', 'uploads', crewViPide_(id));
     } catch (e) { console.error(e); }
     if (!s || !s.url) return { ok: false, error: 'No pudimos preparar la subida. Intenta más tarde.' };
-    const dat = { t: String(d.t || '').trim().slice(0, 300), lu: String(d.lu || '').slice(0, CREW_LUGARES), p: Math.round(Math.min(1.4, Math.max(0.5, Number(d.p) || 1)) * 100) / 100, gente: d.gente === true, ig: d.ig === true };
+    const dat = { t: String(d.t || '').trim().slice(0, 300), lu: String(d.lu || '').slice(0, CREW_LUGARES), p: Math.round(Math.min(1.4, Math.max(0.5, Number(d.p) || 1)) * 100) / 100, gente: d.gente === true, ig: d.ig === true, g: crewGrVal_(d.gr, d.gc) };
     crewLock_(() => {
       const sh = crewViH_(), i = crewViTodos_().findIndex(v => v.id === id), fila = [id, hoy_(), yo, s.id, '', '', '', Math.max(0, Number(d.ini) || 0), '', 'Subiendo', '', Date.now(), JSON.stringify(dat)];
       if (i >= 0) sh.getRange(i + 2, 1, 1, fila.length).setValues([fila]); else sh.appendRow(fila);
@@ -99,6 +99,7 @@ function appCrewVideoListo(token, id) {
       sh.appendRow([v.id, hoy_(), yo, puntoTexto_(nombre, 60), 'video', puntoTexto_(d.t, 800), puntoTexto_(d.lu, CREW_LUGARES), '', d.p, d.gente ? 'No' : 'Sí', d.ig ? 'Sí' : 'No', 'En revisión', '', '', Date.now()]);
       crewViPon_(v, 'as', s.asset_id); crewViPon_(v, 'est', 'Preparando'); return true;
     });
+    if (nuevo && d.g) try { crewGrPost_(v.id, yo, d.g); } catch (e) { console.error(e); }
     if (nuevo) crewViReloj_();
     return { ok: true, estado: 'En revisión' };
   });

@@ -212,3 +212,11 @@ Seguir (`CrewSeguir.gs`) vive en la hoja. Los mensajes (`CrewChat.gs`) viven en 
 5. Con el visto bueno de Paolo: ejecutar `prenderSeguirCrew` UNA vez (guarda quiénes arrancan siguiéndose) y poner `CREW_MENSAJES` = `Sí`.
 
 Para apagar: borrar `CREW_MENSAJES` o `CREW_SEGUIR`. Al eliminar una cuenta: `CREW_BORRAR` = código WA- y ejecutar `borrarSocialDePropiedad` ANTES de borrar la fila de "Afiliados".
+
+## Crew: quién vio tu story y guardar
+
+`CrewVistas.gs` y `CrewGuardar.gs` son archivos nuevos; cambian también `Crew.gs`, `CrewReto.gs` (textos), `CapitanApp.gs` (nombres del menú) y `WhatsApp.gs` (`appCrewVio`, `appCrewVistas` y `appCrewGuardar` en `permitidas`). Primero el servidor y después la app.
+
+### Crew: Groups por deporte
+
+Archivo nuevo `CrewGrupos.gs` (pestaña "Crew grupos", se crea sola); cambian `Crew.gs` (columna 17 "Grupo"), `CrewVideo.gs` y `WhatsApp.gs` (`appCrewGrupos` y `appCrewGrupo` en `permitidas`). En la app: `crew-grupos.js`. Primero el servidor y después la app.
