@@ -736,6 +736,7 @@ V.inicio = () => {
 <p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
 <a class="btn aq w" href="#/mapa" style="margin:14px 0 4px;min-height:60px;font-size:17px;gap:10px">${ic('mira','#10303d',24)}<span>Map</span></a>
 <div id="crewIni">${CREW.tarjeta()}</div>
+${anioFila(true)}
 ${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
 ${buscarBotones()}
 <div id="wx" style="margin-top:20px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
@@ -756,6 +757,7 @@ V.inicio.mount = async () => {
   PUSH.montarTarjeta();
   APRENDE.montarTop3();
   CREW.montarTarjeta();
+  const aT = $('#anioT button'); if (aT) aT.onclick = () => { ls.set('wa_anio_no', new Date(Date.now() + 864e6).getFullYear()); $('#anioT').remove(); };
   JUEGO.alAbrir();
   $('#campana').onclick = () => PUSH.ajustes();
   if (S.datos.usuario.admin) cargarSol().then(n => { const b = $('#solN'), t = $('#solTxt'); if (b && n) { b.textContent = n; b.style.display = 'inline-flex'; } if (t) t.textContent = n ? `${n} pendiente${n > 1 ? 's' : ''} por revisar` : 'No hay solicitudes pendientes'; });
@@ -1215,6 +1217,17 @@ V.ancla = () => ANCLAJE.vista(); V.ancla.mount = () => ANCLAJE.montar();
 V.puntos = PUNTOS.vista;
 V.juego = JUEGO.total; V.actividad = JUEGO.actividad; V.ganar = JUEGO.ganar;
 V.crew = CREW.vista;
+/* Tu año en el mar (anio.js): solo se carga al entrar. La tarjeta sale en Inicio y en Mi perfil del 26 de diciembre al 10 de enero */
+const ANIO_YA = () => { const h = new Date(), m = h.getMonth(), d = h.getDate(); return (m === 11 && d >= 26) || (m === 0 && d <= 10); };
+const anioFila = quita => ANIO_YA() && !(quita && ls.get('wa_anio_no', 0) === new Date(Date.now() + 864e6).getFullYear()) ? `<div class="cd" id="anioT" style="margin-top:12px;padding:0;display:flex;align-items:center;background:#0098ce;color:#fff"><a href="#/anio" style="flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:14px 0 14px 16px;color:inherit;text-decoration:none">${ic('wave', '#fff', 26)}<span><strong class="disp" style="display:block;font-weight:400;font-size:17px">My year en el mar</strong><span style="font-size:14px">Tu imagen lista para compartir</span></span></a>${quita ? '<button type="button" class="ib" style="background:none;color:#fff" aria-label="Quitar">✕</button>' : '<span style="padding:0 16px" aria-hidden="true">→</span>'}</div>` : '';
+let anioJs = null;
+V.anio = () => typeof ANIO !== 'undefined' ? ANIO.html() : `${cab('My year en el mar', 'inicio')}<div class="empty" id="anE">Cargando…</div>`;
+V.anio.mount = async () => {
+  if (typeof ANIO !== 'undefined') return ANIO.montar();
+  try { await (anioJs = anioJs || new Promise((ok, mal) => { const s = document.createElement('script'); s.src = '/app/anio.js'; s.onload = ok; s.onerror = () => { s.remove(); mal(); }; document.head.appendChild(s); })); }
+  catch (e) { anioJs = null; const E = $('#anE'); if (E) { E.innerHTML = 'No pudimos conectarnos.<br><button type="button" class="btn" style="margin-top:14px">Reintentar</button>'; E.querySelector('button').onclick = () => render(); } return; }
+  if ($('#anE')) render();
+};
 
 /* ---------- compartir el trayecto en vivo ----------
    Mientras hay un viaje activo, la app toma la posición y la manda cada minuto; sin señal la guarda y la manda después.
@@ -2329,7 +2342,7 @@ async function montarInvCap() {
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
 <a class="cd lnk" href="#/aprende" style="margin-top:12px;align-items:center">${APRENDE.estrella(22, true)}<strong style="flex:1">Mis estrellas</strong><strong style="font-size:18px">${APRENDE.total()}</strong></a>
 <button type="button" class="cd lnk" id="crewPerfil" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('foto','var(--gold)')}<strong>Mi foto y apodo en Crew</strong></button>
-${JUEGO.fila()}<div id="misPtos"></div>
+${anioFila()}${JUEGO.fila()}<div id="misPtos"></div>
 <div id="misEmp">${misEmpresas()}</div>
 <a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
 <a class="cd lnk" href="#/gente" style="margin-top:12px;align-items:center">${ic('user','var(--aqua)')}<strong>Mi gente en Water App</strong></a>
@@ -2366,7 +2379,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', puntos: '', juego: '', actividad: '', ganar: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2400,7 +2413,7 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'anio'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
