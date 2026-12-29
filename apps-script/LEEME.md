@@ -213,6 +213,11 @@ Seguir (`CrewSeguir.gs`) vive en la hoja. Los mensajes (`CrewChat.gs`) viven en 
 
 Para apagar: borrar `CREW_MENSAJES` o `CREW_SEGUIR`. Al eliminar una cuenta: `CREW_BORRAR` = código WA- y ejecutar `borrarSocialDePropiedad` ANTES de borrar la fila de "Afiliados".
 
+## Crew: próximo zarpe
+
+`Zarpes.gs` es un archivo nuevo; cambian también `Crew.gs` (`appCrew` devuelve `zarpes`, `crewAutor_` entiende `zarpe`) y `WhatsApp.gs` (cinco funciones `appZarpe…` en `permitidas` y dos en las bloqueadas al revisor). Va después de seguir gente y mensajes (PR 118). Primero el servidor y después la app.
+La pestaña "Zarpes" se crea sola y cada fila se borra al terminar el día. No necesita activador. No toca `Viaje.gs` ni `Llegada.gs`.
+Si alguien pide borrar su cuenta, borrar sus filas de "Zarpes" y su código en las columnas "Buena mar" y "Reportes".
 
 ## Autorización única
 
