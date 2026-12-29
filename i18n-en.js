@@ -1551,7 +1551,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Obstrucción en Pozos Colorados":"Obstruction at Pozos Colorados",
 "Obstrucción bajo el agua con unos 3,7 m encima (aviso 121 de 2025). También es zona de buques fondeados.":"Underwater obstruction with about 3.7 m of water over it (notice 121 of 2025). Ships also anchor in this area.",
 "Prohibido":"Forbidden",
-"Más avisos en esta ruta":"More warnings on this route"};
+"Más avisos en esta ruta":"More warnings on this route",
 "Capitanía de {0}":"{0} Harbor Master",
 "Es la oficina de la DIMAR más cercana, no una línea de emergencia.":"This is the nearest DIMAR office, not an emergency line.",
 "Lunes a viernes, 7:30 a 12 y 1 a 4:30.":"Monday to Friday, 7:30 am–12 pm and 1–4:30 pm.",
