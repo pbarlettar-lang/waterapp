@@ -37,3 +37,9 @@ Solo `Voz.gs` sigue distinto en el editor (más viejo). Cambios publicados:
 
 - `WhatsApp.gs`: función pública `contarProveedores` (proveedores activos, sin capitanes) para el aviso de arriba de la página.
 - Siguen distintos en el editor solo `Voz.gs` (más viejo) y `Push.gs` (misma función, en otro orden).
+
+## Referidos de capitanes (28 de diciembre de 2026)
+
+`Referidos.gs` es un archivo nuevo. Para publicarlo: crear el archivo "Referidos" en el editor, y aplicar los cambios
+pequeños de `WhatsApp.gs` (`permitidas` y `appPostulaciones`) y `Proveedores.gs` (`guardarExtrasPostulacion_`).
+Guarda en Postulaciones las columnas P (código) y Q (nombre) de quien trajo al capitán.

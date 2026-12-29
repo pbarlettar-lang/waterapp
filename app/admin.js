@@ -3,7 +3,7 @@
   const C = { s1: '#338ced', s2: '#e76624', s3: '#00a888', txt: '#ebe3d8', mut: '#c9c0b4', grid: '#444444', surf: '#3a3a3a' };
   const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
   const NOMBRE_SEC = { inicio: 'Inicio', directorio: 'Directorio', prov: 'Perfil proveedor', herramientas: 'Herramientas', clima: 'Clima', ruta: 'Ruta y zarpe', checklist: 'Checklist', seguridad: 'Seguridad', bitacora: 'Bitácora', reservas: 'Reservas', tienda: 'Tienda', chat: 'Chat Capitán', sos: 'SOS', perfil: 'Perfil', login: 'Ingreso', 'chat-mensaje': 'Mensajes al Capitán', 'sos-activado': 'SOS activados' };
-  let D = null, F = { rango: '30', ciudad: '', perfil: '' }, charts = [], mapa = null;
+  let D = null, RC = null, F = { rango: '30', ciudad: '', perfil: '' }, charts = [], mapa = null;
   const loadScript = src => new Promise((ok, err) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = err; document.head.appendChild(s); });
   const loadCss = href => { if (!document.querySelector(`link[href="${href}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); } };
   const dia = f => String(f || '').slice(0, 10);
@@ -24,6 +24,15 @@
   const tile = (t, v, sub) => `<div class="cd" style="padding:14px"><p class="mut" style="margin:0;font-size:13px">${t}</p><p class="disp" style="margin:4px 0 0;font-size:28px">${v}</p>${sub ? `<p class="mut" style="margin:2px 0 0;font-size:12px">${sub}</p>` : ''}</div>`;
   const panel = (titulo, cuerpo, id) => `<section class="cd" style="margin-top:14px"${id ? ` id="${id}"` : ''}><h2 class="k" style="margin:0 0 12px;color:var(--lime)">${titulo}</h2>${cuerpo}</section>`;
   const lista = (pares, total) => pares.length ? `<table style="width:100%;border-collapse:collapse;font-size:14px">${pares.slice(0, 12).map(([k, n]) => `<tr><td style="padding:6px 0;border-bottom:1px solid #4a4a4a">${esc(k)}</td><td style="padding:6px 0;border-bottom:1px solid #4a4a4a;text-align:right;font-weight:700">${n}${total ? ` <span class="mut" style="font-weight:500">(${Math.round(n * 100 / total)}%)</span>` : ''}</td></tr>`).join('')}</table>` : '<p class="mut">Sin datos en este rango.</p>';
+
+  // quién trajo a cada capitán (para el incentivo): inscritos y aprobados por persona
+  const refCaps = () => {
+    if (!RC) return '<p class="mut" style="margin:0">Cargando…</p>';
+    if (!RC.lista) return '<p class="mut" style="margin:0">No se pudo cargar. Toca Actualizar.</p>';
+    const pie = RC.sinReferido ? `<p class="mut" style="font-size:12px;margin:10px 0 0">Capitanes sin referido: ${RC.sinReferido}</p>` : '';
+    if (!RC.lista.length) return `<p class="mut" style="margin:0">Todavía ningún capitán ha llegado por referido.</p>${pie}`;
+    return RC.lista.map(p => { const ok = p.capitanes.filter(c => c.aprobado).length; return `<details style="border-bottom:1px solid #4a4a4a;padding:8px 0"><summary style="cursor:pointer;font-size:14px"><strong>${esc(p.nombre)}</strong> <span class="mut">${esc(p.codigo || 'sin identificar')}</span><br><span class="mut">Inscritos: ${p.capitanes.length} · Aprobados: </span><strong style="color:var(--lime)">${ok}</strong></summary>${p.capitanes.map(c => `<p style="margin:8px 0 0;font-size:13px;line-height:1.4">${esc(c.nombre)}${c.ciudad ? ' · ' + esc(c.ciudad) : ''}<br><span class="mut">Inscrito ${esc(dia(c.f))} · ${c.aprobado ? 'aprobado ' + esc(dia(c.aprobado)) : esc(c.estado)}</span></p>`).join('')}</details>`; }).join('') + pie + '<button class="btn sec w" id="xRc" style="margin-top:12px">Descargar lista (CSV)</button>';
+  };
 
   V.admin = () => {
     if (!S.datos.usuario.admin) return `${cab('Analítica','inicio')}<div class="empty">Solo el administrador puede ver esta sección.</div>`;
@@ -48,6 +57,7 @@ ${panel('Perfil náutico', lista(cuenta(afAll, a => a.perfil), afAll.length))}
 ${panel('Ciudades', lista(cuenta(afAll, a => a.ciudad), afAll.length))}
 ${panel('¿Cómo nos conocieron?', lista(cuenta(afAll, a => a.fuente), afAll.length))}
 ${panel('¿Tienen embarcación?', lista(cuenta(afAll, a => a.bote), afAll.length))}
+${panel('Capitanes por referido', refCaps())}
 ${panel('Top referidores', lista(refs))}
 ${panel('Dispositivos', lista(cuenta(ev, e => e.dev), ev.length))}
 ${panel('Afiliados (' + afAll.length + ')', `<div style="overflow-x:auto;max-height:360px"><table style="width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap"><thead><tr>${['N°','Fecha','Nombre','Ciudad','Perfil','Bote','Fuente'].map(h => `<th style="text-align:left;padding:6px;border-bottom:1px solid #555;position:sticky;top:0;background:var(--card)">${h}</th>`).join('')}</tr></thead><tbody>${afAll.slice().reverse().map(a => `<tr>${[a.n, dia(a.f), a.nom, a.ciudad, a.perfil, a.bote, a.fuente].map(v => `<td style="padding:6px;border-bottom:1px solid #4a4a4a">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)}
@@ -62,13 +72,14 @@ ${panel('Afiliados (' + afAll.length + ')', `<div style="overflow-x:auto;max-hei
   V.admin.mount = async () => {
     if (!S.datos.usuario.admin) return;
     if (!D) {
-      try { const r = await api('appAdmin', S.token); if (!r.ok) throw new Error(r.error); D = r; D.hora = new Date().toLocaleTimeString('es-CO', { timeZone: 'America/Bogota', hour: 'numeric', minute: '2-digit' }); } catch (e) { toast(e.message); return; }
+      try { const r = await api('appAdmin', S.token); if (!r.ok) throw new Error(r.error); RC = await api('appReferidosCapitanes', S.token).catch(() => ({})) || {}; D = r; D.hora = new Date().toLocaleTimeString('es-CO', { timeZone: 'America/Bogota', hour: 'numeric', minute: '2-digit' }); } catch (e) { toast(e.message); return; }
       return render();
     }
     $('#recargar').onclick = $('#recargar2').onclick = () => { D = null; render(); };
     ['rango', 'ciudad', 'perfil'].forEach(id => { $('#' + id).onchange = e => { F[id] = e.target.value; render(); }; });
     const { afAll, af, ev, d0 } = filtrados();
     $('#xAf').onclick = () => csv('water-app-afiliados.csv', [['N° fundador','Fecha','Código','Nombre','País','Ciudad','Perfil','Embarcación','Tipo','Fuente','Invitado por','Novedades','Voluntario'], ...afAll.map(a => [a.n, a.f, a.c, a.nom, a.pais, a.ciudad, a.perfil, a.bote, a.tipo, a.fuente, a.ref, a.nov, a.vol])]);
+    if ($('#xRc')) $('#xRc').onclick = () => csv('capitanes-por-referido.csv', [['Referido por','Código','Capitán','Ciudad','Inscrito','Aprobado','Estado'], ...RC.lista.flatMap(p => p.capitanes.map(c => [p.nombre, p.codigo, c.nombre, c.ciudad, c.f, c.aprobado, c.estado]))]);
     $('#xEv').onclick = () => csv('water-app-actividad.csv', [['Fecha','Código','Sección','Detalle','Dispositivo'], ...ev.map(e => [e.f, e.c, NOMBRE_SEC[e.s] || e.s, e.d, e.dev])]);
 
     // mapa de calor día x hora (CSS)
