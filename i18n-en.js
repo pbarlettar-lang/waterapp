@@ -1292,7 +1292,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Tela naranja con un cuadrado negro y un círculo, o tinte en el agua, para que te vean desde el aire":"Orange canvas with a black square and circle, or dye in the water, to be seen from the air",
 "Úsalas solo en peligro real: está prohibido para cualquier otra cosa.":"Use them only in real distress: any other use is prohibited.",
 "RIPA, Regla 37 y Anexo IV":"COLREGs, Rule 37 and Annex IV",
-"Tú eres la lancha":"You are the",
+"Tú eres la lancha":"Your boat is",
 "verde":"green",
 "De frente":"Head-on",
 "Los dos giran a su derecha (estribor) y se cruzan izquierda con izquierda.":"Both turn right (starboard) and pass left side to left side.",
