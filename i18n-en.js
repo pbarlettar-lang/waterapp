@@ -2348,5 +2348,14 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Elige de 1 a 5 anclas.":"Choose 1 to 5 anchors.",
 "No puedes calificar tu propio punto.":"You can't rate your own point.",
 "Lo van a ver todos los afiliados en el mapa, con la fecha y tu apodo de Crew, o tu nombre y la inicial de tu apellido. Ganas 10 puntos por ayudar, y más si lo califican bien.":"All members will see it on the map, with the date and your Crew nickname, or your name and last initial. You earn 10 points for helping, and more if it's rated well.",
-"¡Listo! Ya lo ven todos. Gracias por ayudar.":"Done! Everyone can see it now. Thanks for helping."
+"¡Listo! Ya lo ven todos. Gracias por ayudar.":"Done! Everyone can see it now. Thanks for helping.",
+"Tu historia":"Your story",
+"Historias":"Stories",
+"Historia":"Story",
+"Nueva historia":"New story",
+"Dura 24 horas y se borra sola.":"It lasts 24 hours, then deletes itself.",
+"Se va para todos":"Removed for everyone",
+"Historia borrada.":"Story deleted.",
+"¡Listo! Tu historia ya se ve.":"Done! Your story is live.",
+"Tu historia ya salió en Crew":"Your story is live on Crew",
 };
