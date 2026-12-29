@@ -48,8 +48,8 @@ function appViajeIniciar(token, d) {
     d = d || {}; const de = d.destino || {}, lat = viajeNum_(de.lat, 90), lon = viajeNum_(de.lon, 180);
     if (lat == null || lon == null) return { ok: false, error: 'Elige primero tu destino.' };
     const ruta = (Array.isArray(d.ruta) ? d.ruta : []).slice(0, 400).map(p => [viajeNum_((p || [])[0], 90), viajeNum_((p || [])[1], 180)]).filter(p => p[0] != null && p[1] != null);
-    const ahora = Date.now(), min = viajeNum_(d.minutos, 4320), bote = filasDe_('botes').find(r => r[0] === u.codigo);
-    const datos = { nombre: String(u.nombre || '').trim().slice(0, 40), bote: bote ? String(bote[1] || '').slice(0, 60) : '', destino: { n: String(de.n || 'Destino').slice(0, 80), lat: lat, lon: lon }, ruta: ruta, llega: min > 0 ? ahora + min * 6e4 : null };
+    const ahora = Date.now(), min = viajeNum_(d.minutos, 4320), bote = boteDe_(u.codigo, d.bote);
+    const datos = { nombre: String(u.nombre || '').trim().slice(0, 40), bote: bote ? bote.nombre.slice(0, 60) : '', destino: { n: String(de.n || 'Destino').slice(0, 80), lat: lat, lon: lon }, ruta: ruta, llega: min > 0 ? ahora + min * 6e4 : null };
     const con = d.con || {}, cels = (Array.isArray(con.contactos) ? con.contactos : []).map(dig_);
     datos.con = genteCodigos_(u.codigo, con.gente).slice(0, 30);
     datos.contactos = contactosSOS_(u.codigo).filter(c => cels.indexOf(dig_(c.cel)) >= 0).map(c => ({ nombre: c.nombre, correo: c.correo }));
@@ -95,7 +95,9 @@ function appViajeAvisar(token, clave) {
     return { ok: true, avisos: out };
   });
 }
-/** Correo "zarpó": { asunto, texto, html }. */
+/** Correo "zarpó": { asunto, texto, html }.
+    Colores de los correos de viaje, llegada y SOS: algunos correos en modo oscuro cambian la letra y dejan el fondo. Por eso los fondos con letra son
+    de tono medio (#0b7fa5, #a65a05, #666e7a, rojo y verde): se leen con letra blanca y también si el correo la vuelve oscura. */
 function mensajeViaje_(d, nombre, clave) {
   const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const primero = nombre.split(' ')[0], url = 'https://www.waterpro.com.co/app/viaje.html#' + clave, llega = d.llega ? Utilities.formatDate(new Date(d.llega), ZONA, 'h:mm a') : '';
@@ -106,9 +108,9 @@ function mensajeViaje_(d, nombre, clave) {
     texto: p1 + '\n\n' + datos.map(x => x[0] + ': ' + x[1]).join('\n') + '\n\nVer en vivo: ' + url + '\n\n' + p2 + '\n' + p3 + '\n\n' + pie,
     html: '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:#eef3f5"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f5"><tr><td align="center" style="padding:20px 12px">' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#24404a">' +
-      '<tr><td style="background:#10303d;padding:22px 24px;font-size:22px;line-height:1.3;font-weight:bold;color:#ffffff">⛵ ' + esc(primero) + ' zarpó</td></tr><tr><td style="padding:20px 24px 4px;font-size:16px;line-height:1.5">' + esc(p1) + '</td></tr>' +
+      '<tr><td style="background:#0b7fa5;padding:22px 24px;font-size:22px;line-height:1.3;font-weight:bold;color:#ffffff">⛵ ' + esc(primero) + ' zarpó</td></tr><tr><td style="padding:20px 24px 4px;font-size:16px;line-height:1.5">' + esc(p1) + '</td></tr>' +
       '<tr><td style="padding:10px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + datos.map(x => '<tr><td style="padding:7px 10px 7px 0;font-size:14px;color:#6b7f87;border-bottom:1px solid #e6edf0">' + esc(x[0]) + '</td><td style="padding:7px 0;font-size:16px;font-weight:bold;border-bottom:1px solid #e6edf0">' + esc(x[1]) + '</td></tr>').join('') + '</table></td></tr>' +
-      '<tr><td align="center" style="padding:14px 24px"><a href="' + url + '" style="display:block;background:#22b5e3;color:#10303d;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 20px;border-radius:999px">Ver por dónde va</a></td></tr>' +
+      '<tr><td align="center" style="padding:14px 24px"><a href="' + url + '" style="display:block;background:#0b7fa5;color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 20px;border-radius:999px">Ver por dónde va</a></td></tr>' +
       '<tr><td style="padding:6px 24px 20px;font-size:15px;line-height:1.5">' + esc(p2) + '<br><br><b>' + esc(p3) + '</b></td></tr><tr><td style="background:#f5f8f9;padding:14px 24px;font-size:12px;line-height:1.5;color:#6b7f87">' + esc(pie) + '<br>Water App by Water Pro</td></tr></table></td></tr></table></body></html>' };
 }
 function enviarCorreoViaje_(para, m, responderA) {

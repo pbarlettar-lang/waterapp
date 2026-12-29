@@ -213,6 +213,12 @@ Seguir (`CrewSeguir.gs`) vive en la hoja. Los mensajes (`CrewChat.gs`) viven en 
 
 Para apagar: borrar `CREW_MENSAJES` o `CREW_SEGUIR`. Al eliminar una cuenta: `CREW_BORRAR` = código WA- y ejecutar `borrarSocialDePropiedad` ANTES de borrar la fila de "Afiliados".
 
+## My boats: varios botes por persona
+
+`Botes.gs` es un archivo nuevo (trae `appBote`, que salió de `WhatsApp.gs`). Cambian `WhatsApp.gs` (`appDatos`, `appBitacora` y `appBoteQuitar` en `permitidas`), `Viaje.gs`, `Llegada.gs`, `ContactosSOS.gs` y la guía de `CapitanApp.gs`. Primero el servidor (versión nueva) y después la app.
+La pestaña "Botes" pasa a tener una fila por bote y "Bitácora" suma la columna "ID bote". Las columnas nuevas se agregan solas la primera vez que alguien guarda. La fila de antes no tiene ID y vale como `B0`. Al quitar un bote la fila queda con fecha en "Quitado".
+Al eliminar una cuenta hay que borrar TODAS sus filas de "Botes", también las quitadas.
+
 ## Crew: próximo zarpe
 
 `Zarpes.gs` es un archivo nuevo; cambian también `Crew.gs` (`appCrew` devuelve `zarpes`, `crewAutor_` entiende `zarpe`) y `WhatsApp.gs` (cinco funciones `appZarpe…` en `permitidas` y dos en las bloqueadas al revisor). Va después de seguir gente y mensajes (PR 118). Primero el servidor y después la app.
@@ -243,3 +249,18 @@ Pegar ANTES de unir el PR: `CorreoCodigo.gs` completo y, en `WhatsApp.gs`, solo 
 
 Topes: 100 puntos por ruta, 10 rutas al día. Con 3 reportes se esconde sola y ahí se avisa a los administradores, que la revisan desde la app (Rutas).
 Si alguien pide borrar su cuenta, borrar también sus filas de "Rutas" y "Rutas votos".
+
+## Fishing: reporte en vivo, Fish ID y vedas
+
+`Pesca.gs` es un archivo nuevo; cambian también `WhatsApp.gs` (`permitidas` y bloqueadas al revisor) y la guía de `CapitanApp.gs`. Primero el servidor (versión nueva) y después la app.
+Las pestañas "Pesca reportes" y "Pesca fish id" se crean solas. A las 24 horas se borran el texto y la foto de cada reporte.
+- Fish ID está apagado hasta poner la propiedad del script `PEZ_IA` = `Admin` (prueba) o `Sí` (todos). `PEZ_MODELO` = modelo de IA (vacío: el del chat). `PEZ_MES` = máximo de fotos al mes entre todos (vacío: 500). `prenderFishID` (se corre una vez en el editor) pone las tres como las aprobó Paolo.
+- Vedas y tallas: están en `app/pesca.js` (`VEDAS`, `ESP`), cada una con su norma. Nada entra sin fuente oficial. Al revisarlas, cambiar `REVISADO` y `CADUCA`: un año después de la última revisión la app deja de decir si hay veda y pide confirmar.
+- Al borrar la cuenta de alguien, borrar también sus filas en las dos pestañas y sus fotos (RP-…).
+
+## Licencias de capitanes e incentivo por referido (29 de diciembre de 2026)
+
+1. Archivo nuevo `Licencias.gs`. Cambian `Referidos.gs` (pestaña `Promotores` y montos), `Proveedores.gs` (`guardarExtrasPostulacion_`, `correoLicenciaCapitan_`, `extrasProveedores_`), `CapitanApp.gs` (una línea) y `WhatsApp.gs` (`appPostular`, `appRevisarPostulacion`, `appPostulaciones`, `appDatos`, `REVISOR_BLOQUEADAS_` y `permitidas`).
+2. Publicar el script y enseguida la app: con la app vieja no se puede aprobar a un capitán, porque falta la casilla de la licencia.
+3. Avisos de vencimiento: apagados. `probarAvisoLicencia` le manda los dos correos solo a Paolo. Con su OK, ejecutar una vez `prenderAvisosLicencia`.
+4. Con la licencia vencida nadie ve el contacto del capitán hasta aprobar la nueva (decisión de Paolo). Se apaga con la propiedad `LICENCIA_PAUSA` = `No`.

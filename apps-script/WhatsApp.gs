@@ -163,9 +163,9 @@ Escríbenos a fundacionwaterpro@gmail.com o por el WhatsApp de Water App con el 
 function api_(e) {
   const permitidas = { contar: contar, contarProveedores: contarProveedores, registrar: registrar, ingresar: ingresar, chatCapitan: chatCapitan,
     appPedirCodigo: appPedirCodigo, appVerificar: appVerificar, appDatos: appDatos, appCalificar: appCalificar,
-    appBote: appBote, appBitacora: appBitacora, appReservar: appReservar, appPedido: appPedido, appSOS: appSOS, appSOSChat: appSOSChat,
+    appBote: appBote, appBoteQuitar: appBoteQuitar, appBitacora: appBitacora, appReservar: appReservar, appPedido: appPedido, appSOS: appSOS, appSOSChat: appSOSChat,
     appGuardarContactos: appGuardarContactos, appContactoInvitar: appContactoInvitar, appContactoResponder: appContactoResponder, appContactoQuitar: appContactoQuitar, appContactosEstado: appContactosEstado, appLista: appLista, appListaPermiso: appListaPermiso, appAutorizar: appAutorizar, appAutorizaciones: appAutorizaciones, appAutorizaRetirar: appAutorizaRetirar, appAvisarSOS: appAvisarSOS, appProbarSOS: appProbarSOS,
-    appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appLeerLicencia: appLeerLicencia, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
+    appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMiLicencia: appMiLicencia, appRenovarLicencia: appRenovarLicencia, appLicenciaRevisar: appLicenciaRevisar, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appLeerLicencia: appLeerLicencia, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
     appPushClave: appPushClave, appPushGuardar: appPushGuardar, appPushQuitar: appPushQuitar, appPushUltimo: appPushUltimo, appPushEstado: appPushEstado, appPushEnviar: appPushEnviar, appPushCertificado: appPushCertificado,
     appSugerir: appSugerir, appSugerencias: appSugerencias, appPushVisto: appPushVisto, appPushLecturas: appPushLecturas,
     appInvitarEnlace: appInvitarEnlace, appInvitacion: appInvitacion, appInvitacionAceptar: appInvitacionAceptar,
@@ -173,12 +173,13 @@ function api_(e) {
     appViajeIniciar: appViajeIniciar, appViajeAvisar: appViajeAvisar, appViajePunto: appViajePunto, appViajeTerminar: appViajeTerminar, appViajeVer: appViajeVer, appViajeDemora: appViajeDemora, appAyudaPedir: appAyudaPedir, appAyudaVer: appAyudaVer, appAyudaParar: appAyudaParar, appReferidosCapitanes: appReferidosCapitanes,
     appJuego: appJuego,
     appJuegoTabla: appJuegoTabla,
+    appPesca: appPesca, appPescaReportar: appPescaReportar, appPescaFoto: appPescaFoto, appPescaBorrar: appPescaBorrar, appPescaDenunciar: appPescaDenunciar, appPez: appPez,
     appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible,
     appPuntos: appPuntos, appPuntoGuardar: appPuntoGuardar, appPuntoReportar: appPuntoReportar, appPuntoQuitar: appPuntoQuitar, appPuntoOk: appPuntoOk, appPuntoCalificar: appPuntoCalificar, appMar: appMar,
     appPuntoFoto: appPuntoFoto, appPuntoFotos: appPuntoFotos, appPuntoFotoBorrar: appPuntoFotoBorrar, appPuntoFotoReportar: appPuntoFotoReportar, appPuntoFotoOk: appPuntoFotoOk,
     appRutas: appRutas, appRuta: appRuta, appRutaGuardar: appRutaGuardar, appRutaCalificar: appRutaCalificar, appRutaReportar: appRutaReportar, appRutaQuitar: appRutaQuitar, appRutaOk: appRutaOk,
     appCrewVio: appCrewVio, appCrewVistas: appCrewVistas, appCrewGuardar: appCrewGuardar, appCrewGrupos: appCrewGrupos, appCrewGrupo: appCrewGrupo,
-    appCrew: appCrew, appCrewFotos: appCrewFotos, appCrewPublicar: appCrewPublicar, appCrewVotar: appCrewVotar, appCrewComentar: appCrewComentar, appCrewBorrar: appCrewBorrar, appCrewReportar: appCrewReportar, appCrewBloquear: appCrewBloquear, appCrewBloqueados: appCrewBloqueados, appCrewRevision: appCrewRevision, appCrewResolver: appCrewResolver, appCrewVideoSubir: appCrewVideoSubir, appCrewVideoListo: appCrewVideoListo, appCrewPerfil: appCrewPerfil, appCrewPerfilGuardar: appCrewPerfilGuardar, appCrewGente: appCrewGente, appCrewEtiquetar: appCrewEtiquetar, appCrewEtiqueta: appCrewEtiqueta, appCrewAjustes: appCrewAjustes, appCrewPersonas: appCrewPersonas, appCrewComCool: appCrewComCool, appCrewRetoTema: appCrewRetoTema, appCrewEditar: appCrewEditar, appZarpePublicar: appZarpePublicar, appZarpeQuitar: appZarpeQuitar, appZarpeBuenaMar: appZarpeBuenaMar, appZarpeReportar: appZarpeReportar, appZarpeOk: appZarpeOk, appCrewEntrar: appCrewEntrar, appCrewSeguir: appCrewSeguir, appCrewSeguidores: appCrewSeguidores,
+    appCrew: appCrew, appCrewFotos: appCrewFotos, appCrewPublicar: appCrewPublicar, appCrewVotar: appCrewVotar, appCrewComentar: appCrewComentar, appCrewBorrar: appCrewBorrar, appCrewReportar: appCrewReportar, appCrewBloquear: appCrewBloquear, appCrewBloqueados: appCrewBloqueados, appCrewRevision: appCrewRevision, appCrewResolver: appCrewResolver, appCrewVideoSubir: appCrewVideoSubir, appCrewVideoListo: appCrewVideoListo, appCrewVideoBajar: appCrewVideoBajar, appCrewPerfil: appCrewPerfil, appCrewPerfilGuardar: appCrewPerfilGuardar, appCrewGente: appCrewGente, appCrewEtiquetar: appCrewEtiquetar, appCrewEtiqueta: appCrewEtiqueta, appCrewAjustes: appCrewAjustes, appCrewPersonas: appCrewPersonas, appCrewComCool: appCrewComCool, appCrewRetoTema: appCrewRetoTema, appCrewEditar: appCrewEditar, appZarpePublicar: appZarpePublicar, appZarpeQuitar: appZarpeQuitar, appZarpeBuenaMar: appZarpeBuenaMar, appZarpeReportar: appZarpeReportar, appZarpeOk: appZarpeOk, appCrewEntrar: appCrewEntrar, appCrewSeguir: appCrewSeguir, appCrewSeguidores: appCrewSeguidores,
     appChatPase: appChatPase, appChatAbrir: appChatAbrir, appChatBloquear: appChatBloquear, appChatReportar: appChatReportar, appChatReportes: appChatReportes, appChatResolver: appChatResolver, chatAviso: chatAviso };
   let out;
   try {
@@ -211,8 +212,8 @@ const T = {
   productos: ['ID', 'Nombre', 'Categoría', 'Precio (COP)', 'Descripción', 'Foto (URL)', 'Vendedor', 'Activo (Sí/No)'],
   pauta: ['ID', 'Espacio (inicio/directorio/bitacora/checklist/tienda)', 'Marca', 'Título', 'Texto', 'Botón', 'Enlace', 'Activo (Sí/No)', 'Logo (URL)', 'Imagen (URL)'],
   calificaciones: ['Fecha', 'Código', 'Nombre', 'ID proveedor', 'Estrellas', 'Comentario'],
-  bitacora: ['Registrado', 'Código', 'Fecha', 'Tipo', 'Detalle', 'Horas de motor', 'Costo (COP)', 'Proveedor'],
-  botes: ['Código', 'Nombre del bote', 'Tipo', 'Eslora', 'Motores', 'Horas de motor', 'Cambio de aceite cada (h)', 'Último cambio de aceite (h)', 'Contacto de emergencia', 'Celular contacto', 'Actualizado'],
+  bitacora: ['Registrado', 'Código', 'Fecha', 'Tipo', 'Detalle', 'Horas de motor', 'Costo (COP)', 'Proveedor', 'ID bote'],
+  botes: ['Código', 'Nombre del bote', 'Tipo', 'Eslora', 'Motores', 'Horas de motor', 'Cambio de aceite cada (h)', 'Último cambio de aceite (h)', 'Contacto de emergencia', 'Celular contacto', 'Actualizado', 'ID', 'Velocidad crucero (nudos)', 'Gasto (L/h)', 'Tanque (L)', 'Matrícula', 'Quitado'],
   reservas: ['Fecha', 'Código', 'Nombre', 'Celular', 'ID', 'Lugar', 'Fecha deseada', 'Personas', 'Nota', 'Estado'],
   pedidos: ['Fecha', 'Código', 'Nombre', 'Celular', 'Productos', 'Total (COP)', 'Estado'],
   sos: ['ID', 'Fecha', 'Código', 'Nombre', 'Celular', 'Latitud', 'Longitud', 'Bote', 'Personas a bordo', 'Nota'],
@@ -233,8 +234,8 @@ function instalarApp() { Object.keys(T).forEach(H); }
    Se activa con las propiedades REVISOR_CORREO y REVISOR_CODIGO (borrarlas la apaga).
    Esa cuenta no puede avisar ni escribir a personas reales. */
 const REVISOR_BLOQUEADAS_ = ['appSOS', 'appAvisarSOS', 'appProbarSOS', 'appSOSChat', 'appGenteInvitar', 'appContactoInvitar', 'appGuardarContactos',
-  'appReservar', 'appPedido', 'appPostular', 'appViajeIniciar', 'appViajeAvisar', 'appViajeDemora', 'appInvitarEnlace', 'appListaPermiso',
-  'appPuntoGuardar', 'appPuntoCalificar', 'appPuntoFoto', 'appRutaGuardar', 'appRutaCalificar', 'appRutaReportar', 'appCalificar', 'appPushEnviar', 'appCrewVideoSubir', 'appCrewPublicar', 'appCrewComentar', 'appCrewEtiquetar', 'appZarpePublicar', 'appZarpeBuenaMar', 'appCrewSeguir', 'appChatAbrir', 'appCrewVio'];
+  'appReservar', 'appPedido', 'appPostular', 'appRenovarLicencia', 'appViajeIniciar', 'appViajeAvisar', 'appViajeDemora', 'appInvitarEnlace', 'appListaPermiso',
+  'appPuntoGuardar', 'appPuntoCalificar', 'appPuntoFoto', 'appRutaGuardar', 'appRutaCalificar', 'appRutaReportar', 'appCalificar', 'appPushEnviar', 'appCrewVideoSubir', 'appCrewPublicar', 'appCrewComentar', 'appCrewEtiquetar', 'appZarpePublicar', 'appZarpeBuenaMar', 'appCrewSeguir', 'appChatAbrir', 'appCrewVio', 'appPescaReportar', 'appPez'];
 function esSesionRevisor_(args) {
   const correo = String(PropertiesService.getScriptProperties().getProperty('REVISOR_CORREO') || '').trim().toLowerCase();
   if (!correo) return false;
@@ -325,9 +326,9 @@ function appDatos(token) {
     const EXP = extrasProveedores_();
     const proveedores = filasDe_('proveedores').filter(r => r[0] && si_(r[12])).map(r => {
       const p = prom[String(r[0])] || [];
-      const ex = EXP[String(r[0])] || {}, ocup = !!ex.ocupado;   // capitán ocupado: no se entrega su contacto
+      const ex = EXP[String(r[0])] || {}, licVencida = licPausado_(ex.lic), ocup = !!ex.ocupado || licVencida;   // capitán ocupado o con la licencia vencida: no se entrega su contacto
       return {
-        id: String(r[0]), tipo: r[1], nombre: r[2], desc: r[3], ciudad: r[4], wa: ocup ? '' : String(r[5]).replace(/\D/g, ''), ocupado: ocup,
+        id: String(r[0]), tipo: r[1], nombre: r[2], desc: r[3], ciudad: r[4], wa: ocup ? '' : String(r[5]).replace(/\D/g, ''), ocupado: ocup, licVencida: licVencida,
         cert: si_(r[6]), vigencia: r[7] ? String(r[7]) : '', servicios: String(r[8] || '').split(',').map(s => s.trim()).filter(String),
         foto: r[9], desde: r[10], reservable: !ocup && si_(r[11]), web: ocup ? '' : ex.web || '', redes: ocup ? [] : ex.redes || [], correo: ocup ? '' : ex.correo || '',
         estrellas: p.length ? Math.round(p.reduce((a, b) => a + b, 0) / p.length * 10) / 10 : null, votos: p.length,
@@ -336,12 +337,11 @@ function appDatos(token) {
     });
     const productos = filasDe_('productos').filter(r => r[0] && si_(r[7])).map(r => ({ id: String(r[0]), nombre: r[1], cat: r[2], precio: Number(r[3]) || 0, desc: r[4], foto: r[5], vendedor: r[6] }));
     const pauta = filasDe_('pauta').filter(r => r[0] && (si_(r[7]) || (/^demo/i.test(String(r[7]).trim()) && esAdmin_(u)))).map(r => ({ id: String(r[0]), espacio: String(r[1]).toLowerCase().trim(), marca: r[2], titulo: r[3], texto: r[4], boton: r[5], url: r[6], logo: r[8] || '', img: r[9] || '', etiqueta: /destac/i.test(String(r[7])) ? 'Destacado' : 'Patrocinado' }));
-    const bit = filasDe_('bitacora').filter(r => r[1] === u.codigo).map(r => ({ fecha: String(r[2]), tipo: r[3], detalle: r[4], horas: r[5], costo: r[6], proveedor: r[7] })).reverse();
-    const b = filasDe_('botes').find(r => r[0] === u.codigo);
-    const bote = b ? { nombre: b[1], tipo: b[2], eslora: b[3], motores: b[4], horas: Number(b[5]) || 0, intervalo: Number(b[6]) || 100, ultimoAceite: Number(b[7]) || 0, contacto: b[8], contactoCel: String(b[9]) } : null;
+    const botesF = botesFilas_(u.codigo), botes = botesDe_(u.codigo, botesF), bote = botes[0] || null, boteViejo = botesF.length ? boteId_(botesF[0].r) : '';   // lo anotado antes de tener varios es del primero
+    const bit = filasDe_('bitacora').filter(r => r[1] === u.codigo).map(r => ({ fecha: String(r[2]), tipo: r[3], detalle: r[4], horas: r[5], costo: r[6], proveedor: r[7], bote: String(r[8] || boteViejo) })).reverse();
     const mias = {};
     cal.filter(r => r[1] === u.codigo).forEach(r => { mias[String(r[3])] = Number(r[4]); });
-    return { ok: true, autoriza: (() => { try { return autorizaVersion_(u.codigo); } catch (e) { console.error(e); return undefined; } })(), usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u) }, proveedores, productos, pauta, bitacora: bit, bote, misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), llegada: llegadaConfig_(), contactosApp: (() => { try { return contactosApp_(u.codigo); } catch (e) { console.error(e); return null; } })(), enLista: (() => { try { return listaPermiso_(u.codigo); } catch (e) { console.error(e); return false; } })(), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
+    return { ok: true, autoriza: (() => { try { return autorizaVersion_(u.codigo); } catch (e) { console.error(e); return undefined; } })(), usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u) }, miLicencia: (() => { try { return licDe_(EXP, u); } catch (e) { console.error(e); return null; } })(), proveedores, productos, pauta, bitacora: bit, bote, botes, contactoBote: boteContacto_(botesF), misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), llegada: llegadaConfig_(), contactosApp: (() => { try { return contactosApp_(u.codigo); } catch (e) { console.error(e); return null; } })(), enLista: (() => { try { return listaPermiso_(u.codigo); } catch (e) { console.error(e); return false; } })(), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
   });
 }
 
@@ -357,28 +357,16 @@ function appCalificar(token, id, estrellas, comentario) {
   });
 }
 
-function appBote(token, d) {
-  return conSesion_(token, u => {
-    d = d || {};
-    const sh = H('botes'), filas = filasDe_('botes');
-    const i = filas.findIndex(r => r[0] === u.codigo);
-    const fila = [u.codigo, limpio_(d.nombre, 60), limpio_(d.tipo, 40), limpio_(d.eslora, 20), limpio_(d.motores, 80),
-      Number(d.horas) || 0, Number(d.intervalo) || 100, Number(d.ultimoAceite) || 0, limpio_(d.contacto, 60), "'" + String(d.contactoCel || '').slice(0, 20), hoy_()];
-    if (i >= 0) sh.getRange(i + 2, 1, 1, fila.length).setValues([fila]); else sh.appendRow(fila);
-    return { ok: true };
-  });
-}
-
 function appBitacora(token, d) {
   return conSesion_(token, u => {
     d = d || {};
     if (!d.tipo || !d.fecha) return { ok: false, error: 'Falta el tipo o la fecha.' };
-    H('bitacora').appendRow([hoy_(), u.codigo, limpio_(d.fecha, 10), limpio_(d.tipo, 30), limpio_(d.detalle, 300), Number(d.horas) || '', Number(d.costo) || '', limpio_(d.proveedor, 80)]);
+    const sh = H('botes'), F = botesFilas_(u.codigo), act = F.filter(x => !x.r[16]), x = (d.bote && act.find(y => boteId_(y.r) === String(d.bote))) || act[0];
+    hojaAlDia_('bitacora').appendRow([hoy_(), u.codigo, limpio_(d.fecha, 10), limpio_(d.tipo, 30), limpio_(d.detalle, 300), Number(d.horas) || '', Number(d.costo) || '', limpio_(d.proveedor, 80), x ? boteId_(x.r) : '']);
     // actualiza horas del bote y el último cambio de aceite
-    const sh = H('botes'), filas = filasDe_('botes'), i = filas.findIndex(r => r[0] === u.codigo);
-    if (i >= 0 && Number(d.horas)) {
-      if (Number(d.horas) > Number(filas[i][5])) sh.getRange(i + 2, 6).setValue(Number(d.horas));
-      if (d.aceite) sh.getRange(i + 2, 8).setValue(Number(d.horas));
+    if (x && Number(d.horas)) {
+      if (Number(d.horas) > Number(x.r[5])) sh.getRange(x.fila, 6).setValue(Number(d.horas));
+      if (d.aceite) sh.getRange(x.fila, 8).setValue(Number(d.horas));
     }
     return { ok: true };
   });
@@ -492,6 +480,7 @@ function appChat(token, mensajes) {
 function appPostular(d, token) {
   d = d || {};
   if (!d.nombre || !d.celular) return { ok: false, error: 'Falta nombre o celular.' };
+  if (d.capitan || licEsCapitan_(d.mensaje)) { const mal = licErrorInscripcion_(d); if (mal) return { ok: false, error: mal }; }   // Licencias.gs
   H('postulaciones').appendRow([hoy_(), limpio_(d.nombre, 60), limpio_(d.empresa, 80), limpio_(d.tipo, 40), limpio_(d.ciudad, 60), "'" + String(d.celular).slice(0, 20), limpio_(d.correo, 120), limpio_(d.mensaje, 1200), 'En verificación', (function(){ try { if (!token) return ''; const r = conSesion_(token, u => ({ ok: true, c: u.codigo })); return (r && r.c) || ''; } catch (e) { return ''; } })()]);
   guardarExtrasPostulacion_(d);
   avisar_('Nueva postulación de proveedor', JSON.stringify(Object.assign({}, d, { logo: d.logo ? '(logo adjunto)' : '' }), null, 1));
@@ -561,8 +550,8 @@ function appPostulaciones(token) {
   return conSesion_(token, u => {
     if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden aprobar proveedores.' };
     // Incluye el logo o foto (columna O) para revisar la solicitud antes de aprobarla.
-    const sh = H('postulaciones'), n = sh.getLastRow(), logos = n < 2 || sh.getMaxColumns() < 15 ? [] : sh.getRange(2, 15, n - 1, 1).getValues(), refs = referidosPost_();
-    return { ok: true, lista: filasPost_().map((r, i) => Object.assign(postObj_(r, i), { logo: String((logos[i] || [])[0] || ''), ref: refs[i] || null })).filter(p => p.nombre).reverse() };
+    const sh = H('postulaciones'), n = sh.getLastRow(), logos = n < 2 || sh.getMaxColumns() < 15 ? [] : sh.getRange(2, 15, n - 1, 1).getValues(), refs = referidosPost_(), lics = licenciasPost_();
+    return { ok: true, lista: filasPost_().map((r, i) => Object.assign(postObj_(r, i), { logo: String((logos[i] || [])[0] || ''), ref: refs[i] || null, lic: lics[i] ? { vence: lics[i].vence, foto: lics[i].foto, nueva: lics[i].nueva } : null })).filter(p => p.nombre).reverse() };
   });
 }
 
@@ -590,6 +579,7 @@ function appRevisarPostulacion(token, fila, accion, opt) {
       if (accion === 'rechazar' && /rechaz/i.test(String(r[8]))) return { ok: false, error: 'Ya fue rechazada por ' + r[10] + '.' };
       let idProv = '';
       if (accion === 'aprobar') {
+        const mal = licAprobar_(sh, fila, r[7], opt); if (mal) return { ok: false, error: mal };   // capitanes: licencia vista y vigente
         const m = String(r[7]).match(/^Servicios:\s*(.*)$/m);
         const servicios = limpio_(opt.servicios || (m ? m[1] : r[3]), 300);
         const desc = limpio_(opt.descripcion || String(r[7]).replace(/^Servicios:.*\n?/m, '').trim() || servicios, 400);
