@@ -167,6 +167,7 @@ function extrasProveedores_() {
     });
   }
   try { const L = licPorProveedor_(); Object.keys(L).forEach(id => { if (out[id]) out[id].lic = L[id]; }); } catch (e) { console.error(e); }
+  try { const D = perfilDuenos_(); Object.keys(D).forEach(id => { if (out[id]) out[id].dueno = D[id]; }); } catch (e) { console.error(e); }   // PerfilProveedor.gs
   try { cache.put('prov_extras', JSON.stringify(out), 600); } catch (e) {}
   return out;
 }
