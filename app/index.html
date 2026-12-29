@@ -1392,8 +1392,9 @@ V.buzon.mount = async () => {
   if (S.datos.usuario.admin && !SUG) { try { const r = await api('appSugerencias', S.token); if (!r.ok) throw new Error(r.error); SUG = r.lista || []; } catch (err) { toast(err.message); SUG = []; } if (/^#\/buzon/.test(location.hash)) render(); }
 };
 /* notificaciones: panel de envío (solo administrador) */
-const DESTINOS = [['/app/', 'Inicio'], ['/app/#/clima', 'Clima'], ['/app/#/directorio', 'Directorio'], ['/app/#/chat', 'Chat con el Capitán'], ['/app/#/herramientas', 'Herramientas'], ['/app/#/reservas', 'Reservas'], ['/app/#/tienda', 'Tienda']];
+const DESTINOS = [['/app/', 'Inicio'], ['/app/#/clima', 'Clima'], ['/app/#/directorio', 'Directorio'], ['/app/#/chat', 'Chat con el Capitán'], ['/app/#/herramientas', 'Herramientas'], ['/app/#/reservas', 'Reservas'], ['/app/#/tienda', 'Tienda'], ['https://cccartagena.com/events/feria-internacional-colombia-nautica-2027/', 'Feria Colombia Náutica 2027']];
 let AV = null, AVL = null;
+const nombreAviso = cod => ((AV && AV.gente || []).find(g => g.codigo === cod) || { nombre: cod }).nombre;
 /* cuántas personas recibieron y abrieron cada aviso (pestaña "Lecturas avisos") */
 const lecturaAviso = a => {
   const l = AVL && AVL.avisos.find(x => x.fecha === a.fecha && x.titulo === a.titulo);
@@ -1413,6 +1414,7 @@ V.avisos = () => {
 <div class="grid2" style="gap:10px"><div class="cd" style="padding:14px"><p class="mut" style="margin:0;font-size:13px">Celulares suscritos</p><p class="disp" style="margin:4px 0 0;font-size:28px">${n == null ? '…' : n}</p></div><div class="cd" style="padding:14px"><p class="mut" style="margin:0;font-size:13px">Personas</p><p class="disp" style="margin:4px 0 0;font-size:28px">${AV ? AV.personas : '…'}</p></div></div>
 ${AV && !AV.mios ? `<div class="cd row" style="margin-top:12px;background:var(--sea)">${ic('bell','var(--aqua)',26)}<span style="flex:1;font-size:14px">Activa las notificaciones en este celular para poder enviarte una prueba.</span></div>` : ''}
 <form id="fav" style="margin-top:6px">
+${AV && AV.gente ? `<label class="f">Para<select class="in" name="para"><option value="">Todos</option>${AV.gente.map(g => `<option value="${esc(g.codigo)}" ${g.codigo === b.para ? 'selected' : ''}>${esc(g.nombre)} · ${esc(g.codigo)}</option>`).join('')}</select></label>` : ''}
 <label class="f">Título<input class="in" name="titulo" maxlength="60" required value="${esc(b.titulo)}" placeholder="Ej. ¡Buena mar este fin de semana!"></label>
 <label class="f">Mensaje<textarea class="in" name="texto" maxlength="180" required placeholder="Ej. Viento suave y mar en calma el sábado. Revisa el clima antes de zarpar.">${esc(b.texto)}</textarea></label>
 <p class="mut" id="cuenta" style="font-size:12px;margin:4px 0 0;text-align:right"></p>
@@ -1422,18 +1424,18 @@ ${AV && !AV.mios ? `<div class="cd row" style="margin-top:12px;background:var(--
 <div class="grid2" style="margin-top:16px;gap:10px"><button type="button" class="btn sec" id="avPrueba">Enviarme prueba</button><button class="btn aq" id="avTodos">Enviar a todos</button></div>
 </form>
 <p class="mut" style="font-size:12px;line-height:1.5;margin-top:12px">Les llega a quienes aceptaron las notificaciones. En iPhone, solo a quienes agregaron Water App a la pantalla de inicio. Úsalas con moderación: si llegan muchas, la gente las apaga.</p>
-${AV && AV.avisos.length ? `<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Últimas enviadas</h2><div class="list">${AV.avisos.map(a => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between"><strong>${esc(a.titulo)}</strong><span class="mut" style="font-size:12px">${esc(a.fecha)}</span></div><p class="mut" style="margin:4px 0 0;font-size:14px;line-height:1.4">${esc(a.texto)}</p><p style="margin:6px 0 0;font-size:12px;color:var(--lime)">${a.tipo === 'Prueba' ? 'Prueba · ' : a.tipo === 'Administradores' ? 'Solo administradores · ' : ''}${esc(a.enviados)} enviadas${+a.fallidos ? ' · ' + esc(a.fallidos) + ' fallidas' : ''}</p>${lecturaAviso(a)}</div>`).join('')}</div><p class="mut" style="font-size:12px;line-height:1.5;margin-top:10px"><strong>Lo recibieron</strong>: el aviso llegó a su celular. <strong>Lo abrieron</strong>: lo tocaron. Si alguien lo vio en la pantalla pero no lo tocó, eso no se puede saber.</p>` : ''}
+${AV && AV.avisos.length ? `<h2 class="k mut" style="margin:22px 0 10px;font-weight:400">Últimas enviadas</h2><div class="list">${AV.avisos.map(a => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between"><strong>${esc(a.titulo)}</strong><span class="mut" style="font-size:12px">${esc(a.fecha)}</span></div><p class="mut" style="margin:4px 0 0;font-size:14px;line-height:1.4">${esc(a.texto)}</p><p style="margin:6px 0 0;font-size:12px;color:var(--lime)">${a.tipo === 'Prueba' ? 'Prueba · ' : a.tipo === 'Administradores' ? 'Solo administradores · ' : /^Persona /.test(a.tipo) ? `Solo a ${esc(nombreAviso(a.tipo.slice(8)))} · ` : ''}${esc(a.enviados)} enviadas${+a.fallidos ? ' · ' + esc(a.fallidos) + ' fallidas' : ''}</p>${lecturaAviso(a)}</div>`).join('')}</div><p class="mut" style="font-size:12px;line-height:1.5;margin-top:10px"><strong>Lo recibieron</strong>: el aviso llegó a su celular. <strong>Lo abrieron</strong>: lo tocaron. Si alguien lo vio en la pantalla pero no lo tocó, eso no se puede saber.</p>` : ''}
 </div>`;
 };
 V.avisos.mount = async () => {
   if (!S.datos.usuario.admin) return;
-  const f = $('#fav'), pv = () => { $('#pvT').textContent = f.titulo.value || 'Título'; $('#pvX').textContent = f.texto.value || 'Mensaje'; $('#cuenta').textContent = f.texto.value.length + '/180'; ls.set('wa_av_borrador', { titulo: f.titulo.value, texto: f.texto.value, url: f.url.value }); };
+  const f = $('#fav'), pv = () => { $('#pvT').textContent = f.titulo.value || 'Título'; $('#pvX').textContent = f.texto.value || 'Mensaje'; $('#cuenta').textContent = f.texto.value.length + '/180'; ls.set('wa_av_borrador', { titulo: f.titulo.value, texto: f.texto.value, url: f.url.value, para: f.para ? f.para.value : (ls.get('wa_av_borrador', null) || {}).para || '' }); if (f.para) $('#avTodos').textContent = f.para.value ? 'Enviar solo a esta persona' : 'Enviar a todos'; };
   f.oninput = pv; f.onchange = pv; pv();
   const enviar = async (prueba, btn) => {
     if (!f.reportValidity()) return;
     btn.disabled = true; const t = btn.textContent; btn.textContent = 'Enviando…';
     try {
-      const r = await api('appPushEnviar', S.token, { titulo: f.titulo.value, texto: f.texto.value, url: f.url.value, prueba });
+      const r = await api('appPushEnviar', S.token, { titulo: f.titulo.value, texto: f.texto.value, url: f.url.value, prueba, para: f.para ? f.para.value : '' });
       if (!r.ok) throw new Error(r.error);
       toast(prueba ? 'Prueba enviada. Revisa tu celular.' : `¡Enviada! Llegó a ${r.enviados} de ${r.total} celulares.`);
       if (!prueba) { ls.set('wa_av_borrador', null); }
@@ -1441,8 +1443,8 @@ V.avisos.mount = async () => {
     } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = t; }
   };
   $('#avPrueba').onclick = e => enviar(true, e.currentTarget);
-  f.onsubmit = e => { e.preventDefault(); if (!f.reportValidity()) return; const n = AV ? AV.suscritos : 0;
-    modal(`<h2 class="t" style="font-size:22px">¿Enviar a todos?</h2><p style="line-height:1.5">Le llegará a <strong>${n} celular${n === 1 ? '' : 'es'}</strong>. Una vez enviada no se puede borrar.</p><p style="font-weight:700;margin:0">${esc(f.titulo.value)}</p><p class="mut" style="margin:4px 0 0">${esc(f.texto.value)}</p><button class="btn aq w" id="avSi" style="margin-top:16px">Sí, enviar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button>`, m => {
+  f.onsubmit = e => { e.preventDefault(); if (!f.reportValidity()) return; const n = AV ? AV.suscritos : 0, para = f.para ? f.para.value : '';
+    modal(`<h2 class="t" style="font-size:22px">${para ? `¿Enviar solo a ${esc(nombreAviso(para))}?` : '¿Enviar a todos?'}</h2><p style="line-height:1.5">Le llegará ${para ? '<strong>solo a esta persona</strong>' : `a <strong>${n} celular${n === 1 ? '' : 'es'}</strong>`}. Una vez enviada no se puede borrar.</p><p style="font-weight:700;margin:0">${esc(f.titulo.value)}</p><p class="mut" style="margin:4px 0 0">${esc(f.texto.value)}</p><button class="btn aq w" id="avSi" style="margin-top:16px">Sí, enviar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button>`, m => {
       m.querySelector('#avSi').onclick = () => { m.remove(); enviar(false, $('#avTodos')); };
     });
   };
