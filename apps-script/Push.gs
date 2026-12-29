@@ -111,7 +111,7 @@ function appPushEnviar(token, d) {
 }
 
 /** Manda un aviso a todos los suscritos (con prueba, solo a los celulares de quien lo envía; con para, solo a los de ese código). */
-function enviarAviso_(u, titulo, texto, url, prueba, para) {
+function enviarAviso_(u, titulo, texto, url, prueba, para, urgente) {
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
     const subs = pushFilas_().map((r, i) => ({ fila: i + 2, codigo: r[1], ep: String(r[3]), activo: si_(r[7]) }))
@@ -124,7 +124,7 @@ function enviarAviso_(u, titulo, texto, url, prueba, para) {
     const filaAviso = sh.getLastRow();
     SpreadsheetApp.flush();   // el celular lee el aviso apenas recibe el toque
 
-    const res = enviarPush_(subs.map(s => s.ep));
+    const res = enviarPush_(subs.map(s => s.ep), urgente);
     const ph = pushHoja_();
     res.forEach((r, i) => {
       if (r.ok) return;
@@ -171,7 +171,7 @@ function probarPush() {
 
 /* ---------- Envío ---------- */
 
-function enviarPush_(endpoints) {
+function enviarPush_(endpoints, urgente) {   // urgente: el SOS despierta el celular aunque esté en ahorro de batería
   const k = clavesPush_(), jwts = {};
   const out = [];
   for (let i = 0; i < endpoints.length; i += 50) {
@@ -179,7 +179,7 @@ function enviarPush_(endpoints) {
     const reqs = lote.map(ep => {
       const aud = ep.match(/^https:\/\/[^\/]+/)[0];
       jwts[aud] = jwts[aud] || jwtVapid_(aud, k);
-      const headers = { Authorization: 'vapid t=' + jwts[aud] + ', k=' + k.publica, TTL: '86400', Urgency: 'normal' };
+      const headers = { Authorization: 'vapid t=' + jwts[aud] + ', k=' + k.publica, TTL: '86400', Urgency: urgente ? 'high' : 'normal' };
       if (!/push\.apple\.com/i.test(aud)) headers.Topic = 'aviso';   // Apple rechaza el Topic (400 BadWebPushTopic): sin esto no les llegaba nada a los iPhone
       return { url: ep, method: 'post', muteHttpExceptions: true, followRedirects: false, headers: headers };
     });

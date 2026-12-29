@@ -128,17 +128,17 @@ ${r == null ? '' : `<button class="btn w" id="apSig" style="margin-top:18px;min-
     return !E.ex ? leccion(c) : E.ex.i < N_EXAMEN ? pregunta() : resultado();
   };
   const montar = arg => {
-    const c = curso(arg), pintar = subir => { $('#app').innerHTML = vista(arg); montar(arg); if (subir !== false) window.scrollTo(0, 0); };
+    const c = curso(arg), pintar = subir => { $('#aprende').innerHTML = vista(arg); montar(arg); if (subir !== false) window.scrollTo(0, 0); };
     if (!c) {
       const aqui = () => location.hash.replace(/^#\/?/, '') === (arg ? 'aprende/' + arg : 'aprende');
       const eventos = () => {
-        document.querySelectorAll('[data-top]').forEach(b => b.onclick = () => { tabTop = b.dataset.top; $('#app').innerHTML = vista(arg); eventos(); });
+        document.querySelectorAll('[data-top]').forEach(b => b.onclick = () => { tabTop = b.dataset.top; $('#aprende').innerHTML = vista(arg); eventos(); });
         const v = $('#apVis'); if (v) v.onclick = async () => { v.disabled = true;
           try { const r = await api('appCursosVisible', S.token, !NUBE.visible); if (!r.ok) throw new Error(r.error); NUBE = await api('appCursos', S.token); } catch (e) { toast(e.message); }
-          if (aqui()) { $('#app').innerHTML = vista(arg); eventos(); } };
+          if (aqui()) { $('#aprende').innerHTML = vista(arg); eventos(); } };
       };
       eventos();
-      sincronizar().then(() => { if (!aqui()) return; if (NUBE || arg !== 'top') { $('#app').innerHTML = vista(arg); eventos(); } else { const v = $('#apVacio'); if (v) v.textContent = 'No pudimos cargar el top. Revisa tu señal.'; } });
+      sincronizar().then(() => { if (!aqui()) return; if (NUBE || arg !== 'top') { $('#aprende').innerHTML = vista(arg); eventos(); } else { const v = $('#apVacio'); if (v) v.textContent = 'No pudimos cargar el top. Revisa tu señal.'; } });
       return;
     }
     const at = $('#apAtras'); if (at) at.onclick = () => { if (E.ex) { E.ex = null; pintar(); } else if (E.paso) { E.paso--; pintar(); } else location.hash = '#/aprende'; };
