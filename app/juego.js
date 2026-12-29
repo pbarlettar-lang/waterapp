@@ -39,7 +39,7 @@ const JUEGO = (() => {
   }
   const campana = () => `<a class="ib" id="jgCamp" href="#/actividad" aria-label="Actividad" style="position:relative">${ic('bell', 'var(--sand)', 22)}</a>`;
   const enCrew = () => { puntico(); traer().catch(() => {}); traerT().then(() => { const E = $('#jgAsc'); if (E) E.innerHTML = ascensos(); }).catch(() => {}); };
-  const callado = () => !S.token || S.sos || /^#\/(sos|ripa|ancla|juego|actividad)\b/.test(location.hash);
+  const callado = () => !S.token || S.sos || /^#\/(sos|ripa|senales|ancla|juego|actividad)\b/.test(location.hash);
   let espera = 0;
   function tarjeta(txt, van = 0) {
     clearTimeout(espera); const n = datos().total, antes = visto(); if (n == null) return; if (antes == null || n <= antes) return void visto(n); if (callado()) return;   // sale la próxima vez
