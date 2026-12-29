@@ -750,7 +750,7 @@ ${ad('inicio') ? `<div style="margin-top:20px">${ad('inicio')}</div>` : ''}
 </div>`;
 };
 V.inicio.mount = async () => {
-  if (!PERMISO.preguntar()) LISTA.preguntar();
+  if (!PERMISO.falta()) LISTA.preguntar();
   capBannerMount();
   $('#compartir').onclick = async () => { const u = S.datos.usuario; const t = '¡Súmate a Water App by Water Pro! Afíliate gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } };
   $('#historia').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); };
@@ -1433,17 +1433,18 @@ const LISTA = {
   }
 };
 /* ---------- autorización única (textos en /autoriza.js) ----------
-   Sale una vez en Inicio a quien no la ha respondido. Nunca sale en un SOS ni en un viaje, y lleva su propio botón SOS. */
+   Sale una vez, en cualquiera de estas pantallas, a quien no la ha respondido. Nunca en un SOS, un viaje, el mapa ni la alarma de ancla, y lleva su propio botón SOS. */
 const PERMISO = {
+  aqui: () => ['', 'inicio', 'aparecer', 'gente', 'perfil', 'directorio', 'p', 'crew', 'herramientas', 'reservas', 'tienda'].includes(location.hash.replace(/^#\/?/, '').split('/')[0]),
   falta: () => !!(S.datos && S.datos.autoriza !== undefined && S.datos.autoriza !== AUTORIZA.V && Date.now() > ls.get('wa_aut_luego', 0)),
   async guardar(d) {
     const r = await api('appAutorizar', S.token, d); if (!r.ok) throw new Error(r.error);
     S.datos.autoriza = r.v; S.datos.enLista = r.lista; ls.set('wa_cache', S.datos); if (r.com) CREW.yaAcepto(); track('autoriza', d.com && d.nov ? 'todo' : 'parte'); return r;
   },
   preguntar() {
-    if (!this.falta()) return false;
-    setTimeout(() => { if (S.token && !S.sos && !VIAJE.v && !ANCLAJE.v && this.falta() && /^#?\/?(inicio)?$/.test(location.hash) && !document.querySelector('.modal,.llamada')) this.abrir('app'); }, 1200);
-    return true;
+    if (!this.falta() || !this.aqui()) return;
+    clearTimeout(this.r);
+    this.r = setTimeout(() => { const a = document.activeElement; if (S.token && !S.sos && !VIAJE.v && !ANCLAJE.v && this.falta() && this.aqui() && !document.querySelector('.modal,.llamada,.crVz') && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) this.abrir('app', () => render()); }, 1200);
   },
   abrir(de, listo) {
     let elegir = false;
@@ -2438,6 +2439,7 @@ const GRUPO = { admin: '', anio: '', puntos: '', juego: '', actividad: '', ganar
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
   try { await cargar(true); } catch (e) { return; }
+  PERMISO.preguntar();   // lo guardado puede ser de antes de que existiera la autorización
   const v = location.hash.replace(/^#\/?/, '').split('/')[0], a = document.activeElement;
   if (!S.token || S.sos || !VISTAS_LISTA.includes(v) || document.querySelector('.modal') || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
   const y = window.scrollY; await render(); window.scrollTo(0, y);
@@ -2466,7 +2468,7 @@ async function render() {
   $('#tabsin').innerHTML = TABS.filter(t => t[0] !== 'tienda' || (S.datos.productos || []).length || g === 'tienda').map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join(''); CREW.globo(); JUEGO.puntico();
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
-  if (!S.sos && view !== 'sos') PUSH.pantalla();
+  if (!S.sos && view !== 'sos') { PERMISO.preguntar(); PUSH.pantalla(); }
   CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'anio'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
