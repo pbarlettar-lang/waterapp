@@ -239,6 +239,14 @@ const capitaniaCerca = (lat, lon) => {
   const c = CAPITANIAS.map(x => ({ n: x[0], cel: x[3], km: 111.2 * Math.hypot(x[1] - lat, (x[2] - lon) * Math.cos(lat * Math.PI / 180)) })).sort((a, b) => a.km - b.km)[0];
   return c.km <= 200 && c.cel ? c : null;
 };
+/* Estaciones de Control de Tráfico Marítimo de la DIMAR: WhatsApp que entregó Paolo Barletta el 29 dic 2026 (no están publicados en la web de la DIMAR).
+   wa vacío = falta el número: no se muestra ni se manda a la gente a la estación de otra ciudad. */
+const ESTACIONES = [['Barranquilla',10.99,-74.79,'573104760683'],['Santa Marta',11.24,-74.21,'573223517341'],['Cartagena',10.42,-75.55,''],['Coveñas',9.40,-75.68,''],['Turbo',8.09,-76.73,''],['San Andrés',12.58,-81.70,''],['Riohacha',11.55,-72.91,'']];
+const estacionCerca = (lat, lon) => {
+  if (lat == null || lon == null) return null;
+  const e = ESTACIONES.map(x => ({ n: x[0], wa: x[3], km: 111.2 * Math.hypot(x[1] - lat, (x[2] - lon) * Math.cos(lat * Math.PI / 180)) })).sort((a, b) => a.km - b.km)[0];
+  return e.km <= 200 && e.wa ? e : null;
+};
 const horarioCap = n => n === 'Barranquilla' ? 'Lunes a viernes, 7:30 a 12 y 1 a 4:30' : 'Lunes a viernes, 8 a 12 y 2 a 6';
 const CAP = '/capitan.jpg';
 const LOGO = '/app/logo.svg';
@@ -1749,6 +1757,9 @@ V.seguridad = () => {
 <div class="row" style="padding:8px 0">${ic('radio','var(--aqua)')}<span><strong>VHF canal 16</strong> · llamada de socorro "MAYDAY"</span></div>
 <a class="row" href="tel:112" style="color:var(--sand);text-decoration:none;padding:8px 0">${ic('phone','var(--muted)')}<span><strong>112</strong> · Policía Nacional</span></a>
 <a class="row" href="tel:123" style="color:var(--sand);text-decoration:none;padding:8px 0">${ic('phone','var(--muted)')}<span><strong>123</strong> · Línea de emergencias</span></a></div>
+<div class="cd" id="ectm" style="margin-top:12px"><p class="k" style="margin:0 0 8px;color:var(--lime)">Reportar una novedad</p>
+<p class="mut" style="font-size:14px;line-height:1.45;margin:0 0 6px">Escríbele por WhatsApp a la estación de Control de Tráfico Marítimo de la DIMAR. En una emergencia, llama primero al 146.</p>
+${ESTACIONES.filter(e => e[3]).map(e => `<a class="row" target="_blank" rel="noopener" href="https://wa.me/${e[3]}?text=${encodeURIComponent(`Hola, soy ${((S.datos && S.datos.usuario) || {}).nombre || 'navegante'}. Quiero reportar una novedad: `)}" style="color:var(--sand);text-decoration:none;padding:9px 0">${ic('wa','var(--lime)')}<strong style="flex:1">${e[0]}</strong><span class="mut" style="font-size:14px">${e[3].replace(/^57(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}</span></a>`).join('')}</div>
 <div class="cd" style="margin-top:12px;padding-top:4px;padding-bottom:4px"><details class="det" id="caps"><summary><span>Capitanías de Puerto por ciudad</span></summary>
 <p class="mut" style="font-size:14px;line-height:1.45;margin:0 0 6px">Para trámites y consultas en horario de oficina. En una emergencia, llama al 146.</p>
 ${CAPITANIAS.filter(c => c[3]).map(c => `<a class="row" href="tel:+57${c[3]}" style="color:var(--sand);text-decoration:none;padding:9px 0">${ic('phone','var(--aqua)')}<span style="flex:1"><strong style="display:block">${c[0]}</strong><span class="mut" style="font-size:13px">${horarioCap(c[0])}</span></span><span class="mut" style="font-size:14px">${c[3].replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}</span></a>`).join('')}
@@ -2089,6 +2100,7 @@ V.sosActivo.info = () => {
 <p class="mut" style="font-size:13px;line-height:1.4;margin:6px 0 0">${s.gc ? 'Le enviamos la alerta a Guardacostas. Llama igual para confirmar.' : 'Guardacostas no recibe avisos de la app: tienes que llamar o usar el VHF 16.'}</p>
 <div id="sosAv" style="margin-top:10px">${V.sosActivo.aviso()}</div>
 <a class="btn sec w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${GC_WA}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','currentColor',18)}WhatsApp a Guardacostas</a>
+${(e => e ? `<a class="btn sec w" id="sosEst" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${e.wa}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','currentColor',18)}<span>WhatsApp a Tráfico Marítimo</span></a>` : '')(estacionCerca(s.lat, s.lon))}
 ${(c => c ? `<a class="btn sec w" id="sosCap" style="margin-top:8px" href="tel:+57${c.cel}">${ic('phone','currentColor',18)}<span>Capitanía de ${c.n}</span></a><p class="mut" style="font-size:12px;line-height:1.4;margin:6px 0 0">Es la oficina de la DIMAR más cercana, no una línea de emergencia. <span>${horarioCap(c.n)}.</span></p>` : '')(capitaniaCerca(s.lat, s.lon))}
 <p class="mut" style="font-size:12px;margin:8px 0 0">${s.lat ? 'Ubicación: ' + s.lat + ', ' + s.lon : 'Buscando tu ubicación…'} · Registro <span id="sosReg">${esc(/^SIN-RED/.test(s.id) ? 'sin señal, reintentando. Llama al 146' : s.id || '…')}</span></p>`;
 };
