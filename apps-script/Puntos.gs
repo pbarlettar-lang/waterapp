@@ -15,7 +15,7 @@
  * API (lista "permitidas" de WhatsApp.gs): appPuntos, appPuntoGuardar, appPuntoReportar, appPuntoQuitar, appPuntoOk, appPuntoCalificar.
  */
 const PUNTOS_COLS = ['ID', 'Fecha', 'Código', 'Nombre', 'Tipo', 'Título', 'Detalle', 'Latitud', 'Longitud', 'Estado', 'Reportes', 'Quitado por', 'Milisegundos'];
-const PUNTOS_TIPOS = ['peligro', 'fondeo', 'muelle', 'combustible', 'pesca', 'buceo', 'playa', 'otro'];
+const PUNTOS_TIPOS = ['peligro', 'fondeo', 'muelle', 'combustible', 'pesca', 'buceo', 'playa', 'restaurante', 'otro'];
 const PUNTOS_POR_DIA = 20, PUNTOS_MAX = 1500;
 const PUNTAJE = { punto: 10, alDia: 5, voto: 2, votos: 10 }, PUNTOS_MALO = { n: 3, prom: 2.5 };
 const puntosVotosHoja_ = () => hoja_('Puntos votos', ['Punto', 'Código', 'Anclas', 'Milisegundos']);

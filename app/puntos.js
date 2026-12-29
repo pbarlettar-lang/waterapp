@@ -4,7 +4,7 @@
    Al acercar el mapa sale el nombre de quien lo puso. Quien ayuda gana puntaje, que siempre calcula el servidor (Puntos.gs).
    Marcador cuadrado y oscuro, para que no se confundan con los sitios de la app (redondos) ni parezcan avisos oficiales. */
 const PUNTOS = (() => {
-  const T = { peligro: ['Peligro', 'aviso', '#f5c451'], fondeo: ['Buen fondeadero', 'anchor', '#bde682'], muelle: ['Muelle o marina', 'pin', '#ebe3d8'], combustible: ['Combustible', 'fuel', '#ebe3d8'], pesca: ['Pesca', 'pez', '#22b5e3'], buceo: ['Buceo o snorkel', 'wave', '#22b5e3'], playa: ['Playa', 'sun', '#bde682'], otro: ['Otro', 'idea', '#ebe3d8'] };
+  const T = { peligro: ['Peligro', 'aviso', '#f5c451'], fondeo: ['Buen fondeadero', 'anchor', '#bde682'], muelle: ['Muelle o marina', 'pin', '#ebe3d8'], combustible: ['Combustible', 'fuel', '#ebe3d8'], pesca: ['Pesca', 'pez', '#22b5e3'], buceo: ['Buceo o snorkel', 'wave', '#22b5e3'], playa: ['Playa', 'sun', '#bde682'], restaurante: ['Restaurante', 'comer', '#f5c451'], otro: ['Otro', 'idea', '#ebe3d8'] };
   const tipo = p => T[p.t] || T.otro, nombre = p => p.n || tipo(p)[0], cod = () => S.datos && S.datos.usuario && S.datos.usuario.codigo;
   const fecha = f => new Date(f).toLocaleDateString(window.WA_LANG === 'en' ? 'en-US' : 'es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
   let D = null, t = 0, pide = null, enviando = false; const capas = new Set();
