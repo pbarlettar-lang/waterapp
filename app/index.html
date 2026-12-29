@@ -2293,6 +2293,7 @@ async function montarInvCap() {
 }
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
 <a class="cd lnk" href="#/aprende" style="margin-top:12px;align-items:center">${APRENDE.estrella(22, true)}<strong style="flex:1">Mis estrellas</strong><strong style="font-size:18px">${APRENDE.total()}</strong></a>
+<button type="button" class="cd lnk" id="crewPerfil" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('foto','var(--gold)')}<strong>Mi foto y apodo en Crew</strong></button>
 <div id="misEmp">${misEmpresas()}</div>
 <a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
 <a class="cd lnk" href="#/gente" style="margin-top:12px;align-items:center">${ic('user','var(--aqua)')}<strong>Mi gente en Water App</strong></a>
@@ -2304,7 +2305,7 @@ ${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-
 <p class="mut" style="font-size:13px;line-height:1.5;margin-top:16px">Tus datos se tratan según la Ley 1581 de 2012. Water App es operada por ILTS S.A.S. <a href="/privacidad/" target="_blank" rel="noopener">Política de privacidad</a>.</p>
 <button class="btn sec w" id="salir" style="margin-top:10px">Cerrar sesión</button>
 <button class="btn sec w" id="borrarCuenta" style="margin-top:10px;background:transparent;color:var(--muted);border:1px solid var(--line, #444)">Eliminar mi cuenta</button></div>`; };
-V.perfil.mount = () => { montarMisEmpresas(); montarInvCap(); $('#salir').onclick = salir; $('#borrarCuenta').onclick = borrarCuenta; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil(); $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
+V.perfil.mount = () => { $('#crewPerfil').onclick = () => CREW.perfil(); montarMisEmpresas(); montarInvCap(); $('#salir').onclick = salir; $('#borrarCuenta').onclick = borrarCuenta; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil(); $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
 
 /* Eliminar cuenta (lo exigen Google Play y App Store): la solicitud llega al buzón de los administradores, que borran los datos en máx. 15 días hábiles. */
 function borrarCuenta() {
