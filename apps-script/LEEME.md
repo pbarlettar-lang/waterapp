@@ -82,3 +82,10 @@ Los datos viven en un solo lugar: `app/riesgos.js`. De ahí salen los avisos de 
 `Cursos.gs` es un archivo nuevo. Para publicarlo: crear el archivo "Cursos" en el editor, sumar `appCursos`, `appExamen` y
 `appCursosVisible` a `permitidas` en `WhatsApp.gs`, y publicar una versión nueva. Hacerlo antes de publicar la app: sin
 esto las estrellas quedan solo en el celular y el top no carga. La pestaña "Cursos" se crea sola.
+
+## Puntos en el mapa (28 de diciembre de 2026)
+
+`Puntos.gs` es un archivo nuevo. Para publicarlo: crear el archivo "Puntos" en el editor, agregar las cinco funciones `appPunto…`
+a `permitidas` en `WhatsApp.gs` y copiar la línea de HERRAMIENTAS de `CapitanApp.gs`. Primero el servidor y después la app.
+La pestaña "Puntos" se crea sola. Los puntos salen sin aprobación previa; los administradores los quitan en la app (Mi perfil > Puntos del mapa).
+Si alguien pide borrar su cuenta, borrar también sus filas de esta pestaña.
