@@ -2,6 +2,7 @@
    Salen para todos apenas se registran y siempre dicen que nadie los ha verificado. No cambian la ruta ni lo que sabe el Capitán.
    Sin señal se ven los últimos que se cargaron, y los nuevos quedan en este celular y se envían cuando vuelva.
    Al acercar el mapa sale el nombre del sitio; quién lo puso, al tocarlo. Quien ayuda gana puntaje, que siempre calcula el servidor (Puntos.gs).
+   Cada punto puede tener fotos: se reducen y pierden la ubicación en el celular (CREW.achicar), y el servidor las revisa antes de mostrarlas.
    Marcador cuadrado y oscuro, para que no se confundan con los sitios de la app (redondos) ni parezcan avisos oficiales. */
 const PUNTOS = (() => {
   const T = { peligro: ['Peligro', 'aviso', '#f5c451'], fondeo: ['Buen fondeadero', 'anchor', '#bde682'], muelle: ['Muelle o marina', 'pin', '#ebe3d8'], combustible: ['Combustible', 'fuel', '#ebe3d8'], pesca: ['Pesca', 'pez', '#22b5e3'], buceo: ['Buceo o snorkel', 'wave', '#22b5e3'], playa: ['Playa', 'sun', '#bde682'], restaurante: ['Restaurante', 'comer', '#f5c451'], otro: ['Otro', 'idea', '#ebe3d8'] };
@@ -19,7 +20,7 @@ const PUNTOS = (() => {
 
   function traer(fuerza) {
     const d = datos(); if (pide) return pide; if (!S.token || (!fuerza && Date.now() - t < 120000)) return Promise.resolve();
-    return pide = api('appPuntos', S.token).then(r => { if (!r || !r.ok) throw new Error((r && r.error) || 'No pudimos cargar los puntos.'); if (D !== d) return; d.lista = r.lista; d.puntaje = r.puntaje || 0; t = Date.now(); guarda(); repinta(); }).finally(() => { pide = null; });
+    return pide = api('appPuntos', S.token).then(r => { if (!r || !r.ok) throw new Error((r && r.error) || 'No pudimos cargar los puntos.'); if (D !== d) return; d.lista = r.lista; d.puntaje = r.puntaje || 0; d.acepto = !!r.acepto; t = Date.now(); guarda(); repinta(); }).finally(() => { pide = null; });
   }
   /* envía lo pendiente; devuelve el error si el servidor no aceptó el punto id */
   async function enviar(id) {
@@ -60,10 +61,73 @@ const PUNTOS = (() => {
           d.cola.push(p); guarda(); track('punto-registrar', sel);
           const error = await enviar(p.id);
           if (error) { toast(error); b.disabled = false; b.textContent = 'Publicar punto'; return; }
-          m.remove(); repinta(); toast(d.cola.some(x => x.id === p.id) ? 'Sin señal: guardamos tu punto y se publica cuando vuelva.' : '¡Listo! Ya lo ven todos. Gracias por ayudar.'); JUEGO.gano('Gracias por marcar un punto');
+          m.remove(); repinta(); const espera = d.cola.some(x => x.id === p.id); toast(espera ? 'Sin señal: guardamos tu punto y se publica cuando vuelva.' : '¡Listo! Ya lo ven todos. Gracias por ayudar.'); JUEGO.gano('Gracias por marcar un punto');
+          if (!espera) ver(p.id);   // para que le pueda agregar una foto de una vez
         };
       });
     }, 15);
+  }
+
+  /* ---------- fotos ---------- */
+  const mem = new Map(), F_PUNTO = 8, F_MIAS = 3; let cola = new Set(), baja = false;
+  const ponFoto = (i, src) => document.querySelectorAll(`[data-pf="${i}"]`).forEach(e => { if (!src) { e.textContent = 'No pudimos cargar la foto'; return; } const im = new Image(); im.alt = 'Foto del punto'; im.src = src; e.replaceChildren(im); });
+  async function bajar() {
+    if (baja) return; baja = true;
+    try {
+      const c = await caches.open('wa-crew-fotos').catch(() => null), llave = i => '/punto-foto/' + i;
+      while (cola.size) {
+        const g = [...cola].slice(0, 3), falta = []; g.forEach(i => cola.delete(i));
+        for (const i of g) { const r = c && await c.match(llave(i)).catch(() => null); if (r) { mem.set(i, URL.createObjectURL(await r.blob())); ponFoto(i, mem.get(i)); } else falta.push(i); }
+        if (!falta.length) continue;
+        try {
+          const r = await api('appPuntoFotos', S.token, falta); if (!r.ok) throw new Error(r.error);
+          for (const i of falta) { if (!r.fotos[i]) { ponFoto(i, ''); continue; } const b = await (await fetch(r.fotos[i])).blob(); mem.set(i, URL.createObjectURL(b)); ponFoto(i, mem.get(i)); if (c) c.put(llave(i), new Response(b)).catch(() => {}); }
+        } catch (e) { falta.forEach(i => ponFoto(i, '')); }
+      }
+    } finally { baja = false; }
+  }
+  /* pide solo las que se van viendo, para no gastar datos en el agua */
+  const pideFotos = raiz => { const pide1 = e => { const i = e.dataset.pf; if (mem.has(i)) ponFoto(i, mem.get(i)); else { cola.add(i); bajar(); } }, E = raiz.querySelectorAll('[data-pf]'); if (!('IntersectionObserver' in window)) return E.forEach(pide1); const o = new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { o.unobserve(x.target); pide1(x.target); } })); E.forEach(e => o.observe(e)); };
+  const olvida = i => { mem.delete(i); caches.open('wa-crew-fotos').then(c => c.delete('/punto-foto/' + i)).catch(() => {}); };
+  const tira = p => {
+    if (p.espera) return ''; const l = p.ft || [], cabe = l.length < F_PUNTO && l.filter(f => f.mio).length < F_MIAS, entrada = '<input type="file" accept="image/*" id="pFoto">';
+    if (!l.length) return cabe ? `<label class="crFi" style="margin-top:12px">${ic('foto', 'var(--aqua)', 20)}<span>Agregar foto</span>${entrada}</label>` : '';
+    return `<div class="ptF">${l.map(f => `<button type="button" data-ft="${esc(f.id)}" aria-label="Ver foto"><span data-pf="${esc(f.id)}"></span>${f.est ? '<b>En revisión</b>' : ''}</button>`).join('')}${cabe ? `<label class="crFi">${ic('plus', 'var(--aqua)', 20)}<span>Foto</span>${entrada}</label>` : ''}</div>`;
+  };
+  /* foto en grande; se pasa con las flechas */
+  function verFoto(p, id, luego) {
+    const l = p.ft || [], i = l.findIndex(f => f.id === id), f = l[i]; if (!f) return ver(p.id, luego);
+    const adm = S.datos.usuario.admin;
+    modal(`${cabeza('Foto del punto')}<span class="ptG" data-pf="${esc(f.id)}">Cargando foto…</span>
+    <div class="row" style="gap:10px;margin-top:12px;align-items:center"><span style="flex:1;min-width:0;font-size:15px"><span>La subió</span> <strong translate="no">${esc(f.q)}</strong><span class="mut" style="display:block;font-size:13px">${fecha(f.f)}</span></span>${l.length > 1 ? `<button type="button" class="ib" data-va="${(i + l.length - 1) % l.length}" aria-label="Foto anterior">‹</button><span class="mut" style="font-size:14px">${i + 1}/${l.length}</span><button type="button" class="ib" data-va="${(i + 1) % l.length}" aria-label="Foto siguiente">›</button>` : ''}</div>
+    ${f.est ? '<p style="margin:12px 0 0;color:var(--gold);font-weight:700;font-size:14px">Está en revisión. Todavía no la ven los demás.</p>' : ''}
+    <button type="button" class="btn sec w" id="fVuelve" style="margin-top:14px">Volver al punto</button>
+    ${f.mio || adm ? `<button type="button" class="btn sec w" id="fBorra" style="margin-top:10px">Borrar foto</button>` : f.yaRep ? '<p style="margin:14px 0 0;font-size:14px">Ya nos avisaste. Gracias, la vamos a revisar.</p>' : '<button type="button" class="btn sec w" id="fRepo" style="margin-top:10px">Reportar foto</button>'}`, m => {
+      document.activeElement && document.activeElement.blur(); pideFotos(m); const b = m.querySelector('#fBorra'), r = m.querySelector('#fRepo'); let seguro = false;
+      m.querySelectorAll('[data-va]').forEach(x => x.onclick = () => { m.remove(); verFoto(p, l[+x.dataset.va].id, luego); });
+      m.querySelector('#fVuelve').onclick = () => { m.remove(); ver(p.id, luego); };
+      if (b) b.onclick = async () => { if (!seguro) { seguro = true; b.textContent = 'Toca otra vez para borrar'; return; } b.disabled = true; try { const x = await api('appPuntoFotoBorrar', S.token, f.id); if (!x.ok && !x.falta) throw new Error(x.error); olvida(f.id); p.ft = l.filter(y => y.id !== f.id); guarda(); m.remove(); toast('Foto borrada.'); ver(p.id, luego); if (luego) luego(); } catch (e) { toast(e.message); b.disabled = false; } };
+      if (r) r.onclick = async () => { if (!seguro) { seguro = true; r.textContent = 'Toca otra vez para reportarla'; return; } r.disabled = true; try { const x = await api('appPuntoFotoReportar', S.token, f.id); if (!x.ok && !x.falta) throw new Error(x.error); f.yaRep = true; guarda(); m.remove(); toast('Gracias por avisar. La vamos a revisar.'); ver(p.id, luego); } catch (e) { toast(e.message); r.disabled = false; } };
+    });
+  }
+  function subirFoto(p, foto, luego) {
+    const id = 'PF-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+    modal(`${cabeza('Agregar foto')}<p style="margin:6px 0 0;font-size:15px"${p.n ? ' translate="no"' : ''}>${esc(nombre(p))}</p><form id="fSube"><img alt="Tu foto" src="${foto.d}" style="display:block;width:100%;max-height:320px;object-fit:contain;border-radius:14px;margin-top:12px;background:var(--ink2)">
+    <p class="mut" style="font-size:13px;line-height:1.45;margin:12px 0 0">La van a ver todos los afiliados, con la fecha y tu apodo de Crew, o tu nombre y la inicial de tu apellido. Se sube sin tu ubicación.</p>
+    ${datos().acepto ? '' : `<label class="crK"><input type="checkbox" name="acepta"><span>Tengo 18 años o más, lo que publico es mío o tengo permiso, y acepto las <a href="#/crew/reglas" data-close>reglas de Crew</a>. Otros afiliados verán mi nombre y la inicial de mi apellido, o mi apodo.</span></label>`}
+    <button class="btn aq w" style="margin-top:14px">Publicar foto</button></form>`, m => {
+      const f = m.querySelector('#fSube'), b = f.querySelector('.btn'); document.activeElement && document.activeElement.blur();
+      f.onsubmit = async e => {
+        e.preventDefault(); if (f.acepta && !f.acepta.checked) return toast('Acepta las reglas para publicar.');
+        b.disabled = true; b.textContent = 'Publicando…';
+        try {
+          const r = await api('appPuntoFoto', S.token, { id, punto: p.id, foto: foto.d, p: foto.p, acepta: !f.acepta || f.acepta.checked });
+          if (!r.ok) { if (r.reglas) datos().acepto = false; throw new Error(r.error); }
+          track('punto-foto'); mem.set(id, foto.d); await traer(true).catch(() => {}); m.remove();
+          toast(r.estado === 'Publicado' ? '¡Listo! Ya ven tu foto en el punto.' : 'La recibimos. La revisamos antes de que salga.'); ver(p.id, luego);
+        } catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Publicar foto'; }
+      };
+    });
   }
 
   const ficha = p => `<div class="row" style="gap:12px;align-items:flex-start"><span class="pto" style="border-color:${tipo(p)[2]};width:42px;height:42px;flex:none">${ic(tipo(p)[1], tipo(p)[2], 22)}</span><span style="flex:1;min-width:0"><strong style="display:block;font-size:17px;overflow-wrap:anywhere"${p.n ? ' translate="no"' : ''}>${esc(nombre(p))}</strong>${p.n ? `<span class="mut" style="font-size:14px">${tipo(p)[0]}</span>` : ''}</span></div>${p.d ? `<p translate="no" style="margin:12px 0 0;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere">${esc(p.d)}</p>` : ''}`;
@@ -78,7 +142,7 @@ const PUNTOS = (() => {
   function ver(id, luego) {
     const p = todos().find(x => x.id === id); if (!p) return;
     const adm = S.datos.usuario.admin;
-    modal(`${cabeza('Punto en el mapa')}<div style="margin-top:14px">${ficha(p)}</div>
+    modal(`${cabeza('Punto en el mapa')}<div style="margin-top:14px">${ficha(p)}</div>${tira(p)}
     ${p.espera ? '<p class="mut" style="margin:12px 0 0;font-size:14px">Se publica cuando vuelva la señal</p>' : `<div class="row" style="gap:10px;margin-top:12px;align-items:center">${ic('user', 'var(--aqua)', 22)}<span style="flex:1;min-width:0;font-size:15px"><span>Lo puso</span> ${p.u ? `<a href="#/crew/${esc(p.u)}" data-close style="color:var(--aqua);font-weight:700" translate="no">${esc(p.q)}</a>` : `<strong translate="no">${esc(p.q)}</strong>`}${p.pj ? `<span class="mut" style="display:block;font-size:13px"><span>${JUEGO.nivelDe(p.pj)}</span> · <span>${p.pj} puntos</span></span>` : ''}</span><span class="mut" style="font-size:14px">${fecha(p.f)}</span></div>`}
     <p class="mut" style="margin:8px 0 0;font-size:14px">${coordTxt(p)}</p>
     ${p.espera ? '' : `<div style="margin-top:12px;background:var(--ink2);border-radius:14px;padding:12px 14px"><div class="row" style="justify-content:space-between;gap:10px"><strong style="font-size:15px">${p.mio ? 'Así lo califican' : p.mv ? 'Tu calificación' : '¿Te sirvió este punto?'}</strong><span class="mut" style="font-size:14px;white-space:nowrap">${p.v ? `<span>${p.c}</span> de 5 · ${p.v} ${p.v === 1 ? 'voto' : 'votos'}` : 'Sin calificar'}</span></div>${p.mio ? '' : `<div class="row" id="pVota" style="justify-content:center;gap:4px;margin-top:6px">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ${n === 1 ? 'ancla' : 'anclas'}" style="width:46px;height:46px;border:none;background:transparent;cursor:pointer">${ANCLA(32, n <= p.mv ? '#f5c451' : '#777')}</button>`).join('')}</div>`}</div>`}
@@ -88,7 +152,10 @@ const PUNTOS = (() => {
     ${p.mio || p.yaRep || p.espera ? (p.yaRep ? '<p style="margin:14px 0 0;font-size:14px">Ya nos avisaste. Gracias, lo vamos a revisar.</p>' : '') : `<form id="fRep" hidden><label class="f">¿Qué está mal? (opcional)<textarea class="in" name="x" maxlength="200" placeholder="Ej. Ya no está, o queda más al norte"></textarea></label><button class="btn aq w" style="margin-top:12px">Enviar aviso</button></form><button type="button" class="btn sec w" id="pRep" style="margin-top:14px">Este punto está mal</button>`}
     ${p.mio || adm ? '<button type="button" class="btn sec w" id="pQuita" style="margin-top:10px">Quitar del mapa</button>' : ''}`, m => {
       document.activeElement && document.activeElement.blur();
-      const r = m.querySelector('#pRep'), f = m.querySelector('#fRep'), q = m.querySelector('#pQuita');
+      const r = m.querySelector('#pRep'), f = m.querySelector('#fRep'), q = m.querySelector('#pQuita'), fo = m.querySelector('#pFoto');
+      pideFotos(m); m.querySelectorAll('[data-ft]').forEach(x => x.onclick = () => { m.remove(); verFoto(p, x.dataset.ft, luego); });
+      if (fo) setTimeout(() => fo.blur());   // modal() enfoca el primer campo
+      if (fo) fo.onchange = async () => { const a = fo.files[0]; if (!a) return; const s = fo.previousElementSibling, antes = s.textContent; s.textContent = 'Preparando la foto…'; try { const x = await CREW.achicar(a); if (m.isConnected) { m.remove(); subirFoto(p, x, luego); } } catch (e) { toast('No pudimos abrir esa foto. Prueba con otra.'); s.textContent = antes; fo.value = ''; } };
       m.querySelectorAll('#pVota button').forEach(b => b.onclick = async () => {
         const n = +b.dataset.n, B = [...m.querySelectorAll('#pVota button')], marca = k => B.forEach((x, i) => { x.innerHTML = ANCLA(32, i < k ? '#f5c451' : '#777'); });
         B.forEach(x => { x.disabled = true; }); marca(n);
@@ -125,11 +192,14 @@ const PUNTOS = (() => {
   const vista = () => S.datos.usuario.admin ? `${cab('Puntos del mapa', 'perfil')}<div class="pad" id="ptAdm"><div class="empty">Cargando los puntos…</div></div>` : `${cab('Puntos del mapa', 'mapa')}<div class="empty">Solo los administradores pueden ver esta lista.</div>`;
   vista.mount = async () => {
     if (!S.datos.usuario.admin) return; const C = $('#ptAdm');
+    const porVer = p => (p.ft || []).filter(f => f.est || f.rep), ojo = p => p.rep > 0 || p.malo || porVer(p).length > 0;
     const pintaLista = () => {
-      if (!C.isConnected) return; const l = datos().lista.slice().sort((a, b) => (b.rep > 0 || b.malo) - (a.rep > 0 || a.malo) || b.f - a.f);
-      C.innerHTML = l.length ? `<div class="list">${l.map(p => `<div class="cd" style="padding:14px${p.rep || p.malo ? ';border:1.5px solid var(--gold)' : ''}">${ficha(p)}<p class="mut" style="margin:10px 0 0;font-size:13px"><span translate="no">${esc(p.quien || p.q)}</span> · ${fecha(p.f)}${p.v ? ` · <span>${p.c} de 5 · ${p.v} ${p.v === 1 ? 'voto' : 'votos'}</span>` : ''}</p>
+      if (!C.isConnected) return; const l = datos().lista.slice().sort((a, b) => ojo(b) - ojo(a) || b.f - a.f);
+      C.innerHTML = l.length ? `<div class="list">${l.map(p => `<div class="cd" style="padding:14px${ojo(p) ? ';border:1.5px solid var(--gold)' : ''}">${ficha(p)}<p class="mut" style="margin:10px 0 0;font-size:13px"><span translate="no">${esc(p.quien || p.q)}</span> · ${fecha(p.f)}${p.v ? ` · <span>${p.c} de 5 · ${p.v} ${p.v === 1 ? 'voto' : 'votos'}</span>` : ''}</p>
       ${(p.reportes || []).map(x => `<p style="margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--gold)" translate="no">${esc(x.n)}: ${esc(x.t || 'Puede estar mal')}</p>`).join('')}
+      ${porVer(p).map(f => `<div style="margin-top:12px;background:var(--ink2);border-radius:14px;padding:10px"><span class="ptG" style="margin:0" data-pf="${esc(f.id)}">Cargando foto…</span><p style="margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--gold)">${f.rep ? `<span>${f.rep === 1 ? '1 persona la reportó' : f.rep + ' personas la reportaron'}</span>` : `<span>Foto por revisar</span>${f.mot ? `: <span translate="no">${esc(f.mot)}</span>` : ''}`}</p><p class="mut" style="margin:4px 0 0;font-size:13px"><span>La subió</span> <span translate="no">${esc(f.q)}</span></p><div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn aq" data-fok="${esc(f.id)}" style="flex:1;padding:0 10px;font-size:12px">Dejarla</button><button type="button" class="btn sec" data-fno="${esc(f.id)}" style="flex:1;padding:0 10px;font-size:12px">Quitarla</button></div></div>`).join('')}
       <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn sec" data-ver="${esc(p.id)}" style="flex:1;padding:0 10px;font-size:12px">Ver o quitar</button><a class="btn sec" target="_blank" rel="noopener" href="https://maps.google.com/?t=k&q=${p.lat},${p.lon}" style="flex:1;padding:0 10px;font-size:12px">Ver satélite</a></div>${p.rep ? `<button type="button" class="btn aq w" data-ok="${esc(p.id)}" style="margin-top:8px;font-size:12px">Está bien, dejarlo</button>` : ''}</div>`).join('')}</div>` : '<div class="empty">Todavía nadie ha marcado puntos.</div>';
+      pideFotos(C); C.querySelectorAll('[data-fok],[data-fno]').forEach(b => b.onclick = async () => { const no = b.dataset.fno, id = no || b.dataset.fok; b.disabled = true; try { const r = await api(no ? 'appPuntoFotoBorrar' : 'appPuntoFotoOk', S.token, id); if (!r.ok && !r.falta) throw new Error(r.error); if (no) olvida(id); await traer(true); pintaLista(); } catch (e) { toast(e.message); b.disabled = false; } });
       C.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => ver(b.dataset.ver, pintaLista));
       C.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await api('appPuntoOk', S.token, b.dataset.ok); if (!r.ok && !r.falta) throw new Error(r.error); await traer(true); pintaLista(); } catch (e) { toast(e.message); b.disabled = false; } });
     };
