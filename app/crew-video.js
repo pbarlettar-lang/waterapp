@@ -44,6 +44,26 @@ const CREWVID = (() => {
   window.addEventListener('hashchange', parar);
   new MutationObserver(() => { if (activo && !activo.v.isConnected) parar(); }).observe(document.documentElement, { childList: true, subtree: true });
 
+  /* ---------- dentro de una story ----------
+     Un solo <video> para toda la tanda: así el iPhone deja seguir con sonido. Solo carga el que se está viendo, nunca el siguiente. */
+  function story(cambia) {
+    const v = document.createElement('video'); let h = null, turno = 0, mudo = false; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.disablePictureInPicture = true;
+    const o = { fin: false, mal: false, get mudo() { return v.muted; }, get va() { return v.duration && isFinite(v.duration) ? Math.min(1, v.currentTime / v.duration) : 0; } };
+    const suelta = () => { turno++; v.onerror = v.onended = null; v.pause(); if (h) { h.destroy(); h = null; } v.removeAttribute('src'); v.load(); v.remove(); };
+    const anda = () => { const yo = turno; v.play().catch(e => { if (yo === turno && e.name === 'NotAllowedError' && !v.muted) { v.muted = true; cambia(); v.play().catch(() => {}); } }); };
+    o.pon = async (caja, id) => {
+      suelta(); o.fin = o.mal = false; const yo = turno, falla = () => { if (yo === turno) { suelta(); o.mal = true; cambia(); } }, url = `https://stream.mux.com/${id}.m3u8`; v.muted = mudo; v.poster = poster(id, 720); v.onended = () => { if (yo === turno) o.fin = true; }; caja.appendChild(v);
+      try {
+        if (/AppleWebKit/.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent) && v.canPlayType('application/vnd.apple.mpegurl')) { v.onerror = falla; v.src = url; }
+        else { const H = await traeHls(); if (yo !== turno) return; if (!H.isSupported()) return falla(); h = new H({ capLevelToPlayerSize: true, maxBufferLength: 10 }); h.on(H.Events.ERROR, (e, d) => { if (d.fatal) falla(); }); h.loadSource(url); h.attachMedia(v); }
+        if (!o.quieto) anda();
+      } catch (e) { falla(); }
+    };
+    o.pausa = q => { if (o.quieto === q) return; o.quieto = q; if (!v.isConnected) return; if (q) v.pause(); else if (!o.fin) anda(); };
+    o.sonido = () => { mudo = v.muted = !v.muted; cambia(); };
+    o.suelta = suelta; return o;
+  }
+
   /* ---------- escoger y recortar ---------- */
   function campo(caja, cambia) {
     const o = { archivo: null, ini: 0, dur: 0, p: 1 }; let url = '';
@@ -82,12 +102,12 @@ const CREWVID = (() => {
   }
 
   /** Después de subir: pregunta cada 8 segundos, máximo 6 minutos, hasta saber si salió. Si cierran la app, el servidor sigue solo y avisa. */
-  async function seguir(id, luego) {
+  async function seguir(id, luego, hi) {
     for (let i = 0; i < 45; i++) {
       await new Promise(x => setTimeout(x, 8000)); if (!S.token) return; if (document.hidden) continue;
       let r; try { r = await api('appCrewVideoListo', S.token, id); } catch (e) { continue; }
       if (!r.ok) { if (r.falta) return; continue; } if (r.estado === 'En revisión') continue;
-      toast(r.estado === 'Publicado' ? '¡Listo! Tu video ya está en Crew.' : 'Tu video no salió. En Crew te decimos por qué.'); return luego(r.estado === 'Publicado');
+      toast(r.estado === 'Publicado' ? hi ? '¡Listo! Tu story ya se ve.' : '¡Listo! Tu video ya está en Crew.' : hi ? `Tu story no salió. ${r.mot || ''}` : 'Tu video no salió. En Crew te decimos por qué.'); return luego(r.estado === 'Publicado');
     }
   }
 
@@ -97,5 +117,5 @@ const CREWVID = (() => {
     const f = (bien, t) => `<p style="margin:8px 0 0;font-size:14px;font-weight:600;color:${bien ? 'var(--lime)' : 'var(--gold)'}">${t}</p>`, a = x.ia || {};
     return (a.ok === true ? f(1, 'Revisión automática: sin problema') : f(0, a.ok === false ? 'Revisión automática: tiene dudas' : 'La revisión automática no pudo leerlo')) + (a.oyo ? '' : f(0, 'No se revisó el sonido: escúchalo antes de publicar'));
   };
-  return { marco, campo, subir, seguir, revision, parar, viendo: () => !!activo };
+  return { marco, story, okId, campo, subir, seguir, revision, parar, viendo: () => !!activo };
 })();
