@@ -2,7 +2,7 @@
  "id": "/app/",
  "name": "Water App by Water Pro",
  "short_name": "Water App",
- "description": "Water App: directorio náutico, herramientas, reservas y Capitán Monkey.",
+ "description": "Water App by Water Pro: la comunidad de quienes aman el agua. Clima y estado del mar, rutas, bitácora de tu bote, botón SOS, directorio de proveedores certificados y el Capitán Monkey.",
  "start_url": "/app/",
  "scope": "/app/",
  "display": "standalone",
@@ -13,12 +13,32 @@
   {
    "src": "/icon-192.png",
    "sizes": "192x192",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
    "src": "/icon-512.png",
    "sizes": "512x512",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-1024.png",
+   "sizes": "1024x1024",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
   }
  ],
  "orientation": "portrait",
@@ -26,6 +46,54 @@
   {
    "platform": "webapp",
    "url": "https://www.waterpro.com.co/app/manifest.webmanifest"
+  },
+  {
+   "platform": "play",
+   "id": "co.com.waterpro.app",
+   "url": "https://play.google.com/store/apps/details?id=co.com.waterpro.app"
   }
- ]
+ ],
+ "categories": [
+  "travel",
+  "sports",
+  "lifestyle",
+  "weather"
+ ],
+ "dir": "ltr",
+ "shortcuts": [
+  {
+   "name": "SOS · Botón de pánico",
+   "short_name": "SOS",
+   "url": "/app/#/sos",
+   "icons": [
+    {
+     "src": "/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Clima y estado del mar",
+   "short_name": "Clima",
+   "url": "/app/#/clima",
+   "icons": [
+    {
+     "src": "/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Hablar con el Capitán Monkey",
+   "short_name": "Capitán",
+   "url": "/app/#/chat",
+   "icons": [
+    {
+     "src": "/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
+ "prefer_related_applications": false
 }

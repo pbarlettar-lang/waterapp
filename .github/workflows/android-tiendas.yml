@@ -1,0 +1,66 @@
+# Arma el paquete de Water App para Google Play (Trusted Web Activity).
+# Se corre a mano desde GitHub: Actions → "Android · paquete para Google Play" → Run workflow.
+# Resultado: archivo .aab (para subir a Play Console) y .apk (para probar en un celular),
+# en la sección "Artifacts" de la corrida.
+# Firma: usa los secretos ANDROID_KEYSTORE_BASE64 y ANDROID_KEYSTORE_PASSWORD
+# (ver tiendas/README.md). Sin ellos arma el paquete sin firmar, solo para revisar que compila.
+name: Android · paquete para Google Play
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['tiendas/android/**', '.github/workflows/android-tiendas.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tiendas/android
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Instalar Android SDK 36
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: Compilar (AAB y APK)
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          if ! ./gradlew --no-daemon bundleRelease assembleRelease 2>&1 | tee /tmp/build.log; then
+            grep -E "error|Error|FAIL|What went wrong" -A3 /tmp/build.log | tail -40 | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          fi
+      - name: Firmar
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p ../../salida
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::warning::Sin llave de firma: el paquete queda SIN FIRMAR (no sirve para Play)."
+            cp "$AAB" ../../salida/WaterApp-SIN-FIRMAR.aab
+            cp "$APK" ../../salida/WaterApp-SIN-FIRMAR.apk
+            exit 0
+          fi
+          echo "$KS_B64" | base64 -d > /tmp/upload.keystore
+          VER=$(python3 -c "import json;m=json.load(open('twa-manifest.json'));print(m['appVersionName']+'-'+str(m['appVersionCode']))")
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore /tmp/upload.keystore \
+            -storepass "$KS_PASS" -keypass "$KS_PASS" -signedjar ../../salida/WaterApp-$VER.aab "$AAB" waterapp
+          BT=$ANDROID_HOME/build-tools/36.0.0
+          $BT/zipalign -v -p 4 "$APK" /tmp/aligned.apk > /dev/null
+          $BT/apksigner sign --ks /tmp/upload.keystore --ks-pass env:KS_PASS --ks-key-alias waterapp \
+            --out ../../salida/WaterApp-$VER.apk /tmp/aligned.apk
+          rm -f /tmp/upload.keystore
+          keytool -printcert -jarfile ../../salida/WaterApp-$VER.aab | grep SHA256 || true
+      - uses: actions/upload-artifact@v5
+        with:
+          name: WaterApp-android
+          path: salida/
