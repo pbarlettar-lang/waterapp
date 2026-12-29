@@ -1,6 +1,6 @@
-const C = 'waterapp-v75';
+const C = 'waterapp-v76';
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
-const SHELL = ['/app/', '/i18n.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/crew.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png'];
+const SHELL = ['/app/', '/i18n.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/crew.js', '/app/crew-video.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(x => new Request(x, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'wa-crew-fotos').map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
@@ -28,8 +28,9 @@ self.addEventListener('push', e => {
       try { const j = await (await llamar('appPushUltimo', [await miEndpoint()])).json(); a = j && j.r && j.r.aviso; } catch (_) {}
     }
     a = a || { titulo: 'Water App', texto: 'Tienes una novedad en Water App. Toca para verla.' };
+    /* Etiqueta distinta por aviso: con la misma, el iPhone cambia el aviso anterior por el nuevo sin sonar ni mostrarlo. */
     await self.registration.showNotification(a.titulo || 'Water App', {
-      body: a.texto || '', icon: '/icon-192.png', tag: /#\/crew/.test(a.url || '') ? 'wa-crew' : 'wa-aviso', renotify: true, data: { url: a.url || '/app/', id: a.id || '' }
+      body: a.texto || '', icon: '/icon-192.png', tag: 'wa-' + (a.id || 'aviso'), renotify: true, data: { url: a.url || '/app/', id: a.id || '' }
     });
     try { (await clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(c => c.postMessage('aviso')); } catch (_) {}
     await anotar(a.id, 'recibido');
