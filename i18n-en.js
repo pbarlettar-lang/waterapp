@@ -2338,6 +2338,8 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "{0} de 5 · {1} votos":"{0} out of 5 · {1} votes",
 "La comunidad lo calificó mal. No te confíes de este punto.":"The community rated this poorly. Don't rely on this point.",
 "Mis puntos por ayudar":"My points for helping",
+"Puntos en el mapa":"Spots on the map",
+"Ver todos":"See all",
 "Puntos por ayudar":"Points for helping",
 "Ganas 10 cada vez que registras un punto en el mapa, hasta 5 veces al día.":"You earn 10 each time you add a spot to the map, up to 5 times a day.",
 "Ganas 2 más cada vez que alguien le da 4 o 5 anclas.":"You earn 2 more each time someone gives it 4 or 5 anchors.",
@@ -2345,6 +2347,6 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Ir al mapa":"Go to the map",
 "Elige de 1 a 5 anclas.":"Choose 1 to 5 anchors.",
 "No puedes calificar tu propio punto.":"You can't rate your own point.",
-"Lo van a ver todos los afiliados en el mapa, con tu nombre, la inicial de tu apellido y la fecha. Ganas 10 puntos por ayudar, y más si lo califican bien.":"All members will see it on the map, with your name, last initial and the date. You earn 10 points for helping, and more if it's rated well.",
+"Lo van a ver todos los afiliados en el mapa, con la fecha y tu apodo de Crew, o tu nombre y la inicial de tu apellido. Ganas 10 puntos por ayudar, y más si lo califican bien.":"All members will see it on the map, with the date and your Crew nickname, or your name and last initial. You earn 10 points for helping, and more if it's rated well.",
 "¡Listo! Ya lo ven todos. Gracias por ayudar.":"Done! Everyone can see it now. Thanks for helping."
 };

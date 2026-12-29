@@ -48,7 +48,7 @@ const PUNTOS = (() => {
       <div class="row" style="flex-wrap:wrap;gap:8px">${Object.keys(T).map(k => `<button type="button" class="ch" data-t="${k}" aria-pressed="false" style="min-height:44px;gap:6px">${ic(T[k][1], 'currentColor', 16)}<span>${T[k][0]}</span></button>`).join('')}</div>
       <label class="f">Nombre (opcional)<input class="in" name="n" maxlength="60" placeholder="Ej. Piedra a la salida de la bahía"></label>
       <label class="f">Qué deben saber los demás (opcional)<textarea class="in" name="d" maxlength="300" placeholder="Ej. Con marea baja no se ve. Pasa por fuera."></textarea></label>
-      <p class="mut" style="font-size:13px;line-height:1.45;margin:12px 0 0">Lo van a ver todos los afiliados en el mapa, con tu nombre, la inicial de tu apellido y la fecha. Ganas 10 puntos por ayudar, y más si lo califican bien.</p>
+      <p class="mut" style="font-size:13px;line-height:1.45;margin:12px 0 0">Lo van a ver todos los afiliados en el mapa, con la fecha y tu apodo de Crew, o tu nombre y la inicial de tu apellido. Ganas 10 puntos por ayudar, y más si lo califican bien.</p>
       <button class="btn aq w" style="margin-top:12px">Publicar punto</button></form>`, m => {
         const f = m.querySelector('#fPto'), b = f.querySelector('.btn');
         f.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { sel = x.dataset.t; f.querySelectorAll('[data-t]').forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-pressed', y === x); }); });
@@ -79,7 +79,7 @@ const PUNTOS = (() => {
     const p = todos().find(x => x.id === id); if (!p) return;
     const adm = S.datos.usuario.admin;
     modal(`${cabeza('Punto en el mapa')}<div style="margin-top:14px">${ficha(p)}</div>
-    ${p.espera ? '<p class="mut" style="margin:12px 0 0;font-size:14px">Se publica cuando vuelva la señal</p>' : `<div class="row" style="gap:10px;margin-top:12px;align-items:center">${ic('user', 'var(--aqua)', 22)}<span style="flex:1;min-width:0;font-size:15px"><span>Lo puso</span> <strong translate="no">${esc(p.q)}</strong>${p.pj ? `<span class="mut" style="display:block;font-size:13px">${p.pj} puntos por ayudar</span>` : ''}</span><span class="mut" style="font-size:14px">${fecha(p.f)}</span></div>`}
+    ${p.espera ? '<p class="mut" style="margin:12px 0 0;font-size:14px">Se publica cuando vuelva la señal</p>' : `<div class="row" style="gap:10px;margin-top:12px;align-items:center">${ic('user', 'var(--aqua)', 22)}<span style="flex:1;min-width:0;font-size:15px"><span>Lo puso</span> ${p.u ? `<a href="#/crew/${esc(p.u)}" data-close style="color:var(--aqua);font-weight:700" translate="no">${esc(p.q)}</a>` : `<strong translate="no">${esc(p.q)}</strong>`}${p.pj ? `<span class="mut" style="display:block;font-size:13px">${p.pj} puntos por ayudar</span>` : ''}</span><span class="mut" style="font-size:14px">${fecha(p.f)}</span></div>`}
     <p class="mut" style="margin:8px 0 0;font-size:14px">${coordTxt(p)}</p>
     ${p.espera ? '' : `<div style="margin-top:12px;background:var(--ink2);border-radius:14px;padding:12px 14px"><div class="row" style="justify-content:space-between;gap:10px"><strong style="font-size:15px">${p.mio ? 'Así lo califican' : p.mv ? 'Tu calificación' : '¿Te sirvió este punto?'}</strong><span class="mut" style="font-size:14px;white-space:nowrap">${p.v ? `<span>${p.c}</span> de 5 · ${p.v} ${p.v === 1 ? 'voto' : 'votos'}` : 'Sin calificar'}</span></div>${p.mio ? '' : `<div class="row" id="pVota" style="justify-content:center;gap:4px;margin-top:6px">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ${n === 1 ? 'ancla' : 'anclas'}" style="width:46px;height:46px;border:none;background:transparent;cursor:pointer">${ANCLA(32, n <= p.mv ? '#f5c451' : '#777')}</button>`).join('')}</div>`}</div>`}
     ${p.malo ? '<p style="margin:12px 0 0;color:var(--gold);font-weight:700;font-size:14px">La comunidad lo calificó mal. No te confíes de este punto.</p>' : ''}
@@ -101,11 +101,32 @@ const PUNTOS = (() => {
     });
   }
 
+  /* enlace #/mapa/PT-…: centra el mapa en el punto y abre su ficha */
+  async function abrir(id, m) {
+    const hay = () => todos().find(x => x.id === id);
+    if (!hay()) await traer(true).catch(() => {});
+    if (!m.getContainer().isConnected) return; const p = hay(); if (!p) return toast('Ese punto ya no está en el mapa.');
+    m.setView([p.lat, p.lon], 15, { animate: false }); ver(id);
+  }
+  /* los puntos que ha puesto una persona, para cualquier perfil. el: dónde va · es: { mio: true }, { cp: ID del capitán } o { u: CU-… de Crew }. Sin puntos no pinta nada. */
+  function lista(el, es) {
+    if (!el) return; const k = Object.keys(es)[0]; let todo = false;
+    const pintaL = () => {
+      if (!el.isConnected) return; const l = es[k] ? todos().filter(p => p[k] === es[k]).sort((a, b) => b.f - a.f) : [];
+      el.innerHTML = l.length ? `<div class="cd" style="margin-top:12px;padding:14px"><div class="row" style="justify-content:space-between;gap:10px"><strong>Puntos en el mapa</strong><span class="mut" style="font-size:14px">${l.length}</span></div>
+      ${l.slice(0, todo ? l.length : 3).map(p => `<a class="row" href="#/mapa/${esc(p.id)}" style="gap:12px;min-height:56px;padding:8px 0;border-top:1px solid #4a4a4a;margin-top:8px;color:inherit;text-decoration:none"><span class="pto" style="border-color:${tipo(p)[2]};flex:none">${ic(tipo(p)[1], tipo(p)[2], 17)}</span><span style="flex:1;min-width:0"><strong style="display:block;font-size:15px;overflow-wrap:anywhere"${p.n ? ' translate="no"' : ''}>${esc(nombre(p))}</strong><span class="mut" style="font-size:13px">${p.n ? `<span>${tipo(p)[0]}</span> · ` : ''}${fecha(p.f)}</span></span>${p.v ? `<span class="row" style="gap:4px;font-size:14px;flex:none">${ANCLA(16, p.malo ? '#777' : '#f5c451')}<span>${p.c}</span></span>` : ''}</a>`).join('')}
+      ${l.length > 3 && !todo ? '<button type="button" class="btn sec w" style="margin-top:8px">Ver todos</button>' : ''}</div>` : '';
+      const b = el.querySelector('button'); if (b) b.onclick = () => { todo = true; pintaL(); };
+    };
+    pintaL(); traer().then(pintaL).catch(() => {});
+  }
+
   /* en Mi perfil: mi puntaje y cómo se gana */
-  const fila = () => `<button type="button" class="cd lnk" id="misPuntos" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('pin', 'var(--lime)')}<strong style="flex:1">Mis puntos por ayudar</strong><strong id="misPuntosN" style="font-size:18px">${datos().puntaje || 0}</strong></button>`;
+  const fila = () => `<button type="button" class="cd lnk" id="misPuntos" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('pin', 'var(--lime)')}<strong style="flex:1">Mis puntos por ayudar</strong><strong id="misPuntosN" style="font-size:18px">${datos().puntaje || 0}</strong></button><div id="misPtos"></div>`;
   const montarFila = () => {
     const b = $('#misPuntos'); if (!b) return;
-    traer(true).then(() => { const n = $('#misPuntosN'); if (n) n.textContent = datos().puntaje || 0; }).catch(() => {});
+    lista($('#misPtos'), { mio: true });
+    traer(true).then(() => { const n = $('#misPuntosN'); if (n) n.textContent = datos().puntaje || 0; lista($('#misPtos'), { mio: true }); }).catch(() => {});
     b.onclick = () => modal(`${cabeza('Puntos por ayudar')}<p class="disp" style="margin:14px 0 0;font-size:44px;line-height:1;color:var(--lime)">${datos().puntaje || 0}</p>
     <ul style="margin:14px 0 0;padding-left:20px;line-height:1.55;font-size:15px"><li>Ganas 10 cada vez que registras un punto en el mapa, hasta 5 veces al día.</li><li>Ganas 2 más cada vez que alguien le da 4 o 5 anclas.</li><li>Si un punto se quita o lo califican mal, deja de sumar.</li></ul>
     <a class="btn aq w" href="#/mapa" data-close style="margin-top:16px">Ir al mapa</a>`);
@@ -126,5 +147,5 @@ const PUNTOS = (() => {
     try { if (pide) await pide.catch(() => {}); await traer(true); } catch (e) { toast(e.message); }
     pintaLista();
   };
-  return { capa, registrar, vista, fila, montarFila };
+  return { capa, registrar, vista, fila, montarFila, abrir, lista };
 })();

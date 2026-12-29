@@ -2,7 +2,7 @@
  * Water App – Puntos en el mapa que registran los afiliados.
  *
  * Cada punto sale para todos apenas se registra (decisión de Paolo, 28 de diciembre de 2026), siempre marcado como
- * "sin verificar", con el nombre y la inicial del apellido de quien lo puso y la fecha. No entra al cálculo de la ruta ni a lo que dice el Capitán.
+ * "sin verificar", con quien lo puso (su apodo de Crew, o nombre e inicial del apellido) y la fecha. No entra al cálculo de la ruta ni a lo que dice el Capitán.
  * Cualquiera puede avisar que un punto está mal; lo quitan quien lo registró o un administrador. Nada se borra de la hoja:
  * queda con el estado "Quitado".
  *
@@ -37,6 +37,19 @@ function puntaje_(F, V) {
   });
   return S;
 }
+/** código → cómo se ve quien puso el punto: { q (apodo de Crew, o nombre e inicial), u (con qué se abre su perfil de Crew, solo si entró), cp (ID de su perfil de capitán) }.
+ * Con apodo no se manda cp: el perfil de capitán lleva el nombre completo y dejaría ver de quién es el apodo. Nunca sale el código. */
+function puntosAutores_(F) {
+  const P = crewPerfiles_(), dentro = {}, cap = {}, A = {}, de = {};
+  crewF_(crewH_('a')).forEach(r => { dentro[String(r[0])] = 1; });
+  filasPost_().map(postObj_).forEach(p => { if (!/aprob/i.test(p.estado) || !p.idProv || !/^Licencia:/m.test(String(p.mensaje))) return; if (p.codigo) cap[p.codigo] = String(p.idProv); if (norm_(p.correo)) cap[norm_(p.correo)] = String(p.idProv); });
+  filas_().forEach(f => { de[String(f[2])] = f; });
+  F.forEach(r => {
+    const c = String(r[2]), f = de[c], apodo = (P[c] || {}).apodo; if (A[c]) return;
+    A[c] = { q: apodo || (f ? nombreCorto_(f) : puntoLee_(r[3]).split(' ')[0]), u: dentro[c] ? crewPid_(c) : '', cp: apodo ? '' : cap[c] || (f && norm_(f[6]) && cap[norm_(f[6])]) || '' };
+  });
+  return A;
+}
 const puntosHoja_ = () => hoja_('Puntos', PUNTOS_COLS);
 /* El apóstrofo obliga a la hoja a guardarlo como texto: ni fórmulas ni fechas inventadas (por ejemplo "3-4"). */
 const puntoTexto_ = (s, max) => { const t = String(s == null ? '' : s).trim().slice(0, max); return t ? "'" + t : ''; };
@@ -58,10 +71,10 @@ function puntoCon_(id, fn) {
 function appPuntos(token) {
   return conSesion_(token, u => {
     const adm = esAdmin_(u), F = puntosFilas_(puntosHoja_()).filter(r => r[9] === 'Publicado'), V = puntosVotos_(u.codigo), S = puntaje_(F, V);
-    const N = {}; filas_().forEach(f => { N[String(f[2])] = nombreCorto_(f); });
+    const A = puntosAutores_(F);
     const lista = F.slice(-PUNTOS_MAX).reverse().map(r => {
       const rep = puntoReportes_(r[10]), nombre = puntoLee_(r[3]), cod = String(r[2]), v = V[r[0]];
-      const p = { id: String(r[0]), t: String(r[4]), n: puntoLee_(r[5]), d: puntoLee_(r[6]), lat: Number(r[7]), lon: Number(r[8]), q: N[cod] || nombre.split(' ')[0], pj: S[cod] || 0, v: v ? v.n : 0, c: v && v.n ? Math.round(v.s / v.n * 10) / 10 : 0, mv: v ? v.mio : 0, malo: puntoMalo_(v), f: Number(r[12]), mio: String(r[2]) === String(u.codigo), rep: rep.length, yaRep: rep.some(x => x.c === String(u.codigo)) };
+      const p = { id: String(r[0]), t: String(r[4]), n: puntoLee_(r[5]), d: puntoLee_(r[6]), lat: Number(r[7]), lon: Number(r[8]), q: A[cod].q, u: A[cod].u, cp: A[cod].cp, pj: S[cod] || 0, v: v ? v.n : 0, c: v && v.n ? Math.round(v.s / v.n * 10) / 10 : 0, mv: v ? v.mio : 0, malo: puntoMalo_(v), f: Number(r[12]), mio: String(r[2]) === String(u.codigo), rep: rep.length, yaRep: rep.some(x => x.c === String(u.codigo)) };
       if (adm) { p.quien = nombre + ' · ' + r[2]; p.reportes = rep.map(x => ({ n: x.n, t: x.t, f: x.f })); }
       return p;
     });
