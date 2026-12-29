@@ -18,6 +18,7 @@
 <script src="/app/ripa.js"></script>
 <script src="/app/anclaje.js"></script>
 <script src="/app/puntos.js"></script>
+<script src="/app/mar.js"></script>
 <script src="/app/crew.js"></script><script src="/app/crew-video.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -114,6 +115,7 @@ body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .wx .chg{background:#10303d;color:var(--sand);border:none;border-radius:99px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0}
 .dgbox{display:flex;gap:12px;align-items:center;margin-top:12px;background:rgba(255,255,255,.35);border-radius:14px;padding:10px 12px}
 .dgn{width:54px;height:54px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Bowlby One',sans-serif;font-size:28px;color:#10303d}
+.mayus::first-letter{text-transform:uppercase}
 .olabox{position:relative;margin-top:10px;border-radius:14px;overflow:hidden;line-height:0}.olabox .ola{width:100%;height:96px;display:block}.olabox span{position:absolute;left:10px;bottom:8px;line-height:1.2;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .mini{width:84px;height:40px;border-radius:8px;overflow:hidden;flex-shrink:0;line-height:0}.mini .ola{width:84px;height:40px}
 .ola .mov{animation:olas 6s linear infinite}@keyframes olas{to{transform:translateX(calc(-1 * var(--L)))}}@media (prefers-reduced-motion:reduce){.ola .mov{animation:none}}
@@ -1141,7 +1143,9 @@ ${ad('checklist')}</div>`;
 V.aprende = a => `<div id="aprende">${APRENDE.vista(a)}</div>`;   // al cambiar de lección solo se repinta este bloque, no el aviso de SOS activo
 V.aprende.mount = a => APRENDE.montar(a);
 
-V.clima = () => `${cab('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="sol"></div><div id="horas" style="margin-top:14px"></div>
+V.hoy = () => MAR.vista();
+V.hoy.mount = () => MAR.montar();
+V.clima = () => `${cab('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="sol"></div><a class="cd lnk" href="#/hoy" style="margin-top:14px;align-items:center">${ic('bell','var(--aqua)')}<span style="flex:1"><strong style="display:block">El mar de hoy</strong><span class="mut" style="font-size:14px">El resumen de tu zona, cada mañana</span></span></a><div id="horas" style="margin-top:14px"></div>
 <div class="cd" style="margin-top:14px"><p class="k" style="margin:0 0 8px;color:var(--lime)">Escala Douglas</p>${DG.slice(0, 8).map((x, i) => `<div class="rp" style="padding:6px 0"><span class="dgs" style="background:${DGCOL[i]};color:${i >= 7 ? '#fff' : '#10303d'}">${i}</span><span class="mini">${olaSVG(i)}</span><span><strong>${x[0]}</strong> <span class="mut" style="font-size:13px">· ${['0 m','hasta 0,1 m','0,1 a 0,5 m','0,5 a 1,25 m','1,25 a 2,5 m','2,5 a 4 m','4 a 6 m','6 a 9 m'][i]}</span><span class="mut" style="display:block;font-size:12px">${x[1]}</span></span></div>`).join('')}<p class="mut" style="font-size:13px;margin:8px 0 0">8 y 9: mar montañosa y enorme (más de 9 m).</p></div></div>`;
 V.clima.mount = async () => {
   const pinta = w => { if (!$('#wx2')) return; $('#wx2').innerHTML = wxCard(w, true); montarCambio(pinta); $('#sol').innerHTML = w.sol ? `<div class="cd row" style="margin-top:14px">${ic('sun','var(--lime)')}<span style="flex:1"><span class="mut" style="display:block;font-size:13px">Sale el sol</span><strong>${w.sol[0]}</strong></span><span style="flex:1"><span class="mut" style="display:block;font-size:13px">Se oculta el sol</span><strong>${w.sol[1]}</strong></span></div>` : ''; $('#horas').innerHTML = w.horas.length ? `<div class="cd"><p class="k" style="margin:0 0 6px;color:var(--lime)">Próximas horas</p>${w.horas.map(h => `<div class="rp"><span class="dgs" style="background:${h.d == null ? '#c9c0b4' : DGCOL[h.d]};color:${h.d >= 7 ? '#fff' : '#10303d'}">${h.d == null ? '–' : h.d}</span><strong style="width:48px">${h.h}</strong><span style="flex:1">${ic('wind','var(--aqua)',16)} ${Math.round(h.v)} kn <span class="mut">(ráf. ${Math.round(h.g)})</span></span><span>${ic('wave','var(--aqua)',16)} ${h.o == null ? '--' : h.o + ' m'}</span></div>`).join('')}</div>` : ''; };
@@ -2214,7 +2218,7 @@ V.buzon.mount = async () => {
   if (S.datos.usuario.admin && !SUG) { try { const r = await api('appSugerencias', S.token); if (!r.ok) throw new Error(r.error); SUG = r.lista || []; } catch (err) { toast(err.message); SUG = []; } if (/^#\/buzon/.test(location.hash)) render(); }
 };
 /* notificaciones: panel de envío (solo administrador) */
-const DESTINOS = [['/app/', 'Inicio'], ['/app/#/clima', 'Clima'], ['/app/#/directorio', 'Directorio'], ['/app/#/chat', 'Chat con el Capitán'], ['/app/#/herramientas', 'Herramientas'], ['/app/#/reservas', 'Reservas'], ['/app/#/tienda', 'Tienda'], ['https://cccartagena.com/events/feria-internacional-colombia-nautica-2027/', 'Feria Colombia Náutica 2027']];
+const DESTINOS = [['/app/', 'Inicio'], ['/app/#/hoy', 'El mar de hoy'], ['/app/#/clima', 'Clima'], ['/app/#/directorio', 'Directorio'], ['/app/#/chat', 'Chat con el Capitán'], ['/app/#/herramientas', 'Herramientas'], ['/app/#/reservas', 'Reservas'], ['/app/#/tienda', 'Tienda'], ['https://cccartagena.com/events/feria-internacional-colombia-nautica-2027/', 'Feria Colombia Náutica 2027']];
 let AV = null, AVL = null;
 const nombreAviso = cod => ((AV && AV.gente || []).find(g => g.codigo === cod) || { nombre: cod }).nombre;
 /* cuántas personas recibieron y abrieron cada aviso (pestaña "Lecturas avisos") */
@@ -2357,7 +2361,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['crew', 'Crew', 'foto'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', puntos: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', puntos: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2426,7 +2430,7 @@ const INST = (() => {
   const pasos = () => {
     if (ev) return { t: 'Tenla en tu celular como una app, con un toque.', b: `<button class="btn aq" id="instOk">Instalar</button>` };
     if (enApp) return { t: `Estás dentro de otra app. Toca <strong>${ios ? '⋯ o el ícono de brújula' : '⋮'}</strong> y elige <strong>“Abrir en ${ios ? 'Safari' : 'Chrome'}”</strong> para poder instalarla.`, b: `<button class="btn aq" id="instCopia">Copiar enlace</button>` };
-    if (ios) return { t: `Toca ${SH} <strong>Compartir</strong>${iosOtro ? ' (arriba o abajo)' : ''} y luego <strong>“Agregar a inicio”</strong>. <span>Si no ves Compartir, toca primero los tres puntos (···).</span>`, b: `<button class="btn sec" id="instYa" style="font-size:11px">Ya la agregué</button>` };
+    if (ios) return { t: `Para recibir el mar de hoy cada mañana: toca ${SH} <strong>Compartir</strong>${iosOtro ? ' (arriba o abajo)' : ''} y luego <strong>“Agregar a inicio”</strong>. <span>Si no ves Compartir, toca primero los tres puntos (···).</span>`, b: `<button class="btn sec" id="instYa" style="font-size:11px">Ya la agregué</button>` };
     return { t: 'Toca el menú <strong>⋮</strong> del navegador y elige <strong>“Instalar app”</strong> o <strong>“Agregar a pantalla principal”</strong>.', b: `<button class="btn sec" id="instYa" style="font-size:11px">Ya la instalé</button>` };
   };
   const pinta = () => {
@@ -2512,7 +2516,7 @@ const PUSH = (() => {
   }
   const boton = async (b, fn, ok) => { b.disabled = true; try { await fn(); toast(ok); render(); } catch (e) { b.disabled = false; if (e.code) ayuda(e.code); else toast(e.message); } };
   // tarjeta en Inicio: se pide el permiso solo cuando la persona toca "Activar"
-  const tarjeta = () => (estado() === 'default' && Date.now() > ls.get('wa_push_luego', 0)) ? `<div class="cd" id="pushCard" style="margin-top:14px;background:var(--sea);display:flex;gap:12px;align-items:flex-start"><span class="ico" style="background:var(--aqua)">${ic('bell','#10303d')}</span><span style="flex:1"><strong style="display:block">¿Te avisamos?</strong><span style="font-size:14px;line-height:1.4">Recibe avisos de clima, de nuevos proveedores Water Pro Certified, eventos y novedades de Water App en tu celular.</span><span class="row" style="gap:8px;margin-top:10px"><button class="btn aq" id="pushSi" style="min-height:38px;padding:0 16px">Activar</button><button class="btn sec" id="pushNo" style="min-height:38px;padding:0 14px;border-color:#5b7883">Ahora no</button></span></span></div>` : '';
+  const tarjeta = () => (estado() === 'default' && Date.now() > ls.get('wa_push_luego', 0)) ? `<div class="cd" id="pushCard" style="margin-top:14px;background:var(--sea);display:flex;gap:12px;align-items:flex-start"><span class="ico" style="background:var(--aqua)">${ic('bell','#10303d')}</span><span style="flex:1"><strong style="display:block">El mar de hoy, cada mañana</strong><span style="font-size:14px;line-height:1.4">Olas y viento de tu zona, en tu celular.</span><span class="row" style="gap:8px;margin-top:10px"><button class="btn aq" id="pushSi" style="min-height:38px;padding:0 16px">Activar</button><button class="btn sec" id="pushNo" style="min-height:38px;padding:0 14px;border-color:#5b7883">Ahora no</button></span></span></div>` : '';
   const montarTarjeta = () => {
     const si = $('#pushSi'); if (!si) return;
     si.onclick = () => boton(si, activar, '¡Listo! Te llegarán las notificaciones de Water App.');
@@ -2559,29 +2563,35 @@ ${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:
     if (document.visibilityState === 'hidden') ocultaDesde = Date.now();
     else if (ocultaDesde && Date.now() - ocultaDesde > 10 * 60e3) { pantallaVista = false; pantalla(); }
   });
+  const enInicio = () => /^(#\/?(inicio)?)?$/.test(location.hash);
   const pantalla = () => {
-    // sale cada vez que se abre la app hasta que active los avisos ("Ahora no" solo la cierra por esta vez);
-    // si la persona los apagó a propósito en Mi perfil, no se le vuelve a insistir
+    // sin insistir: solo en Inicio, y con "Ahora no" vuelve a los 3 días, luego a los 14 y después no sale más
+    // (quedan la tarjeta de Inicio, la campana y Mi perfil). Si los apagó a propósito, tampoco sale.
     const e0 = estado();
-    if (pantallaVista || !S.token || (e0 !== 'default' && e0 !== 'denied') || ls.get('wa_push_off', 0) || $('#pushFull')) return;
+    if (pantallaVista || !S.token || (e0 !== 'default' && e0 !== 'denied') || ls.get('wa_push_off', 0) || $('#pushFull') || !enInicio()) return;
+    const no = ls.get('wa_push_no', { n: 0, t: 0 });
+    if (e0 === 'default' && (no.n >= 3 || Date.now() < no.t)) return;
     pantallaVista = true;
-    setTimeout(() => {
+    const muestra = e0 === 'default' ? Promise.race([MAR.traer().catch(() => null), new Promise(f => setTimeout(() => f(null), 6000))]) : null;
+    setTimeout(async () => {
+      const mar = await muestra;
+      if (!enInicio() || document.querySelector('.modal')) { pantallaVista = false; return; }
       if (!S.token || S.sos || (VIAJE.v && /^#\/(viaje|mapa)\b/.test(location.hash)) || /^#\/(sos|ripa)\b/.test(location.hash) || $('#pushFull')) return;
       // bloqueadas: la explicación sale como mucho una vez por semana, para no insistir en cada apertura
       if (estado() === 'denied') { if (Date.now() - ls.get('wa_push_bloq', 0) > 7 * 864e5) ayuda('bloq'); return; }
       if (estado() !== 'default') return;
       const d = document.createElement('div'); d.id = 'pushFull'; d.className = 'llamada'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Activa los avisos');
-      d.innerHTML = `<span class="ico" style="width:96px;height:96px;border-radius:30px;background:var(--aqua)">${ic('bell','#10303d',52)}</span>
-<h2 class="t" style="font-size:28px;max-width:320px">Activa los avisos de Water App</h2>
-<p style="margin:0;max-width:330px;line-height:1.5;font-size:16px">Te contamos cuando el mar esté bueno para zarpar, cuando llega un nuevo proveedor Water Pro Certified, de eventos, de promociones y de lo nuevo en la app.</p>
-<p class="mut" style="margin:0;max-width:330px;font-size:13px">Tu celular te va a preguntar: toca <strong>Permitir</strong>. Las puedes apagar cuando quieras en Mi perfil.</p>
+      d.innerHTML = `<h2 class="t" style="font-size:28px;max-width:320px">El mar de hoy, cada mañana</h2>
+<p style="margin:0;max-width:330px;line-height:1.5;font-size:16px">Olas y viento de tu zona, a las 6 a. m.</p>
+${MAR.muestra(mar)}
 <button class="btn aq" id="pfSi" style="min-width:260px;min-height:54px;font-size:15px;margin-top:10px">Activar avisos</button>
+<p class="mut" style="margin:0;max-width:320px;font-size:13px;line-height:1.45">Toca <strong>Permitir</strong> cuando tu celular pregunte. También te llegan novedades de Water App. Los apagas cuando quieras.</p>
 <button id="pfNo" style="background:none;border:none;color:var(--muted);font:inherit;font-size:14px;padding:10px;cursor:pointer">Ahora no</button>`;
       document.body.appendChild(d);
-      const cerrar = () => d.remove();
+      const cerrar = () => d.remove(), luego = () => { const n = no.n + 1; ls.set('wa_push_no', { n, t: Date.now() + (n === 1 ? 3 : 14) * 864e5 }); cerrar(); };
       $('#pfSi').onclick = async () => { const b = $('#pfSi'); b.disabled = true; b.textContent = 'Esperando tu respuesta…'; try { await activar(); cerrar(); toast('¡Listo! Te llegarán los avisos de Water App.'); render(); } catch (e) { if (e.code) ayuda(e.code); else { cerrar(); toast(e.message); } } };
-      $('#pfNo').onclick = cerrar;
-    }, 1200);
+      $('#pfNo').onclick = luego;
+    }, 2500);
   };
   const filaPerfil = () => {
     const e = estado();
@@ -2595,7 +2605,7 @@ ${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:
   // hoja que abre la campana de Inicio: prender o apagar los avisos (y atajos del administrador)
   const ajustes = () => {
     const adm = S.datos && S.datos.usuario.admin;
-    modal(`<h2 class="t" style="font-size:22px">Notificaciones</h2>${adm && SOLN ? `<a class="cd lnk" href="#/solicitudes" data-close style="margin-top:12px;align-items:center;border:1px solid var(--lime)">${ic('cert','var(--lime)')}<span style="flex:1"><strong style="display:block">${SOLN === 1 ? 'Hay 1 proveedor nuevo' : `Hay ${SOLN} proveedores nuevos`} por revisar</strong><span class="mut" style="font-size:14px">Toca para aprobar o rechazar</span></span></a>` : ''}<p class="mut" style="margin:6px 0 0;line-height:1.45">Avisos de clima, nuevos proveedores certificados, eventos y novedades de Water App.</p>${filaPerfil() || '<p class="mut">Este navegador no permite notificaciones.</p>'}<button type="button" class="crL" id="crAvi" data-close style="padding:0;margin-top:8px">Escoger avisos de Crew</button>
+    modal(`<h2 class="t" style="font-size:22px">Notificaciones</h2>${adm && SOLN ? `<a class="cd lnk" href="#/solicitudes" data-close style="margin-top:12px;align-items:center;border:1px solid var(--lime)">${ic('cert','var(--lime)')}<span style="flex:1"><strong style="display:block">${SOLN === 1 ? 'Hay 1 proveedor nuevo' : `Hay ${SOLN} proveedores nuevos`} por revisar</strong><span class="mut" style="font-size:14px">Toca para aprobar o rechazar</span></span></a>` : ''}<p class="mut" style="margin:6px 0 0;line-height:1.45">El mar de hoy, proveedores certificados, eventos y novedades.</p>${filaPerfil() || '<p class="mut">Este navegador no permite notificaciones.</p>'}<a class="cd lnk" href="#/hoy" data-close style="margin-top:10px;align-items:center">${ic('wave','var(--aqua)')}<strong>El mar de hoy</strong></a><button type="button" class="crL" id="crAvi" data-close style="padding:0;margin-top:8px">Escoger avisos de Crew</button>
 ${adm ? `<p class="k mut" style="margin:20px 0 0;font-weight:400">Solo administradores</p><a class="cd lnk" href="#/avisos" data-close style="margin-top:10px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación</strong></a><a class="cd lnk" href="#/solicitudes" data-close style="margin-top:10px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores</strong><span class="solBadge" style="display:${SOLN ? 'inline-flex' : 'none'}">${SOLN}</span></a><a class="cd lnk" href="#/admin" data-close style="margin-top:10px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica</strong></a>` : ''}
 <button type="button" class="btn sec w" data-close style="margin-top:16px">Cerrar</button>`, m => { montarPerfil(); m.querySelector('#crAvi').onclick = () => CREW.avisos(); m.addEventListener('click', e => { if (e.target.closest('#pushBtn')) setTimeout(() => { if (document.body.contains(m)) { m.remove(); } }, 1500); }); });
   };
@@ -2607,7 +2617,9 @@ ${adm ? `<p class="k mut" style="margin:20px 0 0;font-weight:400">Solo administr
     else if (e === 'granted' && activo) b.onclick = () => boton(b, desactivar, 'Notificaciones apagadas en este celular.');
     else b.onclick = () => { ls.set('wa_push_off', 0); boton(b, activar, '¡Listo! Te llegarán las notificaciones de Water App.'); };
   };
-  return { estado, sincronizar, tarjeta, montarTarjeta, pantalla, ajustes, filaPerfil, montarPerfil };
+  // desde El mar de hoy: activa las notificaciones de este celular
+  const encender = (b, luego) => { const e = estado(); if (e === 'instalar') return INST.mostrar(true); if (e === 'denied') return ayuda('bloq'); ls.set('wa_push_off', 0); return boton(b, async () => { await (e === 'granted' ? suscribir() : activar()); await luego(); }, '¡Listo! Te avisamos cada mañana.'); };
+  return { estado, activo: () => estado() === 'granted' && activo, encender, sincronizar, tarjeta, montarTarjeta, pantalla, ajustes, filaPerfil, montarPerfil };
 })();
 /* ---------- deslizar hacia abajo para actualizar ---------- */
 const PTR = (() => {
@@ -2703,7 +2715,7 @@ if ('serviceWorker' in navigator) {
   /* Con la app abierta y a la vista también se busca la versión nueva: al cambiar de pantalla, máximo una vez por minuto. */
   addEventListener('hashchange', () => { setTimeout(intentar, 300); if (Date.now() - ult > 60000) buscar(); });
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => setTimeout(() => PUSH.sincronizar().then(() => { if (/^#\/perfil/.test(location.hash)) render(); }), 2500)).catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => setTimeout(() => PUSH.sincronizar().then(() => { if (/^#\/(perfil|hoy)/.test(location.hash)) render(); }), 2500)).catch(() => {});
 </script>
 <script src="/historia/historia.js"></script>
 </body>
