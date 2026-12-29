@@ -242,7 +242,7 @@ const capitaniaCerca = (lat, lon) => {
   const c = CAPITANIAS.map(x => ({ n: x[0], cel: x[3], km: 111.2 * Math.hypot(x[1] - lat, (x[2] - lon) * Math.cos(lat * Math.PI / 180)) })).sort((a, b) => a.km - b.km)[0];
   return c.km <= 200 && c.cel ? c : null;
 };
-/* Torres de control (Estaciones de Control de Tráfico Marítimo) de la DIMAR: celulares de la lista "Contactos torres de control - DIMAR" que entregó Paolo Barletta el 29 dic 2026.
+/* Estaciones de Control de Tráfico y Vigilancia Marítima de la DIMAR (nombre oficial): celulares de la lista "Contactos torres de control - DIMAR" que entregó Paolo Barletta el 29 dic 2026.
    No están en las páginas de la DIMAR que revisamos. Ubicación aproximada de cada ciudad. */
 const ESTACIONES = [['Barranquilla',10.99,-74.79,'573104760683'],['Santa Marta',11.24,-74.21,'573223517341'],['Cartagena',10.42,-75.55,'573104764078'],['Coveñas',9.40,-75.68,'573213926092'],['Turbo',8.09,-76.73,'573223517343'],['San Andrés',12.58,-81.70,'573502645573'],['Buenaventura',3.88,-77.07,'573223517342'],['Tumaco',1.81,-78.76,'573104764888']];
 const estacionCerca = (lat, lon) => {
@@ -1760,7 +1760,7 @@ V.checklist.mount = () => {
 };
 
 /* DIMAR: todo lo de la autoridad marítima en una sola pantalla. Son enlaces a sus canales: Water App no es la DIMAR. */
-const dimarFila = (est = '') => `<a class="cd lnk" href="#/dimar" style="${est}align-items:center"><img src="/app/dimar.png" alt="" width="48" height="48" style="border-radius:14px;flex-shrink:0"><span style="flex:1"><strong style="display:block">DIMAR</strong><span class="mut" style="font-size:14px">Torres de control, zarpe y pronóstico oficial</span></span></a>`;
+const dimarFila = (est = '') => `<a class="cd lnk" href="#/dimar" style="${est}align-items:center"><img src="/app/dimar.png" alt="" width="48" height="48" style="border-radius:14px;flex-shrink:0"><span style="flex:1"><strong style="display:block">DIMAR</strong><span class="mut" style="font-size:14px">Estaciones de control, zarpe y pronóstico oficial</span></span></a>`;
 /* dibujos de los botones grandes: se leen sin texto */
 const DIMAR_ART = {
   zarpe: '<svg viewBox="0 0 160 84" aria-hidden="true"><circle cx="126" cy="24" r="13" fill="#f5c451"/><path d="M78 8v46H42z" fill="#fff"/><path d="M84 18v36h26z" fill="#ebe3d8"/><path d="M34 59h88l-12 15H48z" fill="#f5797c"/><path d="M0 76q13-8 26 0t26 0 26 0 26 0 26 0 30 0v8H0z" fill="#22b5e3"/></svg>',
@@ -1786,7 +1786,7 @@ ${tile('vercaps', '#/dimar', 'cap', 'Capitanías', 'Teléfonos', 'linear-gradien
 <div id="caps" hidden class="cd" style="margin-top:12px"><p class="mut" style="font-size:14px;margin:0 0 6px">Horario de oficina</p>
 ${CAPITANIAS.filter(c => c[3]).map(c => `<a class="row" href="tel:+57${c[3]}" style="color:var(--sand);text-decoration:none;padding:9px 0">${ic('phone','var(--aqua)')}<span style="flex:1"><strong style="display:block">${c[0]}</strong><span class="mut" style="font-size:13px">${horarioCap(c[0])}</span></span><span class="mut" style="font-size:14px">${c[3].replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}</span></a>`).join('')}
 <p class="mut" style="font-size:12px;margin:8px 0 0">Fuente: directorio de la DIMAR, revisado el 28 de diciembre de 2026.</p></div>
-<h2 style="font-size:18px;margin:24px 0 2px">Torres de control</h2><p class="mut" style="font-size:14px;margin:0 0 10px">Escríbeles por WhatsApp</p>
+<h2 style="font-size:18px;line-height:1.25;margin:24px 0 4px">Estaciones de Control de Tráfico y Vigilancia Marítima</h2><p class="mut" style="font-size:14px;margin:0 0 10px">Escríbeles por WhatsApp</p>
 <div class="dg" id="torres" style="gap:10px">${torres.map((e, i) => `<a class="tw ${ubi && !i ? 'on' : ''}" target="_blank" rel="noopener" data-wa="${e[3]}" href="${torreWa(e[3])}">${ic('wa', ubi && !i ? '#1f3510' : 'var(--lime)', 24)}<strong>${e[0]}</strong></a>`).join('')}</div></div>`;
 };
 V.dimar.mount = () => {
@@ -2148,7 +2148,7 @@ V.sosActivo.info = () => {
 <p class="mut" style="font-size:13px;line-height:1.4;margin:6px 0 0">${s.gc ? 'Le enviamos la alerta a Guardacostas. Llama igual para confirmar.' : 'Guardacostas no recibe avisos de la app: tienes que llamar o usar el VHF 16.'}</p>
 <div id="sosAv" style="margin-top:10px">${V.sosActivo.aviso()}</div>
 <a class="btn sec w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${GC_WA}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','currentColor',18)}WhatsApp a Guardacostas</a>
-${(e => e ? `<a class="btn sec w" id="sosEst" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${e.wa}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','currentColor',18)}<span>WhatsApp a la torre de control</span></a>` : '')(estacionCerca(s.lat, s.lon))}
+${(e => e ? `<a class="btn sec w" id="sosEst" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${e.wa}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','currentColor',18)}<span>WhatsApp a la Estación de Control</span></a>` : '')(estacionCerca(s.lat, s.lon))}
 ${(c => c ? `<a class="btn sec w" id="sosCap" style="margin-top:8px" href="tel:+57${c.cel}">${ic('phone','currentColor',18)}<span>Capitanía de ${c.n}</span></a><p class="mut" style="font-size:12px;line-height:1.4;margin:6px 0 0">Es la oficina de la DIMAR más cercana, no una línea de emergencia. <span>${horarioCap(c.n)}.</span></p>` : '')(capitaniaCerca(s.lat, s.lon))}
 <p class="mut" style="font-size:12px;margin:8px 0 0">${s.lat ? 'Ubicación: ' + s.lat + ', ' + s.lon : 'Buscando tu ubicación…'} · Registro <span id="sosReg">${esc(/^SIN-RED/.test(s.id) ? 'sin señal, reintentando. Llama al 146' : s.id || '…')}</span></p>`;
 };
