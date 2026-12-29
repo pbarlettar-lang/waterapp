@@ -173,3 +173,38 @@ Si alguien pide borrar su cuenta, borrar primero sus fotos con `crewFotoBorrar_`
 
 `CrewBuscar.gs` es un archivo nuevo, y cambia la línea `permitidas` de `WhatsApp.gs` (`appCrewPersonas`). Primero el servidor (versión nueva) y después la app.
 Salen todos los que aceptaron las reglas de Crew, aunque no hayan publicado; nunca los bloqueados, los suspendidos ni la cuenta del revisor.
+
+## Crew: el reto de la semana
+
+`CrewReto.gs` es un archivo nuevo; cambian también `Crew.gs` (tres puntos) y `WhatsApp.gs` (`appCrewRetoTema` en `permitidas`). Primero el servidor y después la app.
+Las pestañas "Crew retos" y "Crew reto fotos" se crean solas. No necesita activador nuevo: `avisoCrewCadaHora` escoge la foto ganadora cada lunes después de las 7 a. m. y le avisa solo a quien ganó.
+Al borrar la cuenta de alguien, borrar también sus renglones en "Crew reto fotos".
+
+## Crew: nadie aprueba lo que sube la gente
+
+Desde el 29 de diciembre de 2026 (pedido de Paolo) las fotos, historias y anécdotas ya no quedan "En revisión". La IA rechaza al momento lo grave y no se guarda; lo demás sale.
+Con el primer reporte la IA mira otra vez y, si es grave, se esconde. Con tres reportes se esconde sola. "Por revisar" queda como opción, no como paso obligatorio.
+
+## Crew: varias fotos en una publicación
+
+Solo cambia `Crew.gs`: hasta 5 fotos. La primera se guarda con el ID de la publicación y las demás con `~2`, `~3`…; la columna 16 de "Crew" ("Más fotos") dice en qué archivo quedó cada una. Una nota para toda la publicación. Primero el servidor y después la app.
+
+## Crew: responder comentarios y darles Cool
+
+Cambian `Crew.gs` y `WhatsApp.gs` (`appCrewComCool` en `permitidas`). La columna 10 de "Crew comentarios" ("Responde a") guarda el ID del comentario; el Cool va en "Crew votos" con el ID del comentario y no suma puntos.
+
+## Crew: corregir el texto
+
+Cambian `Crew.gs` y `WhatsApp.gs` (`appCrewEditar` en `permitidas`).
+
+## Crew: seguir gente y mensajes directos
+
+Seguir (`CrewSeguir.gs`) vive en la hoja. Los mensajes (`CrewChat.gs`) viven en Cloudflare, en `servidor-chat/`: Worker `waterapp-chat` + base D1 `waterapp-chat`. Nada se prende solo: cada función tiene su propiedad.
+
+1. Cloudflare: crear la base D1 y correr `esquema.sql`; crear el Worker con `worker.js`, unirle la base como `DB` y un Cron Trigger diario `17 8 * * *`.
+2. Apps Script: archivos nuevos `CrewSeguir.gs` y `CrewChat.gs`; cambian `Crew.gs`, `Push.gs` y `WhatsApp.gs`. En la pestaña "Crew ajustes", escribir `Avisar mensajes` en F1. Versión nueva.
+3. Propiedades: `CHAT_URL` (la del Worker), `CHAT_APP` (la `/exec?api=1` de la app). Ejecutar `prepararChat` UNA vez: crea la clave de los dos servidores sin que nadie la escriba. Luego `CREW_SEGUIR` = `Admin` y `CREW_MENSAJES` = `Admin`: así solo lo ven los administradores.
+4. Publicar la app. Probar con dos administradores.
+5. Con el visto bueno de Paolo: ejecutar `prenderSeguirCrew` UNA vez (guarda quiénes arrancan siguiéndose) y poner `CREW_MENSAJES` = `Sí`.
+
+Para apagar: borrar `CREW_MENSAJES` o `CREW_SEGUIR`. Al eliminar una cuenta: `CREW_BORRAR` = código WA- y ejecutar `borrarSocialDePropiedad` ANTES de borrar la fila de "Afiliados".

@@ -57,6 +57,8 @@ function juegoTodos_() {
     pon(p.cod, { k: 'com', n: 0, f: c.f, de: c.cod, ver: true, x: c.t.replace(/\s+/g, ' ').slice(0, 90), ti: p.tipo, t: p.lu, id: p.id, rec: true });
   });
   crewF_(crewH_('e')).forEach(r => { const p = post[String(r[0])]; if (p && (r[2] === 'Sí' || r[2] === 'Pendiente')) pon(String(r[1]), { k: 'etiqueta', n: 0, f: Number(r[4]) || 0, de: String(r[3]), ver: true, ti: p.tipo, t: p.lu, id: p.id, rec: true }); });
+  /* quién empezó a seguirme: sale en Actividad, no da puntos */
+  crewSeguidoresNuevos_().forEach(s => pon(s.c, { k: 'sigue', n: 0, f: s.f, de: s.de, ver: true, rec: true }));
   /* comentar y calificar: un renglón por día */
   const porDia = {}; hechos.forEach(h => { const k = h.c + '|' + juegoDia_(h.f), x = porDia[k] = porDia[k] || { c: h.c, m: 0, f: 0 }; x.m++; x.f = Math.max(x.f, h.f); });
   Object.keys(porDia).forEach(k => { const x = porDia[k]; pon(x.c, { k: 'hacer', n: Math.min(x.m, JUEGO.hacerDia) * JUEGO.hacer, f: x.f, a: x.m }); });
