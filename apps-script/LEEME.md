@@ -140,6 +140,14 @@ Cambian `Puntos.gs` (función nueva `appPuntoCalificar`) y `WhatsApp.gs` (esa fu
 Primero el servidor y después la app; la app anterior sigue funcionando. La pestaña "Puntos votos" se crea sola.
 Si alguien pide borrar su cuenta, borrar también sus filas de "Puntos votos".
 
+## El juego: un solo total de puntos, niveles y actividad
+
+1. Archivo nuevo `Juego.gs`; cambian `Referidos.gs` (`capitanesReferidos_`), `Crew.gs` (`appCrewVotar` guarda "Con nombre"), `Puntos.gs` (`pj` es el total) y `WhatsApp.gs` (`appJuego` en `permitidas`).
+2. En la pestaña "Crew votos", escribir `Con nombre (Sí/No)` en la celda E1. Los votos anteriores quedan sin esa marca y siguen anónimos.
+3. Versión nueva de la implementación, publicar la app (subir la versión de `sw.js`) y al final ejecutar una vez `prenderAvisosJuego` (mediodía y 6 p. m.).
+
+El total no se guarda: se calcula de las hojas, así que borrar algo le resta sus puntos. Para apagar los avisos, borrar la propiedad `JUEGO_AVISO`.
+
 ## El mar de hoy (28 de diciembre de 2026)
 
 `Mar.gs` es un archivo nuevo: cada mañana, cerca de las 6, manda una notificación con las olas y el viento de la zona de cada persona.
@@ -152,8 +160,19 @@ Si alguien pide borrar su cuenta, borrar también sus filas de "Puntos votos".
 
 `Push.gs`: el aviso del mar vence a las 4 horas, no reemplaza a otro en espera y nunca va antes que un SOS sin entregar.
 
+## Puntos del mapa: fotos
+
+Cambian `Puntos.gs` (cinco funciones `appPuntoFoto…`), `WhatsApp.gs` (`permitidas` y bloqueadas al revisor) y `Crew.gs` (`crewRevisaIA_` acepta otras instrucciones). Primero el servidor y después la app.
+La pestaña "Puntos fotos" se crea sola. Las imágenes van en los mismos archivos "Water App – Crew fotos N". Topes: 8 por punto, 3 por persona en cada punto y 20 al día.
+Si alguien pide borrar su cuenta, borrar primero sus fotos con `crewFotoBorrar_` (o la fila de cada PF-… en esos archivos) y después sus filas de "Puntos fotos".
+
 ## Crew: el reto de la semana
 
 `CrewReto.gs` es un archivo nuevo; cambian también `Crew.gs` (tres puntos) y `WhatsApp.gs` (`appCrewRetoTema` en `permitidas`). Primero el servidor y después la app.
 Las pestañas "Crew retos" y "Crew reto fotos" se crean solas. No necesita activador nuevo: `avisoCrewCadaHora` escoge la foto ganadora cada lunes después de las 7 a. m. y le avisa solo a quien ganó.
 Al borrar la cuenta de alguien, borrar también sus renglones en "Crew reto fotos".
+
+## Crew: nadie aprueba lo que sube la gente
+
+Desde el 29 de diciembre de 2026 (pedido de Paolo) las fotos, historias y anécdotas ya no quedan "En revisión". La IA rechaza al momento lo grave y no se guarda; lo demás sale.
+Con el primer reporte la IA mira otra vez y, si es grave, se esconde. Con tres reportes se esconde sola. "Por revisar" queda como opción, no como paso obligatorio.

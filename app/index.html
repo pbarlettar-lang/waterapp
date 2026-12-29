@@ -17,7 +17,7 @@
 <script src="/app/cursos.js"></script>
 <script src="/app/ripa.js"></script>
 <script src="/app/anclaje.js"></script>
-<script src="/app/puntos.js"></script>
+<script src="/app/puntos.js"></script><script src="/app/juego.js"></script>
 <script src="/app/mar.js"></script>
 <script src="/app/crew.js"></script><script src="/app/crew-video.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -146,6 +146,7 @@ body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .mapa.full{height:min(62vh,520px)}
 .mk{display:flex;align-items:center;justify-content:center;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);font:800 13px/1 Barlow,sans-serif;color:#10303d}
 .pto{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;border:2.5px solid;background:#10303d;box-shadow:0 0 0 1.5px #fff,0 2px 8px rgba(0,0,0,.6)}.pto.malo{border-style:dashed;opacity:.75}
+.ptF{display:flex;gap:8px;overflow-x:auto;margin:12px -4px 0;padding:0 4px;scrollbar-width:none}.ptF>*{flex:none;width:112px;height:112px;border-radius:14px;margin:0!important;overflow:hidden}.ptF button{position:relative;padding:0;border:none;background:var(--ink2);cursor:pointer}.ptF button>span{display:block;width:100%;height:100%;font-size:12px;color:var(--muted)}.ptF img{width:100%;height:100%;object-fit:cover;display:block}.ptF b{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:var(--gold);font-size:12px;padding:3px}.ptF .crFi{flex-direction:column;gap:4px}.ptG{display:flex;align-items:center;justify-content:center;min-height:160px;margin-top:14px;background:var(--ink2);border-radius:14px;overflow:hidden;color:var(--muted);font-size:14px}.ptG img{display:block;width:100%;max-height:60vh;object-fit:contain}
 .ptoQ{display:none;position:absolute;top:35px;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;background:rgba(16,48,61,.9);color:#fff;border-radius:99px;padding:2px 8px;font:700 12px/1.3 Barlow,sans-serif}.ptoCerca .ptoQ{display:block}
 .navM{border-radius:0;height:max(230px,calc(100vh - 262px - var(--st) - env(safe-area-inset-bottom)));height:max(230px,calc(100dvh - 262px - var(--st) - env(safe-area-inset-bottom)))}.navM.conV{height:max(190px,calc(100vh - 402px - var(--st) - env(safe-area-inset-bottom)));height:max(190px,calc(100dvh - 402px - var(--st) - env(safe-area-inset-bottom)))}
 .navC{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:10px;padding:0 14px;border:0;border-radius:12px;background:var(--ink2);color:var(--sand);font-family:Barlow,sans-serif;text-align:left;cursor:pointer}.navC strong{flex:1;min-width:0;font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}.navC span{font-size:13px;font-weight:700;color:var(--aqua)}.navC:disabled{cursor:default}.navC:disabled strong{font-size:15px;font-weight:600}.navC:disabled span{display:none}
@@ -752,6 +753,7 @@ V.inicio.mount = async () => {
   PUSH.montarTarjeta();
   APRENDE.montarTop3();
   CREW.montarTarjeta();
+  JUEGO.alAbrir();
   $('#campana').onclick = () => PUSH.ajustes();
   if (S.datos.usuario.admin) cargarSol().then(n => { const b = $('#solN'), t = $('#solTxt'); if (b && n) { b.textContent = n; b.style.display = 'inline-flex'; } if (t) t.textContent = n ? `${n} pendiente${n > 1 ? 's' : ''} por revisar` : 'No hay solicitudes pendientes'; });
   const pinta = w => { const el = $('#wx'); if (el) { el.innerHTML = wxCard(w, true); montarCambio(pinta); } };
@@ -1208,6 +1210,7 @@ V.viaje.mount = V.mapa.mount;
 /* alarma de ancla: todo está en /app/anclaje.js */
 V.ancla = () => ANCLAJE.vista(); V.ancla.mount = () => ANCLAJE.montar();
 V.puntos = PUNTOS.vista;
+V.juego = JUEGO.total; V.actividad = JUEGO.actividad; V.ganar = JUEGO.ganar;
 V.crew = CREW.vista;
 
 /* ---------- compartir el trayecto en vivo ----------
@@ -2323,7 +2326,7 @@ async function montarInvCap() {
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
 <a class="cd lnk" href="#/aprende" style="margin-top:12px;align-items:center">${APRENDE.estrella(22, true)}<strong style="flex:1">Mis estrellas</strong><strong style="font-size:18px">${APRENDE.total()}</strong></a>
 <button type="button" class="cd lnk" id="crewPerfil" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('foto','var(--gold)')}<strong>Mi foto y apodo en Crew</strong></button>
-${PUNTOS.fila()}
+${JUEGO.fila()}<div id="misPtos"></div>
 <div id="misEmp">${misEmpresas()}</div>
 <a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
 <a class="cd lnk" href="#/gente" style="margin-top:12px;align-items:center">${ic('user','var(--aqua)')}<strong>Mi gente en Water App</strong></a>
@@ -2335,7 +2338,7 @@ ${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-
 <p class="mut" style="font-size:13px;line-height:1.5;margin-top:16px">Tus datos se tratan según la Ley 1581 de 2012. Water App es operada por ILTS S.A.S. <a href="/privacidad/" target="_blank" rel="noopener">Política de privacidad</a>.</p>
 <button class="btn sec w" id="salir" style="margin-top:10px">Cerrar sesión</button>
 <button class="btn sec w" id="borrarCuenta" style="margin-top:10px;background:transparent;color:var(--muted);border:1px solid var(--line, #444)">Eliminar mi cuenta</button></div>`; };
-V.perfil.mount = () => { PUNTOS.montarFila(); $('#crewPerfil').onclick = () => CREW.perfil(); montarMisEmpresas(); montarInvCap(); $('#salir').onclick = salir; $('#borrarCuenta').onclick = borrarCuenta; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil(); $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
+V.perfil.mount = () => { PUNTOS.lista($('#misPtos'), { mio: true }); JUEGO.montarFila(); $('#crewPerfil').onclick = () => CREW.perfil(); montarMisEmpresas(); montarInvCap(); $('#salir').onclick = salir; $('#borrarCuenta').onclick = borrarCuenta; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil(); $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
 
 /* Eliminar cuenta (lo exigen Google Play y App Store): la solicitud llega al buzón de los administradores, que borran los datos en máx. 15 días hábiles. */
 function borrarCuenta() {
@@ -2360,7 +2363,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['crew', 'Crew', 'foto'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', puntos: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', puntos: '', juego: '', actividad: '', ganar: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2390,11 +2393,11 @@ async function render() {
   const view = ruta === 'p' ? 'prov' : (V[ruta] ? ruta : 'inicio');
   const g = GRUPO[ruta] != null ? GRUPO[ruta] : ruta;
   tabs.hidden = false;
-  $('#tabsin').innerHTML = TABS.filter(t => t[0] !== 'tienda' || (S.datos.productos || []).length || g === 'tienda').map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join(''); CREW.globo();
+  $('#tabsin').innerHTML = TABS.filter(t => t[0] !== 'tienda' || (S.datos.productos || []).length || g === 'tienda').map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join(''); CREW.globo(); JUEGO.puntico();
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
