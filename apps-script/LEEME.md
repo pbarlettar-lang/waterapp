@@ -269,3 +269,14 @@ Las pestañas "Pesca reportes" y "Pesca fish id" se crean solas. A las 24 horas 
 
 `PerfilProveedor.gs` es un archivo nuevo; cambian `Proveedores.gs` (una línea en `extrasProveedores_`), `WhatsApp.gs` (`appDatos`, `appMisPostulaciones`, dos funciones en `permitidas` y una en las bloqueadas al revisor) y la guía de `CapitanApp.gs`. Primero el servidor (versión nueva) y después la app (`app/perfil-prov.js`).
 La pestaña "Perfiles cambios" se crea sola: guarda cada dato antes y después. Para devolver un cambio, copiar el valor de "Antes" a la pestaña Proveedores.
+
+## Crew: News y publicar como Water Pro
+
+`CrewNoticias.gs` es un archivo nuevo; cambian también `Crew.gs` y `CrewGrupos.gs`. En la app: `crew-noticias.js`. No hay funciones nuevas en `permitidas`. La pestaña "Crew noticias" se crea sola.
+
+1. Primero el servidor (versión nueva) y después la app. Publicar como Water Pro queda listo para los administradores; News queda apagada.
+2. En el editor, ejecutar `probarNoticias`: no publica nada, muestra qué medios contestaron y qué noticias saldrían. Si un medio no contesta, quitarlo o cambiar su dirección en `NOTI_MEDIOS`.
+3. Con el visto bueno de Paolo, ejecutar `prenderNoticias` UNA vez: abre la pestaña para todos, publica hasta tres y deja tres activadores de `buscarNoticias` (7 a. m., 12 m. y 5 p. m.; una noticia cada vez, máximo 3 al día). `apagarNoticias` la cierra y quita los activadores.
+
+Para agregar un medio, sumarlo a `NOTI_MEDIOS` con su dominio: solo se aceptan enlaces de ese dominio. Lo que se quita con "Quitar de News" no vuelve a salir.
+Lo de Water Pro va con el código `WATERPRO`; la columna "Revisado por" dice quién del equipo lo publicó, y la app no lo muestra.
