@@ -70,6 +70,7 @@ window.PESCA = (() => {
     <div class="grid2" style="margin-top:12px">${tile('#/pesca/fishid', 'pez', 'Fish ID', '¿Qué pez es este?')}${tile('#/pesca/vedas', 'book', 'Vedas y tallas', 'Qué no se puede sacar hoy')}</div>
     ${mia.length ? `<h3 class="k mut" style="margin:22px 0 10px">Últimas 24 horas</h3>${mia.map(r => uno(r)).join('')}` : ''}
     ${otras.length ? `<h3 class="k mut" style="margin:22px 0 10px">Otras zonas</h3>${otras.map(r => uno(r, 1)).join('')}` : ''}
+    <a class="cd lnk" href="#/crew/g-pesca" style="align-items:center;margin-top:18px"><span class="ico">${ic('foto', 'var(--gold)', 24)}</span><span style="flex:1"><strong style="display:block">Fishing group</strong><span class="mut" style="font-size:14px">Fotos y gente de la pesca en Crew</span></span></a>
     <p class="mut" style="font-size:13px;line-height:1.45;margin:18px 0 0">Lo cuenta la gente y nadie lo ha verificado. Antes de salir mira el <a href="https://www.dimar.mil.co/pronosticos-del-mar" target="_blank" rel="noopener">pronóstico oficial de la DIMAR</a>.</p>`;
     $('#psZ').onclick = () => zonas(pinta); $('#psN').onclick = () => D.zona ? nuevo() : zonas(() => { pinta(); nuevo(); });
     el.querySelectorAll('[data-bo]').forEach(b => dos(b, 'Toca otra vez para borrar', 'appPescaBorrar', () => { D.lista = D.lista.filter(r => r.id !== b.dataset.bo); toast('Reporte borrado.'); }, b.dataset.bo));
