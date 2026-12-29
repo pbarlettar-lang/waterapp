@@ -11,8 +11,9 @@ const PROMO_LOTE = 'promo-krobi-2026-12';
 const PROMO_MAX_DIA = 50;
 const PROMO_IMG = 'https://www.waterpro.com.co/app/pauta/krobi-correo.jpg';
 /* El botón abre el WhatsApp de KROBI con el mensaje listo; ellos le dan el código a la persona. */
+const PROMO_WA = '573212576465';   // WhatsApp con el que KROBI se registró (el de su página es 573016579544)
 const PROMO_BOTON = { texto: 'Pedir mi bono por WhatsApp', nota: 'KROBI te da tu código por el chat.',
-  url: 'https://wa.me/573016579544?text=' + encodeURIComponent('¡Hola! Vengo de Water App, soy socio fundador y quiero mi bono.') };
+  url: 'https://wa.me/' + PROMO_WA + '?text=' + encodeURIComponent('¡Hola! Vengo de Water App, soy socio fundador y quiero mi bono.') };
 
 function pruebaCorreoPromo() {
   const r = correoPromoA_(ADMIN_CORREO, 'Paolo');
