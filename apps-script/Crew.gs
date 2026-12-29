@@ -113,6 +113,7 @@ function appCrew(token, antes, una) {
     const gana = mejores(lunes - 6048e5, lunes)[0];
     out.ganadora = gana ? conNota(gana) : null;
     try { out.reto = crewReto_({ todos: todos, V: V, sale: sale, yo: yo, adm: adm, lunes: lunes }); } catch (e) { console.error(e); }
+    try { out.zarpes = zarpesPara_(u); } catch (e) { console.error(e); }   // Zarpes.gs
     /* el aviso amarillo sale solo si algo ya se escondió o si alguien dice que lo publicaron sin permiso: eso no lo puede decidir la IA */
     if (adm) { const q = {}, esc = {}; todos.concat(historias).forEach(p => { if (p.est === 'Escondido') esc[p.id] = 1; }); crewF_(crewH_('c')).forEach(r => { if (r[6] === 'Escondido') esc[String(r[0])] = 1; }); R.forEach(r => { if (r[7] === 'Pendiente' && (/sin permiso/.test(r[6]) || esc[String(r[3])])) q[r[2] + r[3]] = 1; }); todos.concat(historias).forEach(p => { if (p.est === 'En revisión') q['post' + p.id] = 1; }); out.revisar = Object.keys(q).length; }
     return out;
@@ -303,7 +304,7 @@ function appCrewBorrar(token, tipo, id) {
 
 /* ---------- reportar y bloquear ---------- */
 /** De quién es una publicación o un comentario. La app nunca recibe códigos de otras personas. */
-function crewAutor_(tipo, id) { const com = tipo === 'com', r = crewF_(crewH_(com ? 'c' : 'p')).find(x => String(x[0]) === String(id)); return r ? { cod: String(r[com ? 3 : 2]), q: puntoLee_(r[com ? 4 : 3]), est: String(r[com ? 6 : 11]) } : null; }
+function crewAutor_(tipo, id) { if (tipo === 'zarpe') { const z = crewF_(zarpesHoja_()).map(zarpe_).find(x => x.id === String(id)); return z ? { cod: z.cod, q: z.q, est: z.est } : null; } const com = tipo === 'com', r = crewF_(crewH_(com ? 'c' : 'p')).find(x => String(x[0]) === String(id)); return r ? { cod: String(r[com ? 3 : 2]), q: puntoLee_(r[com ? 4 : 3]), est: String(r[com ? 6 : 11]) } : null; }
 
 /** Otra mirada de la IA a algo reportado. true si no debería verse. Los videos tienen su propia revisión. */
 function crewReMira_(tipo, id) {
