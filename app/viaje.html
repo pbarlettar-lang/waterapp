@@ -66,7 +66,7 @@ function pinta() {
   $('#est').className = vivo ? 'ok' : ''; $('#estT').textContent = !u ? 'Aún no llega su primera posición' : vivo ? 'En vivo' : 'Última posición: ' + hace(ed);
   const x = $('#sos'); x.hidden = !d.sos; if (d.sos && !x.firstChild) x.innerHTML = '<span>Activó el SOS. Llama primero. Si no contesta, llama a Guardacostas:</span> <a href="tel:146">146</a>';
   $('#llega').textContent = d.llega ? hora(d.llega) : '--';
-  let falta = null; if (u) { const p = { lat: u[0], lon: u[1] }, pts = d.ruta.map(x => ({ lat: x[0], lon: x[1] })), j = pts.length > 1 ? RUTAS.junto(p, pts) : null; falta = j && j.d < 5 ? RUTAS.largo(pts) - j.en + j.d : RUTAS.dist(p, d.destino); }
+  let falta = null; try { if (u) { const p = { lat: u[0], lon: u[1] }, pts = d.ruta.map(x => ({ lat: x[0], lon: x[1] })), j = pts.length > 1 ? RUTAS.junto(p, pts) : null; falta = j && j.d < 5 ? RUTAS.largo(pts) - j.en + j.d : RUTAS.dist(p, d.destino); } } catch (e) { console.error(e); }
   $('#falta').textContent = falta == null ? '--' : una(falta) + ' mn'; $('#vel').textContent = vivo && u[3] != null ? una(u[3]) + ' kn' : '--';
   const n = $('#nota'); n.className = 'nota' + (tarde ? ' w' : '');
   n.textContent = tarde ? 'Ya pasó más de una hora de la llegada prevista. Llama o escribe primero. Si no contesta y te preocupa, llama a Guardacostas: 146.' : !u || vivo ? 'El mapa se actualiza solo. La línea azul es por donde ha pasado y los puntos son la ruta que planeó.' : 'Puede estar sin señal o con la pantalla apagada: es normal mar adentro. Cuando vuelva la señal, el mapa se actualiza solo.';
@@ -84,7 +84,7 @@ async function traer() {
     if (v.estado !== 'activo') { sigue = false; const q = v.d.nombre || 'Esta persona'; fin(v.estado === 'llegó' ? `${q} ya llegó a ${v.d.destino.n}.` : v.estado === 'venció' ? 'Este enlace venció. Si no sabes de esta persona y te preocupa, llama a Guardacostas: 146.' : `${q} dejó de compartir su ubicación.`); return; }
     $('#fin').hidden = true; ['#cab', '#mapa', '#pie'].forEach(s => $(s).hidden = false);
     $('#quien').textContent = `Trayecto de ${v.d.nombre}`; $('#dest').textContent = v.d.destino.n; $('#bote').textContent = v.d.bote ? ' · ' + v.d.bote : '';
-    pinta(); if (!m) mapa();
+    if (!m) mapa(); pinta();
     camino.setLatLngs(v.puntos.map(p => [p[0], p[1]]));
     const u = v.puntos[v.puntos.length - 1]; if (u) { const ll = [u[0], u[1]]; if (!yo) yo = L.marker(ll, { icon: L.divIcon({ className: '', iconSize: [24, 24], iconAnchor: [12, 12], html: '<div class="yo"><i></i></div>' }), zIndexOffset: 1000, interactive: false }).addTo(m); yo.setLatLng(ll); if (!m.getBounds().contains(ll)) m.panTo(ll); }
     pinta();
