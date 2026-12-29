@@ -11,7 +11,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Water App">
-<script src="/i18n-en.js"></script><script src="/i18n.js"></script>
+<link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<script>
+/* El diccionario de inglés pesa bastante: solo se carga si la app está en inglés (misma regla que i18n.js). */
+(() => {
+  let l = null; try { const q = new URLSearchParams(location.search).get('lang'), g = localStorage.getItem('wa_lang'), v = x => x === 'en' || x === 'es'; l = v(q) ? q : v(g) ? g : null; } catch (e) {}
+  if (l ? l === 'en' : /^en\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || 'es')) document.write('<script src="/i18n-en.js"><\/script>');
+})();
+</script>
+<script src="/i18n.js"></script>
 <script src="/app/riesgos.js"></script>
 <script src="/app/rutas.js"></script><script src="/app/mapas.js"></script>
 <script src="/app/cursos.js"></script>
@@ -20,8 +28,14 @@
 <script src="/app/puntos.js"></script><script src="/app/botes.js"></script><script src="/app/juego.js"></script>
 <script src="/app/mar.js"></script>
 <script src="/app/crew.js"></script><script src="/app/crew-chat.js"></script><script src="/app/crew-video.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>/* Letras de la marca guardadas en la app: no se esperan de otro servidor. Barlow y Bowlby One, licencia SIL OFL 1.1. */
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(/app/fuentes/barlow-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(/app/fuentes/barlow-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(/app/fuentes/barlow-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(/app/fuentes/barlow-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:800;font-display:swap;src:url(/app/fuentes/barlow-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Bowlby One';font-weight:400;font-display:swap;src:url(/app/fuentes/bowlby-one-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
 <script>
 /* En algunos iPhone la app instalada ya empieza debajo de la barra de la hora y aun así el teléfono reporta ese margen:
    quedaba un espacio vacío arriba. Si a la pantalla le falta justo ese alto, el margen no se suma otra vez. */
@@ -281,7 +295,7 @@ async function api(fn, ...args) {
   return res;
 }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
-function salir() { ANCLAJE.soltar(); CREW.salir(); if (VIAJE.v) { api('appViajeTerminar', S.token, VIAJE.v.clave, false).catch(() => {}); VIAJE.soltar(); } S.token = ''; ls.set('wa_token', ''); BOTES.olvidar(); S.datos = null; location.hash = '#/'; render(); }
+function salir() { ANCLAJE.soltar(); CREW.salir(); if (VIAJE.v) { api('appViajeTerminar', S.token, VIAJE.v.clave, false).catch(() => {}); VIAJE.soltar(); } S.token = ''; ls.set('wa_token', ''); ls.set('wa_wx', null); S.wx = null; BOTES.olvidar(); S.datos = null; location.hash = '#/'; render(); }
 async function cargar(force) {
   if (!S.token) return;
   if (S.datos && !force) return;
@@ -439,6 +453,8 @@ async function lugarClima() {
   return p ? { n: 'Mi ubicación actual', lat: p.lat, lon: p.lon, gps: true } : lugarGuardado();
 }
 const WX_VIGENTE = 20 * 60e3;   // el clima se vuelve a pedir pasados 20 minutos
+/* Al volver a abrir la app dentro de esos 20 minutos se muestra lo ya consultado, sin esperar otra vez la ubicación ni el pronóstico. */
+(() => { const w = ls.get('wa_wx', null), e = w && Date.now() - w.t; if (S.token && w && w.gps && e >= 0 && e < WX_VIGENTE) S.wx = w; })();
 async function clima(force) {
   if (S.wx && !force && Date.now() - S.wx.t < WX_VIGENTE) return S.wx;
   const p = await lugarClima();
@@ -454,7 +470,7 @@ async function clima(force) {
   w.dg = w.ola != null ? douglas(w.ola) : douglasViento(w.viento);
   w.estado = w.viento == null && w.ola == null ? 'Sin datos' : veredicto(w.dg, w.rafaga || w.viento);
   w.sol = f && f.daily && f.daily.sunrise ? [f.daily.sunrise[0], f.daily.sunset[0]].map(x => String(x).slice(11, 16)) : null;
-  w.t = Date.now(); if (w.estado !== 'Sin datos') S.wx = w;   // si falló, se intenta de nuevo la próxima vez
+  w.t = Date.now(); if (w.estado !== 'Sin datos') { S.wx = w; if (w.gps) ls.set('wa_wx', w); }   // si falló, se intenta de nuevo la próxima vez
   return w;
 }
 const rumbo = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d / 45) % 8];
@@ -2386,7 +2402,9 @@ const GRUPO = { admin: '', botes: '', anio: '', puntos: '', juego: '', actividad
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
+  const antes = JSON.stringify(S.datos);
   try { await cargar(true); } catch (e) { return; }
+  if (JSON.stringify(S.datos) === antes) return;   // nada cambió: no se vuelve a dibujar la pantalla
   const v = location.hash.replace(/^#\/?/, '').split('/')[0], a = document.activeElement;
   if (!S.token || S.sos || !VISTAS_LISTA.includes(v) || document.querySelector('.modal') || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
   const y = window.scrollY; await render(); window.scrollTo(0, y);
