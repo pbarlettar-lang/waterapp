@@ -192,3 +192,7 @@ Solo cambia `Crew.gs`: hasta 5 fotos. La primera se guarda con el ID de la publi
 ## Crew: responder comentarios y darles Cool
 
 Cambian `Crew.gs` y `WhatsApp.gs` (`appCrewComCool` en `permitidas`). La columna 10 de "Crew comentarios" ("Responde a") guarda el ID del comentario; el Cool va en "Crew votos" con el ID del comentario y no suma puntos.
+
+## Crew: corregir el texto
+
+Cambian `Crew.gs` y `WhatsApp.gs` (`appCrewEditar` en `permitidas`).

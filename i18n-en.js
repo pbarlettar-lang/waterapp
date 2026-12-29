@@ -2605,4 +2605,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Buscar personas":"Search people",
 "No encontramos a nadie con ese nombre en Crew.":"We couldn't find anyone with that name in Crew.",
 "Todavía no hay más personas en Crew.":"There is no one else in Crew yet.",
+"Corregir el texto":"Edit the text",
+"La foto, las notas y los comentarios no cambian":"The photo, scores and comments stay the same",
+"Listo, quedó corregido.":"Done, it's updated.",
 };

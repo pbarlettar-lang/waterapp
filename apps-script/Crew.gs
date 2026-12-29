@@ -271,6 +271,18 @@ function appCrewComCool(token, id, si) {
   });
 }
 
+/** Corrige el texto y el lugar de algo propio. Pasa por la misma revisión; la foto, los votos y los comentarios no cambian. */
+function appCrewEditar(token, id, d) {
+  return conSesion_(token, u => {
+    if (crewCerrada_()) return CREW_ERR.cer; d = d || {};
+    const yo = String(u.codigo), r = crewF_(crewH_('p')).find(x => String(x[0]) === String(id)), p = r && crewPost_(r); if (crewSuspendido_(yo)) return CREW_ERR.sus;
+    if (!p || p.cod !== yo || p.est !== 'Publicado' || p.tipo === 'historia') return CREW_ERR.ido;
+    const t = String(d.t || '').trim().slice(0, p.tipo === 'texto' ? 800 : 300), lu = String(d.lu || '').trim().slice(0, CREW_LUGARES); if (p.tipo === 'texto' && t.length < 10) return { ok: false, error: 'Cuéntanos un poco más.' };
+    if ((t || lu) && (t !== p.t || lu !== p.lu)) { const ia = crewFiltro_(t + (lu ? '\n' + lu : ''), null); if (!ia.ok) return ia; }
+    return crewLock_(() => { const sh = crewH_('p'), i = crewF_(sh).findIndex(x => String(x[0]) === p.id && String(x[11]) === 'Publicado'); if (i < 0) return CREW_ERR.ido; sh.getRange(i + 2, 6, 1, 2).setValues([[puntoTexto_(t, 800), puntoTexto_(lu, CREW_LUGARES)]]); return { ok: true, t: t, lu: lu }; });
+  });
+}
+
 /* ---------- borrar lo propio ---------- */
 /** Borra de verdad: el texto y la foto salen de la hoja. tipo: 'post' o 'com'. */
 function appCrewBorrar(token, tipo, id) {
