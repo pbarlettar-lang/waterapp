@@ -133,3 +133,9 @@ Pegar `Crew.gs`, versión nueva de la implementación y después publicar la app
 
 Solo cambia `Crew.gs`: tipo `historia` en la pestaña "Crew" (no sale en el muro, los perfiles ni los avisos). Pegar `Crew.gs`, versión nueva y después publicar la app.
 No necesita activador: al abrir Crew, y máximo cada 30 minutos, `crewHistLimpiar_` borra el texto y la foto de las que ya cumplieron 24 horas. Las reportadas o por revisar esperan al administrador, máximo 7 días.
+
+## Puntos del mapa: quién lo puso, puntaje y calificación
+
+Cambian `Puntos.gs` (función nueva `appPuntoCalificar`) y `WhatsApp.gs` (esa función en `permitidas` y en las bloqueadas al revisor).
+Primero el servidor y después la app; la app anterior sigue funcionando. La pestaña "Puntos votos" se crea sola.
+Si alguien pide borrar su cuenta, borrar también sus filas de "Puntos votos".
