@@ -76,10 +76,11 @@ function appCrew(token, antes, una) {
     const caps = capitanesAprobados_(), estrella = {};
     crewF_(cursosHoja_()).forEach(r => { if (si_(r[6])) estrella[String(r[1])] = (estrella[String(r[1])] || 0) + (Number(r[5]) || 0); });
     const publica = x => x.n >= CREW_MIN && x.s / x.n >= CREW_BAJA ? Math.round(x.s / x.n * 10) / 10 : 0;
+    const GU = crewGuardaMias_(yo);
     const sale = p => {
       const x = V[p.id] || { n: 0, s: 0, mio: 0 }, mio = p.cod === yo;
       const w = ver(p.cod, p.q), o = { id: p.id, q: w.q, av: w.av, u: w.u, cap: !!caps[p.cod], est: estrella[p.cod] || 0, tipo: p.tipo, t: p.t, lu: p.lu, p: p.p, nota: p.nota, f: p.f, mio: mio, n: x.n, v: x.mio, cs: (C[p.id] || []).slice(-40), nc: (C[p.id] || []).length };
-      if (p.x.length) o.x = p.x.length;
+      if (p.x.length) o.x = p.x.length; if (GU.indexOf(p.id) >= 0) o.g = 1;
       if (VI[p.id]) Object.assign(o, VI[p.id]);
       if (p.nota && (mio || x.mio)) o.prom = publica(x);
       const et = E[p.id]; if (et) { o.et = et.filter(e => e.est === 'Sí' || mio).map(e => mio ? { q: e.q, u: e.u, id: e.id, pend: e.est !== 'Sí' } : { q: e.q, u: e.u }); const m = et.find(e => e.cod === yo); if (m) o.yoEt = m.est; }
@@ -93,6 +94,7 @@ function appCrew(token, antes, una) {
       const f = suyas.length ? null : filas_().find(x => String(x[2]) === cod), w = ver(cod, suyas.length ? suyas[0].q : nombreCorto_(f)), pub = suyas.filter(p => p.est === 'Publicado'), v = id => V[id] || { n: 0, s: 0 }, r = T0 ? suyas.filter(p => p.f < T0) : suyas;
       return { ok: true, persona: { u: String(una), q: w.q, av: w.av, cap: !!caps[cod], est: estrella[cod] || 0, mio: cod === yo, n: pub.length, cool: pub.reduce((s, p) => s + (p.nota ? 0 : v(p.id).n), 0), mejor: pub.reduce((m, p) => p.nota ? Math.max(m, publica(v(p.id))) : m, 0) }, lista: r.slice(0, 30).map(sale), mas: r.length > 30 };
     }
+    if (una === 'guardadas') return { ok: true, lista: GU.slice().reverse().map(i => todos.find(p => p.id === i && p.est === 'Publicado')).filter(Boolean).map(sale) };
     if (una) { const p = todos.find(x => x.id === String(una) && (x.est === 'Publicado' || x.cod === yo)); return p && p.est !== 'Borrado' ? { ok: true, post: sale(p) } : CREW_ERR.ido; }
     const vis = todos.filter(p => p.est === 'Publicado' || (p.cod === yo && /^(En revisión|Escondido|Quitado)$/.test(p.est))).sort((a, b) => b.f - a.f);
     const resto = T0 ? vis.filter(p => p.f < T0) : vis;
@@ -100,7 +102,8 @@ function appCrew(token, antes, una) {
     if (T0) return out;
     out.etiquetas = todos.filter(p => p.est === 'Publicado' && (E[p.id] || []).some(e => e.cod === yo && e.est === 'Pendiente')).slice(-5).map(sale);
     const grupos = {}; historias.filter(p => crewViva_(p) && (p.est === 'Publicado' || (p.cod === yo && p.est === 'En revisión'))).sort((a, b) => a.f - b.f).forEach(p => (grupos[p.cod] = grupos[p.cod] || []).push(p));
-    out.historias = Object.keys(grupos).map(c => { const l = grupos[c], w = ver(c, l[0].q); return { u: w.u, q: w.q, av: w.av, cap: !!caps[c], mio: c === yo, f: l[l.length - 1].f, l: l.map(p => { const x = V[p.id] || { n: 0, mio: 0 }, o = { id: p.id, u: w.u, q: w.q, av: w.av, tipo: 'historia', t: p.t, lu: p.lu, p: p.p, f: p.f, mio: c === yo, n: x.n, v: x.mio }; if (p.est !== 'Publicado') o.estado = p.est; return o; }) }; }).sort((a, b) => b.mio - a.mio || b.f - a.f);
+    const vistas = {}; if (grupos[yo]) crewF_(crewVistasH_()).forEach(r => { vistas[String(r[0])] = (vistas[String(r[0])] || 0) + 1; });
+    out.historias = Object.keys(grupos).map(c => { const l = grupos[c], w = ver(c, l[0].q); return { u: w.u, q: w.q, av: w.av, cap: !!caps[c], mio: c === yo, f: l[l.length - 1].f, l: l.map(p => { const x = V[p.id] || { n: 0, mio: 0 }, o = { id: p.id, u: w.u, q: w.q, av: w.av, tipo: 'historia', t: p.t, lu: p.lu, p: p.p, f: p.f, mio: c === yo, n: x.n, v: x.mio }; if (c === yo) o.vi = vistas[p.id] || 0; if (p.est !== 'Publicado') o.estado = p.est; return o; }) }; }).sort((a, b) => b.mio - a.mio || b.f - a.f);
     if (historias.some(p => !crewViva_(p) && p.est !== 'Borrado')) try { const cache = CacheService.getScriptCache(); if (!cache.get('crew_limpia')) { cache.put('crew_limpia', '1', 1800); crewHistLimpiar_(); } } catch (e) { console.error(e); }
     const puntaje = p => { const x = V[p.id]; return (x.s + 7 * 3) / (x.n + 3); };   // pocos votos no le ganan a muchos
     const mejores = (desde, hasta) => todos.filter(p => p.est === 'Publicado' && p.tipo === 'foto' && p.nota && p.f >= desde && p.f < hasta && V[p.id] && publica(V[p.id])).sort((a, b) => puntaje(b) - puntaje(a) || b.f - a.f);
@@ -293,7 +296,7 @@ function appCrewBorrar(token, tipo, id) {
       if (String(F[i][com ? 3 : 2]) !== yo) return { ok: false, error: 'Solo puedes borrar lo tuyo.' };
       sh.getRange(i + 2, 6).setValue(''); sh.getRange(i + 2, com ? 7 : 12).setValue('Borrado'); if (!com) p = crewPost_(F[i]); return { ok: true };
     });
-    if (p && (p.tipo === 'foto' || p.tipo === 'historia')) crewFotosDe_(p).forEach(crewFotoBorrar_);
+    if (p && (p.tipo === 'foto' || p.tipo === 'historia')) crewFotosDe_(p).forEach(crewFotoBorrar_); if (p && p.tipo === 'historia') crewLock_(() => crewVistasLimpiar_([p.id]));
     if (p && p.tipo === 'video') crewVideoBorrar_(p.id);
     return r;
   });
@@ -495,7 +498,7 @@ function crewHistLimpiar_() {
     const l = []; crewF_(sh).forEach((r, i) => { const p = crewPost_(r); if (l.length < 10 && p.tipo === 'historia' && p.est !== 'Borrado' && !crewViva_(p) && (!(rep[p.id] || p.est === 'En revisión' || p.est === 'Escondido') || p.f < Date.now() - 7 * 864e5)) { sh.getRange(i + 2, 6).setValue(''); sh.getRange(i + 2, 12).setValue('Borrado'); l.push(p); } });
     return l;
   });
-  L.forEach(crewFotoBorrar_); return L.length;
+  L.forEach(crewFotoBorrar_); if (L.length) crewLock_(() => crewVistasLimpiar_(L.map(p => p.id))); return L.length;
 }
 /** Ejecutar UNA vez desde el editor, con el visto bueno de Paolo: prende los avisos para todos y revisa cada hora si quedó algo por avisar. Lo publicado hasta ahora no se avisa. */
 function prenderAvisosCrew() {
