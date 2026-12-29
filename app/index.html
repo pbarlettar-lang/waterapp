@@ -114,6 +114,8 @@ body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 @media (prefers-reduced-motion: reduce){.sosbtn.hold .fill{transition:none}}
 #inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:536px;margin:0 auto;background:#10303d;border:1.5px solid var(--aqua);border-radius:18px;padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #inst[hidden]{display:none}
+/* en el SOS y en el chat el aviso de instalar taparía la caja de texto */
+body.sin-inst #inst{display:none}
 nav.tabs:not([hidden]) ~ #inst{bottom:calc(78px + env(safe-area-inset-bottom))}
 #inst img{width:48px;height:48px;border-radius:12px;flex-shrink:0}
 #inst .tx{flex:1;font-size:14px;line-height:1.35}
@@ -121,8 +123,8 @@ nav.tabs:not([hidden]) ~ #inst{bottom:calc(78px + env(safe-area-inset-bottom))}
 #inst .x{background:none;border:none;color:var(--muted);font-size:22px;line-height:1;padding:4px 6px;cursor:pointer;align-self:flex-start}
 #inst .btn{min-height:40px;padding:0 14px;font-size:12px}
 .ios-sh{display:inline-block;vertical-align:-4px}
-body.inst-on{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
-body.inst-mini{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+body.inst-on:not(.sin-inst){padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+body.inst-mini:not(.sin-inst){padding-bottom:calc(140px + env(safe-area-inset-bottom))}
 #inst.mini{padding:0;border:none;background:none;box-shadow:none;left:max(12px,calc((100vw - 560px)/2 + 12px));right:auto;margin:0;width:auto;max-width:calc(100vw - 110px)}
 .instmini{display:flex;align-items:center;gap:8px;background:#10303d;border:1.5px solid var(--aqua);border-radius:99px;padding:5px 6px 5px 5px;color:#fff;font:700 13px Barlow,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);white-space:nowrap}
 .instmini img{width:26px;height:26px;border-radius:7px}
@@ -1358,8 +1360,11 @@ async function activarSOS() {
   ls.set('wa_sos', S.sos); render(); track('sos-activado');
   const p = await posicion(8000); if (p) { S.sos.lat = p.lat; S.sos.lon = p.lon; }
   await registrarSOS(); if (!S.sos) return;
-  S.sos.chat.push({ role: 'user', content: `Activé el SOS. ${S.sos.bote ? 'Bote: ' + S.sos.bote + '. ' : ''}Personas a bordo: ${personas || 'sin dato'}.${S.sos.lat ? ' Ubicación: ' + S.sos.lat + ', ' + S.sos.lon + '.' : ' No tengo ubicación GPS.'}` });
-  render();
+  const aviso = `Activé el SOS. ${S.sos.bote ? 'Bote: ' + S.sos.bote + '. ' : ''}Personas a bordo: ${personas || 'sin dato'}.${S.sos.lat ? ' Ubicación: ' + S.sos.lat + ', ' + S.sos.lon + '.' : ' No tengo ubicación GPS.'}`;
+  // sin redibujar la pantalla: la persona puede estar escribiendo
+  const info = $('#sosInfo');
+  if (info && $('#fsos')) { info.innerHTML = V.sosActivo.info(); await V.sosActivo.enviar(aviso); }
+  else { S.sos.chat.push({ role: 'user', content: aviso }); render(); }
 }
 /* Sin señal la alerta queda pendiente en el celular y se reintenta sola hasta que llega. */
 let sosEnviando = false;
@@ -1381,27 +1386,32 @@ async function reintentarSOS() {
 setInterval(reintentarSOS, 20000);
 window.addEventListener('online', reintentarSOS);
 const mensajeGC = () => { const s = S.sos, u = S.datos.usuario, b = S.datos.bote || {}; return `🚨 EMERGENCIA EN EL MAR – reportada desde Water App\nNombre: ${u.nombre}\nBote: ${s.bote || 'sin dato'}${b.eslora ? ' (' + b.eslora + ')' : ''}\nPersonas a bordo: ${s.personas || 'sin dato'}\nUbicación: ${s.lat ? 'https://maps.google.com/?q=' + s.lat + ',' + s.lon : 'sin GPS'}\nHora: ${new Date().toLocaleString('es-CO')}`; };
-V.sosActivo = () => {
-  const s = S.sos, b = S.datos.bote || {};
-  return `<header class="top" style="background:var(--red);color:#fff;margin-bottom:12px"><h1 class="t" style="flex:1;font-size:22px">SOS activo</h1><button class="btn" id="fin" style="background:#fff;color:var(--red);min-height:40px">Estoy a salvo</button></header>
-<div class="pad"><div class="grid2" style="gap:8px"><a class="btn" href="tel:146" style="background:#fff;color:var(--ink)">${ic('phone','var(--ink)',18)}Llamar al 146</a><a class="btn aq" target="_blank" rel="noopener" href="https://wa.me/${GC_WA}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','#10303d',18)}WhatsApp GC</a></div>
-${b.contactoCel ? `<a class="btn sec w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/57${esc(String(b.contactoCel).replace(/\D/g,'').slice(-10))}?text=${encodeURIComponent(mensajeGC())}">Avisar a ${esc(b.contacto || 'mi contacto')}</a>` : ''}
-<p class="mut" style="font-size:12px;margin:8px 0 0">${s.lat ? 'Ubicación: ' + s.lat + ', ' + s.lon : 'Buscando tu ubicación…'} · Registro <span id="sosReg">${esc(/^SIN-RED/.test(s.id) ? 'sin señal, reintentando. Llama al 146' : s.id || '…')}</span></p></div>
-<div class="msgs" id="msgs" style="margin-top:12px;padding-bottom:140px">${burbujas(s.chat)}</div>
+V.sosActivo = () => `<header class="top" style="background:var(--red);color:#fff;margin-bottom:12px"><h1 class="t" style="flex:1;font-size:22px">SOS activo</h1><button class="btn" id="fin" style="background:#fff;color:var(--red);min-height:40px">Estoy a salvo</button></header>
+<div class="pad" id="sosInfo">${V.sosActivo.info()}</div>
+<div class="msgs" id="msgs" style="margin-top:12px;padding-bottom:140px">${burbujas(S.sos.chat)}</div>
 <div class="composer"><div class="wrap"><div class="chips" style="padding-top:0">${['Ya llamé al 146','Alguien cayó al agua','Entra agua al bote','Hay un herido','Se dañó el motor','Hay fuego'].map(q => `<button class="ch" data-q="${q}">${q}</button>`).join('')}</div><form id="fsos" class="row pad"><input class="in" name="m" placeholder="Cuéntale al Capitán qué pasa…" autocomplete="off" style="margin:0;flex:1"><button class="ib" aria-label="Enviar" style="background:var(--red)">${ic('send','#fff')}</button></form></div></div>`;
+V.sosActivo.info = () => {
+  const s = S.sos, b = S.datos.bote || {};
+  return `<div class="grid2" style="gap:8px"><a class="btn" href="tel:146" style="background:#fff;color:var(--ink)">${ic('phone','var(--ink)',18)}Llamar al 146</a><a class="btn aq" target="_blank" rel="noopener" href="https://wa.me/${GC_WA}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','#10303d',18)}WhatsApp GC</a></div>
+${b.contactoCel ? `<a class="btn sec w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/57${esc(String(b.contactoCel).replace(/\D/g,'').slice(-10))}?text=${encodeURIComponent(mensajeGC())}">Avisar a ${esc(b.contacto || 'mi contacto')}</a>` : ''}
+<p class="mut" style="font-size:12px;margin:8px 0 0">${s.lat ? 'Ubicación: ' + s.lat + ', ' + s.lon : 'Buscando tu ubicación…'} · Registro <span id="sosReg">${esc(/^SIN-RED/.test(s.id) ? 'sin señal, reintentando. Llama al 146' : s.id || '…')}</span></p>`;
 };
 V.sosActivo.mount = async () => {
-  const box = $('#msgs'); const abajo = () => window.scrollTo(0, document.body.scrollHeight);
+  const abajo = () => window.scrollTo(0, document.body.scrollHeight);
+  const burbuja = () => { const box = $('#msgs'); if (box) box.insertAdjacentHTML('beforeend', burbujas([S.sos.chat[S.sos.chat.length - 1]])); };
   async function enviar(v) {
-    if (v) { S.sos.chat.push({ role: 'user', content: v }); box.insertAdjacentHTML('beforeend', burbujas([S.sos.chat[S.sos.chat.length - 1]])); }
+    const mio = S.sos;
+    if (v) { S.sos.chat.push({ role: 'user', content: v }); burbuja(); }
     ls.set('wa_sos', S.sos);
-    const t = document.createElement('div'); t.className = 'msg a mut'; t.textContent = 'El Capitán está respondiendo…'; box.appendChild(t); abajo();
-    posicion(5000).then(p => { if (p) { S.sos.lat = p.lat; S.sos.lon = p.lon; ls.set('wa_sos', S.sos); } });
+    const t = document.createElement('div'); t.className = 'msg a mut'; t.textContent = 'El Capitán está respondiendo…'; const box = $('#msgs'); if (box) box.appendChild(t); abajo();
+    posicion(5000).then(p => { if (p && S.sos) { S.sos.lat = p.lat; S.sos.lon = p.lon; ls.set('wa_sos', S.sos); } });
     let texto;
     try { const r = await api('appSOSChat', S.token, S.sos.id, WA_HINT(S.sos.chat.slice(-20)), S.sos.lat, S.sos.lon); texto = r.ok ? r.text : null; } catch (e) {}
     texto = texto || 'No tengo señal para responderte bien. Ponte el chaleco, llama al 146 o usa el VHF canal 16 (di MAYDAY tres veces y tu posición) y quédate con el bote.';
-    t.remove(); S.sos.chat.push({ role: 'assistant', content: texto }); ls.set('wa_sos', S.sos); box.insertAdjacentHTML('beforeend', burbujas([S.sos.chat[S.sos.chat.length - 1]])); abajo();
+    t.remove(); if (S.sos !== mio) return;   // cerró la alerta mientras tanto
+    S.sos.chat.push({ role: 'assistant', content: texto }); ls.set('wa_sos', S.sos); burbuja(); abajo();
   }
+  V.sosActivo.enviar = enviar;
   $('#fsos').onsubmit = e => { e.preventDefault(); const v = e.target.m.value.trim(); if (!v) return; e.target.m.value = ''; enviar(v); };
   document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => enviar(b.dataset.q));
   $('#fin').onclick = async () => { if (!confirm('¿Confirmas que todos están a salvo? Si llamaste al 146, avísales también.')) return; S.sos.chat.push({ role: 'user', content: 'Estoy a salvo. Cierro la alerta.' }); try { await api('appSOSChat', S.token, S.sos.id, WA_HINT(S.sos.chat.slice(-20)), S.sos.lat, S.sos.lon); } catch (e) {} S.sos = null; ls.set('wa_sos', null); toast('Alerta cerrada. ¡Qué bueno que estás bien!'); location.hash = '#/'; };
@@ -1694,6 +1704,7 @@ document.addEventListener('visibilitychange', () => {
 });
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
+  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos|chat)\b/.test(location.hash));
   if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
@@ -1884,7 +1895,7 @@ ${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:
     if (pantallaVista || !S.token || (e0 !== 'default' && e0 !== 'denied') || ls.get('wa_push_off', 0) || $('#pushFull')) return;
     pantallaVista = true;
     setTimeout(() => {
-      if (!S.token || S.sos || $('#pushFull')) return;
+      if (!S.token || S.sos || /^#\/sos\b/.test(location.hash) || $('#pushFull')) return;
       // bloqueadas: la explicación sale como mucho una vez por semana, para no insistir en cada apertura
       if (estado() === 'denied') { if (Date.now() - ls.get('wa_push_bloq', 0) > 7 * 864e5) ayuda('bloq'); return; }
       if (estado() !== 'default') return;
