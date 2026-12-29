@@ -762,7 +762,10 @@ if (!GAS) {
   $('demo').hidden = false;
   window.claude?.use?.('sample').then(s => { sample = s; }).catch(()=>{});
 } else {
-  google.script.url.getLocation(l => { refDe = (l.parameter && l.parameter.ref) || ''; });
+  google.script.url.getLocation(l => { refDe = String((l.parameter && l.parameter.ref) || '').trim().toUpperCase(); });
+  // recuerda quién lo invitó (90 días): la inscripción de capitán lo usa aunque ya tenga cuenta o vuelva otro día
+  if (/^WA-[A-Z0-9]{3,6}$/.test(refDe)) ls.set('wa_ref', { c: refDe, t: Date.now() });
+  else { const g = ls.get('wa_ref'); refDe = g && Date.now() - g.t < 7776e6 ? g.c : ''; }
 }
 
 cargarCapitan();

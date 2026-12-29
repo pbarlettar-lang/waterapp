@@ -104,7 +104,7 @@ function atenderMensaje_(m, nombrePerfil) {
 function enviarWA_(para, texto) {
   const p = PropertiesService.getScriptProperties();
   const token = p.getProperty('WA_TOKEN'), phoneId = p.getProperty('WA_PHONE_ID');
-  if (!token || !phoneId) { console.error('Falta WA_TOKEN o WA_PHONE_ID'); return; }
+  if (!token || !phoneId) { console.error('Falta WA_TOKEN o WA_PHONE_ID'); return false; }
   const res = UrlFetchApp.fetch(WA_API + phoneId + '/messages', {
     method: 'post',
     contentType: 'application/json',
@@ -116,6 +116,7 @@ function enviarWA_(para, texto) {
     muteHttpExceptions: true
   });
   if (res.getResponseCode() !== 200) console.error('WhatsApp ' + res.getResponseCode() + ': ' + res.getContentText());
+  return res.getResponseCode() === 200;
 }
 
 function marcarLeido_(id) {
@@ -163,9 +164,10 @@ function api_(e) {
   const permitidas = { contar: contar, contarProveedores: contarProveedores, registrar: registrar, ingresar: ingresar, chatCapitan: chatCapitan,
     appPedirCodigo: appPedirCodigo, appVerificar: appVerificar, appDatos: appDatos, appCalificar: appCalificar,
     appBote: appBote, appBitacora: appBitacora, appReservar: appReservar, appPedido: appPedido, appSOS: appSOS, appSOSChat: appSOSChat,
+    appGuardarContactos: appGuardarContactos, appAvisarSOS: appAvisarSOS, appProbarSOS: appProbarSOS,
     appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appLeerLicencia: appLeerLicencia, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
     appPushClave: appPushClave, appPushGuardar: appPushGuardar, appPushQuitar: appPushQuitar, appPushUltimo: appPushUltimo, appPushEstado: appPushEstado, appPushEnviar: appPushEnviar, appPushCertificado: appPushCertificado,
-    appSugerir: appSugerir, appSugerencias: appSugerencias, appPushVisto: appPushVisto, appPushLecturas: appPushLecturas };
+    appSugerir: appSugerir, appSugerencias: appSugerencias, appPushVisto: appPushVisto, appPushLecturas: appPushLecturas, appReferidosCapitanes: appReferidosCapitanes };
   let out;
   try {
     const b = JSON.parse(e.postData.contents || '{}');
@@ -298,7 +300,7 @@ function appDatos(token) {
     const bote = b ? { nombre: b[1], tipo: b[2], eslora: b[3], motores: b[4], horas: Number(b[5]) || 0, intervalo: Number(b[6]) || 100, ultimoAceite: Number(b[7]) || 0, contacto: b[8], contactoCel: String(b[9]) } : null;
     const mias = {};
     cal.filter(r => r[1] === u.codigo).forEach(r => { mias[String(r[3])] = Number(r[4]); });
-    return { ok: true, usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u) }, proveedores, productos, pauta, bitacora: bit, bote, misCalificaciones: mias };
+    return { ok: true, usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u) }, proveedores, productos, pauta, bitacora: bit, bote, misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo) };
   });
 }
 
@@ -370,14 +372,8 @@ function appSOS(token, d) {
     H('soschat').appendRow([id, hoy_(), u.codigo, 'Sistema', 'Alerta SOS activada. Bote: ' + (d.bote || '-') + '. A bordo: ' + (d.personas || '-'), Number(d.lat) || '', Number(d.lon) || '']);
     const mapa = d.lat ? 'https://maps.google.com/?q=' + d.lat + ',' + d.lon : 'sin ubicación';
     avisar_('🚨 SOS de ' + u.nombre, 'ID: ' + id + '\nAfiliado: ' + u.nombre + ' · ' + u.celular + '\nBote: ' + (d.bote || '-') + '\nA bordo: ' + (d.personas || '-') + '\nUbicación: ' + mapa + '\nHora: ' + hoy_() + '\n\nEl registro completo queda en la pestaña "SOS – Registro" de la hoja.');
-    // Aviso automático por WhatsApp del Capitán Monkey: se activa cuando exista el número de Water App
-    // y la Armada confirme el número que recibe alertas (propiedad WA_GUARDACOSTAS).
-    const gc = PropertiesService.getScriptProperties().getProperty('WA_GUARDACOSTAS');
-    let wa = false;
-    if (gc && typeof enviarWA_ === 'function') {
-      try { enviarWA_(gc, '🚨 EMERGENCIA reportada desde Water App\nAfiliado: ' + u.nombre + ' (' + u.celular + ')\nBote: ' + (d.bote || '-') + '\nPersonas a bordo: ' + (d.personas || '-') + '\nUbicación: ' + mapa + '\nHora: ' + hoy_()); wa = true; } catch (e) { console.error(e); }
-    }
-    return { ok: true, id: id, whatsapp: wa };
+    // El aviso a los contactos (y a Guardacostas, cuando autorice un canal) sale unos segundos después: appAvisarSOS en ContactosSOS.gs.
+    return { ok: true, id: id };
   });
 }
 
@@ -523,8 +519,8 @@ function appPostulaciones(token) {
   return conSesion_(token, u => {
     if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden aprobar proveedores.' };
     // Incluye el logo o foto (columna O) para revisar la solicitud antes de aprobarla.
-    const sh = H('postulaciones'), n = sh.getLastRow(), logos = n < 2 || sh.getMaxColumns() < 15 ? [] : sh.getRange(2, 15, n - 1, 1).getValues();
-    return { ok: true, lista: filasPost_().map((r, i) => Object.assign(postObj_(r, i), { logo: String((logos[i] || [])[0] || '') })).filter(p => p.nombre).reverse() };
+    const sh = H('postulaciones'), n = sh.getLastRow(), logos = n < 2 || sh.getMaxColumns() < 15 ? [] : sh.getRange(2, 15, n - 1, 1).getValues(), refs = referidosPost_();
+    return { ok: true, lista: filasPost_().map((r, i) => Object.assign(postObj_(r, i), { logo: String((logos[i] || [])[0] || ''), ref: refs[i] || null })).filter(p => p.nombre).reverse() };
   });
 }
 
