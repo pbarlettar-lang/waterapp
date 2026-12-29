@@ -7,7 +7,7 @@
  * Solo a quienes tienen "Acepta novedades" = Sí y todavía no han respondido si quieren aparecer.
  * Queda anotado en "Correos novedades"; el tope por noche se comparte con los demás correos masivos para dejarle cupo a los códigos de ingreso.
  */
-const CORREOLISTA_OK = false;       // candado: en false no se envía a nadie más que a Paolo
+const CORREOLISTA_OK = true;       // OK de Paolo: 28 dic 2026, 10:45 p. m.
 const CORREOLISTA_LOTE = 'lista-2026-12';
 const CORREOLISTA_MAX_DIA = 50;
 const CORREOLISTA_URL = 'https://www.waterpro.com.co/app/#/aparecer';
