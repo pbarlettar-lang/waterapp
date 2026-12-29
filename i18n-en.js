@@ -1654,6 +1654,8 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Reporta cualquier novedad por WhatsApp.":"Report any incident on WhatsApp.",
 "Pedir el zarpe en Sitmar":"Request clearance (zarpe) on Sitmar",
 "La plataforma oficial de la DIMAR":"DIMAR's official platform",
+"Barcos en vivo":"Live ships",
+"Mapa de MarineTraffic, no es de la DIMAR":"MarineTraffic map, not run by DIMAR",
 "Pronóstico oficial del mar":"Official sea forecast",
 "Mapa de viento, olas y corrientes":"Map of wind, waves and currents",
 "WhatsApp a la torre de control":"WhatsApp the control tower",
