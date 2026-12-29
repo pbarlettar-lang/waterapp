@@ -11,7 +11,7 @@
  * Las fotos no se guardan en la hoja: llegan al administrador por correo.
  *
  * Avisos al capitán: 30 días antes y el día que vence. No sale ninguno mientras la propiedad LICENCIA_AVISOS no sea "Sí".
- * Vencida sin renovar: con la propiedad LICENCIA_PAUSA en "Sí", nadie ve su contacto hasta que se apruebe la nueva.
+ * Vencida sin renovar: nadie ve su contacto hasta que se apruebe la nueva. Se apaga con la propiedad LICENCIA_PAUSA en "No".
  */
 const LIC_COL = 18;
 const LIC_TITULOS = ['Acepta que quien lo invitó vea su nombre', 'Licencia vigente hasta', 'Foto de licencia', 'Licencia nueva por revisar (vence)', 'Avisos de licencia'];
@@ -21,6 +21,8 @@ const licEsCapitan_ = mensaje => /^Licencia:/m.test(String(mensaje || ''));
 const licBonita_ = v => String(v).split('-').reverse().join('/');
 const licDias_ = v => Math.round((Date.parse(v) - Date.parse(licHoy_())) / 864e5);
 const licProp_ = k => /^s[ií]$/i.test(String(PropertiesService.getScriptProperties().getProperty(k) || '').trim());
+
+const licPausaOn_ = () => !/^no$/i.test(String(PropertiesService.getScriptProperties().getProperty('LICENCIA_PAUSA') || '').trim());   // decisión de Paolo (29 dic 2026)
 
 /** Fecha válida como AAAA-MM-DD, o ''. Acepta fecha de la hoja, AAAA-MM-DD y DD/MM/AAAA. */
 function licDia_(v) {
@@ -156,7 +158,7 @@ function licPorProveedor_() {
   filasPost_().map(postObj_).forEach((p, i) => { if (p.idProv && /aprob/i.test(p.estado) && licEsCapitan_(p.mensaje)) o[String(p.idProv)] = { vence: L[i].vence, nueva: L[i].nueva, codigo: String(p.codigo || ''), correo: norm_(p.correo) }; });
   return o;
 }
-const licPausado_ = l => !!(l && l.vence && l.vence < licHoy_() && licProp_('LICENCIA_PAUSA'));
+const licPausado_ = l => !!(l && l.vence && l.vence < licHoy_() && licPausaOn_());
 /** appDatos: la licencia de quien abre la app, para pedirle la nueva. */
 function licDe_(EXP, u) {
   const c = norm_(u.correo), l = Object.keys(EXP).map(k => EXP[k].lic).filter(x => x && ((x.codigo && x.codigo === u.codigo) || (c && x.correo === c))).pop();
@@ -167,7 +169,7 @@ function licDe_(EXP, u) {
 function licMensaje_(nombre, vence) {
   const dias = licDias_(vence), f = licBonita_(vence), n = String(nombre || '').trim().split(' ')[0] || 'capitán';
   const cuando = dias > 1 ? 'vence en ' + dias + ' días' : dias === 1 ? 'vence mañana' : dias === 0 ? 'vence hoy' : 'venció el ' + f;
-  const luego = licProp_('LICENCIA_PAUSA') ? 'Si se vence sin renovar, tu perfil sigue en el Directorio pero nadie verá tu contacto hasta que aprobemos la nueva.' : 'Así tu perfil de capitán sigue al día en el Directorio.';
+  const luego = licPausaOn_() ? 'Si se vence sin renovar, tu perfil sigue en el Directorio pero nadie verá tu contacto hasta que aprobemos la nueva.' : 'Así tu perfil de capitán sigue al día en el Directorio.';
   const asunto = 'Capitán, tu licencia ' + cuando, titulo = 'Tu licencia ' + cuando;
   const e = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const p1 = 'La licencia que tenemos de ti ' + (dias < 0 ? 'venció' : 'está vigente hasta') + ' el ' + f + '. Cuando tengas la nueva, súbela desde la app con una foto. Toma un minuto.';
