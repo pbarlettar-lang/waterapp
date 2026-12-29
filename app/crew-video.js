@@ -1,7 +1,7 @@
 /* Water App · Videos cortos en Crew (hasta 30 segundos). El archivo sube directo del celular a Mux, sin pasar por nuestra hoja.
    Nada se descarga hasta que la persona toca el video: así no gasta datos en el agua. Solo suena uno a la vez. */
 const CREWVID = (() => {
-  const SEG = 30, MAX_MB = 200, HLS = '/app/vendor/hls-1.7.5.min.js';
+  const SEG = 30, LARGO = 180, MAX_MB = 200, HLS = '/app/vendor/hls-1.7.5.min.js';
   const css = document.createElement('style');
   css.textContent = `.cvB{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;color:#fff;cursor:pointer}.crF .cvB i{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#000a;display:grid;place-items:center}.crF .cvT{inset:auto 10px 10px auto;background:#000a;color:#fff;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;display:block}
 .crF video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}.crF video~.cvT{display:none}.cvP{display:block;width:100%;max-height:300px;border-radius:14px;margin-top:10px;background:#000}.cvR{width:100%;height:44px;accent-color:var(--gold);margin:6px 0 0}.cvL{display:flex;justify-content:space-between;gap:10px;font-size:14px}`;
@@ -14,6 +14,7 @@ const CREWVID = (() => {
   /* cuadro de un video; con "toca" se puede reproducir ahí mismo */
   function marco(p, alto, toca) {
     const est = alto || `aspect-ratio:1/${p.p}`;
+    if (p.pausa) return `<span class="crF" style="${est}"><span>Los videos están en pausa unos días. Vuelven pronto.</span></span>`;
     if (!okId(p.vid)) return `<span class="crF" style="${est}"><span>Preparando el video…</span></span>`;
     const im = `<img src="${poster(p.vid, toca ? 720 : 360)}" alt="${esc(p.t || 'Video de Crew')}" loading="lazy">`;
     return `<span class="crF" style="${est}">${im}${toca ? `<button type="button" class="cvB" data-video="${p.vid}" aria-label="Ver el video"><i>${tri}</i></button>` : `<span style="color:#fff">${tri}</span>`}${toca && p.dur ? `<span class="cvT">${mmss(p.dur)}</span>` : ''}</span>`;
@@ -43,6 +44,26 @@ const CREWVID = (() => {
   window.addEventListener('hashchange', parar);
   new MutationObserver(() => { if (activo && !activo.v.isConnected) parar(); }).observe(document.documentElement, { childList: true, subtree: true });
 
+  /* ---------- dentro de una story ----------
+     Un solo <video> para toda la tanda: así el iPhone deja seguir con sonido. Solo carga el que se está viendo, nunca el siguiente. */
+  function story(cambia) {
+    const v = document.createElement('video'); let h = null, turno = 0, mudo = false; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.disablePictureInPicture = true;
+    const o = { fin: false, mal: false, get mudo() { return v.muted; }, get va() { return v.duration && isFinite(v.duration) ? Math.min(1, v.currentTime / v.duration) : 0; } };
+    const suelta = () => { turno++; v.onerror = v.onended = null; v.pause(); if (h) { h.destroy(); h = null; } v.removeAttribute('src'); v.load(); v.remove(); };
+    const anda = () => { const yo = turno; v.play().catch(e => { if (yo === turno && e.name === 'NotAllowedError' && !v.muted) { v.muted = true; cambia(); v.play().catch(() => {}); } }); };
+    o.pon = async (caja, id) => {
+      suelta(); o.fin = o.mal = false; const yo = turno, falla = () => { if (yo === turno) { suelta(); o.mal = true; cambia(); } }, url = `https://stream.mux.com/${id}.m3u8`; v.muted = mudo; v.poster = poster(id, 720); v.onended = () => { if (yo === turno) o.fin = true; }; caja.appendChild(v);
+      try {
+        if (/AppleWebKit/.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent) && v.canPlayType('application/vnd.apple.mpegurl')) { v.onerror = falla; v.src = url; }
+        else { const H = await traeHls(); if (yo !== turno) return; if (!H.isSupported()) return falla(); h = new H({ capLevelToPlayerSize: true, maxBufferLength: 10 }); h.on(H.Events.ERROR, (e, d) => { if (d.fatal) falla(); }); h.loadSource(url); h.attachMedia(v); }
+        if (!o.quieto) anda();
+      } catch (e) { falla(); }
+    };
+    o.pausa = q => { if (o.quieto === q) return; o.quieto = q; if (!v.isConnected) return; if (q) v.pause(); else if (!o.fin) anda(); };
+    o.sonido = () => { mudo = v.muted = !v.muted; cambia(); };
+    o.suelta = suelta; return o;
+  }
+
   /* ---------- escoger y recortar ---------- */
   function campo(caja, cambia) {
     const o = { archivo: null, ini: 0, dur: 0, p: 1 }; let url = '';
@@ -56,6 +77,7 @@ const CREWVID = (() => {
       D.innerHTML = '<video class="cvP" muted playsinline controls preload="metadata"></video><div></div>'; const v = D.firstElementChild, R = D.lastElementChild;
       v.onloadedmetadata = () => {
         o.dur = isFinite(v.duration) ? v.duration : 0; if (v.videoWidth) o.p = +(v.videoHeight / v.videoWidth).toFixed(2);
+        if (o.dur > LARGO + 1) { o.soltar(); o.archivo = null; D.innerHTML = ''; T.textContent = 'Escoger video'; return toast('Ese video dura más de 3 minutos. Escoge uno más corto.'); }
         if (o.dur <= SEG + .9) return;
         const tope = Math.floor(o.dur - SEG);
         R.innerHTML = `<input type="range" class="cvR" min="0" max="${tope}" step="1" value="0" aria-label="Desde dónde empieza"><div class="cvL"><span class="mut">Mueve para escoger tu mejor parte</span><strong style="color:var(--lime);white-space:nowrap" translate="no"></strong></div>`;
@@ -80,12 +102,12 @@ const CREWVID = (() => {
   }
 
   /** Después de subir: pregunta cada 8 segundos, máximo 6 minutos, hasta saber si salió. Si cierran la app, el servidor sigue solo y avisa. */
-  async function seguir(id, luego) {
+  async function seguir(id, luego, hi) {
     for (let i = 0; i < 45; i++) {
       await new Promise(x => setTimeout(x, 8000)); if (!S.token) return; if (document.hidden) continue;
       let r; try { r = await api('appCrewVideoListo', S.token, id); } catch (e) { continue; }
       if (!r.ok) { if (r.falta) return; continue; } if (r.estado === 'En revisión') continue;
-      toast(r.estado === 'Publicado' ? '¡Listo! Tu video ya está en Crew.' : 'Tu video no salió. En Crew te decimos por qué.'); return luego(r.estado === 'Publicado');
+      toast(r.estado === 'Publicado' ? hi ? '¡Listo! Tu story ya se ve.' : '¡Listo! Tu video ya está en Crew.' : hi ? `Tu story no salió. ${r.mot || ''}` : 'Tu video no salió. En Crew te decimos por qué.'); return luego(r.estado === 'Publicado');
     }
   }
 
@@ -95,5 +117,5 @@ const CREWVID = (() => {
     const f = (bien, t) => `<p style="margin:8px 0 0;font-size:14px;font-weight:600;color:${bien ? 'var(--lime)' : 'var(--gold)'}">${t}</p>`, a = x.ia || {};
     return (a.ok === true ? f(1, 'Revisión automática: sin problema') : f(0, a.ok === false ? 'Revisión automática: tiene dudas' : 'La revisión automática no pudo leerlo')) + (a.oyo ? '' : f(0, 'No se revisó el sonido: escúchalo antes de publicar'));
   };
-  return { marco, campo, subir, seguir, revision, parar, viendo: () => !!activo };
+  return { marco, story, okId, campo, subir, seguir, revision, parar, viendo: () => !!activo };
 })();

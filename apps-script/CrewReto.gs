@@ -44,7 +44,7 @@ function crewRetoCerrar_() {
     if (i >= 0) sh.getRange(i + 2, 5, 1, 4).setValues([res]); else sh.appendRow([sem, crewRetoDia_(sem), puntoTexto_(tema, 40), ''].concat(res));
     return G ? { id: G.id, cod: G.cod, tema: tema } : null;
   });
-  if (g) try { enviarAviso_({ codigo: '', nombre: 'Crew' }, '¡Ganaste el reto de la semana!', 'Tu foto fue la mejor en "' + g.tema + '". Toca para verla en Crew.', '/app/#/crew/' + g.id, false, '', false, [g.cod]); } catch (e) { console.error(e); }
+  if (g) try { enviarAviso_({ codigo: '', nombre: 'Crew' }, '¡Ganaste el challenge de la semana!', 'Tu foto fue la mejor en "' + g.tema + '". Toca para verla en Crew.', '/app/#/crew/' + g.id, false, '', false, [g.cod]); } catch (e) { console.error(e); }
 }
 
 /** Lo que muestra la app. c: { todos, V, sale, conNota, yo, adm, lunes } de appCrew; "todos" ya viene sin personas bloqueadas ni reportadas. */
@@ -63,11 +63,11 @@ function crewReto_(c) {
 /** Administradores: cambia el tema. cual: 'esta' (solo si nadie ha entrado todavía) o 'proxima'. */
 function appCrewRetoTema(token, cual, tema) {
   return conSesion_(token, u => {
-    if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden cambiar el reto.' };
+    if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden cambiar el challenge.' };
     const t = String(tema || '').replace(/\s+/g, ' ').trim().slice(0, 40), lunes = crewLunes_(Date.now()), sem = cual === 'proxima' ? lunes + 6048e5 : lunes;
     if (t.length < 4) return { ok: false, error: 'Escribe el tema.' };
     return crewLock_(() => {
-      if (sem === lunes && crewF_(crewRetoFotos_()).some(r => Number(r[1]) === sem)) return { ok: false, error: 'Ya hay fotos en este reto. Cambia el de la próxima semana.' };
+      if (sem === lunes && crewF_(crewRetoFotos_()).some(r => Number(r[1]) === sem)) return { ok: false, error: 'Ya hay fotos en este challenge. Cambia el de la próxima semana.' };
       const sh = crewRetoHoja_(), i = crewRetoFila_(crewF_(sh), sem);
       if (i >= 0) sh.getRange(i + 2, 3, 1, 2).setValues([[puntoTexto_(t, 40), String(u.codigo)]]); else sh.appendRow([sem, crewRetoDia_(sem), puntoTexto_(t, 40), String(u.codigo), '', '', '', '']);
       return { ok: true };
