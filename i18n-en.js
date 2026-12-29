@@ -1167,6 +1167,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "{0} disponible":"{0} available",
 "Sale el sol":"Sunrise",
 "Se oculta el sol":"Sunset",
+"Hoy entró muchísima gente y no pudimos enviar tu código. Tu cuenta está guardada: intenta más tarde.":"So many people joined today that we could not send your code. Your account is saved: try again later.",
 "No pudimos conectarnos. Revisa tu señal e intenta de nuevo.":"We could not connect. Check your signal and try again.",
 "Volvió la señal: tu alerta SOS ya quedó registrada.":"Signal is back: your SOS alert is now registered.",
 "sin señal, reintentando. Llama al 146":"no signal, retrying. Call 146",

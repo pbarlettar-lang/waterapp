@@ -793,6 +793,7 @@ $('bReg').addEventListener('click', async () => {
   else if (/\b(s\.?\s?a\.?\s?s\.?|sas|ltda|s\.?a\.?|inc|llc|corp|boats?|marine|nautic[ao]?s?|n[aá]utica|tours?|concierge|group|grupo|club|charters?|yachts?|servicios|empresa|company|store|tienda)\b/i.test(d.nombre + ' ' + d.apellido)) err = 'Parece el nombre de una empresa. Tu cuenta es personal: escribe tu nombre y apellido. Tu negocio lo inscribes después en la app con “Inscribir mi empresa”.';
   else if (digits(d.celular).length < 7) err = 'Revisa tu número de celular.';
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)) err = 'Revisa tu correo.';
+  else if (/@(gmial|gmai|gamil|gnail|gmal|hotmial|hotmai|hotmal|outlok|yaho)\.|@(gmail|hotmail|outlook)\.(co|con|cm|om)$/i.test(d.correo)) err = 'Revisa tu correo, parece mal escrito: ' + d.correo;
   else if (!d.ciudad) err = 'Escribe tu ciudad.';
   else if (!perfiles.length) err = 'Cuéntanos cómo vives el agua (elige al menos una opción).';
   else if (!aut.base) err = 'Marca “Mi cuenta y la app” para poder crear tu cuenta.';
@@ -800,10 +801,14 @@ $('bReg').addEventListener('click', async () => {
   if (err) return;
   $('bReg').disabled = true; $('bReg').textContent = 'Subiendo a bordo…';
   try {
-    const r = await api.registrar(d);
+    let r, otra = false;
+    try { r = await api.registrar(d); }
+    catch (x) { await new Promise(s => setTimeout(s, 1500 + Math.random() * 2000)); r = await api.registrar(d); otra = true; }   // sistema lleno: se intenta una vez más (el registro no se duplica)
+    if (otra && r) r.repetido = false;
     if (!r || !r.ok) throw new Error(r && r.error || 'No se pudo registrar.');
     mostrarExito(r);
     entrar(r);
+    setTimeout(() => $('exito').scrollIntoView({block:'start', behavior:'instant'}), 60);   // al abrirse el chat la página se corría y nadie veía su número
     pintarConteo();
     $('fReg').reset();
   } catch (x) {
@@ -820,7 +825,6 @@ function mostrarExito(r){
   $('exCod').textContent = r.codigo;
   $('exRef').textContent = r.repetido ? 'ya tenías cuenta, aquí tienes tus datos.' : (r.referidos ? 'ya has invitado a ' + r.referidos + '.' : 'cada amigo que se una con tu enlace cuenta para ti.');
   $('exLink').value = r.link || '';
-  $('exito').scrollIntoView({block:'center'});
   const url = '/app/?id=' + encodeURIComponent(r.correo || r.codigo || '') + (MODO_CAPITAN ? '#/capitanes/unirme' : '');
   if (MODO_CAPITAN) $('bApp').textContent = 'Seguir: mi perfil de capitán →';
   $('bApp').href = url;

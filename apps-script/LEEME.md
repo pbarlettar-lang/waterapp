@@ -228,3 +228,5 @@ Al borrar una cuenta, conservar o borrar sus renglones según lo que diga el abo
 
 Archivo nuevo `CrewGrupos.gs` (pestaña "Crew grupos", se crea sola); cambian `Crew.gs` (columna 17 "Grupo"), `CrewVideo.gs` y `WhatsApp.gs` (`appCrewGrupos` y `appCrewGrupo` en `permitidas`). En la app: `crew-grupos.js`. Primero el servidor y después la app.
 
+## Listo para el lanzamiento (hilo "Dejar la app lista para el lanzamiento")
+Pegar ANTES de unir el PR: `CorreoCodigo.gs` completo y, en `WhatsApp.gs`, solo la función `appPedirCodigo`. Guardar y nueva versión. Como toca el correo de los códigos, después se pide UN código real para comprobar.
