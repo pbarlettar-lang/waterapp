@@ -243,7 +243,10 @@ function appVerificar(id, otp) {
   const fallos = Number(cache.get('otpf_' + u.codigo) || 0);
   if (fallos >= 5) return { ok: false, error: 'Demasiados intentos. Pide un código nuevo en 10 minutos.' };
   const dado = String(otp).replace(/\D/g, '');
-  if (!dado || (dado !== cache.get('otp_' + u.codigo) && dado !== cache.get('otpp_' + u.codigo))) {
+  /* Cuenta de prueba para los revisores de Google Play y App Store: solo ese correo, con el código fijo de las propiedades REVISOR_CORREO y REVISOR_CODIGO. Sin esas propiedades no hace nada. */
+  const pr = PropertiesService.getScriptProperties(), revCorreo = String(pr.getProperty('REVISOR_CORREO') || '').trim().toLowerCase(), revCodigo = String(pr.getProperty('REVISOR_CODIGO') || '').replace(/\D/g, '');
+  const esRevisor = revCorreo && revCodigo.length >= 6 && String(u.correo).trim().toLowerCase() === revCorreo && dado === revCodigo;
+  if (!dado || (!esRevisor && dado !== cache.get('otp_' + u.codigo) && dado !== cache.get('otpp_' + u.codigo))) {
     cache.put('otpf_' + u.codigo, String(fallos + 1), 600);
     return { ok: false, error: 'Código incorrecto.' };
   }
