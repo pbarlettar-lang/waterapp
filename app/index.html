@@ -732,6 +732,7 @@ V.inicio = () => {
 <div class="pad"><a href="#/buzon" class="row" style="gap:8px;text-decoration:none;color:var(--sand);background:var(--ink2);border:1px solid #4a5a3a;border-radius:99px;padding:7px 12px;font-size:13px;margin-bottom:14px"><span aria-hidden="true">🚧</span><span style="flex:1">Prelanzamiento: ¿qué te hace falta?</span><strong style="color:var(--lime);white-space:nowrap">Cuéntanos →</strong></a>
 <p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
 <a class="btn aq w" href="#/mapa" style="margin:14px 0 4px;min-height:60px;font-size:17px;gap:10px">${ic('mira','#10303d',24)}<span>Navegar</span></a>
+<div id="jgPasa">${JUEGO.pasando()}</div>
 <div id="crewIni">${CREW.tarjeta()}</div>
 ${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
 ${buscarBotones()}
@@ -753,7 +754,7 @@ V.inicio.mount = async () => {
   PUSH.montarTarjeta();
   APRENDE.montarTop3();
   CREW.montarTarjeta();
-  JUEGO.alAbrir();
+  JUEGO.alAbrir(); JUEGO.montarPasando();
   $('#campana').onclick = () => PUSH.ajustes();
   if (S.datos.usuario.admin) cargarSol().then(n => { const b = $('#solN'), t = $('#solTxt'); if (b && n) { b.textContent = n; b.style.display = 'inline-flex'; } if (t) t.textContent = n ? `${n} pendiente${n > 1 ? 's' : ''} por revisar` : 'No hay solicitudes pendientes'; });
   const pinta = w => { const el = $('#wx'); if (el) { el.innerHTML = wxCard(w, true); montarCambio(pinta); } };
@@ -1210,7 +1211,7 @@ V.viaje.mount = V.mapa.mount;
 /* alarma de ancla: todo está en /app/anclaje.js */
 V.ancla = () => ANCLAJE.vista(); V.ancla.mount = () => ANCLAJE.montar();
 V.puntos = PUNTOS.vista;
-V.juego = JUEGO.total; V.actividad = JUEGO.actividad; V.ganar = JUEGO.ganar;
+V.juego = JUEGO.total; V.actividad = JUEGO.actividad; V.ganar = JUEGO.ganar; V.tabla = JUEGO.posiciones;
 V.crew = CREW.vista;
 
 /* ---------- compartir el trayecto en vivo ----------
@@ -2363,7 +2364,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['crew', 'Crew', 'foto'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', puntos: '', juego: '', actividad: '', ganar: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2397,7 +2398,7 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'tabla'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }

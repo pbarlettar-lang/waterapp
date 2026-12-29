@@ -95,6 +95,47 @@ function appJuego(token) {
   });
 }
 
+/* ---------- tabla de posiciones, rangos y "Está pasando" ---------- */
+const JUEGO_RANGOS = [0, 100, 300, 800, 2000, 5000];   // igual que NIV en app/juego.js
+const juegoRango_ = n => JUEGO_RANGOS.reduce((a, x, i) => n >= x ? i : a, 0);
+
+/** Lo mismo para todos, guardado 10 minutos: gente [código, id público, nombre visible, foto, total, semana] y novedades. Los códigos nunca salen de aquí.
+ *  Solo entra quien aceptó las reglas de Crew, con el nombre que se ve allí. */
+function juegoGente_() {
+  const cache = CacheService.getScriptCache(); let g = null; try { g = JSON.parse(cache.get('juego_gente') || 'null'); } catch (e) {} if (g) return g;
+  const J = juegoTodos_(), P = crewPerfiles_(), dentro = {}, ahora = Date.now(), lunes = crewLunes_(ahora), L = [], pasa = [], nom = {};
+  crewF_(crewH_('a')).forEach(r => { dentro[String(r[0])] = 1; });
+  filas_().forEach(f => {
+    const c = String(f[2]), l = J[c]; if (!dentro[c] || !l) return;
+    const total = juegoSuma_(l); if (!total) return; nom[c] = (P[c] && P[c].apodo) || nombreCorto_(f);
+    L.push([c, crewPid_(c), nom[c], (P[c] && P[c].av) || '', total, juegoSuma_(l.filter(e => e.f >= lunes))]);
+    /* cuándo llegó a su rango de hoy */
+    const r = juegoRango_(total); let s = 0, f0 = 0; if (r) l.slice().sort((a, b) => a.f - b.f).some(e => { s += e.n; f0 = e.f; return s >= JUEGO_RANGOS[r]; });
+    if (r && ahora - f0 < 3 * 864e5) pasa.push({ k: 'sube', c: c, r: r, f: f0 });
+    /* puntos y fotos: uno por persona, y el punto solo tres horas después, para no decir dónde está alguien ahora */
+    const u = k => l.filter(e => e.k === k && ahora - e.f < 2 * 864e5 && (k !== 'punto' || ahora - e.f > 108e5)).sort((a, b) => b.f - a.f)[0], pt = u('punto'), ft = u('crew');
+    if (pt) pasa.push({ k: 'punto', c: c, t: pt.t, ti: pt.ti, id: pt.id, f: pt.f });
+    if (ft) pasa.push({ k: 'crew', c: c, ti: ft.ti, id: ft.id, f: ft.f });
+  });
+  L.sort((a, b) => b[4] - a[4]);
+  g = { L: L.slice(0, 400), pasa: ['sube', 'punto', 'crew'].reduce((o, k) => o.concat(pasa.filter(x => x.k === k).sort((a, b) => b.f - a.f).slice(0, 4)), []) };
+  try { cache.put('juego_gente', JSON.stringify(g), 600); } catch (e) { console.error(e); }
+  return g;
+}
+
+/** Los 50 primeros de la semana y del total, mi puesto, el rango de cada persona de Crew y lo último que pasó. Sin los bloqueados ni los suspendidos. */
+function appJuegoTabla(token) {
+  return conSesion_(token, u => {
+    if (crewCerrada_()) return { ok: true, semana: [], general: [], yo: {}, rangos: {}, pasa: [] };
+    const yo = String(u.codigo), B = crewF_(crewH_('b')), oc = crewOcultos_(B, yo), g = juegoGente_(), quien = {}; B.forEach(r => { if (r[0] === '*') oc[String(r[1])] = 1; });
+    const L = g.L.filter(x => !oc[x[0]]), rangos = {}; L.forEach(x => { quien[x[0]] = x; rangos[x[1]] = [juegoRango_(x[4]), x[4]]; });
+    const tabla = i => L.filter(x => x[i] > 0).sort((a, b) => b[i] - a[i] || b[4] - a[4]), fila = i => x => { const o = { u: x[1], q: x[2], av: x[3], n: x[i], r: juegoRango_(x[4]) }; if (x[0] === yo) o.yo = true; return o; };
+    const S = tabla(5), G = tabla(4), mio = (T, i) => { const p = T.findIndex(x => x[0] === yo); return p < 0 ? null : Object.assign({ p: p + 1 }, fila(i)(T[p])); };
+    const pasa = g.pasa.filter(x => quien[x.c]).map(x => { const o = { k: x.k, q: quien[x.c][2], u: quien[x.c][1] }; ['r', 't', 'ti', 'id'].forEach(y => { if (x[y]) o[y] = x[y]; }); return o; });
+    return { ok: true, semana: S.slice(0, 50).map(fila(5)), general: G.slice(0, 50).map(fila(4)), yo: { semana: mio(S, 5), general: mio(G, 4) }, rangos: rangos, pasa: pasa };
+  });
+}
+
 /* ---------- aviso al celular: uno solo, agrupado ---------- */
 /** La corre el activador al mediodía y a las 6 p. m.: máximo dos al día y nunca de noche. Avisa si otros le dieron puntos desde la vez anterior.
  *  No le llega a quien pidió ayuda por SOS en las últimas 12 horas ni a quien apagó los avisos de Crew sobre lo suyo. */
