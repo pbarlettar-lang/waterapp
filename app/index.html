@@ -165,7 +165,19 @@ body.fab-on{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 <button type="button" id="capFab" hidden aria-label="Hablar con el Capitán Monkey"><img src="/capitan.jpg" alt=""><span class="on"></span><span class="tip">¿Te ayudo, marinero?</span></button>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
-const GC_WA = '573175765798'; // SIN CONFIRMAR: el 28 dic 2026 no aparece en las páginas oficiales de la DIMAR (solo publican 146 y VHF 16). Confirmar con la Armada.
+const GC_WA = '573175765798'; // WhatsApp de Guardacostas publicado por la DIMAR para emergencias (aviso de San Andrés, 11 dic 2025). El 146 y el VHF 16 van siempre primero.
+/* Capitanías de Puerto: celulares del directorio de la DIMAR que coinciden en al menos dos documentos oficiales (revisado el 28 dic 2026).
+   Son teléfonos de oficina, no líneas de emergencia. cel vacío = no se pudo confirmar y no se muestra
+   (Buenaventura, Providencia, Puerto Bolívar, Puerto Leguízamo y Arauca). Ubicación aproximada de cada ciudad. */
+const CAPITANIAS = [['Barranquilla',10.99,-74.79,'3115310024'],['Cartagena',10.42,-75.55,'3115310028'],['Santa Marta',11.24,-74.21,'3115310032'],['Riohacha',11.55,-72.91,'3115311234'],['Coveñas',9.40,-75.68,'3115311246'],['Turbo',8.09,-76.73,'3115311257'],['San Andrés',12.58,-81.70,'3115310017'],['Bahía Solano',6.22,-77.40,'3138704482'],['Guapi',2.57,-77.89,'3138704485'],['Tumaco',1.81,-78.76,'3124857291'],['Leticia',-4.21,-69.94,'3138704487'],['Puerto Carreño',6.19,-67.49,'3138704481'],['Inírida',3.87,-67.92,'3115311245'],
+  ['Buenaventura',3.88,-77.07,''],['Providencia',13.35,-81.37,''],['Puerto Bolívar',12.25,-71.96,''],['Puerto Leguízamo',-0.19,-74.78,''],['Arauca',7.09,-70.76,'']];
+/* La más cercana, hasta 200 km. Si la más cercana no tiene teléfono confirmado, no se muestra otra ciudad en su lugar. */
+const capitaniaCerca = (lat, lon) => {
+  if (lat == null || lon == null) return null;
+  const c = CAPITANIAS.map(x => ({ n: x[0], cel: x[3], km: 111.2 * Math.hypot(x[1] - lat, (x[2] - lon) * Math.cos(lat * Math.PI / 180)) })).sort((a, b) => a.km - b.km)[0];
+  return c.km <= 200 && c.cel ? c : null;
+};
+const horarioCap = n => n === 'Barranquilla' ? 'Lunes a viernes, 7:30 a 12 y 1 a 4:30' : 'Lunes a viernes, 8 a 12 y 2 a 6';
 const CAP = '/capitan.jpg';
 const LOGO = '/app/logo.svg';
 const $ = s => document.querySelector(s);
@@ -1314,6 +1326,10 @@ V.seguridad = () => {
 <div class="row" style="padding:8px 0">${ic('radio','var(--aqua)')}<span><strong>VHF canal 16</strong> · llamada de socorro "MAYDAY"</span></div>
 <a class="row" href="tel:112" style="color:var(--sand);text-decoration:none;padding:8px 0">${ic('phone','var(--muted)')}<span><strong>112</strong> · Policía Nacional</span></a>
 <a class="row" href="tel:123" style="color:var(--sand);text-decoration:none;padding:8px 0">${ic('phone','var(--muted)')}<span><strong>123</strong> · Línea de emergencias</span></a></div>
+<div class="cd" style="margin-top:12px;padding-top:4px;padding-bottom:4px"><details class="det" id="caps"><summary><span>Capitanías de Puerto por ciudad</span></summary>
+<p class="mut" style="font-size:14px;line-height:1.45;margin:0 0 6px">Para trámites y consultas en horario de oficina. En una emergencia, llama al 146.</p>
+${CAPITANIAS.filter(c => c[3]).map(c => `<a class="row" href="tel:+57${c[3]}" style="color:var(--sand);text-decoration:none;padding:9px 0">${ic('phone','var(--aqua)')}<span style="flex:1"><strong style="display:block">${c[0]}</strong><span class="mut" style="font-size:13px">${horarioCap(c[0])}</span></span><span class="mut" style="font-size:14px">${c[3].replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}</span></a>`).join('')}
+<p class="mut" style="font-size:12px;margin:8px 0">Fuente: directorio de la DIMAR, revisado el 28 de diciembre de 2026.</p></details></div>
 <h2 class="k mut" style="margin:20px 0 10px;font-weight:400">Antes y durante la navegación</h2>
 <div class="list" style="gap:8px">${tips.map((t, i) => `<div class="cd" style="padding:14px"><strong>${i + 1}. ${t[0]}</strong><p class="mut" style="margin:4px 0 0;font-size:14px;line-height:1.45">${t[1]}</p></div>`).join('')}</div></div>`;
 };
@@ -1653,6 +1669,7 @@ V.sosActivo.info = () => {
 <p class="mut" style="font-size:13px;line-height:1.4;margin:6px 0 0">${s.gc ? 'Le enviamos la alerta a Guardacostas. Llama igual para confirmar.' : 'Guardacostas no recibe avisos de la app: tienes que llamar o usar el VHF 16.'}</p>
 <div id="sosAv" style="margin-top:10px">${V.sosActivo.aviso()}</div>
 <a class="btn sec w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${GC_WA}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','currentColor',18)}WhatsApp a Guardacostas</a>
+${(c => c ? `<a class="btn sec w" id="sosCap" style="margin-top:8px" href="tel:+57${c.cel}">${ic('phone','currentColor',18)}<span>Capitanía de ${c.n}</span></a><p class="mut" style="font-size:12px;line-height:1.4;margin:6px 0 0">Es la oficina de la DIMAR más cercana, no una línea de emergencia. <span>${horarioCap(c.n)}.</span></p>` : '')(capitaniaCerca(s.lat, s.lon))}
 <p class="mut" style="font-size:12px;margin:8px 0 0">${s.lat ? 'Ubicación: ' + s.lat + ', ' + s.lon : 'Buscando tu ubicación…'} · Registro <span id="sosReg">${esc(/^SIN-RED/.test(s.id) ? 'sin señal, reintentando. Llama al 146' : s.id || '…')}</span></p>`;
 };
 /* Bloque de contactos: dice solo lo que de verdad pasó con cada aviso. */

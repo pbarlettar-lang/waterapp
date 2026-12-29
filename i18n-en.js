@@ -1552,3 +1552,12 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Obstrucción bajo el agua con unos 3,7 m encima (aviso 121 de 2025). También es zona de buques fondeados.":"Underwater obstruction with about 3.7 m of water over it (notice 121 of 2025). Ships also anchor in this area.",
 "Prohibido":"Forbidden",
 "Más avisos en esta ruta":"More warnings on this route"};
+"Capitanía de {0}":"{0} Harbor Master",
+"Es la oficina de la DIMAR más cercana, no una línea de emergencia.":"This is the nearest DIMAR office, not an emergency line.",
+"Lunes a viernes, 7:30 a 12 y 1 a 4:30.":"Monday to Friday, 7:30 am–12 pm and 1–4:30 pm.",
+"Lunes a viernes, 8 a 12 y 2 a 6.":"Monday to Friday, 8 am–12 pm and 2–6 pm.",
+"Lunes a viernes, 7:30 a 12 y 1 a 4:30":"Monday to Friday, 7:30 am–12 pm and 1–4:30 pm",
+"Lunes a viernes, 8 a 12 y 2 a 6":"Monday to Friday, 8 am–12 pm and 2–6 pm",
+"Capitanías de Puerto por ciudad":"Harbor Masters by city",
+"Para trámites y consultas en horario de oficina. En una emergencia, llama al 146.":"For paperwork and questions during office hours. In an emergency, call 146.",
+"Fuente: directorio de la DIMAR, revisado el 28 de diciembre de 2026.":"Source: DIMAR directory, checked December 28, 2026."};
