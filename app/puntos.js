@@ -61,7 +61,7 @@ const PUNTOS = (() => {
           d.cola.push(p); guarda(); track('punto-registrar', sel);
           const error = await enviar(p.id);
           if (error) { toast(error); b.disabled = false; b.textContent = 'Publicar punto'; return; }
-          m.remove(); repinta(); const espera = d.cola.some(x => x.id === p.id); toast(espera ? 'Sin señal: guardamos tu punto y se publica cuando vuelva.' : '¡Listo! Ya lo ven todos. Gracias por ayudar.');
+          m.remove(); repinta(); const espera = d.cola.some(x => x.id === p.id); toast(espera ? 'Sin señal: guardamos tu punto y se publica cuando vuelva.' : '¡Listo! Ya lo ven todos. Gracias por ayudar.'); JUEGO.gano('Gracias por marcar un punto');
           if (!espera) ver(p.id);   // para que le pueda agregar una foto de una vez
         };
       });
@@ -143,7 +143,7 @@ const PUNTOS = (() => {
     const p = todos().find(x => x.id === id); if (!p) return;
     const adm = S.datos.usuario.admin;
     modal(`${cabeza('Punto en el mapa')}<div style="margin-top:14px">${ficha(p)}</div>${tira(p)}
-    ${p.espera ? '<p class="mut" style="margin:12px 0 0;font-size:14px">Se publica cuando vuelva la señal</p>' : `<div class="row" style="gap:10px;margin-top:12px;align-items:center">${ic('user', 'var(--aqua)', 22)}<span style="flex:1;min-width:0;font-size:15px"><span>Lo puso</span> ${p.u ? `<a href="#/crew/${esc(p.u)}" data-close style="color:var(--aqua);font-weight:700" translate="no">${esc(p.q)}</a>` : `<strong translate="no">${esc(p.q)}</strong>`}${p.pj ? `<span class="mut" style="display:block;font-size:13px">${p.pj} puntos por ayudar</span>` : ''}</span><span class="mut" style="font-size:14px">${fecha(p.f)}</span></div>`}
+    ${p.espera ? '<p class="mut" style="margin:12px 0 0;font-size:14px">Se publica cuando vuelva la señal</p>' : `<div class="row" style="gap:10px;margin-top:12px;align-items:center">${ic('user', 'var(--aqua)', 22)}<span style="flex:1;min-width:0;font-size:15px"><span>Lo puso</span> ${p.u ? `<a href="#/crew/${esc(p.u)}" data-close style="color:var(--aqua);font-weight:700" translate="no">${esc(p.q)}</a>` : `<strong translate="no">${esc(p.q)}</strong>`}${p.pj ? `<span class="mut" style="display:block;font-size:13px"><span>${JUEGO.nivelDe(p.pj)}</span> · <span>${p.pj} puntos</span></span>` : ''}</span><span class="mut" style="font-size:14px">${fecha(p.f)}</span></div>`}
     <p class="mut" style="margin:8px 0 0;font-size:14px">${coordTxt(p)}</p>
     ${p.espera ? '' : `<div style="margin-top:12px;background:var(--ink2);border-radius:14px;padding:12px 14px"><div class="row" style="justify-content:space-between;gap:10px"><strong style="font-size:15px">${p.mio ? 'Así lo califican' : p.mv ? 'Tu calificación' : '¿Te sirvió este punto?'}</strong><span class="mut" style="font-size:14px;white-space:nowrap">${p.v ? `<span>${p.c}</span> de 5 · ${p.v} ${p.v === 1 ? 'voto' : 'votos'}` : 'Sin calificar'}</span></div>${p.mio ? '' : `<div class="row" id="pVota" style="justify-content:center;gap:4px;margin-top:6px">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ${n === 1 ? 'ancla' : 'anclas'}" style="width:46px;height:46px;border:none;background:transparent;cursor:pointer">${ANCLA(32, n <= p.mv ? '#f5c451' : '#777')}</button>`).join('')}</div>`}</div>`}
     ${p.malo ? '<p style="margin:12px 0 0;color:var(--gold);font-weight:700;font-size:14px">La comunidad lo calificó mal. No te confíes de este punto.</p>' : ''}
@@ -159,7 +159,7 @@ const PUNTOS = (() => {
       m.querySelectorAll('#pVota button').forEach(b => b.onclick = async () => {
         const n = +b.dataset.n, B = [...m.querySelectorAll('#pVota button')], marca = k => B.forEach((x, i) => { x.innerHTML = ANCLA(32, i < k ? '#f5c451' : '#777'); });
         B.forEach(x => { x.disabled = true; }); marca(n);
-        try { const x = await api('appPuntoCalificar', S.token, p.id, n); if (!x.ok) throw new Error(x.error); track('punto-calificar', String(n)); await traer(true).catch(() => {}); toast('¡Gracias por calificar!'); if (m.isConnected) { m.remove(); ver(id, luego); } }
+        try { const x = await api('appPuntoCalificar', S.token, p.id, n); if (!x.ok) throw new Error(x.error); track('punto-calificar', String(n)); await traer(true).catch(() => {}); toast('¡Gracias por calificar!'); JUEGO.gano('Gracias por calificar'); if (m.isConnected) { m.remove(); ver(id, luego); } }
         catch (err) { toast(err.message); marca(p.mv); B.forEach(x => { x.disabled = false; }); }
       });
       if (r) r.onclick = () => { r.remove(); f.hidden = false; f.x.focus(); };
@@ -188,17 +188,6 @@ const PUNTOS = (() => {
     pintaL(); traer().then(pintaL).catch(() => {});
   }
 
-  /* en Mi perfil: mi puntaje y cómo se gana */
-  const fila = () => `<button type="button" class="cd lnk" id="misPuntos" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('pin', 'var(--lime)')}<strong style="flex:1">Mis puntos por ayudar</strong><strong id="misPuntosN" style="font-size:18px">${datos().puntaje || 0}</strong></button><div id="misPtos"></div>`;
-  const montarFila = () => {
-    const b = $('#misPuntos'); if (!b) return;
-    lista($('#misPtos'), { mio: true });
-    traer(true).then(() => { const n = $('#misPuntosN'); if (n) n.textContent = datos().puntaje || 0; lista($('#misPtos'), { mio: true }); }).catch(() => {});
-    b.onclick = () => modal(`${cabeza('Puntos por ayudar')}<p class="disp" style="margin:14px 0 0;font-size:44px;line-height:1;color:var(--lime)">${datos().puntaje || 0}</p>
-    <ul style="margin:14px 0 0;padding-left:20px;line-height:1.55;font-size:15px"><li>Ganas 10 cada vez que marcas un punto en el mapa, hasta 5 veces al día.</li><li>Ganas 2 más cada vez que alguien le da 4 o 5 anclas.</li><li>Si un punto se quita o lo califican mal, deja de sumar.</li></ul>
-    <a class="btn aq w" href="#/mapa" data-close style="margin-top:16px">Ir al mapa</a>`);
-  };
-
   /* pantalla de administradores: primero los reportados */
   const vista = () => S.datos.usuario.admin ? `${cab('Puntos del mapa', 'perfil')}<div class="pad" id="ptAdm"><div class="empty">Cargando los puntos…</div></div>` : `${cab('Puntos del mapa', 'mapa')}<div class="empty">Solo los administradores pueden ver esta lista.</div>`;
   vista.mount = async () => {
@@ -217,5 +206,5 @@ const PUNTOS = (() => {
     try { if (pide) await pide.catch(() => {}); await traer(true); } catch (e) { toast(e.message); }
     pintaLista();
   };
-  return { capa, registrar, vista, fila, montarFila, abrir, lista };
+  return { capa, registrar, vista, abrir, lista, tipo: k => T[k] || T.otro };
 })();

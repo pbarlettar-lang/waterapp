@@ -2,7 +2,7 @@
  * Water App – Crew: la red social de la app. Fotos del mar con nota del 1 al 10, anécdotas, comentarios, reportes y bloqueos.
  *
  * Reglas (Paolo, 28 de diciembre de 2026): abierta para todos desde el primer día.
- *   - Una nota por persona y por foto, nunca en la propia. Nadie ve quién votó.
+ *   - Una nota por persona y por foto, nunca en la propia. Las notas del 1 al 10 son anónimas; quien publicó sí ve quién le dio Cool (Juego.gs).
  *   - La nota se ve con CREW_MIN votos o más y si pasa de CREW_BAJA; si es baja, solo se ven los votos.
  *   - Las fotos donde lo principal es una persona llevan "Cool" en vez de nota (Apple prohíbe calificar gente, norma 1.2).
  *   - Cada quien puede poner un apodo y una foto solo para Crew (pestaña "Crew perfiles"). El nombre real no cambia en el registro, el SOS ni los contactos.
@@ -22,7 +22,7 @@
  * appCrewGente, appCrewEtiquetar, appCrewEtiqueta, appCrewAjustes. Los avisos de publicaciones nuevas se prenden con prenderAvisosCrew.
  */
 const CREW_COLS = ['ID', 'Fecha', 'Código', 'Nombre', 'Tipo', 'Texto', 'Lugar', 'Archivo de la foto', 'Proporción', 'Con nota (Sí/No)', 'Instagram (Sí/No)', 'Estado', 'Motivo', 'Revisado por', 'Milisegundos'];
-const CREWV_COLS = ['Publicación', 'Código', 'Nota', 'Milisegundos'];
+const CREWV_COLS = ['Publicación', 'Código', 'Nota', 'Milisegundos', 'Con nombre (Sí/No)'];   // Con nombre: dio Cool sabiendo que quien publicó verá quién fue
 const CREWC_COLS = ['ID', 'Fecha', 'Publicación', 'Código', 'Nombre', 'Texto', 'Estado', 'Revisado por', 'Milisegundos'];
 const CREWR_COLS = ['ID', 'Fecha', 'Tipo (post/com/persona)', 'Reportado', 'Código', 'Nombre', 'Motivo', 'Estado', 'Código reportado'];
 const CREWB_COLS = ['Código', 'Bloqueado', 'ID', 'Fecha'];   // Código "*" = suspendido por un administrador: no puede publicar ni comentar
@@ -200,8 +200,8 @@ function appCrewPublicar(token, d) {
   });
 }
 
-/** Foto: nota del 1 al 10. Anécdota ("buena historia") y foto con gente ("Cool"): 1, o 0 para quitarlo. Un voto por persona; se puede cambiar. */
-function appCrewVotar(token, id, nota) {
+/** conNombre: la app ya le avisó a la persona que quien publicó verá su Cool. Foto: nota del 1 al 10. Anécdota ("buena historia") y foto con gente ("Cool"): 1, o 0 para quitarlo. Un voto por persona; se puede cambiar. */
+function appCrewVotar(token, id, nota, conNombre) {
   return conSesion_(token, u => {
     if (crewCerrada_()) return CREW_ERR.cer;
     const yo = String(u.codigo), n = Number(nota), r = crewF_(crewH_('p')).find(x => String(x[0]) === String(id)), p = r && crewPost_(r);
@@ -210,7 +210,8 @@ function appCrewVotar(token, id, nota) {
     if (p.nota ? (Math.floor(n) !== n || n < 1 || n > 10) : (n !== 0 && n !== 1)) return { ok: false, error: 'Voto no válido.' };
     return crewLock_(() => {
       const sh = crewH_('v'), V = crewF_(sh), i = V.findIndex(x => String(x[0]) === p.id && String(x[1]) === yo);
-      if (i >= 0) { sh.getRange(i + 2, 3, 1, 2).setValues([[n, Date.now()]]); V[i][2] = n; } else if (n) { sh.appendRow([p.id, yo, n, Date.now()]); V.push([p.id, yo, n]); }
+      const ver = conNombre === true && !p.nota ? 'Sí' : 'No';
+      if (i >= 0) { sh.getRange(i + 2, 3, 1, 3).setValues([[n, Date.now(), ver]]); V[i][2] = n; } else if (n) { sh.appendRow([p.id, yo, n, Date.now(), ver]); V.push([p.id, yo, n]); }
       let c = 0, s = 0; V.forEach(x => { if (String(x[0]) === p.id && Number(x[2])) { c++; s += Number(x[2]); } });
       return { ok: true, n: c, v: n, prom: p.nota && c >= CREW_MIN && s / c >= CREW_BAJA ? Math.round(s / c * 10) / 10 : 0 };
     });
