@@ -4,7 +4,7 @@
  *   programarAvisoCrew()   → lo deja listo para hoy a las 10 a. m. Sale una sola vez. Para frenarlo: quitarAvisoCrew().
  * Correo:
  *   1. pruebaCorreoCrew()    → le llega SOLO a ADMIN_CORREO (Paolo).
- *   2. programarCorreoCrew() → con el OK de Paolo: manda por tandas cada noche desde CORREOCREW_DESDE y se apaga solo al terminar.
+ *   2. programarCorreoCrew() → con el OK de Paolo: manda por tandas en las noches permitidas y se apaga solo al terminar.
  * Sale SIEMPRE de @waterpro.com.co por Resend; si falla, se detiene. Solo a quienes tienen "Acepta novedades" = Sí.
  * Queda en "Correos novedades"; el tope por noche se comparte con los demás correos masivos para dejarles cupo a los códigos de ingreso.
  */
@@ -12,8 +12,9 @@ const AVISOCREW_HORA = '2026-12-29T10:00:00-05:00';
 const AVISOCREW = ['Crew: la red social de la gente del mar', 'Sube tus fotos, sigue a tus amigos y gana puntos. Entra y busca a tu gente.', '/app/#/crew'];
 const CORREOCREW_OK = true;   // OK de Paolo: 29 dic 2026, 2:05 a. m. En false solo sale la prueba
 const CORREOCREW_LOTE = 'crew-2027-01';
-const CORREOCREW_DESDE = '2027-01-03';
-const CORREOCREW_MAX_DIA = 50;
+/* Noches permitidas (Paolo, 29 dic): 29 y 30 de dic. Del 31 al 2 sale KROBI; si algo queda pendiente, sigue desde el 3 de enero. */
+const correoCrewNoche_ = d => d === '2026-12-29' || d === '2026-12-30' || d >= '2027-01-03';
+const CORREOCREW_MAX_DIA = 58;
 const CORREOCREW_URL = 'https://www.waterpro.com.co/app/#/crew';
 
 const quitarTrigger_ = f => ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === f).forEach(t => ScriptApp.deleteTrigger(t));
@@ -44,7 +45,7 @@ function programarCorreoCrew() {
   if (!CORREOCREW_OK) return console.log('CORREOCREW_OK está en false: falta el OK de Paolo.');
   quitarTrigger_('enviarCorreoCrew');
   ScriptApp.newTrigger('enviarCorreoCrew').timeBased().everyDays(1).atHour(21).create();
-  console.log('Programado cada noche hacia las 9 p. m. desde ' + CORREOCREW_DESDE + '. Pendientes: ' + pendientesCorreoCrew_().lista.length);
+  console.log('Programado cada noche hacia las 9 p. m. Pendientes: ' + pendientesCorreoCrew_().lista.length);
 }
 
 function pendientesCorreoCrew_() {
@@ -61,7 +62,7 @@ function pendientesCorreoCrew_() {
 }
 
 function enviarCorreoCrew() {
-  if (!CORREOCREW_OK || hoy_().slice(0, 10) < CORREOCREW_DESDE) return;
+  if (!CORREOCREW_OK || !correoCrewNoche_(hoy_().slice(0, 10))) return;
   const p = pendientesCorreoCrew_(), t0 = Date.now(); let cupo = CORREOCREW_MAX_DIA - p.hoy, ok = 0, mal = 0;
   for (const a of p.lista) {
     if (cupo <= 0 || Date.now() - t0 > 4 * 60e3) break;
