@@ -108,6 +108,8 @@ body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .mapa .loc{position:absolute;right:10px;bottom:28px;z-index:1000;width:48px;height:48px;border-radius:50%;border:none;background:#10303d;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.4)}.mapa .loc.on{background:var(--aqua);color:#10303d}
 .yo{position:relative;width:22px;height:22px}.yo i{position:absolute;inset:0;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5)}.yo::before{content:"";position:absolute;inset:0;border-radius:50%;background:#1a73e8;animation:yo 2s ease-out infinite}.yo b{position:absolute;left:50%;top:50%;width:0;height:0;margin:-24px 0 0 -8px;border:8px solid transparent;border-top:0;border-bottom:13px solid #1a73e8;transform-origin:8px 24px;filter:drop-shadow(0 0 1px #fff)}.yo.viejo i{background:#8a8a8a}.yo.viejo::before,.yo.viejo b{display:none}
 @keyframes yo{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(3)}}@media (prefers-reduced-motion:reduce){.yo::before{animation:none;opacity:0}}
+#vjBar{display:flex;align-items:center;gap:10px;background:#10303d;color:#fff;padding:12px 18px;font-size:15px;text-decoration:none}#vjBar span{flex:1}#vjBar strong{color:var(--aqua)}
+#vjBar i,.vjEst i{width:10px;height:10px;border-radius:50%;background:var(--lime);flex:none}.vjEst{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.35}.vjEst span{flex:1}.vjEst small{color:#c9c0b4;font-size:13px;text-align:right}.vjEst i{background:var(--gold)}.vjEst.ok i{background:var(--lime)}
 .mapa.full{height:min(62vh,520px)}
 .mk{display:flex;align-items:center;justify-content:center;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);font:800 13px/1 Barlow,sans-serif;color:#10303d}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.trio>div{background:var(--ink2);border-radius:12px;padding:10px;min-width:0}.trio span{display:block;font-size:12px;color:var(--muted)}.trio strong{display:block;font-size:18px;line-height:1.15;margin-top:2px}
@@ -217,7 +219,7 @@ async function api(fn, ...args) {
   return res;
 }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
-function salir() { S.token = ''; ls.set('wa_token', ''); S.datos = null; location.hash = '#/'; render(); }
+function salir() { if (VIAJE.v) { api('appViajeTerminar', S.token, VIAJE.v.clave, false).catch(() => {}); VIAJE.soltar(); } S.token = ''; ls.set('wa_token', ''); S.datos = null; location.hash = '#/'; render(); }
 async function cargar(force) {
   if (!S.token) return;
   if (S.datos && !force) return;
@@ -507,13 +509,15 @@ function enVivo(m, op) {
   if (op.pedir) ir(); else if (S.pos) empezar(); else if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(p => { if (p.state === 'granted' && vivo()) empezar(); }).catch(() => {});
   return { ir, ultima: () => ult };
 }
+/* cuánto falta para llegar, siguiendo la ruta */
+const faltaTxt = (p, pts) => { const j = RUTAS.junto(p, pts), falta = RUTAS.largo(pts) - j.en + j.d; return j.d > 5 ? `Estás a ${una(j.d)} mn de esta ruta` : `Te faltan ${una(falta)} mn` + (p.nudos > 2 ? ` · llegas en ${durac(falta / p.nudos)} a ${Math.round(p.nudos)} nudos` : ''); };
 const coordTxt = p => [[p.lat, 'N', 'S'], [p.lon, 'E', 'W']].map(([v, a, z]) => { const x = Math.abs(v), g = Math.floor(x); return `${g}° ${((x - g) * 60).toFixed(3)}' ${v >= 0 ? a : z}`; }).join(' · ');
 
 function verMapaGrande(o, d, tz, extra) {
   modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">Tu ruta</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div><div class="mapa full" style="margin-top:12px"><div></div></div>
   <p class="mut" style="font-size:13px;line-height:1.45;margin:12px 0 0">Los números son la escala Douglas en cada tramo. ${ic('fuel','var(--gold)',14)} combustible · ${ic('anchor','var(--sand)',14)} marina o Guardacostas.</p>`, m => {
-    const mp = dibujarRuta(m.querySelector('.mapa>div'), o, d, tz, extra, true), L0 = RUTAS.largo(tz.pts), q = document.createElement('p'); q.style.cssText = 'margin:12px 0 0;font-size:15px;font-weight:700;line-height:1.4'; q.hidden = true; m.querySelector('.mapa').after(q);
-    enVivo(mp, { boton: true, seguir: true, despierta: true, alMover: p => { const j = RUTAS.junto(p, tz.pts), falta = L0 - j.en + j.d; q.hidden = false; q.textContent = j.d > 5 ? `Estás a ${una(j.d)} mn de esta ruta` : `Te faltan ${una(falta)} mn` + (p.nudos > 2 ? ` · llegas en ${durac(falta / p.nudos)} a ${Math.round(p.nudos)} nudos` : ''); } });
+    const mp = dibujarRuta(m.querySelector('.mapa>div'), o, d, tz, extra, true), q = document.createElement('p'); q.style.cssText = 'margin:12px 0 0;font-size:15px;font-weight:700;line-height:1.4'; q.hidden = true; m.querySelector('.mapa').after(q);
+    enVivo(mp, { boton: true, seguir: true, despierta: true, alMover: p => { q.hidden = false; q.textContent = faltaTxt(p, tz.pts); } });
   });
 }
 function elegirEnMapa(titulo, centro, cb) {
@@ -1091,6 +1095,108 @@ V.mapa.mount = async () => {
   $('#yRu').onclick = () => { const p = v.ultima(); if (!p) return; RT.o = { n: 'Mi ubicación actual', lat: +p.lat.toFixed(5), lon: +p.lon.toFixed(5), gps: true }; location.hash = '#/ruta'; };
 };
 
+/* ---------- compartir el trayecto en vivo ----------
+   Mientras hay un viaje activo, la app toma la posición y la manda cada minuto; sin señal la guarda y la manda después.
+   Queda en wa_viaje: si la app se cierra y se vuelve a abrir, sigue compartiendo. */
+const VIAJE = (() => {
+  let v = ls.get('wa_viaje', null), id = null, luz = null, enviando = false, cola = null, oyente = null;
+  const guarda = () => ls.set('wa_viaje', v), avisa = () => { barra(); if (oyente) oyente(); };
+  const link = () => `${location.origin}/app/viaje.html#${v.clave}`;
+  const punto = g => {
+    if (!v) return; const c = g.coords, t = Date.now(), p = { lat: +c.latitude.toFixed(5), lon: +c.longitude.toFixed(5) }, u = v.cola[v.cola.length - 1] || v.ult, nudos = c.speed != null && c.speed >= 0 ? +(c.speed * 1.94384).toFixed(1) : null;
+    S.pos = p; S.posT = t; S.posNo = false; v.sinGps = false;
+    if (c.accuracy > 500) return;   // ubicación por antenas: engañaría a quien mira
+    if (u && t - u[2] < 20000 || u && t - u[2] < 50000 && RUTAS.dist(p, { lat: u[0], lon: u[1] }) < 0.03) return;
+    v.cola.push([p.lat, p.lon, t, nudos, nudos > 1 && c.heading != null && !isNaN(c.heading) ? Math.round(c.heading) : null]);
+    if (v.cola.length > 290) v.cola = v.cola.filter((x, i) => i % 2 || i > 230);
+    if (!v.cerca && RUTAS.dist(p, v.destino) < 0.3) v.cerca = true;
+    guarda(); if (!v.envio || t - v.envio > 50000) enviar(); else avisa();
+  };
+  const falla = e => { if (v && e.code === 1) { S.posNo = true; v.sinGps = true; avisa(); } };
+  async function enviar() {
+    if (!v || enviando || !v.cola.length) return; enviando = true; const clave = v.clave, lote = v.cola.slice(), ya = Date.now();
+    try {
+      const r = await api('appViajePunto', S.token, clave, lote.map(p => [p[0], p[1], Math.round((ya - p[2]) / 1000), p[3], p[4]]));
+      if (!v || v.clave !== clave) return;
+      if (r && r.ok && !r.activo) { fin(); toast('Este trayecto ya no se está compartiendo.'); if (/^#\/viaje/.test(location.hash)) render(); return; }
+      if (r && r.ok) { v.ult = lote[lote.length - 1]; v.cola = v.cola.filter(p => p[2] > v.ult[2]); v.envio = Date.now(); v.sinRed = false; } else v.sinRed = true;
+    } catch (e) { if (v) v.sinRed = true; }
+    finally { enviando = false; if (v) { guarda(); } avisa(); }
+  }
+  const pantalla = async () => { try { if (!luz && navigator.wakeLock && !document.hidden) { const l = await navigator.wakeLock.request('screen'); if (id == null) return l.release(); luz = l; l.addEventListener('release', () => { luz = null; }); } } catch (e) {} };
+  const prende = () => { if (!v || document.hidden || !navigator.geolocation) return; if (id == null) id = navigator.geolocation.watchPosition(punto, falla, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 }); pantalla(); };
+  const apaga = () => { if (id != null) navigator.geolocation.clearWatch(id); id = null; if (luz) luz.release().catch(() => {}); luz = null; };
+  const fin = () => { apaga(); v = null; ls.set('wa_viaje', null); avisa(); };
+  /* un celular quieto puede no mandar posiciones nuevas: cada minuto se pide una */
+  const pulso = () => { if (!v || document.hidden) return; prende(); const u = v.cola[v.cola.length - 1] || v.ult; if (!u || Date.now() - u[2] > 50000) navigator.geolocation && navigator.geolocation.getCurrentPosition(punto, falla, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }); if (v.cola.length && (!v.envio || Date.now() - v.envio > 50000)) enviar(); avisa(); };
+  function barra() {
+    let b = $('#vjBar'); const ver = v && S.token && !/^#\/(viaje|sos|chat)\b/.test(location.hash);
+    if (!ver) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('a'); b.id = 'vjBar'; b.href = '#/viaje'; b.innerHTML = '<i></i><span>Compartiendo tu trayecto en vivo</span><strong>Ver</strong>'; }
+    const app = $('#app'); if (app.firstChild !== b) app.prepend(b);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) apaga(); else if (v) { prende(); pulso(); } });
+  addEventListener('online', () => enviar()); addEventListener('hashchange', () => { oyente = null; });
+  setInterval(pulso, 20000); setTimeout(() => { if (v && S.token) { prende(); pulso(); } }, 1500);
+  return {
+    get v() { return v; }, link, barra, enviar, oir: f => { oyente = f; },
+    async iniciar(d, tz, minutos) {
+      const r = await api('appViajeIniciar', S.token, { destino: { n: d.n, lat: d.lat, lon: d.lon }, ruta: tz.pts.map(p => [+p.lat.toFixed(4), +p.lon.toFixed(4)]), minutos });
+      if (!r.ok) throw new Error(r.error || 'No pudimos empezar. Intenta de nuevo.');
+      v = { clave: r.clave, destino: { n: d.n, lat: d.lat, lon: d.lon }, pts: tz.pts.map(p => ({ lat: p.lat, lon: p.lon })), agua: !!tz.agua, inicio: Date.now(), llega: Date.now() + minutos * 6e4, cola: [], ult: null, envio: 0 };
+      guarda(); prende(); track('viaje-iniciar');
+    },
+    async terminar(llego) { const r = await api('appViajeTerminar', S.token, v.clave, !!llego); if (!r.ok) throw new Error(r.error || 'No pudimos cerrar el trayecto. Intenta de nuevo.'); track(llego ? 'viaje-llegue' : 'viaje-parar'); fin(); },
+    soltar: fin
+  };
+})();
+const haceTxt = ms => { const m = Math.floor(ms / 6e4); return m < 1 ? 'hace menos de 1 min' : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h ${m % 60} min`; };
+/* Antes de compartir se dice qué se comparte, con quién y hasta cuándo */
+function zarpar(d, tz, minutos) {
+  modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">Compartir mi trayecto</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
+  <p style="margin:12px 0 0;font-size:16px;line-height:1.45">Te damos un enlace privado para tu familia o amigos. No necesitan tener la app.</p>
+  <ul style="margin:12px 0 0;padding-left:20px;line-height:1.5;font-size:15px"><li>Verán tu nombre, tu bote, tu destino, por dónde vas y a qué velocidad.</li><li>Quien tenga el enlace puede verlo. Mándalo solo a quien le tengas confianza.</li><li>Se apaga cuando toques “Ya llegué”. Si se te olvida, vence 24 horas después de tu última posición.</li></ul>
+  <div class="row" style="margin-top:14px;gap:12px;align-items:flex-start;background:var(--ink2);border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px">${ic('mira','var(--gold)')}<p style="margin:0;flex:1;font-size:14px;line-height:1.4">Deja la app abierta y la pantalla encendida. Si la cierras o te quedas sin señal, verán tu última posición y hace cuánto fue.</p></div>
+  <button class="btn aq w" id="vjYa" style="margin-top:16px">Empezar a compartir</button>`, m => {
+    const b = m.querySelector('#vjYa'); b.onclick = async () => {
+      b.disabled = true; b.textContent = 'Preparando tu enlace…';
+      try { const p = await posicion(12000) || (S.posNo ? null : await posicion(7000, true)); if (!p) { m.remove(); return sinPermiso(); } await VIAJE.iniciar(d, tz, minutos); m.remove(); location.hash = '#/viaje'; }
+      catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Empezar a compartir'; } }; });
+}
+V.viaje = () => {
+  const v = VIAJE.v;
+  if (!v) return `${cab('Mi trayecto','ruta')}<div class="pad"><div class="empty">No estás compartiendo ningún trayecto.<br><a class="btn aq" href="#/ruta" style="margin-top:14px">Armar mi ruta</a></div></div>`;
+  return `${cab('Mi trayecto','herramientas')}<div class="pad">
+<p class="mut" style="margin:0 0 10px;font-size:15px"><span>Hacia</span> <strong style="color:var(--sand)">${esc(v.destino.n)}</strong></p>
+<div id="vjEst" class="vjEst" role="status"></div><div id="vjLleg"></div>
+<div class="mapa full" style="height:min(40vh,400px);margin-top:10px"><div></div></div>
+<p id="vjFalta" style="margin:12px 0 0;font-size:15px;font-weight:700" hidden></p>
+<div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn sec" id="vjWa" style="flex:1;padding:0 10px;font-size:12px">${ic('wa','var(--sand)',18)}<span>Enviar enlace</span></button><button type="button" class="btn sec" id="vjCopia" style="flex:1;padding:0 10px;font-size:12px"><span>Copiar enlace</span></button></div>
+${contactosTel().length ? `<div class="chips" style="margin-top:10px;padding:0;flex-wrap:wrap">${contactosTel().map((c, i) => `<button type="button" class="ch" data-vjc="${i}" style="min-height:44px;gap:8px">${ic('wa','var(--lime)',16)}<span>Enviar a ${esc(String(c.nombre).split(' ')[0])}</span></button>`).join('')}</div>` : ''}
+<button type="button" class="btn aq w" id="vjLlegue" style="margin-top:10px">Ya llegué</button>
+<button type="button" id="vjPara" style="display:block;margin:6px auto 0;min-height:44px;background:none;border:0;color:var(--sand);text-decoration:underline;font:600 15px Barlow,sans-serif;cursor:pointer">Dejar de compartir</button>
+<p class="mut" style="font-size:12px;line-height:1.45;margin:8px 0 0">Deja la app abierta y la pantalla encendida para que te sigan viendo. En una emergencia usa el botón SOS: este enlace no avisa a Guardacostas.</p></div>`;
+};
+V.viaje.mount = async () => {
+  const v = VIAJE.v; if (!v) return;
+  const est = () => { const e = $('#vjEst'); if (!e || !VIAJE.v) return; const u = v.ult, ed = u ? Date.now() - u[2] : 0, bien = u && ed < 150000 && !v.sinRed;
+    e.className = 'vjEst' + (bien ? ' ok' : ''); e.innerHTML = `<i></i><span>${v.sinGps ? 'Tu ubicación está apagada: nadie puede ver por dónde vas.' : !u ? (v.sinRed ? 'Sin señal: enviaremos tu posición cuando vuelva.' : 'Buscando tu ubicación…') : bien ? 'En vivo · ya pueden verte' : v.sinRed ? 'Sin señal: guardamos tu recorrido y lo enviamos cuando vuelva.' : 'Actualizando tu posición…'}</span>${u ? `<small>${haceTxt(ed)}</small>` : ''}`;
+    if (v.cerca && !$('#vjLleg').firstChild) $('#vjLleg').innerHTML = '<div style="margin-top:10px;background:var(--ink2);border:1.5px solid var(--lime);border-radius:14px;padding:12px 14px"><p style="margin:0;font-size:15px">Estás llegando a tu destino. Cuando amarres, toca <strong>Ya llegué</strong> para que se queden tranquilos.</p></div>'; };
+  VIAJE.oir(est); est();
+  const manda = cel => { const en = window.WA_LANG === 'en', h = new Date(v.llega).toTimeString().slice(0, 5); track('viaje-enviar'); window.open(`https://wa.me/${cel}?text=` + encodeURIComponent(en ? `I'm setting sail to ${v.destino.n}. I expect to arrive around ${h}. Follow my trip live here:\n${VIAJE.link()}` : `Voy zarpando hacia ${v.destino.n}. Espero llegar hacia las ${h}. Mira mi trayecto en vivo aquí:\n${VIAJE.link()}`), '_blank', 'noopener'); };
+  $('#vjWa').onclick = () => manda('');
+  document.querySelectorAll('[data-vjc]').forEach(b => b.onclick = () => manda(telWa(contactosTel()[+b.dataset.vjc].cel)));
+  $('#vjCopia').onclick = async () => { try { await navigator.clipboard.writeText(VIAJE.link()); toast('Enlace copiado.'); } catch (e) { modal(`<h2 class="disp" style="margin:0;font-size:18px">Copia este enlace</h2><input class="in" readonly value="${esc(VIAJE.link())}"><button class="btn w" data-close style="margin-top:12px">Listo</button>`, m => m.querySelector('input').select()); } };
+  const cierra = (b, llego) => async () => { const t = b.textContent; b.disabled = true; b.textContent = 'Cerrando…'; try { await VIAJE.terminar(llego); toast(llego ? '¡Bienvenido a puerto! Ya no se ve tu ubicación.' : 'Dejaste de compartir tu ubicación.'); location.hash = '#/herramientas'; } catch (e) { toast(e.message); b.disabled = false; b.textContent = t; } };
+  $('#vjLlegue').onclick = cierra($('#vjLlegue'), true); $('#vjPara').onclick = cierra($('#vjPara'), false);
+  const caja = document.querySelector('#app .mapa');
+  try { await cargarMapa(); } catch (e) { caja.remove(); return; }
+  if (!caja.isConnected) return;
+  const m = dibujarRuta(caja.firstElementChild, { n: 'Salida' }, v.destino, { pts: v.pts, agua: v.agua }, null, true);
+  enVivo(m, { boton: true, seguir: true, alMover: p => { const f = $('#vjFalta'); if (f) { f.hidden = false; f.textContent = faltaTxt(p, v.pts); } } });
+};
+addEventListener('hashchange', () => setTimeout(VIAJE.barra));
+
 const RT = { o: null, d: null };
 const durac = h => { let m = Math.max(1, Math.round(h * 60)); const x = Math.floor(m / 60); m -= x * 60; return (x ? x + ' h' : '') + (x && m ? ' ' : '') + (m || !x ? m + ' min' : ''); };
 const una = x => Math.round(x * 10) / 10;
@@ -1153,10 +1259,12 @@ V.ruta.mount = () => {
     ${lejano ? `<p style="font-size:14px;line-height:1.45;margin:8px 0 0">No tenemos muelles con combustible cerca de esta ruta. Sal con el tanque lleno.</p><p class="mut" style="font-size:13px;margin:4px 0 0">El más cercano: ${esc(lejano.s.n)}, a ${Math.round(lejano.d)} mn de la ruta.</p>` : ''}
     <p class="mut" style="font-size:12px;margin:8px 0 0">Horarios y disponibilidad cambian. Llama antes de contar con ese combustible.</p></div>
     ${u.refug.length ? `<div class="cd" style="margin-top:12px;padding-top:4px;padding-bottom:4px"><details class="det"><summary><span>Marinas y Guardacostas en la ruta</span></summary>${u.refug.slice(0, 8).map(x => filaSitio(x, a.dist)).join('')}<p style="font-size:14px;margin:8px 0">En una emergencia llama al <a href="tel:146">146</a> o usa el VHF canal 16.</p></details></div>` : ''}
-    <button class="btn aq w" id="rCap" style="margin-top:14px">Pedir consejo al Capitán Monkey</button>
+    <button class="btn aq w" id="rZarpa" style="margin-top:14px">${ic('mira','#10303d',18)}<span>Zarpar y compartir en vivo</span></button>
+    <button class="btn sec w" id="rCap" style="margin-top:10px">Pedir consejo al Capitán Monkey</button>
     <div class="row" style="margin-top:10px"><button class="btn sec" id="rAvisa" style="flex:1;padding:0 10px;font-size:12px">${ic('wa','var(--sand)',18)}<span>Avisar mi plan</span></button><button class="btn sec" id="rGpx" style="flex:1;padding:0 10px;font-size:12px">${ic('route','var(--sand)',18)}<span>Llevar al GPS</span></button></div>
     <p class="mut" style="font-size:12px;line-height:1.45;margin:12px 0 0">Ruta sugerida solo como guía: no mira la profundidad ni reemplaza la carta náutica. Pronóstico de Open-Meteo. Confirma con el boletín de la DIMAR antes de zarpar.</p>`;
     const rh = $('#rHora'); if (rh) rh.onclick = () => { $('#fruta').h.value = a.mejor.hora; $('#fruta').requestSubmit(); };
+    $('#rZarpa').onclick = () => VIAJE.v ? (toast('Ya estás compartiendo un trayecto.'), location.hash = '#/viaje') : zarpar(rd, a.tz, Math.max(1, Math.round(a.horas * 60)));
     $('#rAvisa').onclick = () => { track('ruta-avisar'); const en = window.WA_LANG === 'en', q = [en ? 'My boating plan (Water App)' : 'Mi plan de navegación (Water App)', `${ro.n} → ${rd.n}`, en ? `Leaving ${f.f} at ${f.h}. Arriving around ${hl}.` : `Salgo el ${f.f} a las ${f.h}. Llego hacia las ${hl}.`, en ? `${una(a.dist)} nautical miles at ${vel} knots.` : `${una(a.dist)} millas náuticas a ${vel} nudos.`, (en ? 'From: ' : 'Salida: ') + `https://maps.google.com/?q=${ro.lat},${ro.lon}`, (en ? 'To: ' : 'Destino: ') + `https://maps.google.com/?q=${rd.lat},${rd.lon}`, en ? 'If you do not hear from me, call the Coast Guard: 146.' : 'Si no sabes de mí, llama a Guardacostas: 146.']; window.open('https://wa.me/?text=' + encodeURIComponent(q.join('\n')), '_blank', 'noopener'); };
     $('#rGpx').onclick = async () => { track('ruta-gps'); const arch = new File([RUTAS.gpx(ro, rd, a.tz.pts)], 'ruta-water-app.gpx', { type: 'application/gpx+xml' });
       try { if (navigator.canShare && navigator.canShare({ files: [arch] })) return await navigator.share({ files: [arch] }); } catch (err) { if (err && err.name === 'AbortError') return; }
@@ -1925,7 +2033,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: 'herramientas', viaje: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -1959,7 +2067,8 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa'].includes(view));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'viaje'].includes(view));
+  VIAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
 /* ---------- Capitán flotante ---------- */
