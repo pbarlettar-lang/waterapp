@@ -420,5 +420,5 @@ const CREW = (() => {
   let abrir = '';
   const montarTarjeta = async () => { const pinta = () => { const E = $('#crewIni'); if (!E) return; const h = tarjeta(); if (E.dataset.h !== h) { E.dataset.h = h; E.innerHTML = h; fotos(E); E.onclick = e => { const b = e.target.closest('[data-ab]'); if (b) { abrir = b.dataset.ab; location.hash = '#/crew'; } }; } globo(); }; pinta(); try { await traer(); pinta(); } catch (e) {} };
   const salir = () => { D = null; PER.clear(); t = 0; mem.clear(); cola.clear(); try { localStorage.removeItem('wa_crew'); localStorage.removeItem('wa_crew_vista'); caches.delete(CACHE); } catch (e) {} };
-  return { vista, globo, perfil, avisos, tarjeta: () => { try { return tarjeta(); } catch (e) { console.warn(e); return ''; } }, montarTarjeta, salir };
+  return { achicar, vista, globo, perfil, avisos, tarjeta: () => { try { return tarjeta(); } catch (e) { console.warn(e); return ''; } }, montarTarjeta, salir };
 })();

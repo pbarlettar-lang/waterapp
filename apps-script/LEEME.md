@@ -139,3 +139,9 @@ No necesita activador: al abrir Crew, y máximo cada 30 minutos, `crewHistLimpia
 Cambian `Puntos.gs` (función nueva `appPuntoCalificar`) y `WhatsApp.gs` (esa función en `permitidas` y en las bloqueadas al revisor).
 Primero el servidor y después la app; la app anterior sigue funcionando. La pestaña "Puntos votos" se crea sola.
 Si alguien pide borrar su cuenta, borrar también sus filas de "Puntos votos".
+
+## Puntos del mapa: fotos
+
+Cambian `Puntos.gs` (cinco funciones `appPuntoFoto…`), `WhatsApp.gs` (`permitidas` y bloqueadas al revisor) y `Crew.gs` (`crewRevisaIA_` acepta otras instrucciones). Primero el servidor y después la app.
+La pestaña "Puntos fotos" se crea sola. Las imágenes van en los mismos archivos "Water App – Crew fotos N". Topes: 8 por punto, 3 por persona en cada punto y 20 al día.
+Si alguien pide borrar su cuenta, borrar primero sus fotos con `crewFotoBorrar_` (o la fila de cada PF-… en esos archivos) y después sus filas de "Puntos fotos".
