@@ -55,7 +55,7 @@ const RIESGOS = (() => {
       d: 'Naufragio del ex ARC Quindío, marcado con boya en la lista de 2015. Verifica en la carta si sigue igual.',
       mas: 'Naufragio del ex ARC Quindío, al norte de Playa Blanca. Tenía boya propia en la Lista de Luces de 2015: hay que verificar en la carta si sigue igual.' },
     { z: 'Cartagena', n: 'Botes de un solo motor', tipo: 'regla', nivel: 'oficial', f: ['dimar23'],
-      d: '', mas: 'Con un solo motor solo se puede navegar hasta Tierra Bomba; para las Islas del Rosario DIMAR pide mínimo dos motores. La hora habitual de regreso a muelle es 4:00 p. m. Son avisos de temporada de 2022 y 2023: confirma con la Capitanía que sigan iguales y si aplican a tu bote.' },
+      d: '', mas: 'POR CONFIRMAR si sigue vigente (avisos de temporada de 2022 y 2023; pregunta a la Capitanía si aplica a tu bote): con un solo motor solo se podía navegar hasta Tierra Bomba y para las Islas del Rosario DIMAR pedía mínimo dos motores. Regreso a muelle: 4:00 p. m.' },
     // ---------- Barú e Islas del Rosario ----------
     { z: 'Barú e Islas del Rosario', n: 'Isla Tesoro', tipo: 'prohibido', nivel: 'oficial', f: ['plan', 'r273'], p: { lat: 10.2350, lon: -75.7391 }, r: 1.3, evita: 1.0,
       d: 'Zona intangible del Parque: no se puede entrar, pasear ni fondear. Llega a 1,5 km de la isla por el sur y el oeste, y más por el norte y el este.',
