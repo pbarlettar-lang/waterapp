@@ -264,3 +264,14 @@ Las pestañas "Pesca reportes" y "Pesca fish id" se crean solas. A las 24 horas 
 2. Publicar el script y enseguida la app: con la app vieja no se puede aprobar a un capitán, porque falta la casilla de la licencia.
 3. Avisos de vencimiento: apagados. `probarAvisoLicencia` le manda los dos correos solo a Paolo. Con su OK, ejecutar una vez `prenderAvisosLicencia`.
 4. Con la licencia vencida nadie ve el contacto del capitán hasta aprobar la nueva (decisión de Paolo). Se apaga con la propiedad `LICENCIA_PAUSA` = `No`.
+
+## Crew: News y publicar como Water Pro
+
+`CrewNoticias.gs` es un archivo nuevo; cambian también `Crew.gs` y `CrewGrupos.gs`. En la app: `crew-noticias.js`. No hay funciones nuevas en `permitidas`. La pestaña "Crew noticias" se crea sola.
+
+1. Primero el servidor (versión nueva) y después la app. Publicar como Water Pro queda listo para los administradores; News queda apagada.
+2. En el editor, ejecutar `probarNoticias`: no publica nada, muestra qué medios contestaron y qué noticias saldrían. Si un medio no contesta, quitarlo o cambiar su dirección en `NOTI_MEDIOS`.
+3. Con el visto bueno de Paolo, ejecutar `prenderNoticias` UNA vez: abre la pestaña para todos, publica hasta tres y deja tres activadores de `buscarNoticias` (7 a. m., 12 m. y 5 p. m.; una noticia cada vez, máximo 3 al día). `apagarNoticias` la cierra y quita los activadores.
+
+Para agregar un medio, sumarlo a `NOTI_MEDIOS` con su dominio: solo se aceptan enlaces de ese dominio. Lo que se quita con "Quitar de News" no vuelve a salir.
+Lo de Water Pro va con el código `WATERPRO`; la columna "Revisado por" dice quién del equipo lo publicó, y la app no lo muestra.

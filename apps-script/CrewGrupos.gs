@@ -30,7 +30,7 @@ function crewGrPon_(yo, g, si) {
 /** Al publicar o corregir: escribe el grupo en la publicación y deja adentro a quien publica. */
 function crewGrPost_(id, yo, v) {
   crewLock_(() => { const sh = crewH_('p'), i = crewF_(sh).findIndex(r => String(r[0]) === id && String(r[2]) === yo); if (i < 0) return; if (sh.getLastColumn() < 17) sh.getRange(1, 17).setValue('Grupo'); sh.getRange(i + 2, 17).setValue(v); });
-  const g = v.split('|')[0]; if (g && crewGrMios_(yo).indexOf(g) < 0) crewGrPon_(yo, g, true);
+  const g = v.split('|')[0]; if (g && !crewCasa_(yo) && crewGrMios_(yo).indexOf(g) < 0) crewGrPon_(yo, g, true);
 }
 /** Lo de la cabecera de un grupo. vis: las publicaciones que esta persona puede ver. */
 function crewGrInfo_(g, ciudad, yo, vis) {
