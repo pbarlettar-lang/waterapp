@@ -7,6 +7,7 @@
  *   - los proveedores activos (certificados o en proceso) con categoría, ciudad, servicios y contacto,
  *   - los capitanes (los "Ocupado" salen sin contacto: no se roban capitanes),
  *   - los productos de la Tienda si ya hay.
+ *   - los riesgos, zonas prohibidas y normas para navegar, con su fuente (ZonasCapitan.gs).
  * Lo usan chatCapitan (Código.gs) en cada mensaje y appLlamada (Voz.gs), que pone al día el prompt
  * del agente de voz de ElevenLabs cuando cambian los datos.
  * Se guarda 5 minutos en caché; un proveedor nuevo aparece en el Capitán en máximo 5 minutos.
@@ -38,7 +39,7 @@ function contextoCapitan_() {
   const cache = CacheService.getScriptCache(), c = cache.get('cap_ctx');
   if (c) return c;
   let txt;
-  try { txt = armarContextoCapitan_(); } catch (e) { console.error(e); txt = GUIA_APP_CAPITAN; }
+  try { txt = armarContextoCapitan_(); } catch (e) { console.error(e); txt = GUIA_APP_CAPITAN + '\n\n' + zonasCapitan_(''); }
   try { cache.put('cap_ctx', txt, 300); } catch (e) {}
   return txt;
 }
@@ -73,6 +74,7 @@ function armarContextoCapitan_() {
   const hoy = Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd');
   return [
     GUIA_APP_CAPITAN, '', REGLAS_APP_CAPITAN, '',
+    zonasCapitan_(hoy), '',   // riesgos, zonas prohibidas y normas (ZonasCapitan.gs)
     `PROVEEDORES EN EL DIRECTORIO HOY (${hoy}, ${provs.length}):`, provs.length ? provs.map(p => p.t).join('\n') : '- Todavía no hay proveedores aprobados.', '',
     `CAPITANES EN WATER APP (${caps.length}):`, caps.length ? caps.join('\n') : '- Todavía no hay capitanes inscritos.', '',
     `PRODUCTOS EN LA TIENDA (${productos.length}):`, productos.length ? productos.join('\n') : '- La Tienda todavía no tiene productos: abre muy pronto.'
