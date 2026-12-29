@@ -6,7 +6,7 @@
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#333333">
 <title>Water App by Water Pro</title>
 <meta name="claude:search" content="Página de expectativa y pre-registro de Water App, una comunidad náutica que conectará a navegantes, surfistas y amantes del mar con proveedores certificados, eventos y marinas. Las personas se registran con un formulario y luego pueden conversar con el Capitán Monkey, un personaje guía que cuida el mar. Portada con un video en loop de el mar en calma.">
-<script src="/i18n-en.js"></script><script src="/i18n.js"></script>
+<script src="/i18n-en.js"></script><script src="/i18n.js"></script><script src="/autoriza.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -350,12 +350,10 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px}
         <label>¿Tienes embarcación?<select id="embarcacion" name="embarcacion"><option value="">Elige una opción</option><option>Sí, propia</option><option>Comparto una</option><option>No, pero quiero tener</option><option>No</option></select></label>
         <label>Tipo de embarcación (opcional)<input id="tipoEmb" name="tipoEmb" placeholder="Lancha 24 pies, velero, jet ski…"></label>
         <label class="full">¿Cómo te enteraste de Water App?<select id="fuente" name="fuente"><option value="">Elige una opción</option><option>Instagram</option><option>WhatsApp</option><option>Un amigo me invitó</option><option>Marina o club náutico</option><option>Evento</option><option>Otro</option></select></label>
-        <label class="full check"><input type="checkbox" id="okDatos" name="okDatos"><span>Autorizo a ILTS S.A.S., operadora de Water App by Water Pro, a tratar mis datos personales para gestionar mi afiliación a Water App y contactarme sobre ella, conforme a la Ley 1581 de 2012. Puedo consultar, actualizar o pedir que se eliminen mis datos en cualquier momento. Mis conversaciones con el Capitán Monkey se guardan para mejorar el servicio.</span></label>
-        <label class="full check"><input type="checkbox" id="okLista" name="okLista"><span>Quiero que otros afiliados me encuentren por mi nombre, inicial del apellido y ciudad, para cuidarnos en el mar. No ven mi celular ni mi correo sin mi permiso.</span></label>
         <label class="full check"><input type="checkbox" id="okVoluntario" name="okVoluntario"><span>Quiero ser voluntario de la Fundación Water Pro.</span></label>
-        <label class="full check"><input type="checkbox" id="okNoticias" name="okNoticias" checked><span>Quiero novedades, eventos y descuentos por WhatsApp y correo.</span></label>
+        <div class="full" id="autoriza"><h3 style="margin:8px 0 14px;font-size:20px">Tu permiso, una sola vez</h3><div id="auCaja"></div></div>
         <p class="err full" id="errReg" role="alert"></p>
-        <div class="full"><button class="btn" id="bReg" type="submit">Subir a bordo</button></div>
+        <div class="full"><button class="btn" id="bReg" type="button" style="width:100%">Acepto todo y subo a bordo</button><button class="btn alt" id="bElegir" type="button" style="width:100%;margin-top:10px;color:var(--deep);border-color:var(--deep)">Escoger qué acepto</button></div>
       </form>
       <div id="exito" hidden>
         <h3>¡Bienvenido a bordo, <span id="exNombre"></span>!</h3>
@@ -779,33 +777,44 @@ const pintarConteo = () => {
 pintarConteo();
 
 /* ---------- Registro ---------- */
-$('fReg').addEventListener('submit', async e => {
-  e.preventDefault();
+/* Los botones no son de tipo submit: con Enter nadie queda aceptando sin haber tocado el botón. */
+let auElegir = false;
+const auPinta = () => { $('auCaja').innerHTML = AUTORIZA.lista(auElegir); $('bReg').textContent = auElegir ? 'Subir a bordo' : 'Acepto todo y subo a bordo'; $('bElegir').textContent = auElegir ? 'Volver' : 'Escoger qué acepto'; };
+auPinta();
+$('bElegir').onclick = () => { auElegir = !auElegir; auPinta(); $('errReg').textContent = ''; $('autoriza').scrollIntoView({ block: 'start' }); };
+$('fReg').addEventListener('submit', e => e.preventDefault());
+$('bReg').addEventListener('click', async () => {
+  const aut = auElegir ? AUTORIZA.leer($('auCaja'), 'registro') : AUTORIZA.todo('registro');
   const v = id => $(id).value.trim();
   const perfiles = PERFILES.filter((p,i) => $('perf'+i).checked);
-  const d = {nombre:v('nombre'), apellido:v('apellido'), celular:v('celular'), correo:v('correo'), pais:v('pais'), ciudad:v('ciudad'), perfiles: perfiles.join(', '), embarcacion:v('embarcacion'), tipoEmb:v('tipoEmb'), fuente:v('fuente'), okNoticias:$('okNoticias').checked, okVoluntario:$('okVoluntario').checked, okLista:$('okLista').checked, ref: refDe};
+  const d = {nombre:v('nombre'), apellido:v('apellido'), celular:v('celular'), correo:v('correo'), pais:v('pais'), ciudad:v('ciudad'), perfiles: perfiles.join(', '), embarcacion:v('embarcacion'), tipoEmb:v('tipoEmb'), fuente:v('fuente'), aut, okNoticias: aut.nov, okVoluntario:$('okVoluntario').checked, okLista: aut.com, ref: refDe};
   let err = '';
   if (!d.nombre || !d.apellido) err = 'Escribe tu nombre y apellido.';
   else if (/\b(s\.?\s?a\.?\s?s\.?|sas|ltda|s\.?a\.?|inc|llc|corp|boats?|marine|nautic[ao]?s?|n[aá]utica|tours?|concierge|group|grupo|club|charters?|yachts?|servicios|empresa|company|store|tienda)\b/i.test(d.nombre + ' ' + d.apellido)) err = 'Parece el nombre de una empresa. Tu cuenta es personal: escribe tu nombre y apellido. Tu negocio lo inscribes después en la app con “Inscribir mi empresa”.';
   else if (digits(d.celular).length < 7) err = 'Revisa tu número de celular.';
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)) err = 'Revisa tu correo.';
+  else if (/@(gmial|gmai|gamil|gnail|gmal|hotmial|hotmai|hotmal|outlok|yaho)\.|@(gmail|hotmail|outlook)\.(co|con|cm|om)$/i.test(d.correo)) err = 'Revisa tu correo, parece mal escrito: ' + d.correo;
   else if (!d.ciudad) err = 'Escribe tu ciudad.';
   else if (!perfiles.length) err = 'Cuéntanos cómo vives el agua (elige al menos una opción).';
-  else if (!$('okDatos').checked) err = 'Para unirte necesitamos tu autorización de tratamiento de datos.';
+  else if (!aut.base) err = 'Marca “Mi cuenta y la app” para poder crear tu cuenta.';
   $('errReg').textContent = err;
   if (err) return;
   $('bReg').disabled = true; $('bReg').textContent = 'Subiendo a bordo…';
   try {
-    const r = await api.registrar(d);
+    let r, otra = false;
+    try { r = await api.registrar(d); }
+    catch (x) { await new Promise(s => setTimeout(s, 1500 + Math.random() * 2000)); r = await api.registrar(d); otra = true; }   // sistema lleno: se intenta una vez más (el registro no se duplica)
+    if (otra && r) r.repetido = false;
     if (!r || !r.ok) throw new Error(r && r.error || 'No se pudo registrar.');
     mostrarExito(r);
     entrar(r);
+    setTimeout(() => $('exito').scrollIntoView({block:'start', behavior:'instant'}), 60);   // al abrirse el chat la página se corría y nadie veía su número
     pintarConteo();
     $('fReg').reset();
   } catch (x) {
     $('errReg').textContent = 'No pudimos registrarte. Intenta de nuevo en un momento.';
   } finally {
-    $('bReg').disabled = false; $('bReg').textContent = 'Subir a bordo';
+    $('bReg').disabled = false; $('bReg').textContent = auElegir ? 'Subir a bordo' : 'Acepto todo y subo a bordo';
   }
 });
 
@@ -816,7 +825,6 @@ function mostrarExito(r){
   $('exCod').textContent = r.codigo;
   $('exRef').textContent = r.repetido ? 'ya tenías cuenta, aquí tienes tus datos.' : (r.referidos ? 'ya has invitado a ' + r.referidos + '.' : 'cada amigo que se una con tu enlace cuenta para ti.');
   $('exLink').value = r.link || '';
-  $('exito').scrollIntoView({block:'center'});
   const url = '/app/?id=' + encodeURIComponent(r.correo || r.codigo || '') + (MODO_CAPITAN ? '#/capitanes/unirme' : '');
   if (MODO_CAPITAN) $('bApp').textContent = 'Seguir: mi perfil de capitán →';
   $('bApp').href = url;
