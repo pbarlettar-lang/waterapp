@@ -263,7 +263,7 @@ const ANCLAJE = (() => {
     $('#anPru').onclick = async () => { if (!await probar(2400)) toast('Tu celular no dejó sonar la alarma.'); }; dosToques($('#anFin'), levantar);
     const caja = document.querySelector('#app .mapa'); try { await cargarMapa(); } catch (e) { caja.nextElementSibling.remove(); caja.remove(); return; } if (!vivo()) return;
     mp = crearMapa(caja.firstElementChild, true); mp.fitBounds(L.latLng(v.lat, v.lon).toBounds(v.radio * 2.3), { animate: false });
-    circ = L.circle([v.lat, v.lon], { radius: v.radio, color: '#22b5e3', weight: 3, fillOpacity: .1, interactive: false }).addTo(mp); ras = L.polyline([], { color: '#10303d', weight: 2, opacity: .6, interactive: false }).addTo(mp);
+    circ = L.circle([v.lat, v.lon], { radius: v.radio, color: '#22b5e3', weight: 3, fillOpacity: .1, interactive: false }).addTo(mp); ras = L.polyline([], { color: '#f5c451', weight: 3, opacity: .9, interactive: false }).addTo(mp);
     anc = L.marker([v.lat, v.lon], { icon: marca(ic('anchor', '#10303d', 20), '#f5c451', 40), draggable: true, title: 'Tu ancla', zIndexOffset: 1600 }).addTo(mp);
     anc.on('dragend', () => { if (!v) return; const x = anc.getLatLng(); v.lat = x.lat; v.lon = x.lng; fuera = null; if (v.pos) v.dist = metros(v, { lat: v.pos[0], lon: v.pos[1] }); guarda(); est(); });
     enVivo(mp, { boton: true }); est();

@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Water App">
 <script src="/i18n-en.js"></script><script src="/i18n.js"></script>
 <script src="/app/riesgos.js"></script>
-<script src="/app/rutas.js"></script>
+<script src="/app/rutas.js"></script><script src="/app/mapas.js"></script>
 <script src="/app/cursos.js"></script>
 <script src="/app/ripa.js"></script>
 <script src="/app/anclaje.js"></script>
@@ -494,9 +494,8 @@ const cargarMapa = () => window.L ? Promise.resolve() : mapaListo || (mapaListo 
 function crearMapa(el, libre) {
   const m = L.map(el, { zoomControl: false, attributionControl: true, dragging: libre, touchZoom: libre, scrollWheelZoom: libre, doubleClickZoom: libre, boxZoom: libre, keyboard: libre, zoomSnap: 0.5 });
   m.attributionControl.setPrefix(false);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(m);
-  L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { minZoom: 9, maxZoom: 18, attribution: '© <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a>' }).addTo(m);
   if (libre) L.control.zoom({ position: 'bottomleft', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(m);
+  MAPAS.fondo(m, libre);
   PUNTOS.capa(m, libre);
   return m;
 }
@@ -504,7 +503,7 @@ const marca = (txt, fondo, t, color) => L.divIcon({ className: '', iconSize: [t,
 /* Dibuja la ruta: salida (A), destino (B), línea por el agua, estado del mar por tramo y sitios útiles */
 function dibujarRuta(el, o, d, tz, extra, libre) {
   const m = crearMapa(el, libre), ll = tz.pts.map(p => [p.lat, p.lon]);
-  m.fitBounds(L.latLngBounds(ll), { padding: [34, 34], maxZoom: 14, animate: false });
+  m.fitBounds(L.latLngBounds(ll), { paddingTopLeft: [libre ? 92 : 34, 34], paddingBottomRight: [34, 34], maxZoom: 14, animate: false });
   L.polyline(ll, { color: '#fff', weight: 8, opacity: .9 }).addTo(m); L.polyline(ll, { color: '#0b6fa4', weight: 4, dashArray: tz.agua ? null : '8 8' }).addTo(m);
   (extra && extra.sitios || []).forEach(x => L.marker([x.s.lat, x.s.lon], { icon: marca(ic(x.s.comb ? 'fuel' : 'anchor', '#10303d', 14), x.s.comb ? '#f5c451' : '#ebe3d8', 26), title: x.s.n, interactive: libre }).addTo(m).bindPopup(`<strong>${esc(x.s.n)}</strong><br>${esc(x.s.comb ? x.s.d : RUTAS.TIPO[x.s.t])}`));
   (extra && extra.res || []).slice(1, -1).forEach(r => { if (r.dg != null) L.marker([r.lat, r.lon], { icon: marca(r.dg, DGCOL[r.dg], 24, r.dg >= 7 ? '#fff' : ''), interactive: false }).addTo(m); });
