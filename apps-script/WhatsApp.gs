@@ -167,7 +167,7 @@ function api_(e) {
     appGuardarContactos: appGuardarContactos, appAvisarSOS: appAvisarSOS, appProbarSOS: appProbarSOS,
     appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appLeerLicencia: appLeerLicencia, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
     appPushClave: appPushClave, appPushGuardar: appPushGuardar, appPushQuitar: appPushQuitar, appPushUltimo: appPushUltimo, appPushEstado: appPushEstado, appPushEnviar: appPushEnviar, appPushCertificado: appPushCertificado,
-    appSugerir: appSugerir, appSugerencias: appSugerencias, appPushVisto: appPushVisto, appPushLecturas: appPushLecturas };
+    appSugerir: appSugerir, appSugerencias: appSugerencias, appPushVisto: appPushVisto, appPushLecturas: appPushLecturas, appReferidosCapitanes: appReferidosCapitanes };
   let out;
   try {
     const b = JSON.parse(e.postData.contents || '{}');
@@ -492,8 +492,8 @@ function appPostulaciones(token) {
   return conSesion_(token, u => {
     if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden aprobar proveedores.' };
     // Incluye el logo o foto (columna O) para revisar la solicitud antes de aprobarla.
-    const sh = H('postulaciones'), n = sh.getLastRow(), logos = n < 2 || sh.getMaxColumns() < 15 ? [] : sh.getRange(2, 15, n - 1, 1).getValues();
-    return { ok: true, lista: filasPost_().map((r, i) => Object.assign(postObj_(r, i), { logo: String((logos[i] || [])[0] || '') })).filter(p => p.nombre).reverse() };
+    const sh = H('postulaciones'), n = sh.getLastRow(), logos = n < 2 || sh.getMaxColumns() < 15 ? [] : sh.getRange(2, 15, n - 1, 1).getValues(), refs = referidosPost_();
+    return { ok: true, lista: filasPost_().map((r, i) => Object.assign(postObj_(r, i), { logo: String((logos[i] || [])[0] || ''), ref: refs[i] || null })).filter(p => p.nombre).reverse() };
   });
 }
 

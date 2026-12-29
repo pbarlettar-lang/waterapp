@@ -1306,4 +1306,9 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Revisa el celular: faltan números.":"Check the phone number: digits are missing.",
 "Enviando la prueba…":"Sending the test…",
 "Prueba enviada a tu correo {0}":"Test sent to your email {0}",
-"Ya hiciste 3 pruebas. Intenta en una hora.":"You've done 3 tests. Try again in an hour."};
+"Ya hiciste 3 pruebas. Intenta en una hora.":"You've done 3 tests. Try again in an hour.",
+"¿Quién te invitó? (opcional)":"Who invited you? (optional)",
+"Nombre y apellido, o su código WA-…":"First and last name, or their WA-… code",
+"Invitar a un capitán":"Invite a captain",
+"Con tu enlace queda registrado que lo trajiste tú":"Your link records that you brought them in",
+"Trajiste {0} · aprobados {1}":"You brought {0} · approved {1}"};

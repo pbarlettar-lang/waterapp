@@ -38,10 +38,16 @@ Solo `Voz.gs` sigue distinto en el editor (más viejo). Cambios publicados:
 - `WhatsApp.gs`: función pública `contarProveedores` (proveedores activos, sin capitanes) para el aviso de arriba de la página.
 - Siguen distintos en el editor solo `Voz.gs` (más viejo) y `Push.gs` (misma función, en otro orden).
 
-## Contactos de emergencia (28 de diciembre de 2026, sin publicar todavía)
+## Contactos de emergencia (28 de diciembre de 2026)
 
 - Nuevo `ContactosSOS.gs`: `appGuardarContactos`, `appAvisarSOS`, `appProbarSOS`. Pestañas nuevas: "Contactos SOS" y "SOS – Avisos".
 - `WhatsApp.gs`: esas tres funciones en `permitidas`, `contactosSOS` en `appDatos`, `appSOS` ya no escribe a Guardacostas
   y `enviarWA_` dice si salió. `Push.gs`: parámetro `urgente` en `enviarAviso_` y `enviarPush_`. `CapitanApp.gs`: el Capitán conoce la función.
 - Orden: primero el Apps Script (compatible con la app actual) y después la página.
 - Guardacostas no recibe nada automático hasta llenar `GC_CORREO` o `WA_GUARDACOSTAS` con un canal que la Armada haya autorizado.
+
+## Referidos de capitanes (28 de diciembre de 2026)
+
+`Referidos.gs` es un archivo nuevo. Para publicarlo: crear el archivo "Referidos" en el editor, y aplicar los cambios
+pequeños de `WhatsApp.gs` (`permitidas` y `appPostulaciones`) y `Proveedores.gs` (`guardarExtrasPostulacion_`).
+Guarda en Postulaciones las columnas P (código) y Q (nombre) de quien trajo al capitán.
