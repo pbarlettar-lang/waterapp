@@ -59,3 +59,14 @@ Guarda en Postulaciones las columnas P (código) y Q (nombre) de quien trajo al 
 3. Correr `activarSaludoSOS` una vez en el editor (deja que la app cambie el saludo de la llamada) y publicar versión nueva.
 
 La app funciona también sin estos pasos: la llamada del SOS sale con el saludo normal y el modo emergencia va como contexto.
+
+## Riesgos y zonas prohibidas (pendiente de publicar)
+
+Los datos viven en un solo lugar: `app/riesgos.js`. De ahí salen los avisos de "Revisar mi ruta" y, con
+`node apps-script/generar_zonas.js`, el archivo `ZonasCapitan.gs` (chat y voz). Nada entra sin fuente.
+
+1. En el editor, crear el archivo **ZonasCapitan** y pegar `ZonasCapitan.gs`.
+2. Correr `probarRiesgosCapitan` y leer las respuestas en el registro (no toca a los usuarios).
+3. En `CapitanApp.gs`, `armarContextoCapitan_`: agregar `zonasCapitan_(hoy), '',` después de `REGLAS_APP_CAPITAN, '',`,
+   y en `contextoCapitan_`, el respaldo queda `txt = GUIA_APP_CAPITAN + '\n\n' + zonasCapitan_('');`.
+4. Implementar › Administrar implementaciones › lápiz › Nueva versión. La voz se pone al día sola en la próxima llamada.

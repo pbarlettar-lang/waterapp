@@ -35,8 +35,10 @@ function zonasCapitan_(hoy) {
 /** Prueba en el editor (no toca a los usuarios): preguntas de riesgos como las que hacen los afiliados. */
 function probarRiesgosCapitan() {
   CacheService.getScriptCache().remove('cap_ctx');
+  let ctx = contextoCapitan_();
+  if (ctx.indexOf(REGLAS_ZONAS_CAPITAN) < 0) ctx += '\\n\\n' + zonasCapitan_('');   // si CapitanApp.gs todavía no las incluye
   const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
-  const system = PROMPT_CAPITAN.replace(REGLA_VIEJA_PROVEEDORES_, REGLA_NUEVA_PROVEEDORES_) + '\\n\\n' + contextoCapitan_() + '\\n\\nEl afiliado con quien hablas se llama Paolo.';
+  const system = PROMPT_CAPITAN.replace(REGLA_VIEJA_PROVEEDORES_, REGLA_NUEVA_PROVEEDORES_) + '\\n\\n' + ctx + '\\n\\nEl afiliado con quien hablas se llama Paolo.';
   const casos = [
     ['Voy de la Marina Todomar en Cartagena a Rosario del Mar, en las Islas del Rosario', '¡Buena mar! Sal temprano y revisa el pronóstico.', 'Sé más explícito: riesgos, zonas prohibidas, lugares para evitar'],
     ['¿Qué riesgos hay de Marina de Barú a Isla Múcura?'],
