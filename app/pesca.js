@@ -3,6 +3,8 @@
    Reglas: solo se muestra la zona, nunca un punto ni coordenadas (la ubicación no sale del celular). Los reportes duran 24 horas.
    Las vedas y tallas salen SOLO de VEDAS y ESP, con norma y fecha; la IA solo reconoce la especie. Nunca se dice si un pez se puede comer. */
 window.PESCA = (() => {
+  // Al cambiar de pantalla (o tocar Atrás) la ventana abierta se cierra.
+  const ventana = (h, f) => { const m = modal(h, f); addEventListener('hashchange', () => m && m.remove(), { once: true }); return m; };
   const css = document.createElement('style');
   css.textContent = `.psM{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.psM button{min-height:62px;border-radius:14px;border:2px solid #555;background:var(--ink2);color:var(--sand);font-weight:700;font-size:15px;cursor:pointer}.psM button.on{border-color:var(--c);background:var(--c);color:#1d1d1d}.psT{display:inline-block;border-radius:99px;padding:4px 12px;font-weight:800;font-size:14px;color:#1d1d1d}.psE{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.psE span{border:1.5px solid var(--aqua);color:var(--aqua);border-radius:99px;padding:3px 10px;font-weight:700;font-size:14px}.psR+.psR{margin-top:10px}.psF{display:block;width:100%;border-radius:12px;margin-top:10px;overflow:hidden;background:var(--ink2);color:var(--muted);text-align:center;font-size:14px}.psF:empty{min-height:120px}.psF img{display:block;width:100%;max-height:340px;object-fit:cover}.psV{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid #4a4a4a}.psV>span:first-child{flex:1;min-width:0}.psV:first-child{border-top:0}.psL{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;min-height:44px;padding:0 4px;cursor:pointer}`;
   document.head.appendChild(css);
@@ -83,7 +85,7 @@ window.PESCA = (() => {
   }
   const cabeza = x => `<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">${x}</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>`;
   function zonas(listo) {
-    modal(`${cabeza('Tu zona')}<button type="button" class="btn sec w" id="pzG" style="margin:14px 0">${ic('pin', 'var(--aqua)', 18)}<span>La más cercana a mí</span></button><div style="display:flex;flex-wrap:wrap;gap:8px">${D.zonas.map(z => `<button type="button" class="ch${z.k === D.zona ? ' on' : ''}" data-z="${z.k}" style="min-height:44px">${esc(z.n)}</button>`).join('')}</div>`, m => {
+    ventana(`${cabeza('Tu zona')}<button type="button" class="btn sec w" id="pzG" style="margin:14px 0">${ic('pin', 'var(--aqua)', 18)}<span>La más cercana a mí</span></button><div style="display:flex;flex-wrap:wrap;gap:8px">${D.zonas.map(z => `<button type="button" class="ch${z.k === D.zona ? ' on' : ''}" data-z="${z.k}" style="min-height:44px">${esc(z.n)}</button>`).join('')}</div>`, m => {
       const pon = k => { D.zona = k; D.eleg = 1; ls.set('wa_pesca', D); m.remove(); listo(); };
       m.querySelectorAll('[data-z]').forEach(b => b.onclick = () => pon(b.dataset.z));
       m.querySelector('#pzG').onclick = async e => {
@@ -95,7 +97,7 @@ window.PESCA = (() => {
   }
   function nuevo() {
     let mar = '', foto = null; const sel = new Set(), id = 'RP-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10).padEnd(8, '0');
-    modal(`${cabeza('Live report')}<p class="mut" style="margin:6px 0 0;font-size:15px">${ic('pin', 'var(--aqua)', 15)} <span>${esc(zonaN(D.zona))}</span></p><form id="fPs"><p style="margin:14px 0 8px;font-weight:700">¿Cómo está el mar?</p><div class="psM">${Object.keys(MAR3).map(k => `<button type="button" data-m="${k}" aria-pressed="false" style="--c:${MAR3[k][1]}">${MAR3[k][0]}</button>`).join('')}</div>
+    ventana(`${cabeza('Live report')}<p class="mut" style="margin:6px 0 0;font-size:15px">${ic('pin', 'var(--aqua)', 15)} <span>${esc(zonaN(D.zona))}</span></p><form id="fPs"><p style="margin:14px 0 8px;font-weight:700">¿Cómo está el mar?</p><div class="psM">${Object.keys(MAR3).map(k => `<button type="button" data-m="${k}" aria-pressed="false" style="--c:${MAR3[k][1]}">${MAR3[k][0]}</button>`).join('')}</div>
     <p style="margin:18px 0 8px;font-weight:700">¿Qué está picando?</p><div style="display:flex;flex-wrap:wrap;gap:8px">${[...PICA, 'otro', 'nada'].map(k => `<button type="button" class="ch" data-e="${k}" aria-pressed="false" style="min-height:44px">${nomE(k)}</button>`).join('')}</div>
     <label class="f" style="margin-top:18px">Cuéntanos más (opcional)<input class="in" name="t" maxlength="140" autocomplete="off" placeholder="Ej. Picó temprano, con carnada viva"></label>
     <label class="crFi" style="margin-top:12px">${ic('foto', 'var(--aqua)', 20)}<span>Agregar foto</span><input type="file" accept="image/*"></label><div id="psVe"></div>
