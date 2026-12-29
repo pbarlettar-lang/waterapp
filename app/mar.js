@@ -10,8 +10,6 @@ const MAR = (() => {
     D = r; c = cod(); t = r.mar || !r.zona ? Date.now() : 0; return r;   // sin pronóstico, se vuelve a pedir la próxima vez
   }
   const nombre = () => ((D && D.zonas || []).find(z => z.k === D.zona) || {}).n || '';
-  /* mapa oficial de viento de la DIMAR (SIPSEM), centrado en la zona de la persona */
-  const dimar = () => { const z = D.zonas.find(z => z.k === D.zona), p = z.lat.toFixed(4) + ',' + z.lon.toFixed(4); return `https://meteorologia.dimar.mil.co/sipsem-web/?capa=viento&amp;z=8&amp;c=${p}&amp;sonda=${p}`; };
   const num = x => String(x).replace('.', ',');
   const manana = () => { const x = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10); return !!(D.mar && D.mar.dia > x); };
   const tramo = (n, x) => `<div class="rp"><span class="dgs" style="background:${DGCOL[x.dg]};color:${x.dg >= 7 ? '#fff' : '#10303d'}">${x.dg}</span><strong style="width:58px">${n}</strong><span style="flex:1">${ic('wave','var(--aqua)',16)} ${num(x.ola)} m</span><span>${ic('wind','var(--aqua)',16)} ${x.viento} kn <span class="mut">(ráf. ${x.raf})</span></span></div>`;
@@ -45,7 +43,7 @@ const MAR = (() => {
     el.innerHTML = `<div class="wx"><div class="row" style="justify-content:space-between"><p style="margin:0;font-size:14px;font-weight:700">${ic('pin','#10303d',14)} <span>${esc(nombre())}</span>${m && manana() ? ' · <span>mañana</span>' : ''}</p><button type="button" class="chg" id="marZ">Cambiar</button></div>
 ${m ? `<p class="mayus" style="margin:12px 0 0;font-family:'Bowlby One',sans-serif;font-size:21px;line-height:1.2">${esc(m.estado)}</p>${m.nota ? `<p style="margin:6px 0 0;font-size:15px">${esc(m.nota)}</p>` : ''}<div class="olabox">${olaSVG(m.dg)}</div>` : `<p style="margin:12px 0 0;line-height:1.45">No pudimos traer el pronóstico. Intenta de nuevo en un rato.</p>`}</div>
 ${m ? `<div class="cd" style="margin-top:14px">${tramo('Mañana', m.am)}${tramo('Tarde', m.pm)}<p class="mut" style="margin:10px 0 0;font-size:13px;line-height:1.45">Lo más alto entre 6 a. m. y 6 p. m., en mar abierto. El número de color es la escala Douglas.</p></div>` : ''}
-<a class="cd lnk" href="${dimar()}" target="_blank" rel="noopener" style="margin-top:14px;align-items:center${m && m.fuerte ? ';border:1.5px solid var(--gold)' : ''}">${ic('shield', m && m.fuerte ? 'var(--gold)' : 'var(--aqua)')}<span style="flex:1"><strong style="display:block">${m && m.fuerte ? 'Condiciones fuertes' : 'Antes de salir'}</strong><span class="mut" style="font-size:14px">Mira el pronóstico oficial de la DIMAR</span></span></a>
+${(z => dimarBoton(z.lat, z.lon, m && m.fuerte))(D.zonas.find(z => z.k === D.zona))}
 ${fila()}
 <p class="mut" style="font-size:12px;margin:14px 0 0;text-align:center">Pronóstico de Open-Meteo, solo orientativo.</p>`;
     $('#marZ').onclick = () => modal(`<h2 class="t" style="font-size:22px;margin-bottom:10px">Tu zona</h2>${lista()}`, w => montarLista(w, () => { w.remove(); pinta(); }));
