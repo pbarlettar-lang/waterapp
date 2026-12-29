@@ -1275,4 +1275,9 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "⏳ Leyendo tu licencia…":"⏳ Reading your license…",
 "✓ Llenamos los datos de tu licencia (marcados en verde). Revisa que estén bien y corrige si hace falta.":"✓ We filled in your license details (marked in green). Check them and fix anything that's off.",
 "No pudimos leer la foto automáticamente. Escribe los datos de tu licencia abajo.":"We couldn't read the photo automatically. Type your license details below.",
-"Confirmo que mis datos y mi licencia son reales y autorizo a Water Pro a verificarlos y a publicar mi perfil de capitán en el Directorio. La foto de mi licencia se lee automáticamente para llenar mis datos.":"I confirm my details and license are real, and I authorize Water Pro to verify them and publish my captain profile in the Directory. My license photo is read automatically to fill in my details."};
+"Confirmo que mis datos y mi licencia son reales y autorizo a Water Pro a verificarlos y a publicar mi perfil de capitán en el Directorio. La foto de mi licencia se lee automáticamente para llenar mis datos.":"I confirm my details and license are real, and I authorize Water Pro to verify them and publish my captain profile in the Directory. My license photo is read automatically to fill in my details.",
+"¿Quién te invitó? (opcional)":"Who invited you? (optional)",
+"Nombre y apellido, o su código WA-…":"First and last name, or their WA-… code",
+"Invitar a un capitán":"Invite a captain",
+"Con tu enlace queda registrado que lo trajiste tú":"Your link records that you brought them in",
+"Trajiste {0} · aprobados {1}":"You brought {0} · approved {1}"};
