@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Water App">
 <script src="/i18n-en.js"></script><script src="/i18n.js"></script>
 <script src="/app/rutas.js"></script>
+<script src="/app/cursos.js"></script>
 <script src="/app/ripa.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -208,6 +209,7 @@ const P = {
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', micoff:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M3 3l18 18"/>',
  colgar:'<path d="M3 15.5c5-4.7 13-4.7 18 0l-2.3 2.3-3.4-1.5v-2.6a11 11 0 00-6.6 0v2.6l-3.4 1.5z"/>',
+ star:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.4l-5.9 3.2 1.2-6.6L2.5 9.4l6.6-.9z"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
 };
 const ic = (n, c, s) => `<svg width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
@@ -1076,9 +1078,14 @@ ${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde
 ${t('mira','Dónde estoy','Tu ubicación en vivo en el mapa','mapa')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
 ${t('book','Bitácora del bote','Zarpes, mantenimientos, arreglos y horas de motor','bitacora')}
+${t('star','Aprende','Cursos cortos: haz el examen y gana estrellas','aprende','var(--gold)')}
 ${t('shield','Seguridad y botón de pánico','Recomendaciones y SOS a Guardacostas','seguridad','var(--coral)')}
 ${ad('checklist')}</div>`;
 };
+
+/* aprende: cursos, exámenes, estrellas y top (cursos.js) */
+V.aprende = a => `<div id="aprende">${APRENDE.vista(a)}</div>`;   // al cambiar de lección solo se repinta este bloque, no el aviso de SOS activo
+V.aprende.mount = a => APRENDE.montar(a);
 
 V.clima = () => `${cab('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="sol"></div><div id="horas" style="margin-top:14px"></div>
 <div class="cd" style="margin-top:14px"><p class="k" style="margin:0 0 8px;color:var(--lime)">Escala Douglas</p>${DG.slice(0, 8).map((x, i) => `<div class="rp" style="padding:6px 0"><span class="dgs" style="background:${DGCOL[i]};color:${i >= 7 ? '#fff' : '#10303d'}">${i}</span><span class="mini">${olaSVG(i)}</span><span><strong>${x[0]}</strong> <span class="mut" style="font-size:13px">· ${['0 m','hasta 0,1 m','0,1 a 0,5 m','0,5 a 1,25 m','1,25 a 2,5 m','2,5 a 4 m','4 a 6 m','6 a 9 m'][i]}</span><span class="mut" style="display:block;font-size:12px">${x[1]}</span></span></div>`).join('')}<p class="mut" style="font-size:13px;margin:8px 0 0">8 y 9: mar montañosa y enorme (más de 9 m).</p></div></div>`;
@@ -2070,6 +2077,7 @@ async function montarInvCap() {
   try { const r = await api('appReferidosCapitanes', S.token), n = $('#invCapN'); if (r && r.ok && r.inscritos && n) n.textContent = `Trajiste ${r.inscritos} · aprobados ${r.aprobados}`; } catch (e) {}
 }
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
+<a class="cd lnk" href="#/aprende" style="margin-top:12px;align-items:center">${APRENDE.estrella(22, true)}<strong style="flex:1">Mis estrellas</strong><strong style="font-size:18px">${APRENDE.total()}</strong></a>
 <div id="misEmp">${misEmpresas()}</div>
 <a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
 <a class="cd lnk" href="#/gente" style="margin-top:12px;align-items:center">${ic('user','var(--aqua)')}<strong>Mi gente en Water App</strong></a>
@@ -2105,7 +2113,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: 'herramientas', viaje: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: 'herramientas', viaje: 'herramientas', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2122,7 +2130,7 @@ document.addEventListener('visibilitychange', () => {
 });
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
-  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos|chat|ripa)\b/.test(location.hash));
+  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos\b|chat\b|ripa\b|aprende\/.)/.test(location.hash));
   if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
@@ -2139,7 +2147,7 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'viaje'].includes(view));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'viaje'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }

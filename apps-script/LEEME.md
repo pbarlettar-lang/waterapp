@@ -72,3 +72,9 @@ La app funciona también sin estos pasos: la llamada del SOS sale con el saludo 
   personas elegidas; la lista queda fija en "SOS – Avisos" con tipo `lista`), `WhatsApp.gs` (`permitidas` y `gente` en `appDatos`) y `CapitanApp.gs`.
 - El correo "zarpó" sale por Resend con tope de 30 al día en total, para no gastar el cupo de los códigos de ingreso.
 - Orden: primero el Apps Script (compatible con la app actual) y después la página.
+
+## Cursos y estrellas (28 de diciembre de 2026, en vivo desde la versión 50)
+
+`Cursos.gs` es un archivo nuevo. Para publicarlo: crear el archivo "Cursos" en el editor, sumar `appCursos`, `appExamen` y
+`appCursosVisible` a `permitidas` en `WhatsApp.gs`, y publicar una versión nueva. Hacerlo antes de publicar la app: sin
+esto las estrellas quedan solo en el celular y el top no carga. La pestaña "Cursos" se crea sola.
