@@ -128,3 +128,8 @@ Tope: 3 avisos al día, mínimo 3 horas entre uno y otro, de 7 a. m. a 9 p. m. (
 
 Solo cambia `Crew.gs`: `appCrew(token, antes, 'CU-…')` devuelve el perfil de una persona (apodo, foto y publicaciones; nunca su código, celular, correo ni apellido).
 Pegar `Crew.gs`, versión nueva de la implementación y después publicar la app.
+
+## Crew: historias de 24 horas
+
+Solo cambia `Crew.gs`: tipo `historia` en la pestaña "Crew" (no sale en el muro, los perfiles ni los avisos). Pegar `Crew.gs`, versión nueva y después publicar la app.
+No necesita activador: al abrir Crew, y máximo cada 30 minutos, `crewHistLimpiar_` borra el texto y la foto de las que ya cumplieron 24 horas. Las reportadas o por revisar esperan al administrador, máximo 7 días.
