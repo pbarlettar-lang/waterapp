@@ -77,11 +77,15 @@ function appPushUltimo(endpoint) {
   const mio = x => { const t = String(x[5]); return t === 'Todos' || t === 'Persona ' + sub[1] || (admin && (t === 'Administradores' || (t === 'Prueba' && String(x[8]) === String(sub[2])))); };
   let mar = null;   // El mar de hoy (Mar.gs): el texto de la zona de esta persona
   let r = filas.find(x => mio(x) || crewEsPara_(x[5], sub[1]) || (String(x[5]) === 'Mar' && (mar = marAviso_(String(x[1]), sub[1]))));
-  if (r && /^(Crew|Mar$)/.test(r[5])) {   // un aviso de Crew o del mar nunca le tapa a nadie un SOS o un trayecto que su celular todavía no ha recibido
-    const desde = 'AV-' + Utilities.formatDate(new Date(Date.now() - 864e5), ZONA, 'yyyyMMddHHmmss');
-    const u = filas.find(x => mio(x) && ['SOS', 'Trayecto', 'Water App'].indexOf(String(x[8])) >= 0 && String(x[1]) >= desde);
-    if (u) { const sl = lectHoja_(), k = sl.getLastRow(), L = k < 2 ? [] : sl.getRange(Math.max(2, k - 1999), 2, Math.min(2000, k - 1), 6).getValues(); if (!L.some(l => String(l[0]) === String(u[1]) && String(l[5]) === String(endpoint))) r = u; }
-  }
+  /* un aviso de Crew, de un mensaje o del mar nunca le tapa a nadie un SOS o un trayecto que su celular todavía no ha recibido */
+  const hora = ms => 'AV-' + Utilities.formatDate(new Date(ms), ZONA, 'yyyyMMddHHmmss');
+  const urgente = () => {
+    const desde = hora(Date.now() - 864e5), u = filas.find(x => mio(x) && ['SOS', 'Trayecto', 'Water App'].indexOf(String(x[8])) >= 0 && String(x[1]) >= desde); if (!u) return null;
+    const sl = lectHoja_(), k = sl.getLastRow(), L = k < 2 ? [] : sl.getRange(Math.max(2, k - 1999), 2, Math.min(2000, k - 1), 6).getValues(); return L.some(l => String(l[0]) === String(u[1]) && String(l[5]) === String(endpoint)) ? null : u;
+  };
+  let ch = null; try { ch = chatAvisoDe_(sub[1]); } catch (e) { console.error(e); }   // los mensajes van aparte (CrewChat.gs)
+  if (ch && (!r || hora(ch.ms) >= String(r[1]))) { const u = urgente(); return { ok: true, aviso: u ? aviso(u) : ch.aviso }; }
+  if (r && /^(Crew|Mar$)/.test(r[5])) r = urgente() || r;
   return { ok: true, aviso: r ? (String(r[5]) === 'Mar' ? mar : aviso(r)) : null };
 }
 

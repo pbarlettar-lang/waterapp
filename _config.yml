@@ -4,4 +4,5 @@ include:
   - .well-known
 exclude:
   - tiendas
+  - servidor-chat
   - .github
