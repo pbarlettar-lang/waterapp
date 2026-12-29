@@ -105,3 +105,12 @@ Orden para publicarlo: 1) pegar en el editor `Llegada.gs`, `Viaje.gs`, `Contacto
 Mientras el activador no corra, la app no muestra ni promete el aviso. Los tiempos se cambian en Propiedades del script:
 `LLEGADA_RECUERDA_MIN` (30) y `LLEGADA_ALERTA_MIN` (60). Lo enviado queda en la pestaña "Llegadas – Avisos".
 - Lista de afiliados (nadie aparece sin decir que sí): cambian `Gente.gs` (pestaña "Lista de afiliados", `appListaPermiso`, `appLista`), `ContactosSOS.gs` (columnas ID, Código del contacto y Estado; el contacto escogido de la lista cuenta desde que acepta), `Invitar.gs`, `Código.gs` e `Index.html` (casilla opcional al afiliarse) y `WhatsApp.gs` (`permitidas` y `appDatos`). Primero Apps Script, después la app.
+
+## Crew: avisos de publicaciones nuevas y etiquetas (pendiente de publicar)
+
+1. Pegar `Crew.gs`, `Push.gs` y `WhatsApp.gs` (4 funciones nuevas en `permitidas` y `appCrewEtiquetar` en las bloqueadas al revisor). El `Push.gs`
+   del editor puede tener el mismo código en otro orden: compararlo antes de reemplazarlo.
+2. Ejecutar una vez `crearAvisoCrew` (revisa cada hora; lo publicado antes no se avisa).
+3. Versión nueva de la implementación activa y después unir el PR.
+
+Tope: 3 avisos al día, mínimo 3 horas entre uno y otro, de 7 a. m. a 9 p. m. (`CREW_AV_DIA`, `CREW_AV_CADA`).

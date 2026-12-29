@@ -6,16 +6,19 @@
  *   - La nota se ve con CREW_MIN votos o más y si pasa de CREW_BAJA; si es baja, solo se ven los votos.
  *   - Las fotos donde lo principal es una persona llevan "Me gusta" en vez de nota (Apple prohíbe calificar gente, norma 1.2).
  *   - Cada quien puede poner un apodo y una foto solo para Crew (pestaña "Crew perfiles"). El nombre real no cambia en el registro, el SOS ni los contactos.
+ *   - Al etiquetar solo salen quienes ya aceptaron las reglas de Crew y mi gente. Quien aún no está en Crew decide antes de que se vea su nombre. Cualquiera se quita la etiqueta.
+ *   - Avisos de publicaciones nuevas: agrupados, mínimo CREW_AV_CADA entre uno y otro, máximo CREW_AV_DIA al día, de 7 a. m. a 9 p. m. Cada quien los apaga (pestaña "Crew ajustes").
  *   - Antes de salir, la IA revisa la publicación. Si duda o no contesta, espera a un administrador.
  *   - Con CREW_ESCONDE reportes de personas distintas se esconde sola hasta que un administrador la revise.
  *
- * Pestañas (se crean solas): "Crew", "Crew votos", "Crew comentarios", "Crew reportes", "Crew bloqueos", "Crew reglas", "Crew perfiles".
+ * Pestañas (se crean solas): "Crew", "Crew votos", "Crew comentarios", "Crew reportes", "Crew bloqueos", "Crew reglas", "Crew perfiles", "Crew etiquetas", "Crew ajustes".
  * Las fotos NO van en la hoja de afiliados: van en archivos aparte "Water App – Crew fotos N" (propiedad CREW_FOTOS), partidas en
  * celdas, para no pedirle a Google permisos nuevos (DriveApp obligaría a volver a autorizar todo el proyecto).
  * Para cerrar Crew de urgencia: propiedad del script CREW_CERRADA = Sí.
  *
  * API (lista "permitidas" de WhatsApp.gs): appCrew, appCrewFotos, appCrewPublicar, appCrewVotar, appCrewComentar, appCrewBorrar,
- * appCrewReportar, appCrewBloquear, appCrewBloqueados, appCrewRevision, appCrewResolver, appCrewPerfil, appCrewPerfilGuardar.
+ * appCrewReportar, appCrewBloquear, appCrewBloqueados, appCrewRevision, appCrewResolver, appCrewPerfil, appCrewPerfilGuardar,
+ * appCrewGente, appCrewEtiquetar, appCrewEtiqueta, appCrewAjustes. Ejecutar UNA vez desde el editor: crearAvisoCrew.
  */
 const CREW_COLS = ['ID', 'Fecha', 'Código', 'Nombre', 'Tipo', 'Texto', 'Lugar', 'Archivo de la foto', 'Proporción', 'Con nota (Sí/No)', 'Instagram (Sí/No)', 'Estado', 'Motivo', 'Revisado por', 'Milisegundos'];
 const CREWV_COLS = ['Publicación', 'Código', 'Nota', 'Milisegundos'];
@@ -27,7 +30,11 @@ const CREW_TEXTO = 'Tengo 18 años o más, lo que publico es mío o tengo permis
 const CREW_LUGARES = 60, CREW_MIN = 1, CREW_BAJA = 6, CREW_ESCONDE = 3, CREW_PAGINA = 12, CREW_DIA = 10, CREW_COM_DIA = 60, CREW_FOTO_MAX = 260000, CREW_POR_ARCHIVO = 300;
 const CREW_MOTIVOS = ['Es ofensivo o acosa a alguien', 'Tiene desnudos o violencia', 'Sale un menor o alguien sin permiso', 'Maltrata animales o el mar', 'Es publicidad o engaño', 'Otra cosa'];
 
-const crewH_ = k => hoja_(...{ p: ['Crew', CREW_COLS], v: ['Crew votos', CREWV_COLS], c: ['Crew comentarios', CREWC_COLS], r: ['Crew reportes', CREWR_COLS], b: ['Crew bloqueos', CREWB_COLS], a: ['Crew reglas', CREWA_COLS] }[k]);
+const CREWE_COLS = ['Publicación', 'Código', 'Estado', 'Etiquetó', 'Milisegundos'];   // Estado: Sí · Pendiente (falta su permiso) · Quitada (se la quitó la persona) · Sacada (la sacó el autor)
+const CREWJ_COLS = ['Código', 'Avisar publicaciones nuevas', 'Avisar comentarios y etiquetas', 'Me pueden etiquetar', 'Fecha'];
+const CREW_ET_MAX = 10, CREW_ET_DIA = 30, CREW_AV_CADA = 3 * 36e5, CREW_AV_DIA = 3;
+
+const crewH_ = k => hoja_(...{ p: ['Crew', CREW_COLS], v: ['Crew votos', CREWV_COLS], c: ['Crew comentarios', CREWC_COLS], r: ['Crew reportes', CREWR_COLS], b: ['Crew bloqueos', CREWB_COLS], a: ['Crew reglas', CREWA_COLS], e: ['Crew etiquetas', CREWE_COLS], j: ['Crew ajustes', CREWJ_COLS] }[k]);
 /** Perfil de Crew. La foto va de última para no leerla al armar el muro: aquí solo se leen las 5 primeras columnas. */
 const crewPerfHoja_ = () => hoja_('Crew perfiles', ['Código', 'ID', 'Apodo', 'Versión de la foto', 'Fecha', 'Foto']);
 const crewPerfFilas_ = sh => { const n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, 5).getValues(); };
@@ -48,8 +55,8 @@ const crewOcultos_ = (B, codigo) => { const s = {}; B.forEach(r => { const a = S
 const crewSuspendido_ = codigo => crewF_(crewH_('b')).some(r => r[0] === '*' && String(r[1]) === String(codigo));
 const CREW_ERR = { ido: { ok: false, falta: true, error: 'Esa publicación ya no está.' }, sus: { ok: false, error: 'Tu cuenta no puede publicar en Crew. Escríbenos a fundacionwaterpro@gmail.com.' }, cer: { ok: false, cerrada: true, error: 'Crew está cerrada por un momento. Vuelve más tarde.' } };
 
-/** El muro. antes: milisegundos de la última publicación recibida (para "ver más"); 0 trae la primera página, lo mejor de la semana y la foto ganadora. */
-function appCrew(token, antes) {
+/** El muro. antes: milisegundos de la última publicación recibida (para "ver más"); 0 trae la primera página, lo mejor de la semana y la foto ganadora. una: ID de una publicación, para abrirla desde un aviso. */
+function appCrew(token, antes, una) {
   return conSesion_(token, u => {
     if (crewCerrada_()) return CREW_ERR.cer;
     const yo = String(u.codigo), adm = esAdmin_(u), ahora = Date.now(), lunes = crewLunes_(ahora), T0 = Number(antes) || 0;
@@ -59,6 +66,7 @@ function appCrew(token, antes) {
     const V = {}; crewF_(crewH_('v')).forEach(r => { const id = String(r[0]), x = V[id] = V[id] || { n: 0, s: 0, mio: 0 }, n = Number(r[2]) || 0; if (!n) return; x.n++; x.s += n; if (String(r[1]) === yo) x.mio = n; });
     const P = crewPerfiles_(), ver = (cod, q) => ({ q: (P[cod] && P[cod].apodo) || q, av: (P[cod] && P[cod].av) || '' });
     const C = {}; crewF_(crewH_('c')).map(crewCom_).forEach(c => { if (c.est === 'Publicado' && !ocultos[c.cod] && !repMios[c.id]) (C[c.post] = C[c.post] || []).push(Object.assign({ id: c.id, t: c.t, f: c.f, mio: c.cod === yo }, ver(c.cod, c.q))); });
+    const E = crewEtFilas_(yo, ocultos, ver);
     const caps = capitanesAprobados_(), estrella = {};
     crewF_(cursosHoja_()).forEach(r => { if (si_(r[6])) estrella[String(r[1])] = (estrella[String(r[1])] || 0) + (Number(r[5]) || 0); });
     const publica = x => x.n >= CREW_MIN && x.s / x.n >= CREW_BAJA ? Math.round(x.s / x.n * 10) / 10 : 0;
@@ -66,13 +74,16 @@ function appCrew(token, antes) {
       const x = V[p.id] || { n: 0, s: 0, mio: 0 }, mio = p.cod === yo;
       const w = ver(p.cod, p.q), o = { id: p.id, q: w.q, av: w.av, cap: !!caps[p.cod], est: estrella[p.cod] || 0, tipo: p.tipo, t: p.t, lu: p.lu, p: p.p, nota: p.nota, f: p.f, mio: mio, n: x.n, v: x.mio, cs: (C[p.id] || []).slice(-40), nc: (C[p.id] || []).length };
       if (p.nota && (mio || x.mio)) o.prom = publica(x);
+      const et = E[p.id]; if (et) { o.et = et.filter(e => e.est === 'Sí' || mio).map(e => mio ? { q: e.q, id: e.id, pend: e.est !== 'Sí' } : { q: e.q }); const m = et.find(e => e.cod === yo); if (m) o.yoEt = m.est; }
       if (p.est !== 'Publicado') { o.estado = p.est; o.mot = p.mot; }
       return o;
     };
+    if (una) { const p = todos.find(x => x.id === String(una) && (x.est === 'Publicado' || x.cod === yo)); return p && p.est !== 'Borrado' ? { ok: true, post: sale(p) } : CREW_ERR.ido; }
     const vis = todos.filter(p => p.est === 'Publicado' || (p.cod === yo && /^(En revisión|Escondido|Quitado)$/.test(p.est))).sort((a, b) => b.f - a.f);
     const resto = T0 ? vis.filter(p => p.f < T0) : vis;
     const out = { ok: true, min: CREW_MIN, acepto: crewAceptadas_(yo), yo: ver(yo, crewNombre_(u)), lista: resto.slice(0, CREW_PAGINA).map(sale), mas: resto.length > CREW_PAGINA };
     if (T0) return out;
+    out.etiquetas = todos.filter(p => p.est === 'Publicado' && (E[p.id] || []).some(e => e.cod === yo && e.est === 'Pendiente')).slice(-5).map(sale);
     const puntaje = p => { const x = V[p.id]; return (x.s + 7 * 3) / (x.n + 3); };   // pocos votos no le ganan a muchos
     const mejores = (desde, hasta) => todos.filter(p => p.est === 'Publicado' && p.tipo === 'foto' && p.nota && p.f >= desde && p.f < hasta && V[p.id] && publica(V[p.id])).sort((a, b) => puntaje(b) - puntaje(a) || b.f - a.f);
     const conNota = p => { const o = sale(p); o.prom = publica(V[p.id]); return o; };
@@ -151,7 +162,7 @@ function crewAceptar_(u, acepta) {
   crewLock_(() => { if (!crewAceptadas_(u.codigo)) crewH_('a').appendRow([u.codigo, puntoTexto_(crewNombre_(u), 60), hoy_(), CREW_TEXTO]); }); return true;
 }
 
-/** d: { id, tipo: 'foto'|'texto', t, lu, foto (data URL ya reducida y sin ubicación), p (alto/ancho), gente, ig, acepta }. El id lo pone el celular para no duplicar si se repite el envío. */
+/** d: { id, tipo: 'foto'|'texto', t, lu, foto (data URL ya reducida y sin ubicación), p (alto/ancho), gente, ig, acepta, et (IDs de appCrewGente) }. El id lo pone el celular para no duplicar si se repite el envío. */
 function appCrewPublicar(token, d) {
   return conSesion_(token, u => {
     if (crewCerrada_()) return CREW_ERR.cer;
@@ -168,6 +179,7 @@ function appCrewPublicar(token, d) {
     const ia = crewRevisaIA_(txt, foto), est = ia && ia.ok ? 'Publicado' : 'En revisión', nota = tipo === 'foto' && d.gente !== true && !(ia && ia.personas);
     const arch = foto ? crewFotoGuardar_(id, foto.tipo, foto.b64) : '', prop = Math.min(1.4, Math.max(0.5, Number(d.p) || 1)), nombre = crewNombre_(u);
     crewLock_(() => { const sh = crewH_('p'); if (!crewF_(sh).some(r => String(r[0]) === id)) sh.appendRow([id, hoy_(), yo, puntoTexto_(nombre, 60), tipo, puntoTexto_(txt, 800), puntoTexto_(d.lu, CREW_LUGARES), arch, Math.round(prop * 100) / 100, nota ? 'Sí' : 'No', d.ig === true && foto ? 'Sí' : 'No', est, est === 'Publicado' ? '' : puntoTexto_(ia ? ia.motivo : 'La revisión automática no contestó.', 120), '', Date.now()]); });
+    try { if (Array.isArray(d.et) && d.et.length) crewEtPoner_({ id: id, cod: yo, est: est }, d.et); if (est === 'Publicado') crewAvisar_(); } catch (e) { console.error(e); }
     if (est !== 'Publicado') pushAdmins_('Crew: una publicación espera', 'Revísala para que salga o quítala.', '/app/#/crew/revisar');
     return { ok: true, estado: est, nota: nota };
   });
@@ -204,7 +216,7 @@ function appCrewComentar(token, d) {
     const ia = crewRevisaIA_(txt, null); if (ia && !ia.ok) return { ok: false, error: 'Ese comentario no va con las reglas de Crew. Cámbialo e intenta de nuevo.' };
     const nombre = crewNombre_(u), pf = crewPerfiles_()[yo] || {};
     crewLock_(() => crewH_('c').appendRow([id, hoy_(), p.id, yo, puntoTexto_(nombre, 60), puntoTexto_(txt, 300), 'Publicado', '', Date.now()]));
-    if (p.cod !== yo) { const cache = CacheService.getScriptCache(), k = 'crewcom_' + p.id; if (!cache.get(k)) { cache.put(k, '1', 21600); try { enviarAviso_({ codigo: yo, nombre: 'Crew' }, (pf.apodo || nombre) + ' comentó lo que publicaste', 'Toca para leerlo en Crew.', '/app/#/crew', false, p.cod); } catch (e) { console.error(e); } } }   // máximo un aviso cada 6 horas por publicación
+    if (p.cod !== yo && crewAjustes_()(p.cod).conmigo) { const cache = CacheService.getScriptCache(), k = 'crewcom_' + p.id; if (!cache.get(k)) { cache.put(k, '1', 21600); try { enviarAviso_({ codigo: yo, nombre: 'Crew' }, (pf.apodo || nombre) + ' comentó lo que publicaste', 'Toca para leerlo en Crew.', '/app/#/crew/' + p.id, false, '', false, [p.cod]); } catch (e) { console.error(e); } } }   // máximo un aviso cada 6 horas por publicación
     return { ok: true, q: pf.apodo || nombre, av: pf.av || '' };
   });
 }
@@ -298,6 +310,116 @@ function appCrewPerfilGuardar(token, d) {
   });
 }
 
+/* ---------- etiquetar personas ---------- */
+/** ID con el que la app nombra a una persona al etiquetar, para no mostrar nunca su código. */
+function crewPid_(codigo) {
+  const props = PropertiesService.getScriptProperties(); crewPid_.k = crewPid_.k || props.getProperty('CREW_CLAVE');
+  if (!crewPid_.k) { crewPid_.k = Utilities.getUuid(); props.setProperty('CREW_CLAVE', crewPid_.k); }
+  return 'CU-' + Utilities.computeHmacSha256Signature(String(codigo), crewPid_.k).slice(0, 9).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+/** Ajustes de Crew. Devuelve una función código → { nuevas, conmigo, etiquetar }; sin fila, todo está prendido. */
+function crewAjustes_() {
+  const o = {}; crewF_(crewH_('j')).forEach(r => { o[String(r[0])] = { nuevas: r[1] !== 'No', conmigo: r[2] !== 'No', etiquetar: r[3] !== 'No' }; });
+  return c => o[String(c)] || { nuevas: true, conmigo: true, etiquetar: true };
+}
+/** publicación → etiquetas visibles [{ cod, q, id, est }]. ver: función que pone el apodo y la foto. */
+function crewEtFilas_(yo, ocultos, ver) {
+  const F = crewF_(crewH_('e')).filter(r => (r[2] === 'Sí' || r[2] === 'Pendiente') && !ocultos[String(r[1])]), o = {}; if (!F.length) return o;
+  const nom = {}; filas_().forEach(f => { nom[String(f[2])] = nombreCorto_(f); });
+  F.forEach(r => { const c = String(r[1]); if (nom[c]) (o[String(r[0])] = o[String(r[0])] || []).push({ cod: c, q: ver(c, nom[c]).q, id: String(r[3]) === yo ? crewPid_(c) : '', est: String(r[2]) }); });
+  return o;
+}
+/** A quién puede etiquetar una persona: quienes ya están en Crew y su gente. dentro: ya aceptó las reglas, su nombre ya se ve en Crew. */
+function crewCandidatos_(yo) {
+  const oc = crewOcultos_(crewF_(crewH_('b')), yo), aj = crewAjustes_(), P = crewPerfiles_(), dentro = {}, sus = {};
+  crewF_(crewH_('b')).forEach(r => { if (r[0] === '*') sus[String(r[1])] = 1; });
+  crewF_(crewH_('a')).forEach(r => { dentro[String(r[0])] = 1; });
+  const mia = {}; genteCodigos_(yo, genteFilas_().map(r => r[0])).forEach(c => { mia[c] = 1; });
+  return filas_().filter(f => { const c = String(f[2]); return c && c !== yo && (dentro[c] || mia[c]) && !oc[c] && !sus[c] && aj(c).etiquetar; })
+    .map(f => { const c = String(f[2]), p = P[c] || {}; return { cod: c, id: crewPid_(c), q: p.apodo || nombreCorto_(f), av: p.av || '', dentro: !!dentro[c] }; }).filter(x => x.q).sort((a, b) => a.q.localeCompare(b.q));
+}
+function appCrewGente(token) {
+  return conSesion_(token, u => crewCerrada_() ? CREW_ERR.cer : { ok: true, lista: crewCandidatos_(String(u.codigo)).map(x => ({ id: x.id, q: x.q, av: x.av, dentro: x.dentro })) });
+}
+/** Deja las etiquetas de la publicación p { id, cod, est } como la lista de IDs. Quien se quitó no vuelve a salir. Avisa solo a los nuevos. */
+function crewEtPoner_(p, ids) {
+  ids = ids.map(String).slice(0, CREW_ET_MAX); const G = crewCandidatos_(p.cod), quiere = G.filter(x => ids.indexOf(x.id) >= 0);
+  const nuevos = crewLock_(() => {
+    const sh = crewH_('e'), F = crewF_(sh), out = []; let hoy = F.filter(r => String(r[3]) === p.cod && Date.now() - Number(r[4]) < 864e5).length;
+    F.forEach((r, i) => { if (String(r[0]) === p.id && /^(Sí|Pendiente)$/.test(r[2]) && ids.indexOf(crewPid_(r[1])) < 0) sh.getRange(i + 2, 3).setValue('Sacada'); });
+    quiere.forEach(x => {
+      const i = F.findIndex(r => String(r[0]) === p.id && String(r[1]) === x.cod), est = x.dentro ? 'Sí' : 'Pendiente';
+      if (i >= 0) { if (F[i][2] === 'Sacada') sh.getRange(i + 2, 3).setValue(est); return; }
+      if (hoy >= CREW_ET_DIA) return;
+      hoy++; sh.appendRow([p.id, x.cod, est, p.cod, Date.now()]); out.push(x.cod);
+    });
+    return out;
+  });
+  if (p.est === 'Publicado') crewEtAvisar_(p, nuevos);
+}
+function crewEtAvisar_(p, codigos) {
+  const aj = crewAjustes_(), a = codigos.filter(c => aj(c).conmigo); if (!a.length) return;
+  const f = filas_().find(r => String(r[2]) === p.cod), q = (crewPerfiles_()[p.cod] || {}).apodo || (f ? nombreCorto_(f) : 'Alguien');
+  try { enviarAviso_({ codigo: p.cod, nombre: 'Crew' }, q + ' te etiquetó en Crew', 'Toca para ver la publicación. Si no quieres salir, te puedes quitar.', '/app/#/crew/' + p.id, false, '', false, a); } catch (e) { console.error(e); }
+}
+/** El autor cambia a quién etiquetó. */
+function appCrewEtiquetar(token, id, ids) {
+  return conSesion_(token, u => {
+    if (crewCerrada_()) return CREW_ERR.cer;
+    const yo = String(u.codigo), r = crewF_(crewH_('p')).find(x => String(x[0]) === String(id)), p = r && crewPost_(r);
+    if (crewSuspendido_(yo)) return CREW_ERR.sus;
+    if (!p || p.cod !== yo || !/^(Publicado|En revisión)$/.test(p.est)) return CREW_ERR.ido;
+    crewEtPoner_(p, Array.isArray(ids) ? ids : []); return { ok: true };
+  });
+}
+/** La persona etiquetada: si = true acepta salir con su nombre; si = false se quita, y no la pueden volver a etiquetar ahí. */
+function appCrewEtiqueta(token, id, si) {
+  return conSesion_(token, u => crewLock_(() => {
+    const sh = crewH_('e'), i = crewF_(sh).findIndex(r => String(r[0]) === String(id) && String(r[1]) === String(u.codigo) && /^(Sí|Pendiente)$/.test(r[2]));
+    if (i < 0) return { ok: false, falta: true, error: 'Ya no estás en esa publicación.' };
+    sh.getRange(i + 2, 3).setValue(si === true ? 'Sí' : 'Quitada'); return { ok: true };
+  }));
+}
+/** Sin d, lee los ajustes. d: { nuevas, conmigo, etiquetar } en true/false. */
+function appCrewAjustes(token, d) {
+  return conSesion_(token, u => {
+    const yo = String(u.codigo);
+    if (d && typeof d === 'object') crewLock_(() => { const sh = crewH_('j'), i = crewF_(sh).findIndex(r => String(r[0]) === yo), s = x => x === false ? 'No' : 'Sí', v = [yo, s(d.nuevas), s(d.conmigo), s(d.etiquetar), hoy_()]; if (i >= 0) sh.getRange(i + 2, 1, 1, v.length).setValues([v]); else sh.appendRow(v); });
+    return Object.assign({ ok: true }, crewAjustes_()(yo));
+  });
+}
+
+/* ---------- aviso de publicaciones nuevas ---------- */
+/** La usa Push.gs: si un aviso de Crew es para esta persona. "Crew" = novedad del muro; "Crew WA-… WA-…" = solo ellas. */
+const crewEsPara_ = (tipo, codigo) => { const t = String(tipo).split(' '); return t[0] === 'Crew' && (t.length === 1 ? crewAjustes_()(codigo).nuevas : t.indexOf(String(codigo)) > 0); };
+/** Junta lo que salió desde el último aviso y manda uno solo. Se llama al publicar y cada hora, para lo que quedó esperando. */
+function crewAvisar_() {
+  const ahora = Date.now(), d = new Date(ahora - 18e6), hora = d.getUTCHours(), dia = d.toISOString().slice(0, 10), props = PropertiesService.getScriptProperties();
+  if (hora < 7 || hora >= 21 || crewCerrada_()) return 0;
+  const L = crewLock_(() => {
+    const e = JSON.parse(props.getProperty('CREW_AVISO') || '{}'), n = e.dia === dia ? e.n : 0; if (ahora - (e.t || 0) < CREW_AV_CADA || n >= CREW_AV_DIA) return [];
+    const l = crewF_(crewH_('p')).map(crewPost_).filter(p => p.est === 'Publicado' && p.f > Math.max(e.t || 0, ahora - 864e5) && p.f <= ahora);
+    if (l.length) props.setProperty('CREW_AVISO', JSON.stringify({ t: ahora, dia: dia, n: n + 1 })); return l;
+  });
+  if (!L.length) return 0;
+  const B = crewF_(crewH_('b')), aj = crewAjustes_(), P = crewPerfiles_(), autores = L.map(p => p.cod).filter((c, i, a) => a.indexOf(c) === i), nom = c => (P[c] && P[c].apodo) || L.find(p => p.cod === c).q;
+  const para = pushFilas_().filter(r => si_(r[7])).map(r => String(r[1])).filter((c, i, a) => a.indexOf(c) === i)
+    .filter(c => { if (!aj(c).nuevas || !L.some(p => p.cod !== c)) return false; const oc = crewOcultos_(B, c); return !autores.some(a => oc[a]); });
+  if (!para.length) return 0;
+  const u = L[0], una = L.length === 1, uno = autores.length === 1;
+  const titulo = una ? nom(u.cod) + (u.tipo === 'foto' ? ' subió una foto en Crew' : ' contó una anécdota en Crew') : uno ? nom(u.cod) + ' publicó ' + L.length + ' cosas en Crew' : 'Hay ' + L.length + ' publicaciones nuevas en Crew';
+  const texto = una ? (u.t ? u.t.replace(/\s+/g, ' ').slice(0, 110) : u.nota ? 'Toca para verla y ponerle nota.' : 'Toca para verla.') : uno ? 'Toca para verlas.' : 'De ' + autores.slice(0, 2).map(nom).join(autores.length > 2 ? ', ' : ' y ') + (autores.length > 2 ? ' y otros' : '') + '. Toca para verlas.';
+  try { return enviarAviso_({ codigo: '', nombre: 'Crew' }, titulo, texto, '/app/#/crew' + (una ? '/' + u.id : ''), false, '', false, { muro: true, codigos: para }).enviados || 0; } catch (e) { console.error(e); return 0; }
+}
+function avisoCrewCadaHora() { crewAvisar_(); }
+/** Ejecutar UNA vez desde el editor: revisa cada hora si quedó algo por avisar. Lo publicado hasta ahora no se avisa. */
+function crearAvisoCrew() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'avisoCrewCadaHora').forEach(t => ScriptApp.deleteTrigger(t));
+  PropertiesService.getScriptProperties().setProperty('CREW_AVISO', JSON.stringify({ t: Date.now(), dia: '', n: 0 }));
+  ScriptApp.newTrigger('avisoCrewCadaHora').timeBased().everyHours(1).create();
+  console.log('Listo: Crew revisa cada hora si hay publicaciones por avisar.');
+}
+
 /* ---------- administradores ---------- */
 function appCrewRevision(token) {
   return conSesion_(token, u => {
@@ -320,6 +442,7 @@ function appCrewResolver(token, tipo, id, accion, motivo) {
       const sh = crewH_(com ? 'c' : 'p'), F = crewF_(sh), i = F.findIndex(x => String(x[0]) === String(id)); if (i < 0) return CREW_ERR.ido;
       a = String(F[i][com ? 3 : 2]); antes = String(F[i][com ? 6 : 11]); if (antes === 'Borrado') return CREW_ERR.ido;
       const est = accion === 'ok' ? 'Publicado' : 'Quitado', por = puntoTexto_(hoy_() + ' · ' + u.nombre, 100);
+      if (!com && antes === 'En revisión' && accion === 'ok') sh.getRange(i + 2, 15).setValue(Date.now());   // sale al muro ahora, no cuando la escribieron
       if (com) sh.getRange(i + 2, 7, 1, 2).setValues([[est, por]]); else sh.getRange(i + 2, 12, 1, 3).setValues([[est, accion === 'ok' ? '' : mot, por]]);
       const sr = crewH_('r'); crewF_(sr).forEach((x, k) => { if (String(x[3]) === String(id) && x[7] === 'Pendiente') sr.getRange(k + 2, 8).setValue(accion === 'ok' ? 'Está bien' : 'Quitado'); });
       if (accion === 'suspender') { const sb = crewH_('b'); if (!crewF_(sb).some(x => x[0] === '*' && String(x[1]) === a)) sb.appendRow(['*', a, 'CB-' + Utilities.getUuid().slice(0, 8), hoy_()]); crewPerfPoner_(a, '', ''); }
@@ -327,7 +450,7 @@ function appCrewResolver(token, tipo, id, accion, motivo) {
     });
     if (r.ok) try {
       if (accion !== 'ok') enviarAviso_({ codigo: u.codigo, nombre: 'Crew' }, com ? 'Quitamos un comentario tuyo de Crew' : 'Quitamos una publicación tuya de Crew', 'Motivo: ' + mot + '. Si crees que fue un error, escríbenos.', '/app/#/crew/reglas', false, a);
-      else if (antes === 'En revisión') enviarAviso_({ codigo: u.codigo, nombre: 'Crew' }, 'Tu publicación ya salió en Crew', 'Toca para verla.', '/app/#/crew', false, a);
+      else if (antes === 'En revisión') { enviarAviso_({ codigo: u.codigo, nombre: 'Crew' }, 'Tu publicación ya salió en Crew', 'Toca para verla.', '/app/#/crew/' + id, false, a); crewEtAvisar_({ id: String(id), cod: a }, crewF_(crewH_('e')).filter(e => String(e[0]) === String(id) && /^(Sí|Pendiente)$/.test(e[2])).map(e => String(e[1]))); crewAvisar_(); }
     } catch (e) { console.error(e); }
     return r;
   });

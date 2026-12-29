@@ -1,14 +1,14 @@
-const C = 'waterapp-v74';
+const C = 'waterapp-v75';
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
 const SHELL = ['/app/', '/i18n.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/crew.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(x => new Request(x, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'wa-crew-fotos').map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   /* La página siempre se pide fresca al servidor (sin caché del navegador) para que los cambios lleguen al instante. */
-  const red = e.request.mode === 'navigate' ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(e.request);
+  const red = e.request.mode === 'navigate' ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : /\.js$/.test(u.pathname) ? fetch(e.request.url, { cache: 'no-cache' }) : fetch(e.request);
   e.respondWith(red.then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('/app/'))));
 });
 
@@ -29,7 +29,7 @@ self.addEventListener('push', e => {
     }
     a = a || { titulo: 'Water App', texto: 'Tienes una novedad en Water App. Toca para verla.' };
     await self.registration.showNotification(a.titulo || 'Water App', {
-      body: a.texto || '', icon: '/icon-192.png', tag: 'wa-aviso', renotify: true, data: { url: a.url || '/app/', id: a.id || '' }
+      body: a.texto || '', icon: '/icon-192.png', tag: /#\/crew/.test(a.url || '') ? 'wa-crew' : 'wa-aviso', renotify: true, data: { url: a.url || '/app/', id: a.id || '' }
     });
     try { (await clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(c => c.postMessage('aviso')); } catch (_) {}
     await anotar(a.id, 'recibido');
