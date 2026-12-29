@@ -1971,4 +1971,9 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Llegas":"You arrive",
 "Enviar dónde estoy":"Send where I am",
 "Copiar":"Copy",
-"Coordenadas copiadas.":"Coordinates copied."};
+"Coordenadas copiadas.":"Coordinates copied.",
+"Escuela Water Pro":"Water Pro School",
+"Top de capitanes":"Top captains",
+"¿Tú?":"You?",
+"Haz un curso y gana estrellas":"Take a course and earn stars",
+"Estrena el top: haz un curso":"Be the first: take a course"};
