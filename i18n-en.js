@@ -1246,4 +1246,16 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Las guías náuticas indican combustible. Confirma antes.":"Cruising guides list fuel here. Confirm first.",
 "No":"No",
 "NO":"NW",
-"O":"W"};
+"O":"W",
+"Tómala ahora o elige una de tu galería":"Take it now or pick one from your gallery",
+"Tomar o subir foto del frente":"Take or upload front photo",
+"Tómale foto ahora o elige una de tu galería":"Take a photo now or pick one from your gallery",
+"Tomar o subir foto del reverso":"Take or upload back photo",
+"Opcional · cámara o galería":"Optional · camera or gallery",
+"📸 Súbela primero y":"📸 Upload it first and",
+"llenamos tus datos por ti":"we'll fill in your details for you",
+". Solo la ve el equipo Water Pro para verificarla; no se publica.":". Only the Water Pro team sees it to verify it; it's never published.",
+"⏳ Leyendo tu licencia…":"⏳ Reading your license…",
+"✓ Llenamos los datos de tu licencia (marcados en verde). Revisa que estén bien y corrige si hace falta.":"✓ We filled in your license details (marked in green). Check them and fix anything that's off.",
+"No pudimos leer la foto automáticamente. Escribe los datos de tu licencia abajo.":"We couldn't read the photo automatically. Type your license details below.",
+"Confirmo que mis datos y mi licencia son reales y autorizo a Water Pro a verificarlos y a publicar mi perfil de capitán en el Directorio. La foto de mi licencia se lee automáticamente para llenar mis datos.":"I confirm my details and license are real, and I authorize Water Pro to verify them and publish my captain profile in the Directory. My license photo is read automatically to fill in my details."};
