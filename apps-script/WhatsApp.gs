@@ -228,7 +228,7 @@ function instalarApp() { Object.keys(T).forEach(H); }
    Esa cuenta no puede avisar ni escribir a personas reales. */
 const REVISOR_BLOQUEADAS_ = ['appSOS', 'appAvisarSOS', 'appProbarSOS', 'appSOSChat', 'appGenteInvitar', 'appContactoInvitar', 'appGuardarContactos',
   'appReservar', 'appPedido', 'appPostular', 'appViajeIniciar', 'appViajeAvisar', 'appViajeDemora', 'appInvitarEnlace', 'appListaPermiso',
-  'appPuntoGuardar', 'appCalificar', 'appPushEnviar'];
+  'appPuntoGuardar', 'appCalificar', 'appPushEnviar', 'appCrewPublicar', 'appCrewComentar'];
 function esSesionRevisor_(args) {
   const correo = String(PropertiesService.getScriptProperties().getProperty('REVISOR_CORREO') || '').trim().toLowerCase();
   if (!correo) return false;
