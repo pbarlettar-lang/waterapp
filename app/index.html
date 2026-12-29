@@ -1140,7 +1140,7 @@ const horaTxt = t => new Date(t).toTimeString().slice(0, 5), proxSalida = () => 
    #/mapa y #/viaje abren lo mismo. Sin viaje: mapa, brújula, velocidad, ancla y SOS. Con viaje se suman el destino, cuánto falta y quién te ve. */
 const navBotones = medio => `<div class="navB"><a class="btn sec" href="#/ancla">${ic('anchor','var(--sand)',18)}<span>${ANCLAJE.v ? 'Ver ancla' : 'Anclé'}</span></a>${medio}<a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a></div>`;
 const navCoord = `<button type="button" class="navC" id="yCo" disabled><strong id="yC" aria-live="off">Buscando tu ubicación…</strong><span>Copiar</span></button>`;
-const navMapa = con => `<div class="mapa navM${con ? ' conV' : ''}"><div></div><button type="button" class="amp" id="yPto">+ <span>Punto</span></button></div>`;
+const navMapa = con => `<div class="mapa navM${con ? ' conV' : ''}"><div></div><button type="button" class="amp" id="yPto">+ <span>Marcar punto</span></button></div>`;
 V.mapa = () => {
   const v = VIAJE.v; if (v) return navViaje(v);
   return `${cab('Navegar','inicio')}${navMapa(false)}<div class="pad">

@@ -44,7 +44,7 @@ const PUNTOS = (() => {
   function registrar(centro) {
     elegirEnMapa('¿Dónde está el punto?', centro, l => {
       let sel = '';
-      modal(`${cabeza('Registrar punto')}<form id="fPto"><p style="margin:14px 0 8px;font-weight:600;font-size:14px">¿Qué hay ahí?</p>
+      modal(`${cabeza('Marcar punto')}<form id="fPto"><p style="margin:14px 0 8px;font-weight:600;font-size:14px">¿Qué hay ahí?</p>
       <div class="row" style="flex-wrap:wrap;gap:8px">${Object.keys(T).map(k => `<button type="button" class="ch" data-t="${k}" aria-pressed="false" style="min-height:44px;gap:6px">${ic(T[k][1], 'currentColor', 16)}<span>${T[k][0]}</span></button>`).join('')}</div>
       <label class="f">Nombre (opcional)<input class="in" name="n" maxlength="60" placeholder="Ej. Piedra a la salida de la bahía"></label>
       <label class="f">Qué deben saber los demás (opcional)<textarea class="in" name="d" maxlength="300" placeholder="Ej. Con marea baja no se ve. Pasa por fuera."></textarea></label>
@@ -128,7 +128,7 @@ const PUNTOS = (() => {
     lista($('#misPtos'), { mio: true });
     traer(true).then(() => { const n = $('#misPuntosN'); if (n) n.textContent = datos().puntaje || 0; lista($('#misPtos'), { mio: true }); }).catch(() => {});
     b.onclick = () => modal(`${cabeza('Puntos por ayudar')}<p class="disp" style="margin:14px 0 0;font-size:44px;line-height:1;color:var(--lime)">${datos().puntaje || 0}</p>
-    <ul style="margin:14px 0 0;padding-left:20px;line-height:1.55;font-size:15px"><li>Ganas 10 cada vez que registras un punto en el mapa, hasta 5 veces al día.</li><li>Ganas 2 más cada vez que alguien le da 4 o 5 anclas.</li><li>Si un punto se quita o lo califican mal, deja de sumar.</li></ul>
+    <ul style="margin:14px 0 0;padding-left:20px;line-height:1.55;font-size:15px"><li>Ganas 10 cada vez que marcas un punto en el mapa, hasta 5 veces al día.</li><li>Ganas 2 más cada vez que alguien le da 4 o 5 anclas.</li><li>Si un punto se quita o lo califican mal, deja de sumar.</li></ul>
     <a class="btn aq w" href="#/mapa" data-close style="margin-top:16px">Ir al mapa</a>`);
   };
 
@@ -140,7 +140,7 @@ const PUNTOS = (() => {
       if (!C.isConnected) return; const l = datos().lista.slice().sort((a, b) => (b.rep > 0 || b.malo) - (a.rep > 0 || a.malo) || b.f - a.f);
       C.innerHTML = l.length ? `<div class="list">${l.map(p => `<div class="cd" style="padding:14px${p.rep || p.malo ? ';border:1.5px solid var(--gold)' : ''}">${ficha(p)}<p class="mut" style="margin:10px 0 0;font-size:13px"><span translate="no">${esc(p.quien || p.q)}</span> · ${fecha(p.f)}${p.v ? ` · <span>${p.c} de 5 · ${p.v} ${p.v === 1 ? 'voto' : 'votos'}</span>` : ''}</p>
       ${(p.reportes || []).map(x => `<p style="margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--gold)" translate="no">${esc(x.n)}: ${esc(x.t || 'Puede estar mal')}</p>`).join('')}
-      <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn sec" data-ver="${esc(p.id)}" style="flex:1;padding:0 10px;font-size:12px">Ver o quitar</button><a class="btn sec" target="_blank" rel="noopener" href="https://maps.google.com/?t=k&q=${p.lat},${p.lon}" style="flex:1;padding:0 10px;font-size:12px">Ver satélite</a></div>${p.rep ? `<button type="button" class="btn aq w" data-ok="${esc(p.id)}" style="margin-top:8px;font-size:12px">Está bien, dejarlo</button>` : ''}</div>`).join('')}</div>` : '<div class="empty">Todavía nadie ha registrado puntos.</div>';
+      <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn sec" data-ver="${esc(p.id)}" style="flex:1;padding:0 10px;font-size:12px">Ver o quitar</button><a class="btn sec" target="_blank" rel="noopener" href="https://maps.google.com/?t=k&q=${p.lat},${p.lon}" style="flex:1;padding:0 10px;font-size:12px">Ver satélite</a></div>${p.rep ? `<button type="button" class="btn aq w" data-ok="${esc(p.id)}" style="margin-top:8px;font-size:12px">Está bien, dejarlo</button>` : ''}</div>`).join('')}</div>` : '<div class="empty">Todavía nadie ha marcado puntos.</div>';
       C.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => ver(b.dataset.ver, pintaLista));
       C.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await api('appPuntoOk', S.token, b.dataset.ok); if (!r.ok && !r.falta) throw new Error(r.error); await traer(true); pintaLista(); } catch (e) { toast(e.message); b.disabled = false; } });
     };
