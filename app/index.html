@@ -1388,7 +1388,8 @@ ${g.porAceptar.map(x => `<div class="cd" style="padding:14px;border:1.5px solid 
 <div id="gMas"></div>
 ${g.gente.map(x => fila(x, x.nombre, quitar(x, 'Quitar'))).join('')}
 ${g.pedidas.length ? `<p class="k mut" style="margin:18px 0 0">Esperando que acepten</p>${g.pedidas.map(x => fila(x, x.dato, quitar(x, 'Cancelar'))).join('')}` : ''}
-${g.gente.length || g.pedidas.length ? '' : '<p class="mut" style="margin:12px 0 0;line-height:1.5">Aún no has agregado a nadie.</p>'}</div>`; };
+${g.gente.length || g.pedidas.length ? '' : '<p class="mut" style="margin:12px 0 0;line-height:1.5">Aún no has agregado a nadie.</p>'}
+<a class="cd lnk" href="#/contactos" style="margin-top:18px;align-items:center">${ic('phone','var(--lime)')}<span style="flex:1;min-width:0"><strong style="display:block">Tus contactos de emergencia</strong><span class="mut" style="font-size:14px;overflow-wrap:anywhere">${misContactos().length ? `<span translate="no">${esc(misContactos().map(c => c.nombre).join(', '))}</span>` : 'Todavía no tienes contactos registrados.'}</span></span></a></div>`; };
 V.gente.mount = async () => {
   GENTE.agregar($('#gMas'), () => { if (location.hash === '#/gente') render(); });
   const hacer = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = async () => { b.disabled = true; try { GENTE.poner(await fn(b)); render(); } catch (e) { toast(e.message); b.disabled = false; } });
@@ -2007,6 +2008,15 @@ V.contactos.mount = () => {
   document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editarContacto(+b.dataset.ed));
   const p = $('#ctPrueba'); if (p) p.onclick = async () => { p.disabled = true; p.textContent = 'Enviando la prueba…'; try { const g = await posicion(8000), r = await api('appProbarSOS', S.token, { lat: g && g.lat, lon: g && g.lon, personas: ls.get('wa_personas', '') }); if (!r.ok) throw new Error(r.error); toast(`Prueba enviada a tu correo ${r.correo}`); } catch (e) { toast(e.message); } p.disabled = false; p.textContent = 'Mandarme una prueba a mí'; };
 };
+
+/* si alguien acepta mientras esta pantalla está abierta, sale sin tener que cerrar la app */
+const refrescaGente = (() => { let t = 0; return ya => {
+  const v = { '#/contactos': 'contactos', '#/gente': 'gente' }[location.hash];
+  if (!v || !S.token || !S.datos || S.sos || document.hidden || document.querySelector('.modal') || (!ya && Date.now() - t < 5000)) return;
+  t = Date.now(); LISTA.tc = 0; GENTE.t = 0; V[v].mount();
+}; })();
+addEventListener('focus', () => refrescaGente()); document.addEventListener('visibilitychange', () => refrescaGente());
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'aviso') refrescaGente(true); });
 
 V.admin = () => `${cab('Analítica','inicio')}<div class="empty">Cargando…</div>`;
 

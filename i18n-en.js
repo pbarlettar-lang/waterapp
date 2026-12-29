@@ -2085,4 +2085,6 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "¿Dejar de ser contacto de emergencia de {0}? Le avisamos para que escoja a otra persona.":"Stop being an emergency contact for {0}? We'll let them know so they can pick someone else.",
 "Esa persona ya no está en la lista.":"That person is no longer on the list.",
 "Esa persona prefirió no ser tu contacto. Escoge a otra.":"That person chose not to be your contact. Pick someone else.",
-"Quiero que otros afiliados me encuentren por mi nombre, inicial del apellido y ciudad, para cuidarnos en el mar. No ven mi celular ni mi correo sin mi permiso.":"I want other members to find me by first name, last initial and city, so we can look out for each other at sea. They can't see my phone or email without my permission."};
+"Quiero que otros afiliados me encuentren por mi nombre, inicial del apellido y ciudad, para cuidarnos en el mar. No ven mi celular ni mi correo sin mi permiso.":"I want other members to find me by first name, last initial and city, so we can look out for each other at sea. They can't see my phone or email without my permission.",
+"Tus contactos de emergencia":"Your emergency contacts",
+};

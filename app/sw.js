@@ -31,6 +31,7 @@ self.addEventListener('push', e => {
     await self.registration.showNotification(a.titulo || 'Water App', {
       body: a.texto || '', icon: '/icon-192.png', tag: 'wa-aviso', renotify: true, data: { url: a.url || '/app/', id: a.id || '' }
     });
+    try { (await clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(c => c.postMessage('aviso')); } catch (_) {}
     await anotar(a.id, 'recibido');
   })());
 });
