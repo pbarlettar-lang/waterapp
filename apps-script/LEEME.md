@@ -37,3 +37,11 @@ Solo `Voz.gs` sigue distinto en el editor (más viejo). Cambios publicados:
 
 - `WhatsApp.gs`: función pública `contarProveedores` (proveedores activos, sin capitanes) para el aviso de arriba de la página.
 - Siguen distintos en el editor solo `Voz.gs` (más viejo) y `Push.gs` (misma función, en otro orden).
+
+## Pendiente de publicar: RIPA y voz en el SOS
+
+1. `WhatsApp.gs`: `SENALES_RIPA` nuevo, `PROMPT_SOS` lo incluye, y `probarRespuestasSOS()` para probar en el editor sin registrar ni avisar a nadie.
+2. `Voz.gs`: `SALUDO_SOS`, `activarSaludoSOS()` y `appLlamada(token, sos)`. En el editor `Voz.gs` es más viejo: cambiar solo esas partes.
+3. Correr `activarSaludoSOS` una vez en el editor (deja que la app cambie el saludo de la llamada) y publicar versión nueva.
+
+La app funciona también sin estos pasos: la llamada del SOS sale con el saludo normal y el modo emergencia va como contexto.

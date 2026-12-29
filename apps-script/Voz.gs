@@ -100,7 +100,27 @@ function crearAgenteCapitan() {
   return nuevo;
 }
 
-function appLlamada(token) {
+/** En un SOS el Capitán no puede saludar con "¡Buena mar!": la app le pone este saludo a la llamada. */
+const SALUDO_SOS = 'Aquí el Capitán Monkey, estoy contigo. Primero: ¿todos tienen el chaleco salvavidas puesto?';
+
+/** Se corre UNA vez en el editor: le permite a la app cambiar solo el saludo de la llamada (para el SOS). */
+function activarSaludoSOS() {
+  const props = PropertiesService.getScriptProperties();
+  const url = 'https://api.elevenlabs.io/v1/convai/agents/' + encodeURIComponent(props.getProperty('ELEVENLABS_AGENT_ID'));
+  const h = { 'xi-api-key': props.getProperty('ELEVENLABS_API_KEY') };
+  const leer = () => { const g = UrlFetchApp.fetch(url, { headers: h, muteHttpExceptions: true }); if (g.getResponseCode() !== 200) throw new Error('ElevenLabs GET ' + g.getResponseCode() + ': ' + g.getContentText().slice(0, 300)); return JSON.parse(g.getContentText()); };
+  const a = leer(), ps = a.platform_settings || {}, ov = ps.overrides || {}, cc = ov.conversation_config_override || {};
+  const overrides = Object.assign({}, ov, { conversation_config_override: Object.assign({}, cc, { agent: Object.assign({}, cc.agent, { first_message: true }) }) });
+  const r = UrlFetchApp.fetch(url, { method: 'patch', contentType: 'application/json', headers: h, muteHttpExceptions: true, payload: JSON.stringify({ platform_settings: { auth: ps.auth, overrides: overrides } }) });
+  if (r.getResponseCode() !== 200) throw new Error('ElevenLabs PATCH ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 300));
+  const b = leer(), q = b.platform_settings || {};
+  const bien = q.overrides && q.overrides.conversation_config_override && q.overrides.conversation_config_override.agent && q.overrides.conversation_config_override.agent.first_message === true;
+  const igual = JSON.stringify(b.conversation_config.agent) === JSON.stringify(a.conversation_config.agent) && !!(q.auth && q.auth.enable_auth) === !!(ps.auth && ps.auth.enable_auth);
+  if (bien && igual) props.setProperty('ELEVENLABS_SALUDO_SOS', '1'); else props.deleteProperty('ELEVENLABS_SALUDO_SOS');
+  console.log('Saludo SOS permitido: ' + bien + ' · lo demás del agente quedó igual: ' + igual);
+}
+
+function appLlamada(token, sos) {
   return conSesion_(token, u => {
     const props = PropertiesService.getScriptProperties();
     const key = props.getProperty('ELEVENLABS_API_KEY');
@@ -111,8 +131,9 @@ function appLlamada(token) {
     const cache = CacheService.getScriptCache();
     const llave = 'llam_' + u.codigo + '_' + Utilities.formatDate(new Date(), 'America/Bogota', 'yyyyMMdd');
     const usadas = Number(cache.get(llave)) || 0;
-    if (usadas >= limite) return { ok: false, error: '¡Por hoy ya hablamos bastante, marinero! Mañana te contesto de nuevo. Mientras tanto, escríbeme por el chat.' };
+    if (usadas >= limite + (sos ? 10 : 0)) return { ok: false, error: '¡Por hoy ya hablamos bastante, marinero! Mañana te contesto de nuevo. Mientras tanto, escríbeme por el chat.' };
 
+    try { actualizarVozCapitan_(); } catch (e) { console.error(e); }   // la voz conoce proveedores y capitanes al día (CapitanApp.gs)
     const res = UrlFetchApp.fetch('https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=' + encodeURIComponent(agente), {
       headers: { 'xi-api-key': key }, muteHttpExceptions: true
     });
@@ -121,6 +142,7 @@ function appLlamada(token) {
       return { ok: false, error: 'El Capitán no puede atender ahora. Intenta más tarde o escríbele por el chat.' };
     }
     cache.put(llave, String(usadas + 1), 21600);
-    return { ok: true, url: JSON.parse(res.getContentText()).signed_url, nombre: String(u.nombre || '').split(' ')[0] };
+    return { ok: true, url: JSON.parse(res.getContentText()).signed_url, nombre: String(u.nombre || '').split(' ')[0],
+      saludo: sos && props.getProperty('ELEVENLABS_SALUDO_SOS') === '1' ? SALUDO_SOS : '' };
   });
 }
