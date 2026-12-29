@@ -2567,9 +2567,9 @@ ${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:
   // hoja que abre la campana de Inicio: prender o apagar los avisos (y atajos del administrador)
   const ajustes = () => {
     const adm = S.datos && S.datos.usuario.admin;
-    modal(`<h2 class="t" style="font-size:22px">Notificaciones</h2>${adm && SOLN ? `<a class="cd lnk" href="#/solicitudes" data-close style="margin-top:12px;align-items:center;border:1px solid var(--lime)">${ic('cert','var(--lime)')}<span style="flex:1"><strong style="display:block">${SOLN === 1 ? 'Hay 1 proveedor nuevo' : `Hay ${SOLN} proveedores nuevos`} por revisar</strong><span class="mut" style="font-size:14px">Toca para aprobar o rechazar</span></span></a>` : ''}<p class="mut" style="margin:6px 0 0;line-height:1.45">Avisos de clima, nuevos proveedores certificados, eventos y novedades de Water App.</p>${filaPerfil() || '<p class="mut">Este navegador no permite notificaciones.</p>'}
+    modal(`<h2 class="t" style="font-size:22px">Notificaciones</h2>${adm && SOLN ? `<a class="cd lnk" href="#/solicitudes" data-close style="margin-top:12px;align-items:center;border:1px solid var(--lime)">${ic('cert','var(--lime)')}<span style="flex:1"><strong style="display:block">${SOLN === 1 ? 'Hay 1 proveedor nuevo' : `Hay ${SOLN} proveedores nuevos`} por revisar</strong><span class="mut" style="font-size:14px">Toca para aprobar o rechazar</span></span></a>` : ''}<p class="mut" style="margin:6px 0 0;line-height:1.45">Avisos de clima, nuevos proveedores certificados, eventos y novedades de Water App.</p>${filaPerfil() || '<p class="mut">Este navegador no permite notificaciones.</p>'}<button type="button" class="crL" id="crAvi" data-close style="padding:0;margin-top:8px">Escoger avisos de Crew</button>
 ${adm ? `<p class="k mut" style="margin:20px 0 0;font-weight:400">Solo administradores</p><a class="cd lnk" href="#/avisos" data-close style="margin-top:10px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación</strong></a><a class="cd lnk" href="#/solicitudes" data-close style="margin-top:10px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores</strong><span class="solBadge" style="display:${SOLN ? 'inline-flex' : 'none'}">${SOLN}</span></a><a class="cd lnk" href="#/admin" data-close style="margin-top:10px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica</strong></a>` : ''}
-<button type="button" class="btn sec w" data-close style="margin-top:16px">Cerrar</button>`, m => { montarPerfil(); m.addEventListener('click', e => { if (e.target.closest('#pushBtn')) setTimeout(() => { if (document.body.contains(m)) { m.remove(); } }, 1500); }); });
+<button type="button" class="btn sec w" data-close style="margin-top:16px">Cerrar</button>`, m => { montarPerfil(); m.querySelector('#crAvi').onclick = () => CREW.avisos(); m.addEventListener('click', e => { if (e.target.closest('#pushBtn')) setTimeout(() => { if (document.body.contains(m)) { m.remove(); } }, 1500); }); });
   };
   const montarPerfil = () => {
     const b = $('#pushBtn'); if (!b) return;
@@ -2644,6 +2644,18 @@ const PTR = (() => {
   }
   return { actualizar };
 })();
+/* Tocaron una notificación: ir a lo que anotó sw.js (el iPhone no siempre abre la pantalla que se le pide). */
+const irAviso = async (inicio) => {
+  try {
+    if (!('caches' in window)) return; const c = await caches.open('wa-ir'), r = await c.match('/wa-ir'); if (!r) return;
+    const d = await r.json(); if (!(await c.delete('/wa-ir')) || Date.now() - d.t > 120000) return;
+    const u = new URL(d.url); if (u.origin !== location.origin || (inicio && u.hash === inicio)) return;
+    if ((location.hash || '#/') === (u.hash || '#/')) render(); else location.hash = u.hash || '#/';
+  } catch (e) { console.warn(e); }
+};
+irAviso(location.hash || '#/');
+document.addEventListener('visibilitychange', () => { if (!document.hidden) irAviso(); }); addEventListener('focus', () => irAviso()); addEventListener('pageshow', e => { if (e.persisted) irAviso(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.ir) irAviso(); });
 const HIST = [location.hash || '#/'];
 window.addEventListener('hashchange', () => { const h = location.hash || '#/'; if (HIST.length > 1 && HIST[HIST.length - 2] === h) HIST.pop(); else if (HIST[HIST.length - 1] !== h) HIST.push(h); render(); window.scrollTo(0, 0); });
 document.addEventListener('click', e => { const a = e.target.closest('a.back'); if (a && HIST.length > 1) { e.preventDefault(); history.back(); } });

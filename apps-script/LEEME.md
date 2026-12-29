@@ -114,3 +114,12 @@ Mientras el activador no corra, la app no muestra ni promete el aviso. Los tiemp
 - `CREW_VIDEOS`: `Admin` = solo administradores (prueba), `Sí` = todos, vacío = apagado. `CREW_VIDEOS_MAX`: tope de videos guardados (10 si está vacío).
 - La pestaña "Crew videos" se crea sola. Todo video espera a un administrador; quitarlo o borrarlo también lo borra de Mux.
 - Si alguien pide borrar su cuenta, borrar sus videos desde la app o con `crewVideoBorrar_('CR-…')`.
+
+## Crew: avisos de publicaciones nuevas y etiquetas (pendiente de publicar)
+
+1. Pegar `Crew.gs`, `Push.gs` y `WhatsApp.gs` (4 funciones nuevas en `permitidas` y `appCrewEtiquetar` en las bloqueadas al revisor). El `Push.gs`
+   del editor puede tener el mismo código en otro orden: compararlo antes de reemplazarlo.
+2. Versión nueva de la implementación activa y después unir el PR.
+
+Los avisos de publicaciones nuevas quedan **apagados** hasta ejecutar una vez `prenderAvisosCrew` (Paolo quiere ver antes uno en su iPhone).
+Tope: 3 avisos al día, mínimo 3 horas entre uno y otro, de 7 a. m. a 9 p. m. (`CREW_AV_DIA`, `CREW_AV_CADA`).
