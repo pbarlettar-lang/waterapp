@@ -23,7 +23,7 @@
 <script src="/app/riesgos.js"></script>
 <script src="/app/rutas.js"></script><script src="/app/mapas.js"></script>
 <script src="/app/cursos.js"></script>
-<script src="/app/ripa.js"></script>
+<script src="/app/ripa.js"></script><script src="/app/senales.js"></script>
 <script src="/app/anclaje.js"></script>
 <script src="/app/puntos.js"></script><script src="/app/botes.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script>
 <script src="/app/mar.js"></script>
@@ -1195,6 +1195,7 @@ V.herramientas = () => {
 ${t('mira','Map','Mapa en vivo, brújula, velocidad y alarma de ancla','mapa','var(--lime)')}
 ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
 ${dimarFila()}
+${t('radio','Señales','Boyas, qué decir por el radio y alfabeto','senales','var(--gold)')}
 ${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde tanquear','ruta')}
 ${t('pez','Fishing','Qué está picando, cómo está el mar, Fish ID y vedas','pesca')}
 ${t('pin','Rutas de la gente','Crea la tuya, compártela y navega las de los demás','rutas','var(--lime)')}
@@ -2006,7 +2007,9 @@ async function llamarCapitan() {
   } catch (err) { cerrar(err.message); }
 }
 
-V.ripa = arg => `${cab('RIPA', 'seguridad')}<div id="ripa">${RIPA.html(arg)}</div>`;
+V.senales = a => SENALES.vista(a);
+V.senales.mount = a => SENALES.montar(a);
+V.ripa = arg => `${cab('RIPA', arg === 'luces' ? 'senales' : 'seguridad')}<div id="ripa">${RIPA.html(arg)}</div>`;
 V.ripa.mount = () => RIPA.montar();
 
 /* SOS */
@@ -2023,6 +2026,7 @@ V.sos = () => {
 ${aQuienSOS().length ? `<a class="cd row" href="#/contactos" style="padding:12px 14px;color:inherit;text-decoration:none">${ic('user','var(--lime)')}<span style="font-size:14px"><strong>Les avisamos a tus contactos</strong> con tu ubicación: <span translate="no">${esc(aQuienSOS().map(c => c.nombre.split(' ')[0]).join(', '))}</span></span></a>`
  : `<a class="cd row" href="#/contactos" style="padding:12px 14px;color:inherit;text-decoration:none;border:1.5px solid var(--lime)">${ic('plus','var(--lime)')}<span style="font-size:14px"><strong>Registra a tus contactos de emergencia</strong> para que les llegue tu ubicación</span></a>`}</div>
 <div class="row cd" style="margin-top:14px;background:var(--sea);text-align:left">${ic('radio','var(--aqua)',26)}<span style="font-size:14px">¿Sin señal? Usa el <strong>radio VHF, canal 16</strong>: di "MAYDAY" tres veces y tu posición.</span></div>
+<a href="#/senales/radio" style="display:block;margin-top:14px;font-weight:700">Qué decir por el radio</a>
 <a href="#/ripa" style="display:block;margin-top:14px;font-weight:700">Ver las señales de auxilio del RIPA</a></div>`;
 };
 V.sos.mount = () => {
@@ -2641,7 +2645,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Home', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Tools', 'tools'], ['reservas', 'Bookings', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', dimar: 'herramientas', hoy: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', dimar: 'herramientas', hoy: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', senales: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2662,7 +2666,7 @@ document.addEventListener('visibilitychange', () => {
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
   document.body.classList.remove('en-codigo');
-  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos\b|chat\b|ripa\b|ancla\b|mapa\b|viaje\b|rutas\/.|aprende\/.)/.test(location.hash));
+  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos\b|chat\b|ripa\b|senales\b|ancla\b|mapa\b|viaje\b|rutas\/.|aprende\/.)/.test(location.hash));
   if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = BOTES.aplica(c);
@@ -2679,7 +2683,7 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') { PERMISO.preguntar(); PUSH.pantalla(); }
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'tabla', 'anio'].includes(view) && !(view === 'rutas' && arg) && !(view === 'aprende' && APRENDE.abierto(arg)));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'senales', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'tabla', 'anio'].includes(view) && !(view === 'rutas' && arg) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
@@ -2860,7 +2864,7 @@ ${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:
     setTimeout(async () => {
       const mar = await muestra;
       if (!enInicio() || document.querySelector('.modal') || PERMISO.falta()) { pantallaVista = false; return; }
-      if (!S.token || S.sos || (VIAJE.v && /^#\/(viaje|mapa)\b/.test(location.hash)) || /^#\/(sos|ripa)\b/.test(location.hash) || $('#pushFull')) return;
+      if (!S.token || S.sos || (VIAJE.v && /^#\/(viaje|mapa)\b/.test(location.hash)) || /^#\/(sos|ripa|senales)\b/.test(location.hash) || $('#pushFull')) return;
       // bloqueadas: la explicación sale como mucho una vez por semana, para no insistir en cada apertura
       if (estado() === 'denied') { if (Date.now() - ls.get('wa_push_bloq', 0) > 7 * 864e5) ayuda('bloq'); return; }
       if (estado() !== 'default') return;
@@ -2989,7 +2993,7 @@ const sa = document.createElement('script'); sa.src = 'admin.js?v=6'; sa.onload 
 if ('serviceWorker' in navigator) {
   let recargar = false;
   /* Nunca recarga en medio de un SOS, un viaje, el mapa, el chat, un examen, una historia o algo a medio escribir: espera a que salga de ahí. */
-  const ocupada = () => ANCLAJE.v || document.querySelector('.modal,.crVz') || /^#\/(sos|viaje|mapa|ruta|chat|ripa|ancla|aprende)/.test(location.hash) || [...document.querySelectorAll('textarea,input')].some(x => !/^(checkbox|radio|file|hidden)$/.test(x.type) && x.value !== x.defaultValue);
+  const ocupada = () => ANCLAJE.v || document.querySelector('.modal,.crVz') || /^#\/(sos|viaje|mapa|ruta|chat|ripa|senales|ancla|aprende)/.test(location.hash) || [...document.querySelectorAll('textarea,input')].some(x => !/^(checkbox|radio|file|hidden)$/.test(x.type) && x.value !== x.defaultValue);
   const intentar = () => { if (recargar && !ocupada()) location.reload(); };
   if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { recargar = true; intentar(); });
   new MutationObserver(intentar).observe(document.body, { childList: true });
