@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#333333">
 <title>Water App by Water Pro</title>
-<meta name="claude:search" content="Página de expectativa y pre-registro de Water App, una comunidad náutica que conectará a navegantes, surfistas y amantes del mar con proveedores certificados, eventos y marinas. Las personas se registran con un formulario y luego pueden conversar con el Capitán Monkey, un personaje guía que cuida el mar. Portada con foto aérea de un velero en el mar Caribe.">
+<meta name="claude:search" content="Página de expectativa y pre-registro de Water App, una comunidad náutica que conectará a navegantes, surfistas y amantes del mar con proveedores certificados, eventos y marinas. Las personas se registran con un formulario y luego pueden conversar con el Capitán Monkey, un personaje guía que cuida el mar. Portada con gente de todas las edades entrando al mar.">
 <script src="/i18n-en.js"></script><script src="/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -86,19 +86,24 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px;white-space:nowrap}
   <span style="display:flex;gap:8px;align-items:center"><script>document.write(WA_LANG_BTN("color:#dfd7cd"))</script><a class="btn" href="/app/" style="background:transparent;border:1.5px solid currentColor" aria-label="Entrar a la app">Entrar</a><a class="btn" href="#afiliate"><span class="largo">Haz parte</span><span class="corto">Haz parte</span></a></span>
 </nav>
 <style>
-.somos{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 18px;background:var(--verde);color:#1f2a12;text-decoration:none;padding:10px max(5vw,16px);text-align:center;font:800 clamp(15px,1.7vw,20px)/1.3 Inter,sans-serif}
-.somos b{font:400 1.3em/1 "Climate Crisis","Arial Black",sans-serif}
-.somos u{font:700 16px Inter,sans-serif;text-underline-offset:3px}
-.somos span{text-wrap:balance}
-@media(max-width:700px){.somos u{display:none}}
+.somos{position:relative;z-index:4;display:block;background:var(--deep);color:var(--sand);text-decoration:none;padding:0 max(5vw,16px)}
+.somos .fila{display:flex;align-items:center;gap:clamp(18px,3vw,44px);border-top:2px dashed rgba(223,215,205,.4);padding:16px 0 18px}
+.somos .dato{display:flex;align-items:center;gap:14px;font:800 clamp(15px,1.4vw,19px)/1.2 Inter,sans-serif}
+.somos b{font:400 clamp(40px,4.6vw,64px)/1 "Climate Crisis","Arial Black",sans-serif;color:var(--cyan)}
+.somos .dato span{max-width:9.5em;text-wrap:balance}
+.somos .ya-somos{font:800 clamp(15px,1.4vw,19px)/1.2 Inter,sans-serif}
+.somos img{width:46px;height:auto;flex:none}
+.somos u{margin-left:auto;font:800 16px Inter,sans-serif;text-underline-offset:5px;text-decoration-thickness:2px;white-space:nowrap}
+@media(max-width:900px){.somos .ya-somos,.somos u{display:none}.somos .fila{justify-content:space-between}}
+@media(max-width:560px){.somos .fila{gap:12px;padding:14px 0 16px}.somos .dato{flex-direction:column;align-items:flex-start;gap:6px;font-size:14px}.somos .dato span{max-width:none}.somos b{font-size:44px}.somos img{width:38px}}
 .pronto-box{display:flex;gap:12px;align-items:flex-start;background:#2e2e2e;color:#dfd7cd;border-left:6px solid oklch(87.9% .163 137.5);border-radius:16px;padding:14px 16px;margin:18px 0;font-size:15px;line-height:1.45}
 .pronto-box b{display:block;font:800 15px Inter,sans-serif;color:oklch(87.9% .163 137.5);letter-spacing:.03em;margin-bottom:2px}
 </style>
-<a class="somos" href="#afiliate"><span>¡Ya somos <b id="nAfiliados">125</b> en la familia Water Pro y <b id="nProveedores">16</b> proveedores a bordo!</span><u>Haz parte →</u></a>
+<a class="somos" href="#afiliate"><div class="fila"><span class="ya-somos">Ya somos</span><div class="dato"><b id="nAfiliados">125</b><span>en la familia Water Pro</span></div><img src="marca/aleta.svg" alt="" width="46" height="26"><div class="dato"><b id="nProveedores">16</b><span>proveedores a bordo</span></div><u>Haz parte →</u></div></a>
 
 
 <header id="inicio" class="band">
-  <picture class="mar"><source media="(max-width:700px)" width="1080" height="1920" srcset="portada-mar-movil.webp"><img src="portada-mar.webp" alt="" width="1920" height="1080" fetchpriority="high"></picture>
+  <picture class="mar"><source media="(max-width:900px)" width="1100" height="877" srcset="portada-gente-movil.webp"><img src="portada-gente.webp" alt="" width="1920" height="1080" fetchpriority="high"></picture>
   <div class="wrap hero">
     <div class="copy">
       <span class="kick">Water App · Cultura oceánica</span>
@@ -461,8 +466,8 @@ nav .corto{display:none}
 #inicio{position:relative;isolation:isolate;overflow:hidden;background:#004a63;color:var(--sand);display:flex;align-items:center;min-height:min(80vh,780px)}
 #inicio .wrap{width:100%}
 .mar{position:absolute;inset:0;z-index:-1;isolation:isolate;background:var(--sea)}
-.mar img{width:100%;height:100%;display:block;object-fit:cover;object-position:75% 50%;filter:grayscale(1) contrast(1.15) brightness(1.3);mix-blend-mode:multiply}
-.mar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,52,70,.82),rgba(0,52,70,.55) 45%,rgba(0,52,70,0) 72%)}
+.mar img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:100% 82%;filter:grayscale(1) contrast(1.2) brightness(1.1);mix-blend-mode:multiply}
+.mar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,52,70,.88),rgba(0,52,70,.62) 36%,rgba(0,52,70,0) 60%)}
 #inicio.band{padding-top:clamp(32px,4.5vw,72px)}
 #inicio>.ola{color:var(--cyan)}
 .hero .copy{max-width:760px}
@@ -476,15 +481,17 @@ nav .corto{display:none}
 .ctas .btn{font-size:16px;min-height:58px;padding:0 34px}
 .hero .ya{margin-top:8px;font-size:17px}
 .hero .ya a{display:inline-block;padding:10px 0;color:var(--sand);font-weight:800;text-underline-offset:4px}
-@media(min-width:701px) and (max-width:1200px){.hero .copy{max-width:min(450px,56%)}.hero h1{font-size:clamp(31px,3.7vw,42px)}.mar img{object-position:60% 50%}}
-@media(max-width:700px){
+@media(min-width:901px){.hero .copy p{max-width:520px}}
+@media(min-width:901px) and (max-width:1200px){.hero .copy{max-width:min(450px,49%)}.hero h1{font-size:clamp(31px,3.6vw,42px)}}
+@media(max-width:900px){
 #inicio{align-items:flex-start;min-height:calc(440px + 80vw)}
 #inicio .kick{display:none}
-.mar img{position:absolute;left:0;bottom:-40px;height:auto}
-.mar::after{background:linear-gradient(180deg,#004a63 30%,rgba(0,74,99,.55) 58%,rgba(0,74,99,0) 78%)}
+.mar img{inset:auto 0 0;width:100%;height:auto;-webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%)}
+.mar::after{background:linear-gradient(180deg,#004a63 45%,rgba(0,74,99,.45) 62%,rgba(0,74,99,0) 74%)}
 .ctas{flex-direction:column;margin-top:22px}
 .ctas .btn{padding:0 14px}
 }
+@media(min-width:701px) and (max-width:900px){#inicio{min-height:calc(290px + 72vw)}.mar::after{background:linear-gradient(180deg,#004a63 34%,rgba(0,74,99,.4) 48%,rgba(0,74,99,0) 60%)}.ctas{flex-direction:row}}
 .av{flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--cyan)}.av img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
 .marq{background:var(--cyan);color:var(--deep);overflow:hidden;white-space:nowrap;padding:10px 0 16px;font:800 15px Inter,sans-serif}
 .marq div{display:inline-block;animation:mq 40s linear infinite}
