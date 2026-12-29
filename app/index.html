@@ -1484,7 +1484,7 @@ V.permisos.mount = async () => {
       });
     });
   };
-  try { const r = await api('appAutorizaciones', S.token); if (!r.ok) throw new Error(r.error); pinta(r); } catch (e) { if (c.isConnected) c.innerHTML = `<p class="mut">${esc(e.message)}</p>`; }
+  try { const r = await api('appAutorizaciones', S.token); if (!r.ok) throw new Error(r.error); pinta(r); if (r.v !== AUTORIZA.V && c.isConnected && !S.sos && !document.querySelector('.modal')) PERMISO.abrir('perfil', () => render()); } catch (e) { if (c.isConnected) c.innerHTML = `<p class="mut">${esc(e.message)}</p>`; }
 };
 V.aparecer = () => { const si = S.datos.enLista === true; return `${cab('Aparecer en la lista','perfil')}<div class="pad"><div class="cd" style="padding:18px"><h2 style="font-size:20px;line-height:1.3;margin:0 0 10px">${si ? 'Tu gente ya te puede encontrar' : '¿Quieres que tu gente te encuentre para cuidarse en el mar?'}</h2>${LISTA.texto}<button class="btn ${si ? 'sec' : 'aq'} w" id="apB" style="margin-top:16px;min-height:56px;font-size:16px">${si ? 'Dejar de aparecer' : 'Sí, claro'}</button></div></div>`; };
 V.aparecer.mount = () => { const b = $('#apB'); b.onclick = async () => { b.disabled = true; try { await LISTA.permiso(S.datos.enLista !== true); toast(S.datos.enLista ? '¡Listo! Ya te pueden encontrar.' : 'Listo, no aparecerás en la lista.'); render(); } catch (e) { toast('No pudimos guardarlo. Intenta de nuevo.'); b.disabled = false; } }; };
