@@ -33,29 +33,38 @@ a{color:var(--aqua)}.btn{display:block;text-align:center;border:1.5px solid var(
 .mk{border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font:700 13px Barlow,sans-serif;width:30px;height:30px;background:#bde682;color:#10303d}
 .yo{position:relative;width:24px;height:24px}.yo i{position:absolute;inset:0;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5)}.yo::before{content:"";position:absolute;inset:0;border-radius:50%;background:#1a73e8;animation:yo 2s ease-out infinite}.yo.viejo i{background:#8a8a8a}.yo.viejo::before{display:none}
 @keyframes yo{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(3)}}@media (prefers-reduced-motion:reduce){.yo::before{animation:none;opacity:0}}
+#pedir,.adm{width:100%;font:700 16px Barlow,sans-serif;background:none;border-color:#ff8a8f;cursor:pointer}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--sand);padding:20px;width:min(420px,calc(100vw - 28px))}dialog::backdrop{background:rgba(0,0,0,.65)}dialog h2{font:400 20px/1.2 'Bowlby One',Impact,sans-serif;margin:0}dialog p{margin:8px 0 0;font-size:15px;line-height:1.45}
+dialog label{display:flex;gap:12px;align-items:flex-start;margin-top:14px;font-size:16px;line-height:1.4}dialog input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--aqua)}dialog .c4{display:block}dialog .c4 input{display:block;width:100%;margin-top:6px;padding:12px;font-size:20px;letter-spacing:4px;border-radius:12px;border:1.5px solid #777;background:#202020;color:var(--sand)}
+dialog button{width:100%;min-height:50px;border-radius:999px;border:0;font:700 16px Barlow,sans-serif;margin-top:14px;cursor:pointer;background:#c8323a;color:#fff}dialog button:disabled{opacity:.6}dialog .no{background:none;color:var(--sand);margin-top:4px}#pE{color:#ffb3b6}
 </style>
 </head>
 <body>
 <header id="cab" hidden><h1 id="quien"></h1><p class="a"><span>Hacia</span> <strong id="dest"></strong><span id="bote"></span></p><div id="est" role="status"><i></i><span id="estT"></span></div><p id="sos" role="alert" hidden></p></header>
 <div id="mapa" hidden></div>
 <footer id="pie" hidden><div class="trio"><div><span>Le faltan</span><strong id="falta">--</strong></div><div><span>Velocidad</span><strong id="vel">--</strong></div><div><span>Llegada prevista</span><strong id="llega">--</strong></div></div>
-<p class="nota" id="nota"></p><a class="btn" id="gmaps" target="_blank" rel="noopener noreferrer" hidden>Abrir la última posición en Google Maps</a></footer>
+<p class="nota" id="nota"></p><a class="btn" id="ll146" href="tel:146" hidden>Llamar a Guardacostas: 146</a><a class="btn" id="gmaps" target="_blank" rel="noopener noreferrer" hidden>Abrir la última posición en Google Maps</a><button type="button" class="btn" id="pedir" hidden>Pedir ayuda a los usuarios de Water App</button><button type="button" class="btn adm" id="parar" hidden>Administrador: cerrar este aviso</button></footer>
+<dialog id="dlg"><form id="fP"><h2>Pedir ayuda a todos</h2><p>Les llega una notificación a todos los usuarios de Water App con su nombre, su bote y su última posición. Se puede hacer una sola vez en este viaje.</p>
+<label><input type="checkbox" name="llame" required><span>Ya llamé y no contesta</span></label><label><input type="checkbox" name="guarda" required><span>Ya llamé a Guardacostas, al <a href="tel:146">146</a></span></label>
+<label class="c4">Últimos 4 números de tu celular<input name="cel4" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+<p id="pE" role="alert"></p><button id="pS">Pedir ayuda</button><button type="button" class="no" id="pN">Volver</button></form></dialog>
 <div class="fin" id="fin"><p id="finT">Buscando el trayecto…</p></div>
-<script src="/app/vendor/leaflet/leaflet.js"></script><script src="/app/riesgos.js"></script><script src="/app/rutas.js"></script>
+<script src="/app/vendor/leaflet/leaflet.js"></script><script src="/app/riesgos.js"></script><script src="/app/rutas.js"></script><script src="/app/mapas.js"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
 /* La clave va después del #: así no viaja al servidor de la página ni a los mapas. */
-const $ = s => document.querySelector(s), clave = location.hash.slice(1), una = x => Math.round(x * 10) / 10;
+/* #clave = el viaje. #clave.llave = enlace personal de un contacto de emergencia. #ayuda-clave = aviso a todos los usuarios. */
+const $ = s => document.querySelector(s), AY = /^#ayuda-/.test(location.hash), [clave, llave] = location.hash.slice(AY ? 7 : 1).split('.'), una = x => Math.round(x * 10) / 10;
 let D = null, desfase = 0, m = null, yo = null, camino = null, turno = 0, reloj = null;
 const hace = ms => { const n = Math.floor(ms / 6e4); return n < 1 ? 'hace menos de 1 min' : n < 60 ? `hace ${n} min` : `hace ${Math.floor(n / 60)} h ${n % 60} min`; };
 const hora = t => new Date(t).toLocaleTimeString(window.WA_LANG === 'en' ? 'en-US' : 'es-CO', { hour: 'numeric', minute: '2-digit' });
 function fin(t) { ['#cab', '#mapa', '#pie'].forEach(s => $(s).hidden = true); $('#fin').hidden = false; $('#finT').textContent = t; }
 function mapa() {
   const d = D.d; m = L.map('mapa', { zoomControl: false, zoomSnap: .5 }); m.attributionControl.setPrefix(false); L.control.zoom({ position: 'bottomleft' }).addTo(m);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(m);
-  L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { minZoom: 9, maxZoom: 18, attribution: '© <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a>' }).addTo(m);
+  MAPAS.fondo(m, true);
   const fin = [d.destino.lat, d.destino.lon], todo = [...d.ruta, ...D.puntos.map(p => [p[0], p[1]]), fin];
-  m.fitBounds(L.latLngBounds(todo), { padding: [36, 36], maxZoom: 14, animate: false });
+  m.fitBounds(L.latLngBounds(todo), { paddingTopLeft: [92, 36], paddingBottomRight: [36, 36], maxZoom: 14, animate: false });
+  if (d.ruta.length > 1) L.polyline(d.ruta, { color: '#fff', weight: 8, opacity: .7, interactive: false }).addTo(m);
   if (d.ruta.length > 1) L.polyline(d.ruta, { color: '#0b6fa4', weight: 4, opacity: .75, dashArray: '2 9' }).addTo(m);
   camino = L.polyline([], { color: '#1a73e8', weight: 5 }).addTo(m);
   L.marker(fin, { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: '<div class="mk">B</div>' }), interactive: false }).addTo(m);
@@ -64,27 +73,33 @@ function pinta() {
   if (!D || D.estado !== 'activo') return;
   const d = D.d, u = D.puntos[D.puntos.length - 1], ahora = Date.now() + desfase, ed = u ? ahora - u[2] : 0, vivo = u && ed < 150000, tarde = d.llega && ahora - d.llega > 36e5;
   $('#est').className = vivo ? 'ok' : ''; $('#estT').textContent = !u ? 'Aún no llega su primera posición' : vivo ? 'En vivo' : 'Última posición: ' + hace(ed);
+  $('#pedir').hidden = !(d.pide && llave); $('#ll146').hidden = !(d.tarde || AY);
   const x = $('#sos'); x.hidden = !d.sos; if (d.sos && !x.firstChild) x.innerHTML = '<span>Activó el SOS. Llama primero. Si no contesta, llama a Guardacostas:</span> <a href="tel:146">146</a>';
   $('#llega').textContent = d.llega ? hora(d.llega) : '--';
-  let falta = null; if (u) { const p = { lat: u[0], lon: u[1] }, pts = d.ruta.map(x => ({ lat: x[0], lon: x[1] })), j = pts.length > 1 ? RUTAS.junto(p, pts) : null; falta = j && j.d < 5 ? RUTAS.largo(pts) - j.en + j.d : RUTAS.dist(p, d.destino); }
+  let falta = null; try { if (u) { const p = { lat: u[0], lon: u[1] }, pts = d.ruta.map(x => ({ lat: x[0], lon: x[1] })), j = pts.length > 1 ? RUTAS.junto(p, pts) : null; falta = j && j.d < 5 ? RUTAS.largo(pts) - j.en + j.d : RUTAS.dist(p, d.destino); } } catch (e) { console.error(e); }
   $('#falta').textContent = falta == null ? '--' : una(falta) + ' mn'; $('#vel').textContent = vivo && u[3] != null ? una(u[3]) + ' kn' : '--';
   const n = $('#nota'); n.className = 'nota' + (tarde ? ' w' : '');
   n.textContent = tarde ? 'Ya pasó más de una hora de la llegada prevista. Llama o escribe primero. Si no contesta y te preocupa, llama a Guardacostas: 146.' : !u || vivo ? 'El mapa se actualiza solo. La línea azul es por donde ha pasado y los puntos son la ruta que planeó.' : 'Puede estar sin señal o con la pantalla apagada: es normal mar adentro. Cuando vuelva la señal, el mapa se actualiza solo.';
+  if (d.tarde && !vivo) { n.className = 'nota w'; n.textContent = d.ayuda ? 'No ha confirmado su llegada. Ya se pidió ayuda a todos los usuarios de Water App.' : 'No ha confirmado su llegada. Puede ser solo falta de señal. Llama primero; si no contesta, llama al 146.'; }
+  if (AY) { n.className = 'nota w'; n.textContent = 'No ha confirmado su llegada. Si has visto a esta persona o su bote, llama al 146 o avisa por el canal 16 de VHF. No salgas a buscar si el mar no está para eso.'; }
   if (yo) yo.getElement().firstChild.classList.toggle('viejo', !vivo);
   const g = $('#gmaps'); g.hidden = !u; if (u) g.href = `https://maps.google.com/?q=${u[0]},${u[1]}`;
 }
+const llama = (fn, args) => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) }).then(x => x.json()).then(x => { if (!x.r) throw new Error(); return x.r; });
+/* aviso a todos: se muestra con la misma pantalla, pero el servidor solo entrega la última posición */
+const ayuda = v => !v || !v.ok ? v : v.activa ? { ok: true, ahora: v.ahora, estado: 'activo', d: { nombre: v.nombre, bote: v.bote, destino: v.destino, ruta: [], llega: v.llega }, puntos: v.ult ? [v.ult] : [] } : { ok: true, ahora: v.ahora, estado: 'cerrada', bien: v.bien, d: { nombre: v.nombre, destino: {} } };
 async function traer() {
   const t = ++turno; clearTimeout(reloj); let sigue = true;
   try {
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'appViajeVer', args: [clave] }) }).then(x => x.json()), v = r.r;
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: AY ? 'appAyudaVer' : 'appViajeVer', args: [clave] }) }).then(x => x.json()), v = AY ? ayuda(r.r) : r.r;
     if (t !== turno) return;
     if (!v) throw new Error();
     if (!v.ok) { fin('No encontramos este trayecto. Revisa que el enlace esté completo.'); return; }
     D = v; desfase = v.ahora - Date.now();
-    if (v.estado !== 'activo') { sigue = false; const q = v.d.nombre || 'Esta persona'; fin(v.estado === 'llegó' ? `${q} ya llegó a ${v.d.destino.n}.` : v.estado === 'venció' ? 'Este enlace venció. Si no sabes de esta persona y te preocupa, llama a Guardacostas: 146.' : `${q} dejó de compartir su ubicación.`); return; }
+    if (v.estado !== 'activo') { sigue = false; const q = v.d.nombre || 'Esta persona'; fin(AY ? (v.bien ? `${q} ya respondió. Gracias por estar pendiente.` : `Este aviso sobre ${q} ya se cerró. Si sabes algo de esta persona, llama al 146.`) : v.estado === 'llegó' ? `${q} ya llegó a ${v.d.destino.n}.` : v.estado === 'venció' ? 'Este enlace venció. Si no sabes de esta persona y te preocupa, llama a Guardacostas: 146.' : `${q} dejó de compartir su ubicación.`); return; }
     $('#fin').hidden = true; ['#cab', '#mapa', '#pie'].forEach(s => $(s).hidden = false);
-    $('#quien').textContent = `Trayecto de ${v.d.nombre}`; $('#dest').textContent = v.d.destino.n; $('#bote').textContent = v.d.bote ? ' · ' + v.d.bote : '';
-    pinta(); if (!m) mapa();
+    $('#quien').textContent = AY ? `¿Has visto a ${v.d.nombre}?` : `Trayecto de ${v.d.nombre}`; $('#dest').textContent = v.d.destino.n; $('#bote').textContent = v.d.bote ? ' · ' + v.d.bote : '';
+    if (!m) mapa(); pinta();
     camino.setLatLngs(v.puntos.map(p => [p[0], p[1]]));
     const u = v.puntos[v.puntos.length - 1]; if (u) { const ll = [u[0], u[1]]; if (!yo) yo = L.marker(ll, { icon: L.divIcon({ className: '', iconSize: [24, 24], iconAnchor: [12, 12], html: '<div class="yo"><i></i></div>' }), zIndexOffset: 1000, interactive: false }).addTo(m); yo.setLatLng(ll); if (!m.getBounds().contains(ll)) m.panTo(ll); }
     pinta();
@@ -93,6 +108,13 @@ async function traer() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && (!D || D.estado === 'activo')) traer(); });
 setInterval(pinta, 10000);
+$('#pedir').onclick = () => { $('#pE').textContent = ''; $('#dlg').showModal(); }; $('#pN').onclick = () => $('#dlg').close();
+$('#fP').onsubmit = async e => { e.preventDefault(); const f = e.target, b = $('#pS'); b.disabled = true; b.textContent = 'Enviando…'; $('#pE').textContent = '';
+  try { const r = await llama('appAyudaPedir', [clave, llave, { cel4: f.cel4.value, llame: f.llame.checked, guarda: f.guarda.checked }]); if (!r.ok) throw new Error(r.error);
+    $('#dlg').innerHTML = '<h2>Listo, ya les avisamos</h2><p>Los usuarios con notificaciones activadas ya lo están recibiendo. Sigue en contacto con Guardacostas en el 146. Si responde en la app, te avisamos.</p><button type="button" id="pF">Entendido</button>'; $('#pF').onclick = () => $('#dlg').close(); traer(); }
+  catch (x) { $('#pE').textContent = x.message && !/fetch|load|network|json/i.test(x.message) ? x.message : 'No pudimos conectarnos. Intenta de nuevo o llama al 146.'; b.disabled = false; b.textContent = 'Pedir ayuda'; } };
+/* administradores: su sesión está en este mismo sitio */
+if (AY) try { const T = JSON.parse(localStorage.getItem('wa_token')), A = JSON.parse(localStorage.getItem('wa_cache')); if (T && A.usuario.admin) { $('#parar').hidden = false; $('#parar').onclick = async () => { if (!confirm('¿Cerrar este aviso? A todos les llega que se cerró.')) return; try { const r = await llama('appAyudaParar', [T, clave]); if (!r.ok) throw new Error(r.error); D = null; traer(); } catch (e) { $('#nota').textContent = e.message || 'No pudimos cerrarlo.'; } }; } } catch (e) {}
 if (/^[0-9a-f]{32}$/.test(clave)) traer(); else fin('No encontramos este trayecto. Revisa que el enlace esté completo.');
 </script>
 </body>

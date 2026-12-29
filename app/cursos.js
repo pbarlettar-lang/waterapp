@@ -3,6 +3,7 @@
    Para agregar un curso: súmalo a CURSOS aquí y su id a CURSOS_IDS en apps-script/Cursos.gs.
    En cada pregunta la primera respuesta es la correcta; en pantalla salen en desorden. */
 const APRENDE = (() => {
+  const NOMBRE = '<span style="font-size:22px">Escuela Water Pro</span>';
   const N_EXAMEN = 5;
   const estrellasPor = ok => Math.max(0, ok - 2);   // 3 de 5 = 1 estrella, 4 = 2, 5 = 3
 
@@ -130,7 +131,7 @@ const APRENDE = (() => {
   const mias = () => ls.get(clave(), {});            // { idCurso: aciertos }
   const de = id => estrellasPor(mias()[id] || 0);
   const total = () => CURSOS.reduce((n, c) => n + de(c.id), 0);
-  let NUBE = null, tabTop = 'cap';
+  let NUBE = null, nubeT = 0, tabTop = 'cap';
   async function sincronizar() {
     try {
       const r = await api('appCursos', S.token); if (!r || !r.ok) return;
@@ -141,7 +142,7 @@ const APRENDE = (() => {
         m[c.id] = Math.max(a, b);
       }
       ls.set(clave(), m);
-      NUBE = faltan ? await api('appCursos', S.token) : r;
+      NUBE = faltan ? await api('appCursos', S.token) : r; nubeT = Date.now(); guardarTop();
     } catch (e) { /* sin señal: quedan en el celular y se envían después */ }
   }
 
@@ -154,12 +155,33 @@ const APRENDE = (() => {
 .apSeg{display:flex;gap:5px;flex:1}.apSeg i{flex:1;height:7px;border-radius:9px;background:#4a4a4a}.apSeg i.on{background:var(--aqua)}
 .apPop{animation:apPop .5s cubic-bezier(.3,1.6,.5,1) both}.apPop:nth-child(2){animation-delay:.18s}.apPop:nth-child(3){animation-delay:.36s}
 @keyframes apPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}@media (prefers-reduced-motion:reduce){.apPop{animation:none}}`;
+  css.textContent += `.apPue{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}.apMed{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px}.apNom{font-size:14px;line-height:1.2;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}`;
   document.head.appendChild(css);
   const barra = (i, n) => `<header class="top" style="gap:14px"><button class="ib back" id="apAtras" aria-label="Volver">${ic('back')}</button><span class="apSeg" role="img" aria-label="${i + 1} de ${n}">${Array.from({ length: n }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</span></header>`;
   const tabs = t => `<div role="tablist" class="row" style="background:var(--card);border-radius:999px;padding:4px;gap:0;margin-bottom:16px">${[['', 'Cursos'], ['top', 'Top']].map(x => `<a role="tab" aria-selected="${t === x[0]}" class="ch ${t === x[0] ? 'on' : ''}" href="#/aprende${x[0] ? '/' + x[0] : ''}" style="flex:1;justify-content:center;border:none">${x[1]}</a>`).join('')}</div>`;
 
+  /* ---------- tarjeta de Inicio: los 3 primeros capitanes ---------- */
+  /* Se guarda lo último visto para pintarla al instante; se vuelve a pedir pasados 10 minutos. */
+  const guardarTop = () => { if (NUBE && NUBE.top) ls.set('wa_top3', NUBE.top.filter(x => x.cap).slice(0, 3).map(x => ({ nombre: x.nombre, estrellas: x.estrellas }))); };
+  const MEDALLA = [['#f5c451', '#10303d'], ['#d5dde0', '#10303d'], ['#d9925a', '#10303d']];
+  const top3 = () => {
+    const l = ls.get('wa_top3', []);
+    const puesto = i => { const x = l[i]; if (!x) return `<span class="apPue"><span class="disp apMed" style="border:2px dashed #7d8b90;color:#9fb0b6">${i + 1}</span><span class="apNom" style="color:#9fb0b6">¿Tú?</span></span>`;
+      const pos = l.filter(y => y.estrellas > x.estrellas).length, m = MEDALLA[pos];
+      return `<span class="apPue"><span class="disp apMed" style="background:${m[0]};color:${m[1]}">${pos + 1}</span><strong class="apNom" translate="no">${esc(x.nombre)}</strong><span class="row" style="gap:4px;font-weight:800;font-size:15px">${x.estrellas}${estrella(16, true)}</span></span>`; };
+    return `<a href="#/aprende/top" style="display:block;margin-top:14px;padding:16px;border-radius:18px;background:#10303d;border:1.5px solid #e3b64a;color:var(--sand);text-decoration:none">
+<span class="row" style="justify-content:space-between"><span><span style="display:block;font-size:13px;font-weight:700;color:#f5c451">Escuela Water Pro</span><span class="disp" style="font-size:19px;line-height:1.2">Top de capitanes</span></span>${estrella(34, true)}</span>
+<span style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px">${[0, 1, 2].map(puesto).join('')}</span>
+<span style="display:block;margin-top:14px;text-align:center;font-weight:700;font-size:15px;color:var(--aqua)">${l.length ? 'Haz un curso y gana estrellas' : 'Estrena el top: haz un curso'} →</span></a>`;
+  };
+  const montarTop3 = async () => {
+    if (Date.now() - nubeT < 10 * 60e3) return;
+    await sincronizar();
+    const el = $('#top3'); if (el) el.innerHTML = top3();
+  };
+
   /* ---------- pantallas ---------- */
-  const lista = () => `${cab('Aprende', 'herramientas', `<span class="row" style="gap:6px;font-weight:800;font-size:18px">${estrella(24, true)}<span>${total()}</span></span>`)}<div class="pad">${tabs('')}<div class="list">
+  const lista = () => `${cab(NOMBRE, 'herramientas', `<span class="row" style="gap:6px;font-weight:800;font-size:18px">${estrella(24, true)}<span>${total()}</span></span>`)}<div class="pad">${tabs('')}<div class="list">
 ${CURSOS.map(c => `<a class="cd" href="#/aprende/${c.id}" style="display:block;padding:0;overflow:hidden;color:var(--sand);text-decoration:none">${D[c.portada].replace('border-radius:18px', 'border-radius:0;height:150px').replace('role=', 'preserveAspectRatio="xMidYMid slice" role=')}<span class="row" style="padding:14px 16px;justify-content:space-between"><span><strong style="display:block;font-size:19px">${c.titulo}</strong><span class="mut" style="font-size:14px">${c.sub}</span></span>${fila(de(c.id), 24)}</span></a>`).join('')}</div>
 <p class="mut" style="font-size:13px;line-height:1.45;margin:16px 0 0">Son cursos para aprender. No reemplazan una licencia ni un certificado oficial.</p></div>`;
 
@@ -168,7 +190,7 @@ ${CURSOS.map(c => `<a class="cd" href="#/aprende/${c.id}" style="display:block;p
     const filas = !l ? `<div class="empty" id="apVacio">Cargando el top…</div>` : !l.length ? `<div class="empty">Aún no hay nadie aquí.<br><span>Haz un curso y estrena el top.</span></div>`
       : `<div class="list" style="gap:8px">${l.slice(0, 20).map(x => { const pos = 1 + l.filter(y => y.estrellas > x.estrellas).length; return `<div class="cd row" style="padding:10px 14px;gap:12px;border:2px solid ${x.yo ? 'var(--aqua)' : 'transparent'}"><span class="disp" style="width:30px;text-align:center;font-size:${pos < 4 ? 24 : 17}px;color:${pos < 4 ? 'var(--gold)' : 'var(--muted)'}">${pos}</span><span style="flex:1;min-width:0"><strong translate="no" style="display:block;overflow-wrap:anywhere">${esc(x.nombre)}</strong>${tabTop === 'todos' && x.cap ? '<span class="mut" style="font-size:13px">Capitán</span>' : ''}</span><span class="row" style="gap:5px;font-weight:800;font-size:17px">${x.estrellas}${estrella(20, true)}</span></div>`; }).join('')}</div>`;
     const vis = !!(NUBE && NUBE.visible);
-    return `${cab('Aprende', 'herramientas')}<div class="pad">${tabs('top')}
+    return `${cab(NOMBRE, 'herramientas')}<div class="pad">${tabs('top')}
 <div class="row" style="gap:8px;margin-bottom:14px">${[['cap', 'Capitanes'], ['todos', 'Todos']].map(x => `<button class="ch ${tabTop === x[0] ? 'on' : ''}" data-top="${x[0]}" aria-pressed="${tabTop === x[0]}">${x[1]}</button>`).join('')}</div>
 ${filas}
 ${NUBE ? `<button class="cd row" id="apVis" role="switch" aria-checked="${vis}" style="width:100%;margin-top:16px;border:none;color:inherit;text-align:left;cursor:pointer;gap:12px"><span style="flex:1"><strong style="display:block">Aparecer en el top</strong><span class="mut" style="font-size:14px">${vis ? 'Todos en la app ven tu nombre y tus estrellas.' : 'Ahora nadie ve tu nombre.'}</span></span><span aria-hidden="true" style="width:52px;height:30px;border-radius:99px;background:${vis ? 'var(--lime)' : '#666'};padding:3px;display:flex;justify-content:${vis ? 'flex-end' : 'flex-start'}"><i style="width:24px;height:24px;border-radius:50%;background:#fff"></i></span></button>` : ''}
@@ -208,7 +230,7 @@ ${r == null ? '' : `<button class="btn w" id="apSig" style="margin-top:18px;min-
       const eventos = () => {
         document.querySelectorAll('[data-top]').forEach(b => b.onclick = () => { tabTop = b.dataset.top; $('#aprende').innerHTML = vista(arg); eventos(); });
         const v = $('#apVis'); if (v) v.onclick = async () => { v.disabled = true;
-          try { const r = await api('appCursosVisible', S.token, !NUBE.visible); if (!r.ok) throw new Error(r.error); NUBE = await api('appCursos', S.token); } catch (e) { toast(e.message); }
+          try { const r = await api('appCursosVisible', S.token, !NUBE.visible); if (!r.ok) throw new Error(r.error); NUBE = await api('appCursos', S.token); nubeT = Date.now(); guardarTop(); } catch (e) { toast(e.message); }
           if (aqui()) { $('#aprende').innerHTML = vista(arg); eventos(); } };
       };
       eventos();
@@ -225,5 +247,5 @@ ${r == null ? '' : `<button class="btn w" id="apSig" style="margin-top:18px;min-
     };
     const o = $('#apOtra'); if (o) o.onclick = () => { E.ex = nuevoExamen(c); pintar(); };
   };
-  return { vista, montar, abierto, total, estrella };
+  return { top3, montarTop3, vista, montar, abierto, total, estrella };
 })();

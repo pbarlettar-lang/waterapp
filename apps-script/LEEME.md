@@ -68,6 +68,7 @@ La app funciona también sin estos pasos: la llamada del SOS sale con el saludo 
 
 ## Mi gente y a quién avisar al zarpar (28 de diciembre de 2026)
 
+- Nuevo `Invitar.gs` (pestaña "Invitaciones"): enlaces personales de 7 días para "Mi gente" y contactos de emergencia. En `WhatsApp.gs` se agregan a `permitidas` `appInvitarEnlace`, `appInvitacion` y `appInvitacionAceptar`; en `CapitanApp.gs` cambia la línea de MI PERFIL. Primero Apps Script, después la página.
 - Nuevo `Gente.gs` (pestaña "Mi gente"). Cambian `Viaje.gs` (`appViajeAvisar`, personas elegidas), `ContactosSOS.gs` (el SOS también avisa a las
   personas elegidas; la lista queda fija en "SOS – Avisos" con tipo `lista`), `WhatsApp.gs` (`permitidas` y `gente` en `appDatos`) y `CapitanApp.gs`.
 - El correo "zarpó" sale por Resend con tope de 30 al día en total, para no gastar el cupo de los códigos de ingreso.
@@ -96,3 +97,29 @@ esto las estrellas quedan solo en el celular y el top no carga. La pestaña "Cur
 a `permitidas` en `WhatsApp.gs` y copiar la línea de HERRAMIENTAS de `CapitanApp.gs`. Primero el servidor y después la app.
 La pestaña "Puntos" se crea sola. Los puntos salen sin aprobación previa; los administradores los quitan en la app (Mi perfil > Puntos del mapa).
 Si alguien pide borrar su cuenta, borrar también sus filas de esta pestaña.
+
+## Aviso si alguien no llega (Llegada.gs)
+
+Orden para publicarlo: 1) pegar en el editor `Llegada.gs`, `Viaje.gs`, `ContactosSOS.gs`, `WhatsApp.gs` y la guía de `CapitanApp.gs`;
+2) ejecutar una vez `crearRevisionLlegadas` (crea el activador de cada 5 minutos); 3) publicar una versión nueva de la aplicación web; 4) publicar la app.
+Mientras el activador no corra, la app no muestra ni promete el aviso. Los tiempos se cambian en Propiedades del script:
+`LLEGADA_RECUERDA_MIN` (30) y `LLEGADA_ALERTA_MIN` (60). Lo enviado queda en la pestaña "Llegadas – Avisos".
+- Lista de afiliados (nadie aparece sin decir que sí): cambian `Gente.gs` (pestaña "Lista de afiliados", `appListaPermiso`, `appLista`), `ContactosSOS.gs` (columnas ID, Código del contacto y Estado; el contacto escogido de la lista cuenta desde que acepta), `Invitar.gs`, `Código.gs` e `Index.html` (casilla opcional al afiliarse) y `WhatsApp.gs` (`permitidas` y `appDatos`). Primero Apps Script, después la app.
+
+## Videos cortos en Crew (CrewVideo.gs)
+
+`CrewVideo.gs` es un archivo nuevo; cambian también `Crew.gs` y `WhatsApp.gs`. Orden: 1) Propiedades del script `MUX_TOKEN_ID` y `MUX_TOKEN_SECRET`
+(llave de Mux con permiso "Mux Video", leer y escribir) y `CREW_VIDEOS` = `Admin`; 2) pegar los tres archivos y publicar una versión nueva;
+3) publicar la app. Sin esas propiedades los videos quedan apagados y Crew sigue igual.
+- `CREW_VIDEOS`: `Admin` = solo administradores (prueba), `Sí` = todos, vacío = apagado. `CREW_VIDEOS_MAX`: tope de videos guardados (10 si está vacío).
+- La pestaña "Crew videos" se crea sola. Todo video espera a un administrador; quitarlo o borrarlo también lo borra de Mux.
+- Si alguien pide borrar su cuenta, borrar sus videos desde la app o con `crewVideoBorrar_('CR-…')`.
+
+## Crew: avisos de publicaciones nuevas y etiquetas (pendiente de publicar)
+
+1. Pegar `Crew.gs`, `Push.gs` y `WhatsApp.gs` (4 funciones nuevas en `permitidas` y `appCrewEtiquetar` en las bloqueadas al revisor). El `Push.gs`
+   del editor puede tener el mismo código en otro orden: compararlo antes de reemplazarlo.
+2. Versión nueva de la implementación activa y después unir el PR.
+
+Los avisos de publicaciones nuevas quedan **apagados** hasta ejecutar una vez `prenderAvisosCrew` (Paolo quiere ver antes uno en su iPhone).
+Tope: 3 avisos al día, mínimo 3 horas entre uno y otro, de 7 a. m. a 9 p. m. (`CREW_AV_DIA`, `CREW_AV_CADA`).

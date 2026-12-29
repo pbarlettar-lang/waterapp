@@ -7,15 +7,20 @@
  *   - una notificación en el celular, si ese contacto también tiene Water App con avisos activados.
  * Al tocar "Estoy a salvo", a quienes se les avisó les llega que ya pasó.
  *
+ * Hay dos clases de contacto:
+ *   - escrito a mano (Estado vacío): sirve apenas se guarda, porque la persona declara que tiene su permiso.
+ *   - escogido de la lista de Water App o de "Mi gente": sirve SOLO cuando esa persona acepta en su app. Su celular y su
+ *     correo no se copian: se leen de su afiliación, así siempre están al día.
+ *
  * Guardacostas NO recibe nada automático hasta que la Armada confirme por escrito el canal.
  * Ese día se llena UNA de estas propiedades del script (no hay que tocar el código):
  *   GC_CORREO        – correo que Guardacostas autorizó para recibir alertas
  *   WA_GUARDACOSTAS  – WhatsApp que Guardacostas autorizó (además exige WA_TOKEN y WA_PHONE_ID)
  *
  * Las pruebas (appProbarSOS) solo le llegan a la misma persona que las pide.
- * API: appGuardarContactos, appAvisarSOS, appProbarSOS (lista "permitidas" de WhatsApp.gs).
+ * API: appGuardarContactos, appContactoInvitar, appContactoResponder, appContactoQuitar, appContactosEstado, appAvisarSOS, appProbarSOS (lista "permitidas" de WhatsApp.gs).
  */
-const CONTACTOS_COLS = ['Código', 'Nombre', 'Parentesco', 'Celular', 'Correo', 'Autorizado por el contacto', 'Actualizado'];
+const CONTACTOS_COLS = ['Código', 'Nombre', 'Parentesco', 'Celular', 'Correo', 'Autorizado por el contacto', 'Actualizado', 'ID', 'Código del contacto', 'Estado'];
 const SOSAVISOS_COLS = ['ID SOS', 'Fecha', 'Código', 'Tipo', 'Para', 'Canal', 'Resultado'];
 const MAX_CONTACTOS = 5;
 const contactosHoja_ = () => hoja_('Contactos SOS', CONTACTOS_COLS);
@@ -29,16 +34,104 @@ function nombreCompleto_(u) {
   return (f ? f[3] + ' ' + f[4] : String(u.nombre)).replace(/\s+/g, ' ').trim();
 }
 
-/** Contactos de una persona (los usa appDatos). */
+const contactosFilas_ = () => filasHoja_(contactosHoja_(), CONTACTOS_COLS.length);
+const celPais_ = c => { c = String(c || '').replace(/\D/g, ''); return /^3\d{9}$/.test(c) ? '57' + c : c; };
+
+/** Contactos ACTIVOS de una persona: los escritos a mano y los de Water App que ya aceptaron (los usan appDatos, el SOS y los viajes). */
 function contactosSOS_(codigo) {
-  return filasHoja_(contactosHoja_(), CONTACTOS_COLS.length).filter(r => String(r[0]) === String(codigo))
-    .map(r => ({ nombre: String(r[1]), parentesco: String(r[2]), cel: String(r[3]).replace(/^'/, ''), correo: String(r[4]) }));
+  const mias = contactosFilas_().filter(r => String(r[0]) === String(codigo)), app = mias.filter(r => r[8] && r[9] === 'aceptado');
+  const todos = app.length ? filas_() : [];
+  const deApp = app.map(r => {
+    const f = todos.find(x => String(x[2]) === String(r[8])); if (!f) return null;
+    const correo = norm_(f[6]);
+    return { nombre: nombreFila_(f), parentesco: String(r[2]), cel: celPais_(f[5]), correo: correoOk_(correo) ? correo : '', app: String(r[7]) };
+  }).filter(Boolean);
+  // si a esa persona también la habían escrito a mano, vale una sola vez
+  const mano = mias.filter(r => !r[8]).map(r => ({ nombre: String(r[1]), parentesco: String(r[2]), cel: String(r[3]).replace(/^'/, ''), correo: String(r[4]) }))
+    .filter(c => !deApp.some(a => (c.correo && a.correo === c.correo) || dig_(a.cel) === dig_(c.cel)));
+  return mano.concat(deApp);
 }
 
-/** Guarda la lista completa de la persona (reemplaza la anterior). */
+/** Lo que falta por responder: a quién invitó, quién la invitó y de quién es contacto. */
+function contactosApp_(codigo) {
+  codigo = String(codigo);
+  const g = contactosFilas_().filter(r => r[8] && (String(r[0]) === codigo || String(r[8]) === codigo));
+  if (!g.length) return { pedidas: [], porAceptar: [], soy: [] };
+  const todos = filas_(), nom = c => { const f = todos.find(x => String(x[2]) === String(c)); return f ? nombreFila_(f) : ''; };
+  const deOtro = e => g.filter(r => String(r[8]) === codigo && r[9] === e).map(r => ({ id: String(r[7]), nombre: nom(r[0]) })).filter(x => x.nombre);
+  return {
+    pedidas: g.filter(r => String(r[0]) === codigo && (r[9] !== 'aceptado' || !nom(r[8]))).map(r => ({ id: String(r[7]), nombre: String(r[1]), estado: r[9] === 'pendiente' ? 'pendiente' : 'no' })),
+    porAceptar: deOtro('pendiente'), soy: deOtro('aceptado')
+  };
+}
+const contactosTodo_ = codigo => ({ ok: true, contactos: contactosSOS_(codigo), app: contactosApp_(codigo) });
+function appContactosEstado(token) { return conSesion_(token, u => contactosTodo_(u.codigo)); }
+
+const avisoContacto_ = (cod, titulo, texto) => { try { enviarAviso_({ codigo: cod, nombre: 'Contactos SOS' }, titulo, texto, '/app/#/contactos', false, cod); } catch (e) { console.error(e); } };
+
+/** Pide a alguien de la lista (ID "L…") o de Mi gente (ID "G…") que sea su contacto de emergencia. */
+function appContactoInvitar(token, id, parentesco) {
+  return conSesion_(token, u => {
+    id = String(id || '');
+    const cod = id[0] === 'G' ? genteCodigos_(u.codigo, [id])[0] : listaCodigo_(id), f = cod && filas_().find(x => String(x[2]) === cod);
+    if (!f || cod === String(u.codigo)) return { ok: false, error: 'Esa persona ya no está en la lista.' };
+    const cache = CacheService.getScriptCache(), k = 'ctsos_' + u.codigo, n = Number(cache.get(k) || 0);
+    if (n >= 10) return { ok: false, error: 'Ya invitaste a muchas personas hoy. Intenta mañana.' };
+    cache.put(k, String(n + 1), 21600);
+    let avisar = false;
+    const err = viajeConLock_(() => {
+      const sh = contactosHoja_(), todas = contactosFilas_(), mias = todas.filter(r => String(r[0]) === String(u.codigo));
+      const ya = todas.findIndex(r => String(r[0]) === String(u.codigo) && String(r[8]) === cod);
+      if (ya >= 0 && todas[ya][9] !== 'pendiente' && todas[ya][9] !== 'aceptado') return 'Esa persona prefirió no ser tu contacto. Escoge a otra.';
+      if (ya >= 0) return '';
+      if (mias.length >= MAX_CONTACTOS) return 'Puedes registrar hasta ' + MAX_CONTACTOS + ' contactos.';
+      if (sh.getRange(1, 8, 1, 1).getValues()[0][0] !== 'ID') sh.getRange(1, 8, 1, 3).setValues([CONTACTOS_COLS.slice(7)]);   // hoja creada antes de estas columnas
+      sh.appendRow([u.codigo, limpio_(id[0] === 'G' ? nombreFila_(f) : nombreCorto_(f), 60), limpio_(parentesco, 30), '', '', 'Pendiente', hoy_(), 'C' + Utilities.getUuid().replace(/-/g, '').slice(0, 14), cod, 'pendiente']);
+      SpreadsheetApp.flush(); avisar = true; return '';
+    });
+    if (err) return { ok: false, error: err };
+    if (avisar) avisoContacto_(cod, nombreCompleto_(u) + ' te quiere de contacto', 'Para avisarte con su ubicación si activa el SOS. Toca para responder.');
+    return contactosTodo_(u.codigo);
+  });
+}
+
+function appContactoResponder(token, id, acepta) {
+  return conSesion_(token, u => {
+    let dueno = '';
+    viajeConLock_(() => {
+      const f = contactosFilas_(), i = f.findIndex(r => String(r[7]) === String(id) && String(r[8]) === String(u.codigo) && r[9] === 'pendiente');
+      if (i < 0) return;
+      const sh = contactosHoja_(); sh.getRange(i + 2, 6, 1, 2).setValues([[acepta === true ? 'Sí, en la app' : 'No', hoy_()]]); sh.getRange(i + 2, 10).setValue(acepta === true ? 'aceptado' : 'rechazado');
+      SpreadsheetApp.flush(); dueno = String(f[i][0]);
+    });
+    if (dueno) avisoContacto_(dueno, acepta === true ? nombreCompleto_(u) + ' aceptó' : 'Un contacto no aceptó', acepta === true ? 'Ya es tu contacto de emergencia.' : 'Escoge a otra persona como contacto de emergencia.');
+    return contactosTodo_(u.codigo);
+  });
+}
+
+/** La quita quien la registró, o la misma persona deja de ser contacto (y a quien la tenía se le avisa, porque ya no cuenta con ella). */
+function appContactoQuitar(token, id) {
+  return conSesion_(token, u => {
+    let dueno = '';
+    viajeConLock_(() => {
+      const f = contactosFilas_(), i = f.findIndex(r => r[8] && String(r[7]) === String(id) && (String(r[0]) === String(u.codigo) || (String(r[8]) === String(u.codigo) && r[9] === 'aceptado')));
+      if (i < 0) return;
+      const sh = contactosHoja_();
+      if (String(f[i][0]) === String(u.codigo)) sh.deleteRow(i + 2);
+      else { sh.getRange(i + 2, 6, 1, 2).setValues([['No', hoy_()]]); sh.getRange(i + 2, 10).setValue('retirado'); dueno = String(f[i][0]); }
+      SpreadsheetApp.flush();
+    });
+    if (dueno) avisoContacto_(dueno, nombreCompleto_(u) + ' ya no es tu contacto', 'No le avisaremos si activas el SOS. Escoge a otra persona.');
+    return contactosTodo_(u.codigo);
+  });
+}
+
+/** Guarda los contactos escritos a mano (reemplaza los anteriores). Los de Water App no se tocan aquí. */
 function appGuardarContactos(token, lista) {
   return conSesion_(token, u => {
-    if (!Array.isArray(lista) || lista.length > MAX_CONTACTOS) return { ok: false, error: 'Puedes registrar hasta ' + MAX_CONTACTOS + ' contactos.' };
+    if (Array.isArray(lista)) lista = lista.filter(c => !(c && c.app));
+    const deApp = contactosFilas_().filter(r => String(r[0]) === String(u.codigo) && r[8]).length;
+    if (!Array.isArray(lista) || lista.length + (lista.length ? deApp : 0) > MAX_CONTACTOS) return { ok: false, error: 'Puedes registrar hasta ' + MAX_CONTACTOS + ' contactos.' };
     const filas = [];
     for (let i = 0; i < lista.length; i++) {
       const c = lista[i] || {}, nombre = limpio_(String(c.nombre || '').replace(/\s+/g, ' ').trim(), 60), correo = norm_(c.correo).slice(0, 120);
@@ -48,17 +141,17 @@ function appGuardarContactos(token, lista) {
       if (/^3\d{9}$/.test(cel)) cel = '57' + cel;
       if (correo && !correoOk_(correo)) return { ok: false, error: 'Revisa el correo de ' + nombre + '.' };
       if (!c.autoriza) return { ok: false, error: 'Confirma que ' + nombre + ' está de acuerdo.' };
-      filas.push([u.codigo, nombre, limpio_(c.parentesco, 30), "'" + cel, limpio_(correo, 120), 'Sí', hoy_()]);
+      filas.push([u.codigo, nombre, limpio_(c.parentesco, 30), "'" + cel, limpio_(correo, 120), 'Sí', hoy_(), '', '', '']);
     }
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
-      const sh = contactosHoja_(), act = filasHoja_(sh, 1);
+      const sh = contactosHoja_(), act = contactosFilas_();
       // primero se agregan los nuevos y luego se borran los viejos: nunca queda sin contactos a mitad de camino
       if (filas.length) sh.getRange(sh.getLastRow() + 1, 1, filas.length, CONTACTOS_COLS.length).setValues(filas);
-      for (let i = act.length - 1; i >= 0; i--) if (String(act[i][0]) === String(u.codigo)) sh.deleteRow(i + 2);
+      for (let i = act.length - 1; i >= 0; i--) if (String(act[i][0]) === String(u.codigo) && !act[i][8]) sh.deleteRow(i + 2);
       SpreadsheetApp.flush();
     } finally { lock.releaseLock(); }
-    return { ok: true, contactos: contactosSOS_(u.codigo) };
+    return contactosTodo_(u.codigo);
   });
 }
 
@@ -192,7 +285,7 @@ function mensajeSOS_(tipo, s, prueba, paraGC, delViaje) {
   const pie = prueba ? 'Pediste esta prueba desde Water App. A tus contactos no se les envió nada.'
     : paraGC ? 'www.waterpro.com.co'
     : delViaje ? 'Recibes este correo porque aceptaste estar en la gente de ' + nombre + ' en Water App y te eligió para este viaje. Puedes quitarte en la app, en Mi gente.'
-    : 'Recibes este correo porque ' + nombre + ' te registró como contacto de emergencia en Water App. Si no quieres serlo, pídeselo o escribe a admin@waterpro.com.co.';
+    : 'Recibes este correo porque eres contacto de emergencia de ' + nombre + ' en Water App. Si no quieres serlo, quítate en la app (Contactos de emergencia), pídeselo o escribe a admin@waterpro.com.co.';
 
   const texto = (prueba ? banda + '\n\n' : '') + T[1] + '\n\n' +
     (cierre ? 'Hora: ' + hora + '\n\nSi tienes dudas, llámale' + (tel ? ' al ' + tel : '') + '.' :
@@ -222,7 +315,7 @@ function mensajeSOS_(tipo, s, prueba, paraGC, delViaje) {
 }
 
 /** Un correo por persona (los contactos no se ven entre ellos). Sale por Resend y, si falla, por Gmail. */
-function enviarCorreosSOS_(lista, m, responderA) {
+function enviarCorreosSOS_(lista, m, responderA, remitente) {
   if (!lista.length) return [];
   const p = PropertiesService.getScriptProperties(), llave = p.getProperty('RESEND_API_KEY'), de = p.getProperty('CORREO_REMITENTE');
   const out = lista.map(() => ({ ok: false, error: '' }));
@@ -239,7 +332,7 @@ function enviarCorreosSOS_(lista, m, responderA) {
   }
   lista.forEach((c, i) => {
     if (out[i].ok) return;
-    try { MailApp.sendEmail({ to: c, name: 'Water App · SOS', replyTo: responderA, subject: m.asunto, body: m.texto, htmlBody: m.html }); out[i] = { ok: true, via: 'Gmail' }; }
+    try { MailApp.sendEmail({ to: c, name: remitente || 'Water App · SOS', replyTo: responderA, subject: m.asunto, body: m.texto, htmlBody: m.html }); out[i] = { ok: true, via: 'Gmail' }; }
     catch (e) { out[i].error += ' Gmail: ' + String(e).slice(0, 120); console.error('SOS correo: ' + out[i].error); }
   });
   return out;

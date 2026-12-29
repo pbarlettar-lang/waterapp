@@ -71,7 +71,45 @@ const BRUJULA = (() => {
     b.onclick = () => grande(pts); caja.append(b); const t = b.querySelector('span');
     anima(b, () => { const { r } = mueve(b, pts), x = r ? grados(r.g) : '--'; if (t.textContent !== x) t.textContent = x; });
   }
-  return { gps: p => { gps = p; }, poner, declina };
+  return { gps: p => { gps = p; VELO.toma(p); }, poner: (caja, pts) => { poner(caja, pts); VELO.poner(caja); }, anima, declina };
+})();
+
+/* ---------- velocímetro ----------
+   Velocidad sobre el fondo según el GPS, en nudos o km/h (se recuerda lo que escogió la persona). */
+const VELO = (() => {
+  let v = null, t = 0, max = 0, ant = null; const KM = 1.852, km = () => ls.get('wa_uvel', 'kn') === 'km';
+  function toma(p) {
+    if (p.t === t) return; let n = p.nudos;
+    /* algunos celulares no dan la velocidad: se calcula con lo que avanzó, si avanzó más que el error del GPS */
+    if (n == null && ant && p.t - ant.t < 30000) { const d = RUTAS.dist(ant, p); n = p.prec > 30 ? null : d * 1852 > Math.max(5, p.prec) && p.t > ant.t ? d / ((p.t - ant.t) / 36e5) : p.t - ant.t > 5000 ? 0 : v; }
+    if (!ant || p.nudos != null || p.t - ant.t > 5000) ant = p;
+    v = n == null ? null : n < 0.5 ? 0 : n; t = p.t; if (v != null && p.prec <= 30 && v < 120) max = Math.max(max, v);
+  }
+  const ahora = () => v == null || Date.now() - t > 12000 ? null : v, num = n => n == null ? '--' : una(km() ? n * KM : n).toFixed(1), uni = () => km() ? 'km/h' : 'nudos';
+  const pon = (e, x) => { if (e._t !== x) { e._t = x; e.textContent = x; } };
+  function poner(caja) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'vel'; b.setAttribute('aria-label', 'Velocímetro'); b.innerHTML = '<strong translate="no">--</strong><span></span>'; b.onclick = grande; caja.append(b);
+    BRUJULA.anima(b, () => { pon(b.firstChild, num(ahora())); pon(b.lastChild, uni()); });
+  }
+  /* arco de 240°; la escala crece sola según la máxima */
+  const punto = (g, r) => { const a = (g - 210) * Math.PI / 180; return (100 + r * Math.cos(a)).toFixed(1) + ' ' + (100 + r * Math.sin(a)).toFixed(1); };
+  const arco = g => `M${punto(0, 84)}A84 84 0 ${g > 180 ? 1 : 0} 1 ${punto(Math.max(g, 0.1), 84)}`;
+  const tope = () => { const m = km() ? max * KM : max, e = km() ? [40, 80, 120, 160, 240] : [20, 40, 60, 80, 120]; return e.find(x => m <= x * 0.95) || e[4]; };
+  const marcas = T => [0, 1, 2, 3, 4].map(i => { const [x, y] = punto(i * 60, 64).split(' '); return `<text x="${x}" y="${+y + 4}" text-anchor="middle">${T * i / 4}</text>`; }).join('');
+  function grande() {
+    track('velocimetro');
+    modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">Velocímetro</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
+    <div class="velG"><svg viewBox="0 0 200 158" aria-hidden="true" translate="no"><path d="${arco(240)}" stroke="#4a4a4a"/><path class="a" stroke="#22b5e3"/><g></g></svg><div><strong class="disp" id="veN" translate="no">--</strong><span id="veU"></span></div></div>
+    <p style="margin:6px 0 0;text-align:center;font-size:16px"><span class="mut">Máxima</span> <strong id="veM" translate="no"></strong></p>
+    <div class="row" style="justify-content:center;margin-top:14px" role="group" aria-label="Unidad"><button type="button" class="ch" data-u="kn">Nudos</button><button type="button" class="ch" data-u="km">km/h</button></div>
+    <p class="mut" style="margin:14px 0 0;font-size:13px;line-height:1.45">Es la velocidad sobre el fondo, según el GPS. Con corriente puede ser distinta a la de la corredera del bote.</p>`, m => {
+      const q = s => m.querySelector(s), G = q('.velG'); let T = 0;
+      const pinta = () => { const n = ahora(), k = tope(); pon(q('#veN'), num(n)); pon(q('#veU'), uni()); pon(q('#veM'), max ? num(max) : '--'); if (k !== T) { T = k; G.querySelector('g').innerHTML = marcas(k); }
+        const a = Math.min(1, (km() ? (n || 0) * KM : n || 0) / k) * 240, d = arco(a); if (G._d !== d) { G._d = d; G.querySelector('.a').setAttribute('d', d); G.querySelector('.a').style.opacity = a > 0.5 ? 1 : 0; } };
+      const us = m.querySelectorAll('[data-u]'), marca = () => us.forEach(b => { const on = (b.dataset.u === 'km') === km(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      us.forEach(b => b.onclick = () => { ls.set('wa_uvel', b.dataset.u); marca(); pinta(); }); marca(); BRUJULA.anima(G, pinta); });
+  }
+  return { toma, poner, max: () => [max ? num(max) : '--', uni()] };
 })();
 
 /* ---------- alarma de ancla ---------- */
@@ -193,13 +231,13 @@ const ANCLAJE = (() => {
   const cuenta = (i, t) => `<div class="cta2"><button type="button" class="ib" data-${i}="-5" aria-label="Menos">−</button><strong id="${i}">${t}</strong><button type="button" class="ib" data-${i}="5" aria-label="Más">+</button></div>`;
   const vista = () => {
     if (!v) { const cabo = ls.get('wa_cabo', 30);
-      return `${cab('Alarma de ancla', 'herramientas')}<div class="pad"><p style="margin:0;font-size:16px;line-height:1.45">Toca “Anclé aquí” justo cuando el ancla llegue al fondo. Si el bote se aleja, suena una alarma.</p>
+      return `${cab('Alarma de ancla', 'mapa')}<div class="pad"><p style="margin:0;font-size:16px;line-height:1.45">Toca “Anclé aquí” justo cuando el ancla llegue al fondo. Si el bote se aleja, suena una alarma.</p>
 <div class="cd" style="margin-top:14px"><p style="margin:0;font-weight:700">Cabo o cadena que soltaste</p>${cuenta('anC', cabo + ' m')}<p id="anR" style="margin:10px 0 0;font-size:15px;text-align:center">Te avisamos si te alejas más de ${m0(radioDe(cabo))}</p><p class="mut" style="margin:4px 0 0;font-size:13px;text-align:center">Es tu cabo, más el largo del bote y 10 m por el error del GPS.</p></div>
 <div class="row" style="margin-top:14px;gap:12px;align-items:flex-start;background:var(--ink2);border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px">${ic('bell', 'var(--gold)')}<div style="flex:1;font-size:15px;line-height:1.4"><strong style="display:block">Solo suena con Water App abierta y la pantalla encendida</strong><span>Si bloqueas el celular, cambias de app o se acaba la batería, no vigila. Déjalo cargando y con el volumen alto.</span></div></div>
 <p id="anP" class="mut" style="margin:14px 0 0;text-align:center;font-size:15px" role="status">Buscando tu ubicación…</p>
 <button type="button" class="btn aq w" id="anYa" style="margin-top:10px;min-height:60px;font-size:16px" disabled>${ic('anchor', '#10303d', 22)}<span>Anclé aquí</span></button>
 <p class="mut" style="font-size:13px;line-height:1.45;margin:12px 0 0">El GPS puede fallar varios metros. Es una ayuda y no reemplaza la guardia: si el sitio o el clima no dan confianza, deja a alguien despierto.</p></div>`; }
-    return `${cab('Alarma de ancla', 'herramientas')}<div class="pad"><div id="anPro"></div><div class="cd" style="text-align:center"><span class="mut" style="font-size:14px">Distancia al ancla</span><strong class="disp" id="anDi" style="display:block;font-weight:400;font-size:44px;line-height:1.15">--</strong><div class="bar" style="margin-top:6px"><i id="anBa" style="width:0"></i></div><p id="anLi" style="margin:8px 0 0;font-size:15px"></p></div>
+    return `${cab('Alarma de ancla', 'mapa')}<div class="pad"><div id="anPro"></div><div class="cd" style="text-align:center"><span class="mut" style="font-size:14px">Distancia al ancla</span><strong class="disp" id="anDi" style="display:block;font-weight:400;font-size:44px;line-height:1.15">--</strong><div class="bar" style="margin-top:6px"><i id="anBa" style="width:0"></i></div><p id="anLi" style="margin:8px 0 0;font-size:15px"></p></div>
 <div class="mapa full" style="height:min(34vh,320px);margin-top:12px"><div></div></div><p class="mut" style="font-size:13px;margin:8px 0 0;text-align:center">Si soltaste el ancla en otro punto, arrástrala en el mapa.</p>
 <div id="anEst" class="anEst"></div>
 <div class="cd" style="margin-top:12px;padding:12px 16px"><div class="row" style="justify-content:space-between"><span style="font-weight:700">Límite</span>${cuenta('anL', m0(v.radio))}</div></div>
@@ -225,7 +263,7 @@ const ANCLAJE = (() => {
     $('#anPru').onclick = async () => { if (!await probar(2400)) toast('Tu celular no dejó sonar la alarma.'); }; dosToques($('#anFin'), levantar);
     const caja = document.querySelector('#app .mapa'); try { await cargarMapa(); } catch (e) { caja.nextElementSibling.remove(); caja.remove(); return; } if (!vivo()) return;
     mp = crearMapa(caja.firstElementChild, true); mp.fitBounds(L.latLng(v.lat, v.lon).toBounds(v.radio * 2.3), { animate: false });
-    circ = L.circle([v.lat, v.lon], { radius: v.radio, color: '#22b5e3', weight: 3, fillOpacity: .1, interactive: false }).addTo(mp); ras = L.polyline([], { color: '#10303d', weight: 2, opacity: .6, interactive: false }).addTo(mp);
+    circ = L.circle([v.lat, v.lon], { radius: v.radio, color: '#22b5e3', weight: 3, fillOpacity: .1, interactive: false }).addTo(mp); ras = L.polyline([], { color: '#f5c451', weight: 3, opacity: .9, interactive: false }).addTo(mp);
     anc = L.marker([v.lat, v.lon], { icon: marca(ic('anchor', '#10303d', 20), '#f5c451', 40), draggable: true, title: 'Tu ancla', zIndexOffset: 1600 }).addTo(mp);
     anc.on('dragend', () => { if (!v) return; const x = anc.getLatLng(); v.lat = x.lat; v.lon = x.lng; fuera = null; if (v.pos) v.dist = metros(v, { lat: v.pos[0], lon: v.pos[1] }); guarda(); est(); });
     enVivo(mp, { boton: true }); est();
