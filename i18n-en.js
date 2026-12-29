@@ -1504,4 +1504,9 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Nombre y apellido, o su código WA-…":"First and last name, or their WA-… code",
 "Invitar a un capitán":"Invite a captain",
 "Con tu enlace queda registrado que lo trajiste tú":"Your link records that you brought them in",
-"Trajiste {0} · aprobados {1}":"You brought {0} · approved {1}"};
+"Trajiste {0} · aprobados {1}":"You brought {0} · approved {1}",
+"Código":"Code",
+"Usar mi bono →":"Use my discount →",
+"15% de bono en KROBI":"15% off at KROBI",
+"10% de bono en KROBI":"10% off at KROBI",
+"Chalecos de neopreno hechos en Colombia. El descuento se aplica solo.":"Neoprene vests made in Colombia. The discount applies automatically."};
