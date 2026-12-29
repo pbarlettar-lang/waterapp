@@ -79,11 +79,21 @@ const CREWVID = (() => {
     for (let i = 0; ; i++) { const r = await api('appCrewVideoListo', S.token, d.id); if (r.ok) return r; if (!r.espera || i >= 4) { if (!r.espera) o.subido = false; throw new Error(r.error); } await new Promise(x => setTimeout(x, 2500)); }
   }
 
-  /* lo que ve el administrador debajo del video */
+  /** Después de subir: pregunta cada 8 segundos, máximo 6 minutos, hasta saber si salió. Si cierran la app, el servidor sigue solo y avisa. */
+  async function seguir(id, luego) {
+    for (let i = 0; i < 45; i++) {
+      await new Promise(x => setTimeout(x, 8000)); if (!S.token) return; if (document.hidden) continue;
+      let r; try { r = await api('appCrewVideoListo', S.token, id); } catch (e) { continue; }
+      if (!r.ok) { if (r.falta) return; continue; } if (r.estado === 'En revisión') continue;
+      toast(r.estado === 'Publicado' ? '¡Listo! Tu video ya está en Crew.' : 'Tu video no salió. En Crew te decimos por qué.'); return luego();
+    }
+  }
+
+  /* lo que ve el administrador debajo del video, solo si la revisión automática no contestó o si alguien lo reportó */
   const revision = x => {
     if (!x.vid) return '<p class="mut" style="margin:10px 0 0;font-size:14px">Se está preparando. En un momento lo puedes ver.</p>';
     const f = (bien, t) => `<p style="margin:8px 0 0;font-size:14px;font-weight:600;color:${bien ? 'var(--lime)' : 'var(--gold)'}">${t}</p>`, a = x.ia || {};
     return (a.ok === true ? f(1, 'Revisión automática: sin problema') : f(0, a.ok === false ? 'Revisión automática: tiene dudas' : 'La revisión automática no pudo leerlo')) + (a.oyo ? '' : f(0, 'No se revisó el sonido: escúchalo antes de publicar'));
   };
-  return { marco, campo, subir, revision, parar };
+  return { marco, campo, subir, seguir, revision, parar, viendo: () => !!activo };
 })();
