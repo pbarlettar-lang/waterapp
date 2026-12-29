@@ -165,7 +165,8 @@ function api_(e) {
     appBote: appBote, appBitacora: appBitacora, appReservar: appReservar, appPedido: appPedido, appSOS: appSOS, appSOSChat: appSOSChat,
     appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appLeerLicencia: appLeerLicencia, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
     appPushClave: appPushClave, appPushGuardar: appPushGuardar, appPushQuitar: appPushQuitar, appPushUltimo: appPushUltimo, appPushEstado: appPushEstado, appPushEnviar: appPushEnviar, appPushCertificado: appPushCertificado,
-    appSugerir: appSugerir, appSugerencias: appSugerencias, appPushVisto: appPushVisto, appPushLecturas: appPushLecturas, appReferidosCapitanes: appReferidosCapitanes };
+    appSugerir: appSugerir, appSugerencias: appSugerencias, appPushVisto: appPushVisto, appPushLecturas: appPushLecturas, appReferidosCapitanes: appReferidosCapitanes,
+    appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible };
   let out;
   try {
     const b = JSON.parse(e.postData.contents || '{}');

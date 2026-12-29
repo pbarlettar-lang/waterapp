@@ -43,3 +43,9 @@ Solo `Voz.gs` sigue distinto en el editor (más viejo). Cambios publicados:
 `Referidos.gs` es un archivo nuevo. Para publicarlo: crear el archivo "Referidos" en el editor, y aplicar los cambios
 pequeños de `WhatsApp.gs` (`permitidas` y `appPostulaciones`) y `Proveedores.gs` (`guardarExtrasPostulacion_`).
 Guarda en Postulaciones las columnas P (código) y Q (nombre) de quien trajo al capitán.
+
+## Cursos y estrellas (sin publicar)
+
+`Cursos.gs` es un archivo nuevo. Para publicarlo: crear el archivo "Cursos" en el editor, sumar `appCursos`, `appExamen` y
+`appCursosVisible` a `permitidas` en `WhatsApp.gs`, y publicar una versión nueva. Hacerlo antes de publicar la app: sin
+esto las estrellas quedan solo en el celular y el top no carga. La pestaña "Cursos" se crea sola.
