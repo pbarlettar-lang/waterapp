@@ -222,7 +222,7 @@ function mensajeSOS_(tipo, s, prueba, paraGC, delViaje) {
 }
 
 /** Un correo por persona (los contactos no se ven entre ellos). Sale por Resend y, si falla, por Gmail. */
-function enviarCorreosSOS_(lista, m, responderA) {
+function enviarCorreosSOS_(lista, m, responderA, remitente) {
   if (!lista.length) return [];
   const p = PropertiesService.getScriptProperties(), llave = p.getProperty('RESEND_API_KEY'), de = p.getProperty('CORREO_REMITENTE');
   const out = lista.map(() => ({ ok: false, error: '' }));
@@ -239,7 +239,7 @@ function enviarCorreosSOS_(lista, m, responderA) {
   }
   lista.forEach((c, i) => {
     if (out[i].ok) return;
-    try { MailApp.sendEmail({ to: c, name: 'Water App · SOS', replyTo: responderA, subject: m.asunto, body: m.texto, htmlBody: m.html }); out[i] = { ok: true, via: 'Gmail' }; }
+    try { MailApp.sendEmail({ to: c, name: remitente || 'Water App · SOS', replyTo: responderA, subject: m.asunto, body: m.texto, htmlBody: m.html }); out[i] = { ok: true, via: 'Gmail' }; }
     catch (e) { out[i].error += ' Gmail: ' + String(e).slice(0, 120); console.error('SOS correo: ' + out[i].error); }
   });
   return out;

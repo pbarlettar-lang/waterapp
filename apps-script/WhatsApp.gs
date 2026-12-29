@@ -170,7 +170,7 @@ function api_(e) {
     appSugerir: appSugerir, appSugerencias: appSugerencias, appPushVisto: appPushVisto, appPushLecturas: appPushLecturas,
     appInvitarEnlace: appInvitarEnlace, appInvitacion: appInvitacion, appInvitacionAceptar: appInvitacionAceptar,
     appGente: appGente, appGenteInvitar: appGenteInvitar, appGenteResponder: appGenteResponder, appGenteQuitar: appGenteQuitar,
-    appViajeIniciar: appViajeIniciar, appViajeAvisar: appViajeAvisar, appViajePunto: appViajePunto, appViajeTerminar: appViajeTerminar, appViajeVer: appViajeVer, appReferidosCapitanes: appReferidosCapitanes,
+    appViajeIniciar: appViajeIniciar, appViajeAvisar: appViajeAvisar, appViajePunto: appViajePunto, appViajeTerminar: appViajeTerminar, appViajeVer: appViajeVer, appViajeDemora: appViajeDemora, appAyudaPedir: appAyudaPedir, appAyudaVer: appAyudaVer, appAyudaParar: appAyudaParar, appReferidosCapitanes: appReferidosCapitanes,
     appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible,
     appPuntos: appPuntos, appPuntoGuardar: appPuntoGuardar, appPuntoReportar: appPuntoReportar, appPuntoQuitar: appPuntoQuitar, appPuntoOk: appPuntoOk };
   let out;
@@ -305,7 +305,7 @@ function appDatos(token) {
     const bote = b ? { nombre: b[1], tipo: b[2], eslora: b[3], motores: b[4], horas: Number(b[5]) || 0, intervalo: Number(b[6]) || 100, ultimoAceite: Number(b[7]) || 0, contacto: b[8], contactoCel: String(b[9]) } : null;
     const mias = {};
     cal.filter(r => r[1] === u.codigo).forEach(r => { mias[String(r[3])] = Number(r[4]); });
-    return { ok: true, usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u) }, proveedores, productos, pauta, bitacora: bit, bote, misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
+    return { ok: true, usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u) }, proveedores, productos, pauta, bitacora: bit, bote, misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), llegada: llegadaConfig_(), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
   });
 }
 

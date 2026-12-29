@@ -97,3 +97,10 @@ esto las estrellas quedan solo en el celular y el top no carga. La pestaña "Cur
 a `permitidas` en `WhatsApp.gs` y copiar la línea de HERRAMIENTAS de `CapitanApp.gs`. Primero el servidor y después la app.
 La pestaña "Puntos" se crea sola. Los puntos salen sin aprobación previa; los administradores los quitan en la app (Mi perfil > Puntos del mapa).
 Si alguien pide borrar su cuenta, borrar también sus filas de esta pestaña.
+
+## Aviso si alguien no llega (Llegada.gs)
+
+Orden para publicarlo: 1) pegar en el editor `Llegada.gs`, `Viaje.gs`, `ContactosSOS.gs`, `WhatsApp.gs` y la guía de `CapitanApp.gs`;
+2) ejecutar una vez `crearRevisionLlegadas` (crea el activador de cada 5 minutos); 3) publicar una versión nueva de la aplicación web; 4) publicar la app.
+Mientras el activador no corra, la app no muestra ni promete el aviso. Los tiempos se cambian en Propiedades del script:
+`LLEGADA_RECUERDA_MIN` (30) y `LLEGADA_ALERTA_MIN` (60). Lo enviado queda en la pestaña "Llegadas – Avisos".

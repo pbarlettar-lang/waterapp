@@ -129,6 +129,7 @@ body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .pto{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;border:2.5px solid;background:#10303d;box-shadow:0 2px 6px rgba(0,0,0,.45)}
 .navM{border-radius:0;height:max(230px,calc(100vh - 262px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));height:max(230px,calc(100dvh - 262px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}.navM.conV{height:max(190px,calc(100vh - 402px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));height:max(190px,calc(100dvh - 402px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
 .navC{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:10px;padding:0 14px;border:0;border-radius:12px;background:var(--ink2);color:var(--sand);font-family:Barlow,sans-serif;text-align:left;cursor:pointer}.navC strong{flex:1;min-width:0;font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}.navC span{font-size:13px;font-weight:700;color:var(--aqua)}.navC:disabled{cursor:default}.navC:disabled strong{font-size:15px;font-weight:600}.navC:disabled span{display:none}
+#vjLlegue[hidden]{display:none}#vjLlegue[hidden]+.sos{justify-content:center;text-align:center}.navM.conV.preg{height:max(130px,calc(100dvh - 470px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}.navM.preg+.pad .duo{display:none}#vjBar.preg{background:var(--gold);color:#10303d}#vjBar.preg strong{color:#10303d}#vjBar.preg i{background:#c8323a}
 .navB{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:8px;margin-top:12px}.navB .btn{padding:0 10px;font-size:12px;min-height:52px}.navB .sos{min-height:52px;padding:0 18px}
 .navT{display:flex;align-items:center;gap:10px;padding:0 18px 10px}.navT .vjEst{flex:1;min-width:0;flex-wrap:wrap;gap:0 10px;padding:8px 14px}.navT .vjEst span{flex:1;min-width:0}.navT .vjEst small{flex-basis:100%;padding-left:20px}.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.duo>div{background:var(--ink2);border-radius:12px;padding:8px 12px;min-width:0}.duo span{display:block;font-size:12px;color:var(--muted)}.duo strong{display:block;font-size:20px;line-height:1.15;margin-top:2px}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.trio>div{background:var(--ink2);border-radius:12px;padding:10px;min-width:0}.trio span{display:block;font-size:12px;color:var(--muted)}.trio strong{display:block;font-size:18px;line-height:1.15;margin-top:2px}
@@ -244,7 +245,7 @@ async function api(fn, ...args) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ESPERA[fn] || 60000);
   let j;
   try { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }), signal: ac.signal }); j = await r.json(); }
-  catch (e) { throw new Error('No pudimos conectarnos. Revisa tu señal e intenta de nuevo.'); }
+  catch (e) { const x = new Error('No pudimos conectarnos. Revisa tu señal e intenta de nuevo.'); x.red = true; throw x; }
   finally { clearTimeout(t); }
   if (j.error) throw new Error(j.error);
   const res = j.r;
@@ -1141,10 +1142,11 @@ ${navMapa(true)}<div class="pad"><div id="vjLleg"></div>
 ${navCoord}
 ${navBotones(`<button type="button" class="btn aq" id="vjLlegue">Ya llegué</button>`)}
 <p style="margin:18px 0 0;font-size:15px"><span class="mut">Hacia</span> <strong>${esc(v.destino.n)}</strong></p>
+<p style="margin:4px 0 0;font-size:15px"><span class="mut">Llegada prevista:</span> <strong id="vjPrev"></strong> <button type="button" id="vjCam" style="min-height:44px;padding:0 8px;background:none;border:0;color:var(--aqua);text-decoration:underline;font:600 15px Barlow,sans-serif;cursor:pointer">Cambiar</button></p>
 <div id="vjAv"></div>
 <div class="chips" style="margin-top:10px;padding:0;flex-wrap:wrap">${contactosTel().map((c, i) => `<button type="button" class="ch" data-vjc="${i}" style="min-height:44px;gap:8px">${ic('wa','var(--lime)',16)}<span>Enviar a ${esc(String(c.nombre).split(' ')[0])}</span></button>`).join('')}<button type="button" class="ch" id="vjCopia" style="min-height:44px">Copiar enlace</button></div>
 <button type="button" id="vjPara" style="display:block;margin:10px auto 0;min-height:44px;background:none;border:0;color:var(--sand);text-decoration:underline;font:600 15px Barlow,sans-serif;cursor:pointer">Dejar de compartir</button>
-<p class="mut" style="font-size:12px;line-height:1.45;margin:8px 0 0">Deja la app abierta y la pantalla encendida para que te sigan viendo. En una emergencia usa el botón SOS: este enlace no avisa a Guardacostas.</p></div>`;
+<p class="mut" style="font-size:12px;line-height:1.45;margin:8px 0 0">Deja la app abierta y la pantalla encendida para que te sigan viendo. En una emergencia usa el botón SOS: este enlace no avisa a Guardacostas.${v.vigila ? ' <span>Si dejas de compartir, tampoco avisaremos si no llegas.</span>' : ''}</p></div>`;
 V.mapa.mount = async () => {
   const caja = document.querySelector('#app .mapa'), vj = VIAJE.v; let v = null, m = null;
   if (vj) montarViaje(vj);
@@ -1196,6 +1198,7 @@ const VIAJE = (() => {
     try {
       const r = await api('appViajePunto', S.token, clave, lote.map(p => [p[0], p[1], Math.round((ya - p[2]) / 1000), p[3], p[4]]));
       if (!v || v.clave !== clave) return;
+      if (r && r.ok && !r.activo && r.porConfirmar) { v.cola = []; v.envio = Date.now(); v.alertado = true; v.sinRed = false; return; }   // venció, pero sus contactos esperan noticias: se le sigue preguntando
       if (r && r.ok && !r.activo) { fin(); toast('Este trayecto ya no se está compartiendo.'); if (/^#\/(viaje|mapa)\b/.test(location.hash)) render(); return; }
       if (r && r.ok) { v.ult = lote[lote.length - 1]; v.cola = v.cola.filter(p => p[2] > v.ult[2]); v.envio = Date.now(); v.sinRed = false; } else v.sinRed = true;
     } catch (e) { if (v) v.sinRed = true; }
@@ -1213,28 +1216,47 @@ const VIAJE = (() => {
     try { const r = await api('appViajeAvisar', S.token, clave); if (v && v.clave === clave && r.ok) { v.avisos = r.avisos; v.nAv = (v.nAv || 0) + 1; if (v.nAv > 2 || r.avisos.every(a => a.app || a.correo || a.correo === null)) v.avisar = false; } } catch (e) {}
     avisando = false; if (v) { guarda(); avisa(); }
   }
-  const pulso = () => { if (!v || document.hidden) return; prende(); avisarGente(); const u = v.cola[v.cola.length - 1] || v.ult; if (!u || Date.now() - u[2] > 50000) navigator.geolocation && navigator.geolocation.getCurrentPosition(punto, falla, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }); if (v.cola.length && (!v.envio || Date.now() - v.envio > 50000)) enviar(); avisa(); };
+  /* respuesta a "¿Ya llegaste?" sin señal: queda guardada y sale cuando vuelva */
+  let respondiendo = false;
+  async function responder() {
+    if (!v || !v.pend || respondiendo) return; respondiendo = true; const p = v.pend, clave = v.clave;
+    try { if (p.llego) await cerrarViaje(true); else await demorar(p.hasta); if (p.llego && !v) { toast('Ya les avisamos que llegaste.'); if (/^#\/(viaje|mapa)\b/.test(location.hash)) render(); } }
+    catch (e) { if (!e.red && v && v.clave === clave) { v.pend = null; toast(e.message); } }
+    respondiendo = false; if (v) guarda(); avisa();
+  }
+  async function cerrarViaje(llego) { const r = await api('appViajeTerminar', S.token, v.clave, !!llego); if (!r.ok) throw new Error(r.error || 'No pudimos cerrar el trayecto. Intenta de nuevo.'); track(llego ? 'viaje-llegue' : 'viaje-parar'); fin(); }
+  async function demorar(hasta) {
+    const r = await api('appViajeDemora', S.token, v.clave, Math.max(1, Math.round((hasta - Date.now()) / 6e4))); if (!r.ok) throw new Error(r.error || 'No pudimos guardar la hora. Intenta de nuevo.');
+    track('viaje-demora'); if (!r.activo) return fin(); v.llega = hasta; v.pend = null; v.alertado = false; guarda(); avisa();
+  }
+  const pulso = () => { if (!v || document.hidden) return; prende(); avisarGente(); responder(); const u = v.cola[v.cola.length - 1] || v.ult; if (!u || Date.now() - u[2] > 50000) navigator.geolocation && navigator.geolocation.getCurrentPosition(punto, falla, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }); if (v.cola.length && (!v.envio || Date.now() - v.envio > 50000)) enviar(); avisa(); };
   function barra() {
     let b = $('#vjBar'); const ver = v && S.token && !/^#\/(viaje|mapa|sos|chat)\b/.test(location.hash);
     if (!ver) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement('a'); b.id = 'vjBar'; b.href = '#/viaje'; b.innerHTML = '<i></i><span>Compartiendo tu trayecto en vivo</span><strong>Ver</strong>'; }
+    if (!b) { b = document.createElement('a'); b.id = 'vjBar'; b.href = '#/viaje'; b.innerHTML = '<i></i><span></span><strong>Ver</strong>'; }
+    const t = tarde() && !v.pend ? '¿Ya llegaste? Responde para que se queden tranquilos' : 'Compartiendo tu trayecto en vivo'; if (b.dataset.t !== t) { b.dataset.t = t; b.children[1].textContent = t; b.classList.toggle('preg', tarde()); }
     const app = $('#app'); if (app.firstChild !== b) app.prepend(b);
   }
+  const tarde = () => !!(v && v.vigila && Date.now() >= v.llega);
   document.addEventListener('visibilitychange', () => { if (document.hidden) apaga(); else if (v) { prende(); pulso(); } });
-  addEventListener('online', () => { enviar(); avisarGente(); }); addEventListener('hashchange', () => { oyente = null; });
+  addEventListener('online', () => { enviar(); avisarGente(); responder(); }); addEventListener('hashchange', () => { oyente = null; });
   setInterval(pulso, 20000); setTimeout(() => { if (v && S.token) { prende(); pulso(); } }, 1500);
   return {
-    get v() { return v; }, link, barra, enviar, oir: f => { oyente = f; },
-    async iniciar(d, tz, minutos, con) {
-      const r = await api('appViajeIniciar', S.token, { destino: { n: d.n, lat: d.lat, lon: d.lon }, ruta: tz.pts.map(p => [+p.lat.toFixed(4), +p.lon.toFixed(4)]), minutos, con: { gente: con.gente.map(x => x.id), contactos: con.contactos.map(c => c.cel) } });
+    get v() { return v; }, link, barra, enviar, tarde, oir: f => { oyente = f; },
+    async iniciar(d, tz, minutos, con, vg) {
+      const r = await api('appViajeIniciar', S.token, { destino: { n: d.n, lat: d.lat, lon: d.lon }, ruta: tz.pts.map(p => [+p.lat.toFixed(4), +p.lon.toFixed(4)]), minutos, con: { gente: con.gente.map(x => x.id), contactos: con.contactos.map(c => c.cel) }, llegada: !!vg, comunidad: !!(vg && vg.com) });
       if (!r.ok) throw new Error(r.error || 'No pudimos empezar. Intenta de nuevo.');
-      v = { clave: r.clave, destino: { n: d.n, lat: d.lat, lon: d.lon }, pts: tz.pts.map(p => ({ lat: p.lat, lon: p.lon })), agua: !!tz.agua, inicio: Date.now(), llega: Date.now() + minutos * 6e4, cola: [], ult: null, envio: 0, gente: con.gente.map(x => x.nombre), avisar: con.gente.length + con.contactos.filter(c => c.correo).length > 0 };
+      v = { clave: r.clave, destino: { n: d.n, lat: d.lat, lon: d.lon }, pts: tz.pts.map(p => ({ lat: p.lat, lon: p.lon })), agua: !!tz.agua, inicio: Date.now(), llega: Date.now() + minutos * 6e4, cola: [], ult: null, envio: 0, gente: con.gente.map(x => x.nombre), vigila: r.vigila || null, avisa: vg ? vg.nombres : [], avisar: con.gente.length + con.contactos.filter(c => c.correo).length > 0 };
       guarda(); prende(); if (S.fix && Date.now() - S.fix.visto < 15000) punto(S.fix); pulso(); track('viaje-iniciar');   // pulso: un celular quieto puede no mandar posiciones nuevas
     },
-    async terminar(llego) { const r = await api('appViajeTerminar', S.token, v.clave, !!llego); if (!r.ok) throw new Error(r.error || 'No pudimos cerrar el trayecto. Intenta de nuevo.'); track(llego ? 'viaje-llegue' : 'viaje-parar'); fin(); },
+    /* devuelven true si salió y false si quedó guardado para cuando haya señal */
+    async terminar(llego) { try { await cerrarViaje(llego); return true; } catch (e) { if (!e.red || !llego || !v) throw e; v.pend = { llego: true }; guarda(); avisa(); return false; } },
+    async demora(min) { const hasta = Date.now() + min * 6e4; try { await demorar(hasta); return true; } catch (e) { if (!e.red || !v) throw e; v.pend = { hasta }; v.llega = hasta; guarda(); avisa(); return false; } },
     soltar: fin
   };
 })();
+const hora12 = t => new Date(t).toLocaleTimeString(window.WA_LANG === 'en' ? 'en-US' : 'es-CO', { hour: 'numeric', minute: '2-digit' });
+const nombresTxt = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (window.WA_LANG === 'en' ? ' and ' : ' y ') + l[l.length - 1];
 const haceTxt = ms => { const m = Math.floor(ms / 6e4); return m < 1 ? 'hace menos de 1 min' : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h ${m % 60} min`; };
 /* ---------- mi gente: personas con Water App a las que se les avisa al zarpar ----------
    No hay lista de afiliados: se invita con el celular o el correo exactos y la otra persona acepta. */
@@ -1305,7 +1327,7 @@ V.invita.mount = async clave => {
   if (!c.isConnected) return;
   if (!r.ok) return aviso(esc(r.error)); if (r.mia) return aviso('Esta es tu invitación. Mándasela a la otra persona para que la acepte.');
   const sos = r.tipo === 'sos';
-  c.innerHTML = `<div class="cd" style="padding:18px"><h2 style="font-size:20px;line-height:1.3;margin:0">${sos ? `${esc(r.de)} te quiere de contacto de emergencia` : `${esc(r.de)} te quiere agregar`}</h2><p style="line-height:1.5;margin:10px 0 0">${sos ? 'Si activa el SOS, te llega su ubicación por correo. Si aceptas, verá tu nombre, tu celular y tu correo.' : 'Si aceptas, cada uno podrá avisarle al otro cuando zarpe y ver sus nombres. Si activa el SOS en ese viaje, te llega una notificación y un correo.'}</p><button class="btn aq w" id="invS" style="margin-top:16px;min-height:56px;font-size:16px">Aceptar</button><a class="btn sec w" href="#/" style="margin-top:10px">Ahora no</a></div>`;
+  c.innerHTML = `<div class="cd" style="padding:18px"><h2 style="font-size:20px;line-height:1.3;margin:0">${sos ? `${esc(r.de)} te quiere de contacto de emergencia` : `${esc(r.de)} te quiere agregar`}</h2><p style="line-height:1.5;margin:10px 0 0">${sos ? 'Si activa el SOS o no confirma que llegó de un viaje, te llega su ubicación por correo. Si aceptas, verá tu nombre, tu celular y tu correo.' : 'Si aceptas, cada uno podrá avisarle al otro cuando zarpe y ver sus nombres. Si activa el SOS en ese viaje, te llega una notificación y un correo.'}</p><button class="btn aq w" id="invS" style="margin-top:16px;min-height:56px;font-size:16px">Aceptar</button><a class="btn sec w" href="#/" style="margin-top:10px">Ahora no</a></div>`;
   $('#invS').onclick = async e => { const b = e.currentTarget; b.disabled = true;
     try { const x = await api('appInvitacionAceptar', S.token, clave); if (!x.ok) throw new Error(x.error); if (x.gente) GENTE.poner({ ok: true, ...x.gente }); track('invitacion', r.tipo);
       aviso(`<strong style="font-size:18px">¡Listo!</strong><p style="margin:8px 0 0">${sos ? `Ya eres contacto de emergencia de <span translate="no">${esc(r.de)}</span>.` : `<span translate="no">${esc(r.de)}</span> <span>ya está en tu gente.</span>`}</p><a class="btn aq w" href="#/${sos ? '' : 'gente'}" style="margin-top:14px">Seguir</a>`); }
@@ -1329,8 +1351,8 @@ V.gente.mount = async () => {
 function zarpar(d, tz, minutos) {
   modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">¿A quién le avisamos?</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
   <p class="mut" style="margin:8px 0 0;font-size:15px;line-height:1.45">Verán en vivo hacia dónde vas y por dónde vas. Si activas el SOS, les avisamos a ellos y a tus contactos de emergencia.</p>
-  <div id="vjA" style="margin-top:8px"></div><div id="vjMas"></div>
-  <details class="det" style="margin-top:6px"><summary><span>Qué comparto y hasta cuándo</span></summary><ul style="margin:4px 0 8px;padding-left:20px;line-height:1.5;font-size:14px"><li>Verán tu nombre, tu bote, tu destino, por dónde vas y a qué velocidad.</li><li>Quien tenga el enlace puede verlo. Mándalo solo a quien le tengas confianza.</li><li>Se apaga cuando toques “Ya llegué”. Si se te olvida, vence 24 horas después de tu última posición.</li></ul></details>
+  <div id="vjA" style="margin-top:8px"></div><div id="vjMas"></div><div id="vjVg"></div>
+  <details class="det" style="margin-top:6px"><summary><span>Qué comparto y hasta cuándo</span></summary><ul style="margin:4px 0 8px;padding-left:20px;line-height:1.5;font-size:14px"><li>Verán tu nombre, tu bote, tu destino, por dónde vas y a qué velocidad.</li><li>Quien tenga el enlace puede verlo. Mándalo solo a quien le tengas confianza.</li><li>Se apaga cuando toques “Ya llegué”. Si se te olvida, vence 24 horas después de tu última posición o de la hora de llegada.</li></ul></details>
   <div class="row" style="margin-top:14px;gap:12px;align-items:flex-start;background:var(--ink2);border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px">${ic('mira','var(--gold)')}<p style="margin:0;flex:1;font-size:14px;line-height:1.4">Deja la app abierta y la pantalla encendida. Si la cierras o te quedas sin señal, verán tu última posición y hace cuánto fue.</p></div>
   <button class="btn aq w" id="vjYa" style="margin-top:16px">Zarpar</button>`, m => {
     const caja = m.querySelector('#vjA'), antes = ls.get('wa_viaje_con', null), marca = {};
@@ -1340,26 +1362,45 @@ function zarpar(d, tz, minutos) {
       caja.innerHTML = l.map(x => `<label class="row cd" style="margin-top:8px;padding:10px 12px;gap:12px;cursor:pointer"><input type="checkbox" data-k="${esc(x.k)}"${marca[x.k] ? ' checked' : ''} style="width:22px;height:22px;flex-shrink:0;accent-color:var(--aqua)"><span style="min-width:0"><strong translate="no" style="display:block">${esc(x.n)}</strong><span class="mut" style="font-size:13px">${x.t}</span></span></label>`).join('')
         + (sin.length ? `<p class="mut" style="font-size:13px;margin:8px 0 0"><span translate="no">${esc(sin.join(', '))}</span>: <span>sin correo. Después le mandas el enlace por WhatsApp.</span></p>` : '')
         + (l.length || sin.length ? '' : '<p class="mut" style="font-size:14px;line-height:1.45;margin:8px 0 0">Todavía no tienes a nadie en la lista. Agrega a alguien aquí o manda el enlace por WhatsApp después de zarpar.</p>');
-      caja.querySelectorAll('[data-k]').forEach(i => i.onchange = () => { marca[i.dataset.k] = i.checked; }); };
+      caja.querySelectorAll('[data-k]').forEach(i => i.onchange = () => { marca[i.dataset.k] = i.checked; pintaVg(); }); pintaVg(); };
+    /* qué pasa si no confirma su llegada: se dice antes de zarpar, con la hora y los nombres */
+    const vg = S.datos && S.datos.llegada, vj = m.querySelector('#vjVg'); let com = ls.get('wa_viaje_com', true);
+    const quienes = () => { const l = lista().filter(x => x.c || marca[x.k]).map(x => x.n.split(' ')[0]); return l.filter((n, i) => l.indexOf(n) === i); };
+    const pintaVg = () => { if (!vg) return; const q = quienes(), ll = Date.now() + minutos * 6e4, em = lista().some(x => x.c);
+      vj.innerHTML = `<div class="cd" style="margin-top:12px;padding:12px 14px"><strong style="display:block">Llegas hacia las ${hora12(ll)}</strong><p style="margin:4px 0 0;font-size:14px;line-height:1.45">${q.length ? `A esa hora te preguntamos si llegaste. Si a las ${hora12(ll + vg.ale * 6e4)} no has respondido, les avisamos con tu última posición a: <span translate="no">${esc(nombresTxt(q))}</span>.` : 'A esa hora te preguntamos si llegaste. No tenemos a quién avisarle si no respondes: <a href="#/contactos" data-close style="color:var(--aqua)">registra un contacto con correo</a>.'}</p>${em ? `<label class="row" style="margin-top:10px;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="vjCom"${com ? ' checked' : ''} style="width:22px;height:22px;flex-shrink:0;accent-color:var(--aqua)"><span style="font-size:14px;line-height:1.4">Después de eso, un contacto de emergencia puede pedir ayuda a todos los usuarios de la app, con mi nombre, mi bote y mi última posición.</span></label>` : ''}</div>`;
+      const c = vj.querySelector('#vjCom'); if (c) c.onchange = () => { com = c.checked; }; };
     pinta(); if (S.datos) GENTE.traer().then(() => caja.isConnected && pinta()).catch(() => {}); GENTE.agregar(m.querySelector('#vjMas'), pinta);
     const b = m.querySelector('#vjYa'); b.onclick = async () => {
       b.disabled = true; b.textContent = 'Preparando tu viaje…';
-      try { const p = await posicion(12000) || (S.posNo ? null : await posicion(7000, true)); if (!p) { m.remove(); return sinPermiso(); } const l = lista(), si = l.filter(x => marca[x.k]); await VIAJE.iniciar(d, tz, minutos, { gente: si.filter(x => x.g).map(x => x.g), contactos: si.filter(x => x.c).map(x => x.c) }); ls.set('wa_viaje_con', l.map(x => (marca[x.k] ? '' : '-') + x.k)); m.remove(); location.hash = '#/viaje'; }
+      try { const p = await posicion(12000) || (S.posNo ? null : await posicion(7000, true)); if (!p) { m.remove(); return sinPermiso(); } const l = lista(), si = l.filter(x => marca[x.k]); await VIAJE.iniciar(d, tz, minutos, { gente: si.filter(x => x.g).map(x => x.g), contactos: si.filter(x => x.c).map(x => x.c) }, vg ? { com: com && l.some(x => x.c), nombres: quienes() } : null); ls.set('wa_viaje_com', com); ls.set('wa_viaje_con', l.map(x => (marca[x.k] ? '' : '-') + x.k)); m.remove(); location.hash = '#/viaje'; }
       catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Zarpar'; } }; });
+}
+/* "Me demoro más": nueva hora de llegada */
+function masTiempo() {
+  modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">¿Cuánto más te demoras?</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div><p class="mut" style="margin:8px 0 0;font-size:15px;line-height:1.45">Contando desde ahora. A la nueva hora te volvemos a preguntar.</p><div class="grid2" style="gap:8px;margin-top:14px">${[[30, '30 minutos'], [60, '1 hora'], [120, '2 horas'], [240, '4 horas'], [480, '8 horas'], [720, '12 horas']].map(x => `<button type="button" class="btn sec" data-m="${x[0]}">${x[1]}</button>`).join('')}</div>`, m => m.querySelectorAll('[data-m]').forEach(b => b.onclick = async () => {
+    const bs = m.querySelectorAll('[data-m]'); bs.forEach(x => { x.disabled = true; });
+    try { const ok = await VIAJE.demora(+b.dataset.m); m.remove(); toast(!ok ? 'Sin señal: lo guardamos y lo enviamos cuando vuelva.' : VIAJE.v ? `Listo. Nueva hora de llegada: ${hora12(VIAJE.v.llega)}.` : 'Listo. Ya saben que respondiste.'); if (!VIAJE.v) location.hash = '#/'; }
+    catch (e) { toast(e.message); bs.forEach(x => { x.disabled = false; }); }
+  }));
 }
 function montarViaje(v) {
   const est = () => { const e = $('#vjEst'); if (!e || !VIAJE.v) return; const u = v.ult, ed = u ? Date.now() - u[2] : 0, bien = u && ed < 150000 && !v.sinRed;
     e.className = 'vjEst' + (bien ? ' ok' : ''); e.innerHTML = `<i></i><span>${v.sinGps ? 'Tu ubicación está apagada: nadie puede ver por dónde vas.' : !u ? (v.sinRed ? 'Sin señal: enviaremos tu posición cuando vuelva.' : 'Buscando tu ubicación…') : bien ? 'En vivo · ya pueden verte' : v.sinRed ? 'Sin señal: guardamos tu recorrido y lo enviamos cuando vuelva.' : 'Actualizando tu posición…'}</span>${u ? `<small>${haceTxt(ed)}</small>` : ''}`;
     const av = $('#vjAv'), h = v.avisos ? v.avisos.map(a => { const ok = a.app || a.correo; return `<div class="row" style="gap:8px;padding:3px 0;font-size:14px">${ic(ok ? 'ok' : 'bell', ok ? 'var(--lime)' : 'var(--gold)', 18)}<span><strong translate="no">${esc(a.nombre)}</strong> · <span>${a.app ? 'notificación enviada' : a.correo ? 'correo enviado' : a.app === false ? 'no tiene los avisos activados: mándale el enlace' : 'no salió el correo: mándale el enlace'}</span></span></div>`; }).join('') : v.avisar ? '<p style="margin:0;font-size:14px">Avisando que zarpaste…</p>' : '';
     if (av.dataset.h !== h) { av.dataset.h = h; av.innerHTML = h ? `<div class="cd" style="padding:10px 14px;margin-top:10px">${h}</div>` : ''; }
-    if (v.cerca && !$('#vjLleg').firstChild) $('#vjLleg').innerHTML = '<div style="margin-top:10px;background:var(--ink2);border:1.5px solid var(--lime);border-radius:14px;padding:12px 14px"><p style="margin:0;font-size:15px">Estás llegando a tu destino. Cuando amarres, toca <strong>Ya llegué</strong> para que se queden tranquilos.</p></div>'; };
-  VIAJE.oir(est); est();
+    const ho = $('#vjPrev'); if (ho && ho.dataset.t !== String(v.llega)) { ho.dataset.t = v.llega; ho.textContent = hora12(v.llega); }
+    const caja = (c, h) => `<div style="margin-top:10px;background:var(--ink2);border:1.5px solid ${c};border-radius:14px;padding:12px 14px">${h}</div>`, lim = v.vigila ? v.llega + v.vigila.ale * 6e4 : 0, q = v.avisa || [], pr = VIAJE.tarde();
+    const hl = v.pend ? caja('var(--gold)', `<p style="margin:0;font-size:15px;line-height:1.4">${v.pend.llego ? 'Guardamos que llegaste, pero no hay señal. Deja la app abierta: les avisamos apenas vuelva.' : 'Guardamos tu nueva hora, pero no hay señal. La enviamos apenas vuelva.'}</p>`)
+      : pr ? caja('var(--gold)', `<strong style="display:block;font-size:18px">¿Ya llegaste?</strong>${q.length ? `<p style="margin:4px 0 0;font-size:14px;line-height:1.4">${v.alertado || Date.now() > lim ? 'Ya les avisamos a tus contactos que no has respondido. Responde y les decimos que estás bien.' : `Si no respondes antes de las ${hora12(lim)}, les avisamos a tus contactos.`}</p>` : ''}<div class="grid2" style="gap:8px;margin-top:10px"><button type="button" class="btn sec" data-dem style="padding:0 8px;font-size:12px">Me demoro más</button><button type="button" class="btn aq" data-lle style="padding:0 8px;font-size:12px">Ya llegué</button></div>`)
+      : v.cerca ? caja('var(--lime)', '<p style="margin:0;font-size:15px">Estás llegando a tu destino. Cuando amarres, toca <strong>Ya llegué</strong> para que se queden tranquilos.</p>') : '';
+    const le = $('#vjLleg'); if (le.dataset.h !== hl) { le.dataset.h = hl; le.innerHTML = hl; document.querySelector('#app .mapa').classList.toggle('preg', pr); const a = le.querySelector('[data-dem]'), b = le.querySelector('[data-lle]'); if (a) { a.onclick = masTiempo; b.onclick = cierra(b, true); } $('#vjLlegue').hidden = pr && !v.pend; } };
   const manda = cel => { const en = window.WA_LANG === 'en', h = new Date(v.llega).toTimeString().slice(0, 5); track('viaje-enviar'); window.open(`https://wa.me/${cel}?text=` + encodeURIComponent(en ? `I'm setting sail to ${v.destino.n}. I expect to arrive around ${h}. Follow my trip live here:\n${VIAJE.link()}` : `Voy zarpando hacia ${v.destino.n}. Espero llegar hacia las ${h}. Mira mi trayecto en vivo aquí:\n${VIAJE.link()}`), '_blank', 'noopener'); };
   $('#vjWa').onclick = () => manda('');
   document.querySelectorAll('[data-vjc]').forEach(b => b.onclick = () => manda(telWa(contactosTel()[+b.dataset.vjc].cel)));
   $('#vjCopia').onclick = async () => { try { await navigator.clipboard.writeText(VIAJE.link()); toast('Enlace copiado.'); } catch (e) { modal(`<h2 class="disp" style="margin:0;font-size:18px">Copia este enlace</h2><input class="in" readonly value="${esc(VIAJE.link())}"><button class="btn w" data-close style="margin-top:12px">Listo</button>`, m => m.querySelector('input').select()); } };
-  const cierra = (b, llego) => async () => { const t = b.textContent; b.disabled = true; b.textContent = 'Cerrando…'; try { await VIAJE.terminar(llego); toast(llego ? '¡Bienvenido a puerto! Ya no se ve tu ubicación.' : 'Dejaste de compartir tu ubicación.'); location.hash = '#/'; } catch (e) { toast(e.message); b.disabled = false; b.textContent = t; } };
-  $('#vjLlegue').onclick = cierra($('#vjLlegue'), true); $('#vjPara').onclick = cierra($('#vjPara'), false);
+  const cierra = (b, llego) => async () => { const t = b.textContent; b.disabled = true; b.textContent = 'Cerrando…'; try { if (!await VIAJE.terminar(llego)) { b.disabled = false; b.textContent = t; return; } toast(llego ? '¡Bienvenido a puerto! Ya no se ve tu ubicación.' : 'Dejaste de compartir tu ubicación.'); location.hash = '#/'; } catch (e) { toast(e.message); b.disabled = false; b.textContent = t; } };
+  $('#vjLlegue').onclick = cierra($('#vjLlegue'), true); $('#vjPara').onclick = cierra($('#vjPara'), false); $('#vjCam').onclick = masTiempo;
+  VIAJE.oir(est); est();
 }
 addEventListener('hashchange', () => setTimeout(VIAJE.barra));
 
@@ -2428,7 +2469,7 @@ ${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:
     if (pantallaVista || !S.token || (e0 !== 'default' && e0 !== 'denied') || ls.get('wa_push_off', 0) || $('#pushFull')) return;
     pantallaVista = true;
     setTimeout(() => {
-      if (!S.token || S.sos || /^#\/(sos|ripa)\b/.test(location.hash) || $('#pushFull')) return;
+      if (!S.token || S.sos || (VIAJE.v && /^#\/(viaje|mapa)\b/.test(location.hash)) || /^#\/(sos|ripa)\b/.test(location.hash) || $('#pushFull')) return;
       // bloqueadas: la explicación sale como mucho una vez por semana, para no insistir en cada apertura
       if (estado() === 'denied') { if (Date.now() - ls.get('wa_push_bloq', 0) > 7 * 864e5) ayuda('bloq'); return; }
       if (estado() !== 'default') return;
