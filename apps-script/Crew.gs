@@ -27,7 +27,7 @@ const CREWC_COLS = ['ID', 'Fecha', 'Publicación', 'Código', 'Nombre', 'Texto',
 const CREWR_COLS = ['ID', 'Fecha', 'Tipo (post/com/persona)', 'Reportado', 'Código', 'Nombre', 'Motivo', 'Estado', 'Código reportado'];
 const CREWB_COLS = ['Código', 'Bloqueado', 'ID', 'Fecha'];   // Código "*" = suspendido por un administrador: no puede publicar ni comentar
 const CREWA_COLS = ['Código', 'Nombre', 'Fecha', 'Texto que aceptó'];
-const CREW_TEXTO = 'Tengo 18 años o más, lo que publico es mío o tengo permiso, y acepto las reglas de Crew. Otros afiliados verán mi nombre y la inicial de mi apellido, o mi apodo, y lo que publique. (Versión 2)';
+const CREW_TEXTO = 'Tengo 18 años o más, lo que publico es mío o tengo permiso, y acepto las reglas de Crew. Otros afiliados verán mi nombre y la inicial de mi apellido, o mi apodo, y lo que publique, y me podrán buscar. (Versión 3)';
 const CREW_LUGARES = 60, CREW_MIN = 1, CREW_BAJA = 6, CREW_ESCONDE = 3, CREW_PAGINA = 12, CREW_DIA = 10, CREW_COM_DIA = 60, CREW_FOTO_MAX = 260000, CREW_POR_ARCHIVO = 300;
 const CREW_MOTIVOS = ['Es ofensivo o acosa a alguien', 'Tiene desnudos o violencia', 'Sale un menor o alguien sin permiso', 'Maltrata animales o el mar', 'Es publicidad o engaño', 'Otra cosa'];
 

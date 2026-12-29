@@ -1,7 +1,8 @@
 /**
  * Water App – Crew: seguir gente.
  *
- * - Quienes ya estaban en Crew el día que salió quedan siguiéndose entre todos (Paolo, 29 de diciembre de 2026). No se guarda una fila por
+ * - Todos los afiliados que ya estaban el día que salió arrancan siguiéndose ("todos los que estamos aquí somos amigos", Paolo, 29 de diciembre
+ *   de 2026). Cuenta apenas los dos entran a Crew. No se guarda una fila por
  *   cada pareja: la lista de ese día va en la pestaña "Crew amigos" y en "Crew seguidores" solo lo que cada quien cambia después.
  * - Los nuevos escogen a quién seguir. Seguir no pide permiso; bloquear corta todo (crewOcultos_).
  * - Nunca salen el código, el celular, el correo ni el nombre real de quien usa apodo. La cuenta del revisor de las tiendas no sale.
@@ -60,6 +61,6 @@ const crewSeguidoresNuevos_ = () => crewF_(crewSegH_()).filter(r => r[2] === 'S�
 
 /** Ejecutar UNA vez desde el editor, con el visto bueno de Paolo: guarda quiénes son amigos desde el primer día y prende seguir para todos. */
 function prenderSeguirCrew() {
-  const n = crewLock_(() => { const sh = crewAmigosH_(); if (sh.getLastRow() > 1) return sh.getLastRow() - 1; const l = Object.keys(crewDentro_()); l.forEach(c => sh.appendRow([c, hoy_()])); return l.length; });
+  const n = crewLock_(() => { const sh = crewAmigosH_(); if (sh.getLastRow() > 1) return sh.getLastRow() - 1; const F = filas_(), rev = crewRevisor_(F), l = F.map(f => String(f[2])).filter(c => c && c !== rev); if (l.length) sh.getRange(2, 1, l.length, 2).setValues(l.map(c => [c, hoy_()])); return l.length; });
   PropertiesService.getScriptProperties().setProperty('CREW_SEGUIR', 'Sí'); console.log('Listo: ' + n + ' personas arrancan siguiéndose.');
 }
