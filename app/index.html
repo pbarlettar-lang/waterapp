@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Water App">
 <script src="/i18n-en.js"></script><script src="/i18n.js"></script>
 <script src="/app/rutas.js"></script>
+<script src="/app/cursos.js"></script>
 <script src="/app/ripa.js"></script>
 <script src="/app/anclaje.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,7 +174,19 @@ body.fab-on{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 <button type="button" id="capFab" hidden aria-label="Hablar con el Capitán Monkey"><img src="/capitan.jpg" alt=""><span class="on"></span><span class="tip">¿Te ayudo, marinero?</span></button>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
-const GC_WA = '573175765798'; // SIN CONFIRMAR: el 28 dic 2026 no aparece en las páginas oficiales de la DIMAR (solo publican 146 y VHF 16). Confirmar con la Armada.
+const GC_WA = '573175765798'; // WhatsApp de Guardacostas publicado por la DIMAR para emergencias (aviso de San Andrés, 11 dic 2025). El 146 y el VHF 16 van siempre primero.
+/* Capitanías de Puerto: celulares del directorio de la DIMAR que coinciden en al menos dos documentos oficiales (revisado el 28 dic 2026).
+   Son teléfonos de oficina, no líneas de emergencia. cel vacío = no se pudo confirmar y no se muestra
+   (Buenaventura, Providencia, Puerto Bolívar, Puerto Leguízamo y Arauca). Ubicación aproximada de cada ciudad. */
+const CAPITANIAS = [['Barranquilla',10.99,-74.79,'3115310024'],['Cartagena',10.42,-75.55,'3115310028'],['Santa Marta',11.24,-74.21,'3115310032'],['Riohacha',11.55,-72.91,'3115311234'],['Coveñas',9.40,-75.68,'3115311246'],['Turbo',8.09,-76.73,'3115311257'],['San Andrés',12.58,-81.70,'3115310017'],['Bahía Solano',6.22,-77.40,'3138704482'],['Guapi',2.57,-77.89,'3138704485'],['Tumaco',1.81,-78.76,'3124857291'],['Leticia',-4.21,-69.94,'3138704487'],['Puerto Carreño',6.19,-67.49,'3138704481'],['Inírida',3.87,-67.92,'3115311245'],
+  ['Buenaventura',3.88,-77.07,''],['Providencia',13.35,-81.37,''],['Puerto Bolívar',12.25,-71.96,''],['Puerto Leguízamo',-0.19,-74.78,''],['Arauca',7.09,-70.76,'']];
+/* La más cercana, hasta 200 km. Si la más cercana no tiene teléfono confirmado, no se muestra otra ciudad en su lugar. */
+const capitaniaCerca = (lat, lon) => {
+  if (lat == null || lon == null) return null;
+  const c = CAPITANIAS.map(x => ({ n: x[0], cel: x[3], km: 111.2 * Math.hypot(x[1] - lat, (x[2] - lon) * Math.cos(lat * Math.PI / 180)) })).sort((a, b) => a.km - b.km)[0];
+  return c.km <= 200 && c.cel ? c : null;
+};
+const horarioCap = n => n === 'Barranquilla' ? 'Lunes a viernes, 7:30 a 12 y 1 a 4:30' : 'Lunes a viernes, 8 a 12 y 2 a 6';
 const CAP = '/capitan.jpg';
 const LOGO = '/app/logo.svg';
 const $ = s => document.querySelector(s);
@@ -205,6 +218,7 @@ const P = {
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', micoff:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M3 3l18 18"/>',
  colgar:'<path d="M3 15.5c5-4.7 13-4.7 18 0l-2.3 2.3-3.4-1.5v-2.6a11 11 0 00-6.6 0v2.6l-3.4 1.5z"/>',
+ star:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.4l-5.9 3.2 1.2-6.6L2.5 9.4l6.6-.9z"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
 };
 const ic = (n, c, s) => `<svg width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
@@ -1074,9 +1088,14 @@ ${t('mira','Dónde estoy','Tu ubicación en vivo y brújula','mapa')}
 ${t('anchor','Alarma de ancla','Te avisa si el bote se mueve cuando anclas','ancla')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
 ${t('book','Bitácora del bote','Zarpes, mantenimientos, arreglos y horas de motor','bitacora')}
+${t('star','Aprende','Cursos cortos: haz el examen y gana estrellas','aprende','var(--gold)')}
 ${t('shield','Seguridad y botón de pánico','Recomendaciones y SOS a Guardacostas','seguridad','var(--coral)')}
 ${ad('checklist')}</div>`;
 };
+
+/* aprende: cursos, exámenes, estrellas y top (cursos.js) */
+V.aprende = a => `<div id="aprende">${APRENDE.vista(a)}</div>`;   // al cambiar de lección solo se repinta este bloque, no el aviso de SOS activo
+V.aprende.mount = a => APRENDE.montar(a);
 
 V.clima = () => `${cab('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="sol"></div><div id="horas" style="margin-top:14px"></div>
 <div class="cd" style="margin-top:14px"><p class="k" style="margin:0 0 8px;color:var(--lime)">Escala Douglas</p>${DG.slice(0, 8).map((x, i) => `<div class="rp" style="padding:6px 0"><span class="dgs" style="background:${DGCOL[i]};color:${i >= 7 ? '#fff' : '#10303d'}">${i}</span><span class="mini">${olaSVG(i)}</span><span><strong>${x[0]}</strong> <span class="mut" style="font-size:13px">· ${['0 m','hasta 0,1 m','0,1 a 0,5 m','0,5 a 1,25 m','1,25 a 2,5 m','2,5 a 4 m','4 a 6 m','6 a 9 m'][i]}</span><span class="mut" style="display:block;font-size:12px">${x[1]}</span></span></div>`).join('')}<p class="mut" style="font-size:13px;margin:8px 0 0">8 y 9: mar montañosa y enorme (más de 9 m).</p></div></div>`;
@@ -1327,6 +1346,10 @@ V.seguridad = () => {
 <div class="row" style="padding:8px 0">${ic('radio','var(--aqua)')}<span><strong>VHF canal 16</strong> · llamada de socorro "MAYDAY"</span></div>
 <a class="row" href="tel:112" style="color:var(--sand);text-decoration:none;padding:8px 0">${ic('phone','var(--muted)')}<span><strong>112</strong> · Policía Nacional</span></a>
 <a class="row" href="tel:123" style="color:var(--sand);text-decoration:none;padding:8px 0">${ic('phone','var(--muted)')}<span><strong>123</strong> · Línea de emergencias</span></a></div>
+<div class="cd" style="margin-top:12px;padding-top:4px;padding-bottom:4px"><details class="det" id="caps"><summary><span>Capitanías de Puerto por ciudad</span></summary>
+<p class="mut" style="font-size:14px;line-height:1.45;margin:0 0 6px">Para trámites y consultas en horario de oficina. En una emergencia, llama al 146.</p>
+${CAPITANIAS.filter(c => c[3]).map(c => `<a class="row" href="tel:+57${c[3]}" style="color:var(--sand);text-decoration:none;padding:9px 0">${ic('phone','var(--aqua)')}<span style="flex:1"><strong style="display:block">${c[0]}</strong><span class="mut" style="font-size:13px">${horarioCap(c[0])}</span></span><span class="mut" style="font-size:14px">${c[3].replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}</span></a>`).join('')}
+<p class="mut" style="font-size:12px;margin:8px 0">Fuente: directorio de la DIMAR, revisado el 28 de diciembre de 2026.</p></details></div>
 <h2 class="k mut" style="margin:20px 0 10px;font-weight:400">Antes y durante la navegación</h2>
 <div class="list" style="gap:8px">${tips.map((t, i) => `<div class="cd" style="padding:14px"><strong>${i + 1}. ${t[0]}</strong><p class="mut" style="margin:4px 0 0;font-size:14px;line-height:1.45">${t[1]}</p></div>`).join('')}</div></div>`;
 };
@@ -1666,6 +1689,7 @@ V.sosActivo.info = () => {
 <p class="mut" style="font-size:13px;line-height:1.4;margin:6px 0 0">${s.gc ? 'Le enviamos la alerta a Guardacostas. Llama igual para confirmar.' : 'Guardacostas no recibe avisos de la app: tienes que llamar o usar el VHF 16.'}</p>
 <div id="sosAv" style="margin-top:10px">${V.sosActivo.aviso()}</div>
 <a class="btn sec w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${GC_WA}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','currentColor',18)}WhatsApp a Guardacostas</a>
+${(c => c ? `<a class="btn sec w" id="sosCap" style="margin-top:8px" href="tel:+57${c.cel}">${ic('phone','currentColor',18)}<span>Capitanía de ${c.n}</span></a><p class="mut" style="font-size:12px;line-height:1.4;margin:6px 0 0">Es la oficina de la DIMAR más cercana, no una línea de emergencia. <span>${horarioCap(c.n)}.</span></p>` : '')(capitaniaCerca(s.lat, s.lon))}
 <p class="mut" style="font-size:12px;margin:8px 0 0">${s.lat ? 'Ubicación: ' + s.lat + ', ' + s.lon : 'Buscando tu ubicación…'} · Registro <span id="sosReg">${esc(/^SIN-RED/.test(s.id) ? 'sin señal, reintentando. Llama al 146' : s.id || '…')}</span></p>`;
 };
 /* Bloque de contactos: dice solo lo que de verdad pasó con cada aviso. */
@@ -2015,6 +2039,7 @@ async function montarInvCap() {
   try { const r = await api('appReferidosCapitanes', S.token), n = $('#invCapN'); if (r && r.ok && r.inscritos && n) n.textContent = `Trajiste ${r.inscritos} · aprobados ${r.aprobados}`; } catch (e) {}
 }
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
+<a class="cd lnk" href="#/aprende" style="margin-top:12px;align-items:center">${APRENDE.estrella(22, true)}<strong style="flex:1">Mis estrellas</strong><strong style="font-size:18px">${APRENDE.total()}</strong></a>
 <div id="misEmp">${misEmpresas()}</div>
 <a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
 <button class="cd lnk" id="invCap" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('send','var(--lime)')}<span style="flex:1"><strong style="display:block">Invitar a un capitán</strong><span class="mut" id="invCapN" style="font-size:13px">Con tu enlace queda registrado que lo trajiste tú</span></span></button>
@@ -2049,7 +2074,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: 'herramientas', ancla: 'herramientas', viaje: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: 'herramientas', ancla: 'herramientas', viaje: 'herramientas', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2066,7 +2091,7 @@ document.addEventListener('visibilitychange', () => {
 });
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
-  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos|chat|ripa|ancla)\b/.test(location.hash));
+  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos\b|chat\b|ripa\b|ancla\b|aprende\/.)/.test(location.hash));
   if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
@@ -2083,7 +2108,7 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje'].includes(view));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }

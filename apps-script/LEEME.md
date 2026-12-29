@@ -65,3 +65,9 @@ las posiciones se borran cuando la persona llega, deja de compartir o el enlace 
 3. Correr `activarSaludoSOS` una vez en el editor (deja que la app cambie el saludo de la llamada) y publicar versión nueva.
 
 La app funciona también sin estos pasos: la llamada del SOS sale con el saludo normal y el modo emergencia va como contexto.
+
+## Cursos y estrellas (28 de diciembre de 2026, en vivo desde la versión 50)
+
+`Cursos.gs` es un archivo nuevo. Para publicarlo: crear el archivo "Cursos" en el editor, sumar `appCursos`, `appExamen` y
+`appCursosVisible` a `permitidas` en `WhatsApp.gs`, y publicar una versión nueva. Hacerlo antes de publicar la app: sin
+esto las estrellas quedan solo en el celular y el top no carga. La pestaña "Cursos" se crea sola.
