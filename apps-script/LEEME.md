@@ -66,7 +66,7 @@ las posiciones se borran cuando la persona llega, deja de compartir o el enlace 
 
 La app funciona también sin estos pasos: la llamada del SOS sale con el saludo normal y el modo emergencia va como contexto.
 
-## Riesgos y zonas prohibidas (pendiente de publicar)
+## Riesgos y zonas prohibidas 
 
 Los datos viven en un solo lugar: `app/riesgos.js`. De ahí salen los avisos de "Revisar mi ruta" y, con
 `node apps-script/generar_zonas.js`, el archivo `ZonasCapitan.gs` (chat y voz). Nada entra sin fuente.

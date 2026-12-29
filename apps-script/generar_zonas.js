@@ -1,7 +1,7 @@
 /* Arma ZonasCapitan.gs a partir de app/riesgos.js (única fuente de los datos). Uso: node apps-script/generar_zonas.js */
 const fs = require('fs'), path = require('path'), R = require('../app/riesgos.js');
-const zonas = [...new Set(R.LISTA.map(x => x.z))].map(z => ({
-  z, items: R.LISTA.filter(x => x.z === z).sort((a, b) => R.ORDEN[a.tipo] - R.ORDEN[b.tipo]).map(x => ({
+const zonas = [...new Set(R.publicados.map(x => x.z))].map(z => ({
+  z, items: R.publicados.filter(x => x.z === z).sort((a, b) => R.ORDEN[a.tipo] - R.ORDEN[b.tipo]).map(x => ({
     ...(x.hasta ? { hasta: x.hasta } : {}),
     t: `- [${R.ROTULO[x.tipo]}${x.nivel === 'guia' ? ', SIN CONFIRMAR' : ''}] ${x.n}: ${x.mas || x.d} (Fuente: ${x.fuentes.map(f => f.n).join('; ')})`
   }))
@@ -59,4 +59,4 @@ function probarRiesgosCapitan() {
 }
 `;
 fs.writeFileSync(path.join(__dirname, 'ZonasCapitan.gs'), out);
-console.log('ZonasCapitan.gs:', R.LISTA.length, 'zonas,', out.length, 'caracteres');
+console.log('ZonasCapitan.gs:', R.publicados.length, 'zonas,', out.length, 'caracteres');

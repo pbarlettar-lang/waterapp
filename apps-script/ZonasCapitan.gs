@@ -10,19 +10,13 @@ const ZONAS_CAPITAN = [
   "z": "Cartagena",
   "items": [
    {
-    "t": "- [PELIGRO, SIN CONFIRMAR] Paso de Bocagrande: Un muro sumergido (la Escollera, de tiempos de la Colonia) cierra la entrada por Bocagrande. El paso para botes es angosto, unos 70 m, y está entre la boya verde E1 y la roja E2, que DIMAR puso en 2026. Las guías no coinciden en el fondo (2,6 m una y 3,5 m otra) y dicen que no es entrada oficial. Quien no lo conozca, de noche o con mar, debe entrar por Bocachica. (Fuente: Noonsite, entrada a Cartagena; DIMAR, Avisos a los Navegantes 157, feb 2026)"
-   },
-   {
     "t": "- [PELIGRO] Bancos de Salmedina: Bajo mar afuera, unas 4 millas al oeste de Tierra Bomba. Tiene faro y boyas cardinales al norte, sur, este y oeste: se rodea por fuera, nunca se cruza entre ellas. Las boyas fallan o se sueltan (en julio de 2026 hubo un aviso de boya a la deriva ahí), así que no te fíes solo de verlas. (Fuente: DIMAR, Lista de Luces 2015; DIMAR, Avisos a los Navegantes 161, jun 2026)"
    },
    {
-    "t": "- [PELIGRO] Bajo de la Virgen: Bajo en la entrada de la bahía interna, donde está la estatua de la Virgen, entre los dos canales. Se pasa siguiendo las boyas, no cortando camino hacia la estatua. (Fuente: DIMAR, Lista de Luces 2015; Noonsite, entrada a Cartagena)"
+    "t": "- [PELIGRO] Bajo de la Virgen: Bajo en la entrada de la bahía interna, donde está la estatua de la Virgen, entre los dos canales. Se pasa siguiendo las boyas, no cortando camino hacia la estatua. (Fuente: DIMAR, Lista de Luces 2015)"
    },
    {
     "t": "- [PELIGRO] Bajos Santa Cruz y Brujas: Bajos dentro de la bahía de Cartagena, hacia el lado de Mamonal, marcados con boyas. En la misma bahía hay dos peligros aislados con boya propia: Polvorines y La Tata. (Fuente: DIMAR, Lista de Luces 2015)"
-   },
-   {
-    "t": "- [PELIGRO, SIN CONFIRMAR] Canal de Bocachica: Es la entrada de los buques grandes y mide unos 200 m de ancho a la altura de los fuertes. Un buque no puede frenar ni salirse: mantente a un lado y no le cruces la proa. DIMAR pide reportar la salida a Control de Tráfico Marítimo por VHF canal 16. (Fuente: Noonsite, entrada a Cartagena; DIMAR Cartagena, 2 abr 2023)"
    },
    {
     "t": "- [PELIGRO] Naufragio frente a Barú: Naufragio del ex ARC Quindío, al norte de Playa Blanca. Tenía boya propia en la Lista de Luces de 2015: hay que verificar en la carta si sigue igual. (Fuente: DIMAR, Lista de Luces 2015)"
@@ -51,9 +45,6 @@ const ZONAS_CAPITAN = [
     "t": "- [PROHIBIDO] Motos acuáticas, gusanos y donas: Prohibidos en las Islas del Rosario, Playa Blanca y Cholón. (Fuente: Parques Nacionales, Resolución 0587 de 2017; DIMAR Cartagena, 2 abr 2023)"
    },
    {
-    "t": "- [PELIGRO, SIN CONFIRMAR] Arrecifes al norte de Isla Grande: Hay dos arrecifes paralelos a la costa y el paso entre ellos es angosto; lo marca un poste de concreto torcido, difícil de ver. Varias boyas que salen en las cartas no existían en 2017. Se entra despacio, con sol alto y alguien en la proa mirando el color del agua, nunca de noche. Al occidente del fondeadero se pone bajito rápido. (Fuente: Noonsite, Islas del Rosario, dic 2017; Bitácora del velero Pitufa, 2012; Guía de navegantes de 2011 (C. Elson))"
-   },
-   {
     "t": "- [PELIGRO] Naufragio M/N Morgan: Naufragio al sur de la isla de Barú, reportado en marzo de 2025 (aviso 048), en el camino hacia San Bernardo. Está en 10°01,3' N, 75°43,7' W. DIMAR pide extremar la seguridad cerca; el aviso no dice a qué profundidad está. (Fuente: DIMAR, Avisos a los Navegantes 2025)"
    },
    {
@@ -63,7 +54,7 @@ const ZONAS_CAPITAN = [
     "t": "- [NORMA] Playa Blanca: Hasta 50 m de la playa es solo de bañistas, de 50 a 120 m deportes sin motor, de 170 a 250 m está la franja de amarre en boyas, y el tránsito de botes va a más de 250 m. Por mar se entra de 8:00 a. m. a 12:00 m. y la última salida es a las 3:00 p. m. El 12 de diciembre de 2026 una lancha golpeó ahí a un bañista de 20 años. (Fuente: Parques Nacionales, Resolución 0587 de 2017; DIMAR, 14 dic 2026)"
    },
    {
-    "t": "- [NORMA] Ciénaga de Cholón: Máximo 5 nudos para entrar, sin levantar ola. Ya fondeado: motor apagado, sin atracar en la zona de fondeo ni pasar gente de un bote a otro, música por debajo de 50 decibeles y nadie nadando por donde pasan las lanchas. La resolución de 2020 también prohíbe tomar alcohol ahí. Una guía de 2011, sin confirmar, avisa que el canal es muy angosto con un banco de arena a estribor entrando, y que algunas cartas electrónicas muestran mal la entrada. (Fuente: Capitanía de Cartagena, Resolución 0303 de 2020; Parques Nacionales, Resolución 0273 de 2007; Guía de navegantes de 2011 (C. Elson))"
+    "t": "- [NORMA] Ciénaga de Cholón: Máximo 5 nudos para entrar, sin levantar ola. Ya fondeado: motor apagado, sin atracar en la zona de fondeo ni pasar gente de un bote a otro, música por debajo de 50 decibeles y nadie nadando por donde pasan las lanchas. La resolución de 2020 también prohíbe tomar alcohol ahí. (Fuente: Capitanía de Cartagena, Resolución 0303 de 2020; Parques Nacionales, Resolución 0273 de 2007)"
    }
   ]
  },
@@ -74,12 +65,6 @@ const ZONAS_CAPITAN = [
     "t": "- [PROHIBIDO] Isla Mangle: Zona intangible: prohibido visitar, transitar o fondear a menos de 1.000 metros de la isla. Está entre Tintipán y la costa. (Fuente: Parques Nacionales, Resolución 0160 de 2020 (plan de manejo); Parques Nacionales, Resolución 0273 de 2007)"
    },
    {
-    "t": "- [PELIGRO, SIN CONFIRMAR] Arrecifes de Tintipán: Los arrecifes salen lejos de la isla, sobre todo por el norte, y navegantes de velero reportan que varias cartas electrónicas no los muestran completos. No se entra de noche ni sin alguien que conozca. (Fuente: Bitácora del velero Pitufa, 2012)"
-   },
-   {
-    "t": "- [PELIGRO, SIN CONFIRMAR] Bajo de Punta San Bernardo: Una guía de 2011 avisa de un banco largo bajo el agua que sale de la punta hacia el sur y el oriente, y de un canal poco profundo entre Boquerón y la costa por donde pasan lanchas que conocen. Dale espacio y mira la sonda. (Fuente: Guía de navegantes de 2011 (C. Elson))"
-   },
-   {
     "t": "- [NORMA] Velocidad en San Bernardo: La Capitanía de Coveñas fijó máximo 5 nudos en el archipiélago y prohibió jet ski, gusanos y donas (aviso de junio de 2022; confirma que siga igual). Los veleros fondean solo en los sitios señalados: en Múcura frente a La Playita, a la sede del Parque o a Chupundún; al norte y sur del Islote; y al noroeste y suroeste de Tintipán. Nunca sobre coral. (Fuente: Capitanía de Coveñas, 24 jun 2022; Parques Nacionales, Resolución 0273 de 2007)"
    }
   ]
@@ -88,16 +73,10 @@ const ZONAS_CAPITAN = [
   "z": "Barranquilla y Atlántico",
   "items": [
    {
-    "t": "- [PELIGRO] Bocas de Ceniza: El río Magdalena choca con el mar entre dos tajamares de piedra: ola corta y parada, corriente fuerte y rocas a los lados. En octubre de 2023 rescataron a 7 personas en una lancha recreativa que se quedó sin motor cerca del tajamar oriental, con fuerte oleaje. Se cruza de día, con motor confiable, ancla lista y chalecos puestos, y no con brisa fuerte. Por ahí entran buques grandes: escucha el canal 16. (Fuente: DIMAR, rescate del 9 oct 2023; Bitácora del velero Pitufa, 2012)"
-   },
-   {
-    "t": "- [PELIGRO, SIN CONFIRMAR] Troncos frente al Magdalena: El río saca troncos, taruya y animales muertos mar afuera. Los veleros que pasan de noche se abren 12 a 14 millas de la boca. De día, mira el cambio de color del agua y baja la velocidad. (Fuente: Bitácora del velero Pitufa, 2012; Guía de navegantes de 2011 (C. Elson))"
+    "t": "- [PELIGRO] Bocas de Ceniza: El río Magdalena choca con el mar entre dos tajamares de piedra: ola corta y parada, corriente fuerte y rocas a los lados. En octubre de 2023 rescataron a 7 personas en una lancha recreativa que se quedó sin motor cerca del tajamar oriental, con fuerte oleaje. Se cruza de día, con motor confiable, ancla lista y chalecos puestos, y no con brisa fuerte. Por ahí entran buques grandes: escucha el canal 16. (Fuente: DIMAR, rescate del 9 oct 2023)"
    },
    {
     "t": "- [PELIGRO] Río Magdalena en Barranquilla: Hay un bajo rocoso que tenía boya de peligro aislado frente a la ciudad, cerca del puente (Lista de Luces de 2015). El fondo cambia con la sedimentación y la taruya tapa o mueve boyas. Los primeros 27 km del río los controla la Capitanía de Barranquilla. (Fuente: DIMAR, Lista de Luces 2015; DIMAR, 30 may 2025)"
-   },
-   {
-    "t": "- [PELIGRO, SIN CONFIRMAR] Punta Hermosa y Puerto Velero: La barra de arena de la punta se mueve y las cartas viejas no la muestran bien (guía de 2011). Se entra dándole buen espacio a la punta y mirando la sonda; llama antes a la marina de Puerto Velero. (Fuente: Guía de navegantes de 2011 (C. Elson))"
    }
   ]
  },

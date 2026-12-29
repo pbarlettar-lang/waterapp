@@ -1529,7 +1529,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Playa Blanca":"Playa Blanca",
 "Los bañistas mandan: los botes van a más de 250 m de la playa y se amarran en sus boyas. Por mar se entra de 8 a. m. a 12 m. y se sale a más tardar a las 3 p. m.":"Swimmers come first: boats stay more than 250 m from the beach and tie up at their buoys. By sea you may enter from 8 a.m. to noon and must leave by 3 p.m.",
 "Ciénaga de Cholón":"Cholón lagoon",
-"Máximo 5 nudos para entrar y sin levantar ola. Motor apagado mientras estés fondeado. Hay un banco de arena junto al canal.":"5 knots maximum to enter, with no wake. Engine off while at anchor. There is a sandbank beside the channel.",
+"Máximo 5 nudos para entrar y sin levantar ola. Motor apagado mientras estés fondeado.":"5 knots maximum to enter, with no wake. Engine off while at anchor.",
 "Naufragio M/N Morgan":"Wreck of the M/N Morgan",
 "Naufragio al sur de Barú (aviso 048 de 2025). Pasa lejos y con cuidado.":"Wreck south of Barú (notice 048 of 2025). Keep well clear.",
 "Isla Mangle":"Isla Mangle",

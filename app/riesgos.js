@@ -36,13 +36,13 @@ const RIESGOS = (() => {
   };
   const L = [
     // ---------- Cartagena ----------
-    { z: 'Cartagena', n: 'Paso de Bocagrande', tipo: 'peligro', nivel: 'guia', f: ['noonC', 'av157'], p: { lat: 10.3895, lon: -75.5714 }, r: 0.4,
+    { z: 'Cartagena', n: 'Paso de Bocagrande', tipo: 'peligro', nivel: 'guia', enPantalla: true, f: ['noonC', 'av157'], p: { lat: 10.3895, lon: -75.5714 }, r: 0.4,
       d: 'Hay un muro sumergido. El paso es angosto (unos 70 m) y no es entrada oficial. Si no lo conoces, entra por Bocachica.',
       mas: 'Un muro sumergido (la Escollera, de tiempos de la Colonia) cierra la entrada por Bocagrande. El paso para botes es angosto, unos 70 m, y está entre la boya verde E1 y la roja E2, que DIMAR puso en 2026. Las guías no coinciden en el fondo (2,6 m una y 3,5 m otra) y dicen que no es entrada oficial. Quien no lo conozca, de noche o con mar, debe entrar por Bocachica.' },
     { z: 'Cartagena', n: 'Bancos de Salmedina', tipo: 'peligro', nivel: 'oficial', f: ['luces', 'av161'], p: P(10, 22.7, 75, 39.4), r: 2.6, evita: [g(10, 21.9), g(10, 23.1), -g(75, 41.35), -g(75, 38.2)],
       d: 'Bajo mar afuera, al oeste de Tierra Bomba. No cruces entre sus boyas cardinales: rodéalas.',
       mas: 'Bajo mar afuera, unas 4 millas al oeste de Tierra Bomba. Tiene faro y boyas cardinales al norte, sur, este y oeste: se rodea por fuera, nunca se cruza entre ellas. Las boyas fallan o se sueltan (en julio de 2026 hubo un aviso de boya a la deriva ahí), así que no te fíes solo de verlas.' },
-    { z: 'Cartagena', n: 'Bajo de la Virgen', tipo: 'peligro', nivel: 'oficial', f: ['luces', 'noonC'], p: P(10, 23.8, 75, 32.52), r: 0.35,
+    { z: 'Cartagena', n: 'Bajo de la Virgen', tipo: 'peligro', nivel: 'oficial', f: ['luces'], p: P(10, 23.8, 75, 32.52), r: 0.35,
       d: 'Bajo junto a la estatua de la Virgen, entre los dos canales de la bahía interna. Sigue las boyas.',
       mas: 'Bajo en la entrada de la bahía interna, donde está la estatua de la Virgen, entre los dos canales. Se pasa siguiendo las boyas, no cortando camino hacia la estatua.' },
     { z: 'Cartagena', n: 'Bajos Santa Cruz y Brujas', tipo: 'peligro', nivel: 'oficial', f: ['luces'], p: P(10, 20.0, 75, 31.3), r: 0.8,
@@ -79,9 +79,10 @@ const RIESGOS = (() => {
     { z: 'Barú e Islas del Rosario', n: 'Playa Blanca', tipo: 'regla', nivel: 'oficial', f: ['r587', 'playab'], p: { lat: 10.2243, lon: -75.6130 }, r: 0.7,
       d: 'Los bañistas mandan: los botes van a más de 250 m de la playa y se amarran en sus boyas. Por mar se entra de 8 a. m. a 12 m. y se sale a más tardar a las 3 p. m.',
       mas: 'Hasta 50 m de la playa es solo de bañistas, de 50 a 120 m deportes sin motor, de 170 a 250 m está la franja de amarre en boyas, y el tránsito de botes va a más de 250 m. Por mar se entra de 8:00 a. m. a 12:00 m. y la última salida es a las 3:00 p. m. El 12 de diciembre de 2026 una lancha golpeó ahí a un bañista de 20 años.' },
-    { z: 'Barú e Islas del Rosario', n: 'Ciénaga de Cholón', tipo: 'regla', nivel: 'oficial', f: ['cholon', 'r273', 'elson'], p: { lat: 10.1632, lon: -75.6647 }, r: 0.9,
-      d: 'Máximo 5 nudos para entrar y sin levantar ola. Motor apagado mientras estés fondeado. Hay un banco de arena junto al canal.',
-      mas: 'Máximo 5 nudos para entrar, sin levantar ola. Ya fondeado: motor apagado, sin atracar en la zona de fondeo ni pasar gente de un bote a otro, música por debajo de 50 decibeles y nadie nadando por donde pasan las lanchas. La resolución de 2020 también prohíbe tomar alcohol ahí. Una guía de 2011, sin confirmar, avisa que el canal es muy angosto con un banco de arena a estribor entrando, y que algunas cartas electrónicas muestran mal la entrada.' },
+    { z: 'Barú e Islas del Rosario', n: 'Ciénaga de Cholón', tipo: 'regla', nivel: 'oficial', f: ['cholon', 'r273'], p: { lat: 10.1632, lon: -75.6647 }, r: 0.9,
+      d: 'Máximo 5 nudos para entrar y sin levantar ola. Motor apagado mientras estés fondeado.',
+      mas: 'Máximo 5 nudos para entrar, sin levantar ola. Ya fondeado: motor apagado, sin atracar en la zona de fondeo ni pasar gente de un bote a otro, música por debajo de 50 decibeles y nadie nadando por donde pasan las lanchas. La resolución de 2020 también prohíbe tomar alcohol ahí.',
+      porRevisar: 'Una guía de 2011, sin confirmar, avisa que el canal es muy angosto con un banco de arena a estribor entrando, y que algunas cartas electrónicas muestran mal la entrada. (Fuente: Guía de navegantes de 2011, C. Elson)' },
     { z: 'Barú e Islas del Rosario', n: 'Naufragio M/N Morgan', tipo: 'peligro', nivel: 'oficial', f: ['av25'], p: P(10, 1.3, 75, 43.6834), r: 1.5,
       d: 'Naufragio al sur de Barú (aviso 048 de 2025). Pasa lejos y con cuidado.',
       mas: 'Naufragio al sur de la isla de Barú, reportado en marzo de 2025 (aviso 048), en el camino hacia San Bernardo. Está en 10°01,3\' N, 75°43,7\' W. DIMAR pide extremar la seguridad cerca; el aviso no dice a qué profundidad está.' },
@@ -99,7 +100,7 @@ const RIESGOS = (() => {
       d: 'Una guía de 2011 avisa de un banco largo que sale de la punta hacia el sur. Dale espacio y mira la sonda.',
       mas: 'Una guía de 2011 avisa de un banco largo bajo el agua que sale de la punta hacia el sur y el oriente, y de un canal poco profundo entre Boquerón y la costa por donde pasan lanchas que conocen. Dale espacio y mira la sonda.' },
     // ---------- Barranquilla ----------
-    { z: 'Barranquilla y Atlántico', n: 'Bocas de Ceniza', tipo: 'peligro', nivel: 'oficial', f: ['ceniza', 'pitufa'], p: { lat: 11.107, lon: -74.853 }, r: 1.2,
+    { z: 'Barranquilla y Atlántico', n: 'Bocas de Ceniza', tipo: 'peligro', nivel: 'oficial', f: ['ceniza'], p: { lat: 11.107, lon: -74.853 }, r: 1.2,
       d: 'El río choca con el mar: ola corta, corriente fuerte, rocas de los tajamares y troncos. Crúzala de día y con la proa a la ola.',
       mas: 'El río Magdalena choca con el mar entre dos tajamares de piedra: ola corta y parada, corriente fuerte y rocas a los lados. En octubre de 2023 rescataron a 7 personas en una lancha recreativa que se quedó sin motor cerca del tajamar oriental, con fuerte oleaje. Se cruza de día, con motor confiable, ancla lista y chalecos puestos, y no con brisa fuerte. Por ahí entran buques grandes: escucha el canal 16.' },
     { z: 'Barranquilla y Atlántico', n: 'Troncos frente al Magdalena', tipo: 'peligro', nivel: 'guia', f: ['pitufa', 'elson'], p: { lat: 11.17, lon: -74.87 }, r: 6,
@@ -128,7 +129,10 @@ const RIESGOS = (() => {
   ];
   L.forEach(x => { x.fuentes = x.f.map(k => ({ n: F[k][0], u: F[k][1] })); });
   const ORDEN = { prohibido: 0, peligro: 1, regla: 2 }, ROTULO = { prohibido: 'PROHIBIDO', peligro: 'PELIGRO', regla: 'NORMA' };
-  const vigentes = hoy => L.filter(x => !x.hasta || x.hasta >= hoy);
-  return { LISTA: L, ORDEN, ROTULO, vigentes, revisado: '2026-12-28' };
+  /* Paolo, 28 dic 2026: se publica solo lo oficial. Lo de nivel 'guia' (y porRevisar) espera a que lo revise un capitán:
+     cuando lo apruebe, poner su fuente y nivel, o quitarlo. enPantalla: aviso que ya estaba publicado en Revisar mi ruta. */
+  const publicados = L.filter(x => x.nivel === 'oficial');
+  const vigentes = hoy => L.filter(x => (x.nivel === 'oficial' || x.enPantalla) && (!x.hasta || x.hasta >= hoy));
+  return { LISTA: L, publicados, ORDEN, ROTULO, vigentes, revisado: '2026-12-28' };
 })();
 if (typeof module !== 'undefined') module.exports = RIESGOS;
