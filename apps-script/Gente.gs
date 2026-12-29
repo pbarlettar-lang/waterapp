@@ -28,8 +28,8 @@ const nombreCorto_ = f => { const p = String(f[3] || '').trim().split(/\s+/)[0] 
 /** Código de quien está hoy en la lista, a partir del ID que ve la app. */
 function listaCodigo_(id) { const r = listaFilas_().find(x => String(x[1]) === String(id) && x[2] === 'Sí'); return r ? String(r[0]) : ''; }
 
-function listaPoner_(codigo, si) {
-  const sh = listaHoja_(), i = listaFilas_().findIndex(x => String(x[0]) === String(codigo)), v = [si ? 'Sí' : 'No', hoy_(), si ? LISTA_TEXTO : ''];
+function listaPoner_(codigo, si, texto) {
+  const sh = listaHoja_(), i = listaFilas_().findIndex(x => String(x[0]) === String(codigo)), v = [si ? 'Sí' : 'No', hoy_(), si ? texto || LISTA_TEXTO : ''];
   if (i >= 0) sh.getRange(i + 2, 3, 1, 3).setValues([v]); else sh.appendRow([codigo, 'L' + Utilities.getUuid().replace(/-/g, '').slice(0, 14)].concat(v));
 }
 function appListaPermiso(token, si) {

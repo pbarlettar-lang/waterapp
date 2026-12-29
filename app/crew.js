@@ -565,7 +565,8 @@ const CREW = (() => {
   let abrir = '';
   const montarTarjeta = async () => { const pinta = () => { const E = $('#crewIni'); if (!E) return; const h = tarjeta(); if (E.dataset.h !== h) { E.dataset.h = h; E.innerHTML = h; fotos(E); E.onclick = e => { const b = e.target.closest('[data-ab]'); if (b) { abrir = b.dataset.ab; location.hash = '#/crew'; } }; } globo(); }; pinta(); try { await traer(); pinta(); } catch (e) {} };
   const salir = () => { D = null; CHAT.salir(); GRUPOS.salir(); GEN = SIG = null; busco = vengo = ''; PER.clear(); t = 0; mem.clear(); cola.clear(); try { localStorage.removeItem('wa_crew'); ['wa_crew_vista', 'wa_crew_vio'].forEach(k => localStorage.removeItem(k)); caches.delete(CACHE); } catch (e) {} };
-  return { achicar, vista, reto, globo, perfil, avisos, tarjeta: () => { try { return tarjeta(); } catch (e) { console.warn(e); return ''; } }, montarTarjeta, salir, cara, fotos, hace, cabeza, acepta, MOTIVOS, PER, oye, post, publicar, misGrupos: l => { if (D) { D.gr = l; guarda(); } },
+  const yaAcepto = () => { if (D) { D.acepto = true; guarda(); } ls.set('wa_crew_hola', 1); };   // aceptó todo en la pantalla de autorización
+  return { yaAcepto, achicar, vista, reto, globo, perfil, avisos, tarjeta: () => { try { return tarjeta(); } catch (e) { console.warn(e); return ''; } }, montarTarjeta, salir, cara, fotos, hace, cabeza, acepta, MOTIVOS, PER, oye, post, publicar, misGrupos: l => { if (D) { D.gr = l; guarda(); } },
     quien: u => { const x = PER.get(u), p = (x && x.persona) || (GEN && GEN.l.find(y => y.u === u)) || todas().find(y => y.u === u); return p ? { q: p.q, av: p.av } : null; },
     olvida: u => { PER.delete(u); GEN = SIG = null; t = 0; if (D) D.lista = D.lista.filter(p => p.u !== u); } };
 })();
