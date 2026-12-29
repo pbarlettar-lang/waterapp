@@ -87,8 +87,12 @@ function instalarImagenCapitan() {
   Logger.log(guardarImagenCapitan('https://export-download.canva.com/tk0mk/DAHd8Gtk0mk/-1/0/0001-2570954988620204126.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUH7IWBH45X%2F20261216%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261216T164723Z&X-Amz-Expires=33185&X-Amz-Signature=4415b7f76df8046a5bb2caef03ba73742d41166dd2f05f1b24af49c1d728020b&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Thu%2C%2017%20Dec%202026%2002%3A00%3A28%20GMT'));
 }
 
+/* Abrir la hoja de Google tarda. En cada consulta se abre una sola vez y cada pestaña se busca una sola vez.
+   Solo se recuerda dónde está la pestaña, nunca sus datos: esos siempre se leen frescos. */
+let LIBRO_ = null; const PESTANAS_ = {};
 function hoja_(nombre, encabezados) {
-  const ss = SpreadsheetApp.openById(HOJA_ID);
+  if (PESTANAS_[nombre]) return PESTANAS_[nombre];
+  const ss = LIBRO_ = LIBRO_ || SpreadsheetApp.openById(HOJA_ID);
   let sh = ss.getSheetByName(nombre);
   if (!sh) {
     sh = ss.insertSheet(nombre);
@@ -96,7 +100,7 @@ function hoja_(nombre, encabezados) {
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, encabezados.length).setFontWeight('bold');
   }
-  return sh;
+  return PESTANAS_[nombre] = sh;
 }
 const afiliados_ = () => hoja_('Afiliados', COLS);
 const chats_ = () => hoja_('Chats', ['Fecha', 'Código', 'Nombre', 'Mensaje del afiliado', 'Respuesta del Capitán']);
