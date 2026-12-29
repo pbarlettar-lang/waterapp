@@ -151,3 +151,9 @@ Si alguien pide borrar su cuenta, borrar también sus filas de "Puntos votos".
 4. Publicar versión nueva, después la app, y al final `crearAvisoMar` una vez. Para parar: `quitarAvisoMar`.
 
 `Push.gs`: el aviso del mar vence a las 4 horas, no reemplaza a otro en espera y nunca va antes que un SOS sin entregar.
+
+## Puntos del mapa: fotos
+
+Cambian `Puntos.gs` (cinco funciones `appPuntoFoto…`), `WhatsApp.gs` (`permitidas` y bloqueadas al revisor) y `Crew.gs` (`crewRevisaIA_` acepta otras instrucciones). Primero el servidor y después la app.
+La pestaña "Puntos fotos" se crea sola. Las imágenes van en los mismos archivos "Water App – Crew fotos N". Topes: 8 por punto, 3 por persona en cada punto y 20 al día.
+Si alguien pide borrar su cuenta, borrar primero sus fotos con `crewFotoBorrar_` (o la fila de cada PF-… en esos archivos) y después sus filas de "Puntos fotos".
