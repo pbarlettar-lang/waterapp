@@ -1966,7 +1966,6 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Nudos":"Knots",
 "Unidad":"Unit",
 "Es la velocidad sobre el fondo, según el GPS. Con corriente puede ser distinta a la de la corredera del bote.":"This is speed over ground, by GPS. With current it can differ from the boat's speed log.",
-"Navegar":"Navigate",
 "Mapa en vivo, brújula, velocidad y alarma de ancla":"Live map, compass, speed and anchor alarm",
 "Navegar sin destino":"Navigate without a destination",
 "Anclé":"Anchor",

@@ -734,7 +734,7 @@ V.inicio = () => {
 <header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:40px;width:auto;min-width:0;flex-shrink:1"><span class="row" style="gap:6px"><span class="langTop">${WA_LANG_BTN()}</span><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
 <div class="pad"><a href="#/buzon" class="row" style="gap:8px;text-decoration:none;color:var(--sand);background:var(--ink2);border:1px solid #4a5a3a;border-radius:99px;padding:7px 12px;font-size:13px;margin-bottom:14px"><span aria-hidden="true">🚧</span><span style="flex:1">Prelanzamiento: ¿qué te hace falta?</span><strong style="color:var(--lime);white-space:nowrap">Cuéntanos →</strong></a>
 <p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
-<a class="btn aq w" href="#/mapa" style="margin:14px 0 4px;min-height:60px;font-size:17px;gap:10px">${ic('mira','#10303d',24)}<span>Navegar</span></a>
+<a class="btn aq w" href="#/mapa" style="margin:14px 0 4px;min-height:60px;font-size:17px;gap:10px">${ic('mira','#10303d',24)}<span>Map</span></a>
 <div id="crewIni">${CREW.tarjeta()}</div>
 ${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
 ${buscarBotones()}
@@ -1133,7 +1133,7 @@ function reservar(p) {
 V.herramientas = () => {
   const t = (i, ti, d, h, c) => `<a class="cd lnk" href="#/${h}" style="align-items:center"><span class="ico">${ic(i, c || 'var(--aqua)', 24)}</span><span style="flex:1"><strong style="display:block">${ti}</strong><span class="mut" style="font-size:14px">${d}</span></span></a>`;
   return `${cab('Herramientas')}<div class="pad list">
-${t('mira','Navegar','Mapa en vivo, brújula, velocidad y alarma de ancla','mapa','var(--lime)')}
+${t('mira','Map','Mapa en vivo, brújula, velocidad y alarma de ancla','mapa','var(--lime)')}
 ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
 ${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde tanquear','ruta')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
@@ -1166,14 +1166,14 @@ const navCoord = `<button type="button" class="navC" id="yCo" disabled><strong i
 const navMapa = con => `<div class="mapa navM${con ? ' conV' : ''}"><div></div><button type="button" class="amp" id="yPto" style="background:var(--lime);color:var(--ink)">+ <span>Marcar punto</span></button></div>`;
 V.mapa = () => {
   const v = VIAJE.v; if (v) return navViaje(v);
-  return `${cab('Navegar','inicio')}${navMapa(false)}<div class="pad">
+  return `${cab('Map','inicio')}${navMapa(false)}<div class="pad">
 ${navCoord}
 ${navBotones(`<button type="button" class="btn aq" id="yRu">${ic('route','#10303d',18)}<span>¿A dónde vas?</span></button>`)}
 <button type="button" class="btn sec w" id="yE" disabled style="margin-top:10px;font-size:12px">${ic('wa','var(--sand)',18)}<span>Enviar dónde estoy</span></button>
 <p class="mut" style="font-size:12px;line-height:1.45;margin:12px 0 0">El punto se mueve contigo mientras tengas esta pantalla abierta. Si apagas la pantalla o cambias de app, se detiene y sigue cuando vuelvas.</p></div>`;
 };
 V.viaje = V.mapa;
-const navViaje = v => `${cab('Navegar','inicio')}<div class="navT"><div id="vjEst" class="vjEst" role="status"></div><button type="button" class="ib" id="vjWa" aria-label="Enviar enlace" title="Enviar enlace">${ic('wa','var(--lime)')}</button></div>
+const navViaje = v => `${cab('Map','inicio')}<div class="navT"><div id="vjEst" class="vjEst" role="status"></div><button type="button" class="ib" id="vjWa" aria-label="Enviar enlace" title="Enviar enlace">${ic('wa','var(--lime)')}</button></div>
 ${navMapa(true)}<div class="pad"><div id="vjLleg"></div>
 <div class="duo"><div><span>Te faltan</span><strong id="vjFalta">--</strong></div><div><span>Llegas</span><strong id="vjHora">--</strong></div></div>
 ${navCoord}
