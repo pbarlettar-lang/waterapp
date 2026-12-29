@@ -21,6 +21,19 @@ function pruebaCorreoPromo() {
   console.log('Prueba a ' + ADMIN_CORREO + ': ' + (r.ok ? 'enviada' : 'falló ' + r.error));
 }
 
+/** Muestra pedida por Paolo antes del envío general: solo a estos códigos. Queda anotada, así no se les repite. */
+function muestraCorreoPromo() {
+  const p = pendientesPromo_();
+  ['WA-YRIG6', 'WA-2QEWC', 'WA-NO1PR'].forEach(c => {
+    const a = p.lista.find(x => x.codigo === c);
+    if (!a) return console.log(c + ': ya lo recibió o no acepta novedades');
+    const r = correoPromoA_(a.correo, a.nombre);
+    p.sh.appendRow([hoy_(), PROMO_LOTE, a.codigo, a.correo, r.ok ? 'Enviado' : 'Error ' + r.error]);
+    console.log(a.nombre + ' ' + a.correo + ': ' + (r.ok ? 'enviado' : 'falló ' + r.error));
+    Utilities.sleep(700);
+  });
+}
+
 function programarCorreoPromo() {
   if (!PROMO_LISTA) return console.log('PROMO_LISTA está en false: falta el OK de Paolo.');
   quitarTriggerPromo_();
