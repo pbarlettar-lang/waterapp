@@ -799,7 +799,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Zarpe":"Departure",
 "Cuando aplique, tramita el zarpe ante la Capitanía de Puerto de la DIMAR de tu jurisdicción, con los documentos de la embarcación y del capitán al día. Avisa a alguien en tierra tu ruta y tu hora de regreso.":"When required, file your departure clearance (zarpe) with the DIMAR Port Authority for your area, with the boat's and captain's documents up to date. Tell someone on land your route and when you'll be back.",
 "¿De dónde sales?":"Where are you leaving from?",
-"¿A dónde vas?":"Where are you headed?",
+"¿A dónde vas?":"Where to?",
 "Elige la salida y el destino.":"Choose your departure and destination.",
 "Revisando el mar en tu ruta…":"Checking the sea along your route…",
 "No pudimos revisar la ruta. Intenta de nuevo.":"We couldn't check the route. Please try again.",
@@ -1961,4 +1961,12 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Máxima":"Top speed",
 "Nudos":"Knots",
 "Unidad":"Unit",
-"Es la velocidad sobre el fondo, según el GPS. Con corriente puede ser distinta a la de la corredera del bote.":"This is speed over ground, by GPS. With current it can differ from the boat's speed log."};
+"Es la velocidad sobre el fondo, según el GPS. Con corriente puede ser distinta a la de la corredera del bote.":"This is speed over ground, by GPS. With current it can differ from the boat's speed log.",
+"Navegar":"Navigate",
+"Mapa en vivo, brújula, velocidad y alarma de ancla":"Live map, compass, speed and anchor alarm",
+"Navegar sin destino":"Navigate without a destination",
+"Anclé":"Anchor",
+"Ver ancla":"See anchor",
+"Te faltan":"To go",
+"Llegas":"You arrive",
+"Enviar dónde estoy":"Send where I am"};
