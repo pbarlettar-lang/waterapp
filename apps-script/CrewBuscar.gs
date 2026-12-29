@@ -12,6 +12,8 @@ function crewDentro_() {
   const F = filas_(), ac = {}, o = {}, rev = crewRevisor_(F); crewF_(crewH_('a')).forEach(r => { ac[String(r[0])] = 1; }); crewF_(crewH_('b')).forEach(r => { if (r[0] === '*') delete ac[String(r[1])]; });
   F.forEach(f => { const c = String(f[2]); if (ac[c] && c !== rev) o[c] = f; }); return o;
 }
+/** Entrar a Crew por primera vez: acepta las reglas. */
+function appCrewEntrar(token, acepta) { return conSesion_(token, u => crewCerrada_() ? CREW_ERR.cer : crewAceptar_(u, acepta) ? { ok: true } : { ok: false, reglas: true, error: 'Acepta las reglas para entrar.' }); }
 /** Las personas de Crew. La app filtra lo que se escribe. */
 function appCrewPersonas(token) {
   return conSesion_(token, u => {
