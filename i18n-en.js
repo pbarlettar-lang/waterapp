@@ -1956,4 +1956,9 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "La ubicación está apagada.":"Location is off.",
 "Vigilando tu ancla. Así suena la alarma: ¿la oíste bien?":"Watching your anchor. That's how the alarm sounds: did you hear it well?",
 "Tu ancla":"Your anchor",
-"Entendido":"Got it"};
+"Entendido":"Got it",
+"Velocímetro":"Speedometer",
+"Máxima":"Top speed",
+"Nudos":"Knots",
+"Unidad":"Unit",
+"Es la velocidad sobre el fondo, según el GPS. Con corriente puede ser distinta a la de la corredera del bote.":"This is speed over ground, by GPS. With current it can differ from the boat's speed log."};
