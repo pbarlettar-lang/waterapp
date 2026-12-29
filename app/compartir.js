@@ -42,7 +42,7 @@ const COMPARTIR = (() => {
     throw new Error('El video se demora más de lo normal. Intenta en un rato.');
   }
   function mio(p) {
-    const vi = p.tipo === 'video', n = 1 + (Number(p.x) || 0), que = vi ? 'video' : n > 1 ? 'fotos' : 'foto', texto = `${p.t ? p.t + '\n\n' : ''}📲 Haz parte: descarga Water App en ${WEB}`;
+    const vi = p.tipo === 'video' || !!p.video, n = 1 + (Number(p.x) || 0), que = vi ? 'video' : n > 1 ? 'fotos' : 'foto', texto = `${p.t ? p.t + '\n\n' : ''}📲 Haz parte: descarga Water App en ${WEB}`;
     let archivos = null, blobs = null, url = '';
     const m = modal(`${cabeza(vi ? 'Compartir tu video' : n > 1 ? 'Compartir tus fotos' : 'Compartir tu foto')}<div class="coV" role="status"><span>${vi ? 'Preparando el video…' : 'Preparando la foto…'}</span></div>
       ${vi ? '' : `<label class="crK"><input type="checkbox" id="coM"${ls.get('wa_co_marca', 1) ? ' checked' : ''}><span>Con el logo de Water App</span></label>`}
