@@ -172,6 +172,7 @@ function api_(e) {
     appGente: appGente, appGenteInvitar: appGenteInvitar, appGenteResponder: appGenteResponder, appGenteQuitar: appGenteQuitar,
     appViajeIniciar: appViajeIniciar, appViajeAvisar: appViajeAvisar, appViajePunto: appViajePunto, appViajeTerminar: appViajeTerminar, appViajeVer: appViajeVer, appViajeDemora: appViajeDemora, appAyudaPedir: appAyudaPedir, appAyudaVer: appAyudaVer, appAyudaParar: appAyudaParar, appReferidosCapitanes: appReferidosCapitanes,
     appJuego: appJuego,
+    appPesca: appPesca, appPescaReportar: appPescaReportar, appPescaFoto: appPescaFoto, appPescaBorrar: appPescaBorrar, appPescaDenunciar: appPescaDenunciar, appPez: appPez,
     appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible,
     appPuntos: appPuntos, appPuntoGuardar: appPuntoGuardar, appPuntoReportar: appPuntoReportar, appPuntoQuitar: appPuntoQuitar, appPuntoOk: appPuntoOk, appPuntoCalificar: appPuntoCalificar, appMar: appMar,
     appPuntoFoto: appPuntoFoto, appPuntoFotos: appPuntoFotos, appPuntoFotoBorrar: appPuntoFotoBorrar, appPuntoFotoReportar: appPuntoFotoReportar, appPuntoFotoOk: appPuntoFotoOk,
@@ -230,7 +231,7 @@ function instalarApp() { Object.keys(T).forEach(H); }
    Esa cuenta no puede avisar ni escribir a personas reales. */
 const REVISOR_BLOQUEADAS_ = ['appSOS', 'appAvisarSOS', 'appProbarSOS', 'appSOSChat', 'appGenteInvitar', 'appContactoInvitar', 'appGuardarContactos',
   'appReservar', 'appPedido', 'appPostular', 'appViajeIniciar', 'appViajeAvisar', 'appViajeDemora', 'appInvitarEnlace', 'appListaPermiso',
-  'appPuntoGuardar', 'appPuntoCalificar', 'appPuntoFoto', 'appCalificar', 'appPushEnviar', 'appCrewVideoSubir', 'appCrewPublicar', 'appCrewComentar', 'appCrewEtiquetar'];
+  'appPuntoGuardar', 'appPuntoCalificar', 'appPuntoFoto', 'appCalificar', 'appPushEnviar', 'appCrewVideoSubir', 'appCrewPublicar', 'appCrewComentar', 'appCrewEtiquetar', 'appPescaReportar', 'appPez'];
 function esSesionRevisor_(args) {
   const correo = String(PropertiesService.getScriptProperties().getProperty('REVISOR_CORREO') || '').trim().toLowerCase();
   if (!correo) return false;

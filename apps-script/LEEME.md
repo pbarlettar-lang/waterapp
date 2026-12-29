@@ -196,3 +196,11 @@ Cambian `Crew.gs` y `WhatsApp.gs` (`appCrewComCool` en `permitidas`). La columna
 ## Crew: corregir el texto
 
 Cambian `Crew.gs` y `WhatsApp.gs` (`appCrewEditar` en `permitidas`).
+
+## Fishing: reporte en vivo, Fish ID y vedas
+
+`Pesca.gs` es un archivo nuevo; cambian también `WhatsApp.gs` (`permitidas` y bloqueadas al revisor) y la guía de `CapitanApp.gs`. Primero el servidor (versión nueva) y después la app.
+Las pestañas "Pesca reportes" y "Pesca fish id" se crean solas. A las 24 horas se borran el texto y la foto de cada reporte.
+- Fish ID está apagado hasta poner la propiedad del script `PEZ_IA` = `Admin` (prueba) o `Sí` (todos). `PEZ_MODELO` = modelo de IA (vacío: el del chat). `PEZ_MES` = máximo de fotos al mes entre todos (vacío: 500).
+- Vedas y tallas: están en `app/pesca.js` (`VEDAS`, `ESP`), cada una con su norma. Nada entra sin fuente oficial. Al revisarlas, cambiar `REVISADO` y `CADUCA`: un año después de la última revisión la app deja de decir si hay veda y pide confirmar.
+- Al borrar la cuenta de alguien, borrar también sus filas en las dos pestañas y sus fotos (RP-…).
