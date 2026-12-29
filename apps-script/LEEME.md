@@ -213,6 +213,12 @@ Seguir (`CrewSeguir.gs`) vive en la hoja. Los mensajes (`CrewChat.gs`) viven en 
 
 Para apagar: borrar `CREW_MENSAJES` o `CREW_SEGUIR`. Al eliminar una cuenta: `CREW_BORRAR` = código WA- y ejecutar `borrarSocialDePropiedad` ANTES de borrar la fila de "Afiliados".
 
+## My boats: varios botes por persona
+
+`Botes.gs` es un archivo nuevo (trae `appBote`, que salió de `WhatsApp.gs`). Cambian `WhatsApp.gs` (`appDatos`, `appBitacora` y `appBoteQuitar` en `permitidas`), `Viaje.gs`, `Llegada.gs`, `ContactosSOS.gs` y la guía de `CapitanApp.gs`. Primero el servidor (versión nueva) y después la app.
+La pestaña "Botes" pasa a tener una fila por bote y "Bitácora" suma la columna "ID bote". Las columnas nuevas se agregan solas la primera vez que alguien guarda. La fila de antes no tiene ID y vale como `B0`. Al quitar un bote la fila queda con fecha en "Quitado".
+Al eliminar una cuenta hay que borrar TODAS sus filas de "Botes", también las quitadas.
+
 ## Crew: próximo zarpe
 
 `Zarpes.gs` es un archivo nuevo; cambian también `Crew.gs` (`appCrew` devuelve `zarpes`, `crewAutor_` entiende `zarpe`) y `WhatsApp.gs` (cinco funciones `appZarpe…` en `permitidas` y dos en las bloqueadas al revisor). Va después de seguir gente y mensajes (PR 118). Primero el servidor y después la app.

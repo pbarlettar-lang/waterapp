@@ -163,7 +163,7 @@ Escríbenos a fundacionwaterpro@gmail.com o por el WhatsApp de Water App con el 
 function api_(e) {
   const permitidas = { contar: contar, contarProveedores: contarProveedores, registrar: registrar, ingresar: ingresar, chatCapitan: chatCapitan,
     appPedirCodigo: appPedirCodigo, appVerificar: appVerificar, appDatos: appDatos, appCalificar: appCalificar,
-    appBote: appBote, appBitacora: appBitacora, appReservar: appReservar, appPedido: appPedido, appSOS: appSOS, appSOSChat: appSOSChat,
+    appBote: appBote, appBoteQuitar: appBoteQuitar, appBitacora: appBitacora, appReservar: appReservar, appPedido: appPedido, appSOS: appSOS, appSOSChat: appSOSChat,
     appGuardarContactos: appGuardarContactos, appContactoInvitar: appContactoInvitar, appContactoResponder: appContactoResponder, appContactoQuitar: appContactoQuitar, appContactosEstado: appContactosEstado, appLista: appLista, appListaPermiso: appListaPermiso, appAutorizar: appAutorizar, appAutorizaciones: appAutorizaciones, appAutorizaRetirar: appAutorizaRetirar, appAvisarSOS: appAvisarSOS, appProbarSOS: appProbarSOS,
     appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appLeerLicencia: appLeerLicencia, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
     appPushClave: appPushClave, appPushGuardar: appPushGuardar, appPushQuitar: appPushQuitar, appPushUltimo: appPushUltimo, appPushEstado: appPushEstado, appPushEnviar: appPushEnviar, appPushCertificado: appPushCertificado,
@@ -212,8 +212,8 @@ const T = {
   productos: ['ID', 'Nombre', 'Categoría', 'Precio (COP)', 'Descripción', 'Foto (URL)', 'Vendedor', 'Activo (Sí/No)'],
   pauta: ['ID', 'Espacio (inicio/directorio/bitacora/checklist/tienda)', 'Marca', 'Título', 'Texto', 'Botón', 'Enlace', 'Activo (Sí/No)', 'Logo (URL)', 'Imagen (URL)'],
   calificaciones: ['Fecha', 'Código', 'Nombre', 'ID proveedor', 'Estrellas', 'Comentario'],
-  bitacora: ['Registrado', 'Código', 'Fecha', 'Tipo', 'Detalle', 'Horas de motor', 'Costo (COP)', 'Proveedor'],
-  botes: ['Código', 'Nombre del bote', 'Tipo', 'Eslora', 'Motores', 'Horas de motor', 'Cambio de aceite cada (h)', 'Último cambio de aceite (h)', 'Contacto de emergencia', 'Celular contacto', 'Actualizado'],
+  bitacora: ['Registrado', 'Código', 'Fecha', 'Tipo', 'Detalle', 'Horas de motor', 'Costo (COP)', 'Proveedor', 'ID bote'],
+  botes: ['Código', 'Nombre del bote', 'Tipo', 'Eslora', 'Motores', 'Horas de motor', 'Cambio de aceite cada (h)', 'Último cambio de aceite (h)', 'Contacto de emergencia', 'Celular contacto', 'Actualizado', 'ID', 'Velocidad crucero (nudos)', 'Gasto (L/h)', 'Tanque (L)', 'Matrícula', 'Quitado'],
   reservas: ['Fecha', 'Código', 'Nombre', 'Celular', 'ID', 'Lugar', 'Fecha deseada', 'Personas', 'Nota', 'Estado'],
   pedidos: ['Fecha', 'Código', 'Nombre', 'Celular', 'Productos', 'Total (COP)', 'Estado'],
   sos: ['ID', 'Fecha', 'Código', 'Nombre', 'Celular', 'Latitud', 'Longitud', 'Bote', 'Personas a bordo', 'Nota'],
@@ -337,12 +337,11 @@ function appDatos(token) {
     });
     const productos = filasDe_('productos').filter(r => r[0] && si_(r[7])).map(r => ({ id: String(r[0]), nombre: r[1], cat: r[2], precio: Number(r[3]) || 0, desc: r[4], foto: r[5], vendedor: r[6] }));
     const pauta = filasDe_('pauta').filter(r => r[0] && (si_(r[7]) || (/^demo/i.test(String(r[7]).trim()) && esAdmin_(u)))).map(r => ({ id: String(r[0]), espacio: String(r[1]).toLowerCase().trim(), marca: r[2], titulo: r[3], texto: r[4], boton: r[5], url: r[6], logo: r[8] || '', img: r[9] || '', etiqueta: /destac/i.test(String(r[7])) ? 'Destacado' : 'Patrocinado' }));
-    const bit = filasDe_('bitacora').filter(r => r[1] === u.codigo).map(r => ({ fecha: String(r[2]), tipo: r[3], detalle: r[4], horas: r[5], costo: r[6], proveedor: r[7] })).reverse();
-    const b = filasDe_('botes').find(r => r[0] === u.codigo);
-    const bote = b ? { nombre: b[1], tipo: b[2], eslora: b[3], motores: b[4], horas: Number(b[5]) || 0, intervalo: Number(b[6]) || 100, ultimoAceite: Number(b[7]) || 0, contacto: b[8], contactoCel: String(b[9]) } : null;
+    const botesF = botesFilas_(u.codigo), botes = botesDe_(u.codigo, botesF), bote = botes[0] || null, boteViejo = botesF.length ? boteId_(botesF[0].r) : '';   // lo anotado antes de tener varios es del primero
+    const bit = filasDe_('bitacora').filter(r => r[1] === u.codigo).map(r => ({ fecha: String(r[2]), tipo: r[3], detalle: r[4], horas: r[5], costo: r[6], proveedor: r[7], bote: String(r[8] || boteViejo) })).reverse();
     const mias = {};
     cal.filter(r => r[1] === u.codigo).forEach(r => { mias[String(r[3])] = Number(r[4]); });
-    return { ok: true, autoriza: (() => { try { return autorizaVersion_(u.codigo); } catch (e) { console.error(e); return undefined; } })(), usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u) }, proveedores, productos, pauta, bitacora: bit, bote, misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), llegada: llegadaConfig_(), contactosApp: (() => { try { return contactosApp_(u.codigo); } catch (e) { console.error(e); return null; } })(), enLista: (() => { try { return listaPermiso_(u.codigo); } catch (e) { console.error(e); return false; } })(), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
+    return { ok: true, autoriza: (() => { try { return autorizaVersion_(u.codigo); } catch (e) { console.error(e); return undefined; } })(), usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u) }, proveedores, productos, pauta, bitacora: bit, bote, botes, contactoBote: boteContacto_(botesF), misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), llegada: llegadaConfig_(), contactosApp: (() => { try { return contactosApp_(u.codigo); } catch (e) { console.error(e); return null; } })(), enLista: (() => { try { return listaPermiso_(u.codigo); } catch (e) { console.error(e); return false; } })(), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
   });
 }
 
@@ -358,28 +357,16 @@ function appCalificar(token, id, estrellas, comentario) {
   });
 }
 
-function appBote(token, d) {
-  return conSesion_(token, u => {
-    d = d || {};
-    const sh = H('botes'), filas = filasDe_('botes');
-    const i = filas.findIndex(r => r[0] === u.codigo);
-    const fila = [u.codigo, limpio_(d.nombre, 60), limpio_(d.tipo, 40), limpio_(d.eslora, 20), limpio_(d.motores, 80),
-      Number(d.horas) || 0, Number(d.intervalo) || 100, Number(d.ultimoAceite) || 0, limpio_(d.contacto, 60), "'" + String(d.contactoCel || '').slice(0, 20), hoy_()];
-    if (i >= 0) sh.getRange(i + 2, 1, 1, fila.length).setValues([fila]); else sh.appendRow(fila);
-    return { ok: true };
-  });
-}
-
 function appBitacora(token, d) {
   return conSesion_(token, u => {
     d = d || {};
     if (!d.tipo || !d.fecha) return { ok: false, error: 'Falta el tipo o la fecha.' };
-    H('bitacora').appendRow([hoy_(), u.codigo, limpio_(d.fecha, 10), limpio_(d.tipo, 30), limpio_(d.detalle, 300), Number(d.horas) || '', Number(d.costo) || '', limpio_(d.proveedor, 80)]);
+    const sh = H('botes'), F = botesFilas_(u.codigo), act = F.filter(x => !x.r[16]), x = (d.bote && act.find(y => boteId_(y.r) === String(d.bote))) || act[0];
+    hojaAlDia_('bitacora').appendRow([hoy_(), u.codigo, limpio_(d.fecha, 10), limpio_(d.tipo, 30), limpio_(d.detalle, 300), Number(d.horas) || '', Number(d.costo) || '', limpio_(d.proveedor, 80), x ? boteId_(x.r) : '']);
     // actualiza horas del bote y el último cambio de aceite
-    const sh = H('botes'), filas = filasDe_('botes'), i = filas.findIndex(r => r[0] === u.codigo);
-    if (i >= 0 && Number(d.horas)) {
-      if (Number(d.horas) > Number(filas[i][5])) sh.getRange(i + 2, 6).setValue(Number(d.horas));
-      if (d.aceite) sh.getRange(i + 2, 8).setValue(Number(d.horas));
+    if (x && Number(d.horas)) {
+      if (Number(d.horas) > Number(x.r[5])) sh.getRange(x.fila, 6).setValue(Number(d.horas));
+      if (d.aceite) sh.getRange(x.fila, 8).setValue(Number(d.horas));
     }
     return { ok: true };
   });

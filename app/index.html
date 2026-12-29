@@ -25,7 +25,7 @@
 <script src="/app/cursos.js"></script>
 <script src="/app/ripa.js"></script>
 <script src="/app/anclaje.js"></script>
-<script src="/app/puntos.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script>
+<script src="/app/puntos.js"></script><script src="/app/botes.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script>
 <script src="/app/mar.js"></script>
 <script src="/app/crew.js"></script><script src="/app/crew-chat.js"></script><script src="/app/zarpes.js"></script><script src="/app/crew-video.js"></script><script src="/app/compartir.js"></script><script src="/app/crew-grupos.js"></script>
 <style>/* Letras de la marca guardadas en la app: no se esperan de otro servidor. Barlow y Bowlby One, licencia SIL OFL 1.1. */
@@ -76,6 +76,8 @@ h1.t{margin:0;font-family:'Bowlby One',sans-serif;font-weight:400;font-size:26px
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}
 .in{display:block;width:100%;margin-top:6px;min-height:48px;border-radius:12px;border:1.5px solid #555;background:var(--ink2);color:var(--sand);padding:10px 12px;font-size:16px}
+/* iPhone: fecha y hora traen un ancho propio y se salían de la pantalla */
+input.in[type=date],input.in[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}input.in::-webkit-date-and-time-value{text-align:left}
 textarea.in{min-height:90px;resize:vertical}
 .in:focus{outline:2px solid var(--aqua);border-color:transparent}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -272,6 +274,7 @@ const P = {
  colgar:'<path d="M3 15.5c5-4.7 13-4.7 18 0l-2.3 2.3-3.4-1.5v-2.6a11 11 0 00-6.6 0v2.6l-3.4 1.5z"/>',
  comer:'<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21v-7M17 14h-3V8c0-3 1.5-5 3-5z"/>', aviso:'<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17h.01"/>', pez:'<path d="M3 12c3-5 10-6 14-1l4-3v8l-4-3c-4 5-11 4-14-1z"/><path d="M8 11h.01"/>',
  star:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.4l-5.9 3.2 1.2-6.6L2.5 9.4l6.6-.9z"/>',
+ bote:'<path d="M3 15h18l-2.6 5H6z"/><path d="M6 15l1.6-5H15l3 5M10 10V6h3"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
 };
 const ic = (n, c, s) => `<svg width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
@@ -301,7 +304,7 @@ async function api(fn, ...args) {
   return res;
 }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
-function salir() { ANCLAJE.soltar(); CREW.salir(); if (VIAJE.v) { api('appViajeTerminar', S.token, VIAJE.v.clave, false).catch(() => {}); VIAJE.soltar(); } S.token = ''; ls.set('wa_token', ''); ls.set('wa_wx', null); S.wx = null; S.datos = null; location.hash = '#/'; render(); }
+function salir() { ANCLAJE.soltar(); CREW.salir(); if (VIAJE.v) { api('appViajeTerminar', S.token, VIAJE.v.clave, false).catch(() => {}); VIAJE.soltar(); } S.token = ''; ls.set('wa_token', ''); ls.set('wa_wx', null); S.wx = null; BOTES.olvidar(); S.datos = null; location.hash = '#/'; render(); }
 async function cargar(force) {
   if (!S.token) return;
   if (S.datos && !force) return;
@@ -311,7 +314,7 @@ async function cargar(force) {
   try { d = await p; } finally { if (cargar.p === p) cargar.p = null; }
   if (!d || !d.usuario) throw new Error((d && d.error) || 'Error del servidor');   // una respuesta dañada nunca reemplaza lo guardado
   if (S.token !== k) return;
-  S.datos = d;
+  S.datos = BOTES.aplica(d);
   ls.set('wa_cache', S.datos);
 }
 function posicion(timeout, aprox) {
@@ -1263,7 +1266,7 @@ V.viaje.mount = V.mapa.mount;
 
 /* alarma de ancla: todo está en /app/anclaje.js */
 V.ancla = () => ANCLAJE.vista(); V.ancla.mount = () => ANCLAJE.montar();
-V.puntos = PUNTOS.vista; V.rutas = TRAZOS.vista;
+V.puntos = PUNTOS.vista; V.botes = BOTES.vista; V.rutas = TRAZOS.vista;
 V.juego = JUEGO.total; V.actividad = JUEGO.actividad; V.ganar = JUEGO.ganar; V.tabla = JUEGO.posiciones;
 V.crew = CREW.vista;
 /* Tu año en el mar (anio.js): solo se carga al entrar. La tarjeta sale en Inicio y en Mi perfil del 26 de diciembre al 10 de enero */
@@ -1348,9 +1351,10 @@ const VIAJE = (() => {
   return {
     get v() { return v; }, link, barra, enviar, tarde, oir: f => { oyente = f; },
     async iniciar(d, tz, minutos, con, vg) {
-      const r = await api('appViajeIniciar', S.token, { destino: { n: d.n, lat: d.lat, lon: d.lon }, ruta: tz.pts.map(p => [+p.lat.toFixed(4), +p.lon.toFixed(4)]), minutos, con: { gente: con.gente.map(x => x.id), contactos: con.contactos.map(c => c.cel) }, llegada: !!vg, comunidad: !!(vg && vg.com) });
+      const bt = BOTES.elegido();
+      const r = await api('appViajeIniciar', S.token, { destino: { n: d.n, lat: d.lat, lon: d.lon }, ruta: tz.pts.map(p => [+p.lat.toFixed(4), +p.lon.toFixed(4)]), minutos, con: { gente: con.gente.map(x => x.id), contactos: con.contactos.map(c => c.cel) }, bote: (bt || {}).id || '', llegada: !!vg, comunidad: !!(vg && vg.com) });
       if (!r.ok) throw new Error(r.error || 'No pudimos empezar. Intenta de nuevo.');
-      v = { clave: r.clave, destino: { n: d.n, lat: d.lat, lon: d.lon }, pts: tz.pts.map(p => ({ lat: p.lat, lon: p.lon })), agua: !!tz.agua, inicio: Date.now(), llega: Date.now() + minutos * 6e4, cola: [], ult: null, envio: 0, gente: con.gente.map(x => x.nombre), vigila: r.vigila || null, avisa: vg ? vg.nombres : [], avisar: con.gente.length + con.contactos.filter(c => c.correo).length > 0 };
+      v = { clave: r.clave, bote: bt ? { id: bt.id, nombre: bt.nombre, eslora: bt.eslora, matricula: bt.matricula } : null, destino: { n: d.n, lat: d.lat, lon: d.lon }, pts: tz.pts.map(p => ({ lat: p.lat, lon: p.lon })), agua: !!tz.agua, inicio: Date.now(), llega: Date.now() + minutos * 6e4, cola: [], ult: null, envio: 0, gente: con.gente.map(x => x.nombre), vigila: r.vigila || null, avisa: vg ? vg.nombres : [], avisar: con.gente.length + con.contactos.filter(c => c.correo).length > 0 };
       guarda(); prende(); if (S.fix && Date.now() - S.fix.visto < 15000) punto(S.fix); pulso(); track('viaje-iniciar');   // pulso: un celular quieto puede no mandar posiciones nuevas
     },
     /* devuelven true si salió y false si quedó guardado para cuando haya señal */
@@ -1555,10 +1559,11 @@ V.gente.mount = async () => {
   if (Date.now() - (GENTE.t || 0) > 15000) { GENTE.t = Date.now(); const a = JSON.stringify(miGente()); try { await GENTE.traer(); } catch (e) { return; } if (location.hash === '#/gente' && JSON.stringify(miGente()) !== a && !document.querySelector('.modal')) render(); }
 };
 /* Antes de compartir se elige a quién avisar y se dice qué se comparte y hasta cuándo */
-function zarpar(d, tz, minutos) {
+function zarpar(d, tz, minutos, sinBote) {
+  const bt = BOTES.elegido(); if (!bt && !sinBote) return BOTES.elegir(b => { if ($('#tB') && b) $('#tB').textContent = b.nombre; zarpar(d, tz, minutos, !b); }, true);
   modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">¿A quién le avisamos?</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
   <p class="mut" style="margin:8px 0 0;font-size:15px;line-height:1.45">Verán en vivo hacia dónde vas y por dónde vas. Si activas el SOS, les avisamos a ellos y a tus contactos de emergencia.</p>
-  <div id="vjA" style="margin-top:8px"></div><div id="vjMas"></div><div id="vjVg"></div>
+  ${bt ? `<p class="row" style="margin:10px 0 0;gap:8px;font-size:15px">${ic('bote','var(--aqua)',20)}<span><span>Vas en</span> <strong translate="no">${esc(bt.nombre)}</strong></span></p>` : ''}<div id="vjA" style="margin-top:8px"></div><div id="vjMas"></div><div id="vjVg"></div>
   <details class="det" style="margin-top:6px"><summary><span>Qué comparto y hasta cuándo</span></summary><ul style="margin:4px 0 8px;padding-left:20px;line-height:1.5;font-size:14px"><li>Verán tu nombre, tu bote, tu destino, por dónde vas y a qué velocidad.</li><li>Quien tenga el enlace puede verlo. Mándalo solo a quien le tengas confianza.</li><li>Se apaga cuando toques “Ya llegué”. Si se te olvida, vence 24 horas después de tu última posición o de la hora de llegada.</li></ul></details>
   <div class="row" style="margin-top:14px;gap:12px;align-items:flex-start;background:var(--ink2);border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px">${ic('mira','var(--gold)')}<p style="margin:0;flex:1;font-size:14px;line-height:1.4">Deja la app abierta y la pantalla encendida. Si la cierras o te quedas sin señal, verán tu última posición y hace cuánto fue.</p></div>
   <button class="btn aq w" id="vjYa" style="margin-top:16px">Zarpar</button>`, m => {
@@ -1616,11 +1621,12 @@ const durac = h => { let m = Math.max(1, Math.round(h * 60)); const x = Math.flo
 const una = x => Math.round(x * 10) / 10;
 V.ruta = () => `${cab('Revisar mi ruta','herramientas')}<div class="pad">
 <p class="mut" style="margin:0;font-size:15px;line-height:1.45">Dime de dónde sales y a dónde vas. Te muestro la ruta por el agua, cómo va a estar el mar y dónde tanquear.</p>
-<form id="fruta"><label class="f">Salgo desde</label><button type="button" class="pick" id="pO">${ic('pin','var(--aqua)')}<span id="tO">${RT.o ? esc(RT.o.n) : '<span class="mut">Elige el punto de salida</span>'}</span></button>
+<form id="fruta">${BOTES.campo()}
+<label class="f">Salgo desde</label><button type="button" class="pick" id="pO">${ic('pin','var(--aqua)')}<span id="tO">${RT.o ? esc(RT.o.n) : '<span class="mut">Elige el punto de salida</span>'}</span></button>
 <label class="f">Voy hacia</label><button type="button" class="pick" id="pD">${ic('pin','var(--lime)')}<span id="tD">${RT.d ? esc(RT.d.n) : '<span class="mut">Elige el destino</span>'}</span></button>
 <div id="rmapa"></div>
 <div class="grid2"><label class="f">Fecha<input class="in" type="date" name="f" required value="${proxSalida()[0]}" min="${hoyISO()}" max="${hoyISO(6)}"></label><label class="f">Hora de salida<input class="in" type="time" name="h" required value="${proxSalida()[1]}"></label>
-<label class="f" style="margin-top:0">Velocidad (nudos)<input class="in" type="number" name="v" min="2" max="60" value="${+ls.get('wa_vel', 20) || 20}"></label><label class="f" style="margin-top:0">Gasto (litros por hora)<input class="in" type="number" name="c" min="1" max="2000" step="any" placeholder="Opcional" value="${+ls.get('wa_consumo', 0) || ''}"></label></div>
+<label class="f" style="margin-top:0">Velocidad (nudos)<input class="in" type="number" name="v" min="2" max="60" step="any" value="${BOTES.valores().v}"></label><label class="f" style="margin-top:0">Gasto (litros por hora)<input class="in" type="number" name="c" min="1" max="2000" step="any" placeholder="Opcional" value="${BOTES.valores().c}"></label></div><div id="bDatos"></div>
 <button class="btn w" style="margin-top:14px">Revisar ruta</button></form>
 <div id="rres" style="margin-top:16px"></div>
 <div class="cd" style="margin-top:16px"><p class="k" style="margin:0;color:var(--lime)">Zarpe</p><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.5">Cuando aplique, tramita el zarpe ante la Capitanía de Puerto de la DIMAR de tu jurisdicción, con los documentos de la embarcación y del capitán al día. Avisa a alguien en tierra tu ruta y tu hora de regreso.</p></div></div>`;
@@ -1651,6 +1657,7 @@ V.ruta.mount = () => {
   const cambio = () => { alAvanzar = null; $('#rres').innerHTML = ''; $('#rmapa').innerHTML = ''; pintarMapaRuta(); };
   $('#pO').onclick = () => elegirLugar('¿De dónde sales?', true, l => { RT.o = l; $('#tO').textContent = l.n; cambio(); }, RT.o || RT.d);
   $('#pD').onclick = () => elegirLugar('¿A dónde vas?', false, l => { RT.d = l; $('#tD').textContent = l.n; cambio(); }, RT.d || RT.o);
+  BOTES.montar(cambio);
   RUTAS.cargar(); pintarMapaRuta();
   if (RT.m && RT.m.ya) { RT.m.ya = false; setTimeout(() => $('#fruta') && $('#fruta').requestSubmit()); }   // viene de una ruta de la gente: se revisa el mar de una vez
   /* la hora avanza con el reloj hasta que la persona la cambie; el resultado ya abierto también */
@@ -1660,7 +1667,7 @@ V.ruta.mount = () => {
   const pulso = setInterval(() => F.isConnected ? alDia() : clearInterval(pulso), 2000);
   $('#fruta').onsubmit = async e => { e.preventDefault(); alAvanzar = null; if (ahora) { [F.f.value, F.h.value] = proxSalida(); } const f = Object.fromEntries(new FormData(e.target)), vel = +f.v || 20, gasto = +f.c || 0;
     if (!RT.o || !RT.d) return toast('Elige la salida y el destino.');
-    ls.set('wa_vel', vel); ls.set('wa_consumo', gasto);
+    ls.set('wa_vel', vel); ls.set('wa_consumo', gasto); BOTES.recordar();
     const R = $('#rres'); R.innerHTML = '<div class="cd mut">Revisando el mar en tu ruta…</div>';
     const ro = RT.o, rd = RT.d;
     let a; try { a = await analizarRuta(ro, rd, f.f, f.h, vel); } catch (err) { R.innerHTML = '<div class="cd mut">No pudimos revisar la ruta. Intenta de nuevo.</div>'; return; }
@@ -1679,7 +1686,7 @@ V.ruta.mount = () => {
     <details class="det" style="margin-top:8px"><summary>El mar tramo a tramo</summary>${a.res.map(r => `<div class="rp"><span class="dgs" style="background:${r.dg == null ? '#c9c0b4' : DGCOL[r.dg]};color:${r.dg >= 7 ? '#fff' : '#10303d'}">${r.dg == null ? '–' : r.dg}</span><span style="flex:1"><strong>${r.nombre}</strong> <span class="mut">${r.hora}</span><span class="mut" style="display:block;font-size:12px">${r.dg == null ? 'Sin datos' : r.prot ? 'Río o bahía' : DG[r.dg][0] + (r.est ? ' (estimada por viento)' : '')}</span></span><span style="text-align:right;font-size:13px">${r.ola == null ? '' : r.ola + ' m · '}${r.v == null ? '--' : Math.round(r.v)} kn<span class="mut" style="display:block;font-size:12px">ráf. ${r.g == null ? '--' : Math.round(r.g)}</span></span></div>`).join('')}</details></div>
     ${avisos.length ? `<div class="alert" style="margin-top:12px">${ic('shield','var(--coral)')}<div style="flex:1">${avisos.slice(0, nv).map(avisoP).join('')}${avisos.length > nv ? `<details class="det" style="margin-top:6px"><summary><span>Más avisos en esta ruta</span></summary>${avisos.slice(nv).map(avisoP).join('')}</details>` : ''}</div></div>` : ''}
     <div class="cd" style="margin-top:12px"><p class="k" style="margin:0 0 6px;color:var(--gold)">Dónde tanquear</p>
-    ${litros ? `<div class="trio" style="margin:8px 0"><div><span>Ida</span><strong>${litros} L</strong></div><div><span>Ida y vuelta</span><strong>${litros * 2} L</strong></div><div><span>Con reserva</span><strong>${litros * 3} L</strong></div></div><p class="mut" style="font-size:13px;margin:0 0 6px">Regla de los tercios: uno para ir, uno para volver y uno de reserva.</p>` : '<p class="mut" style="font-size:13px;margin:0 0 6px">Escribe arriba cuántos litros por hora gasta tu bote y te digo cuánto combustible llevar.</p>'}
+    ${litros ? `<div class="trio" style="margin:8px 0"><div><span>Ida</span><strong>${litros} L</strong></div><div><span>Ida y vuelta</span><strong>${litros * 2} L</strong></div><div><span>Con reserva</span><strong>${litros * 3} L</strong></div></div><p class="mut" style="font-size:13px;margin:0 0 6px">Regla de los tercios: uno para ir, uno para volver y uno de reserva.</p>${BOTES.tanque(litros)}` : '<p class="mut" style="font-size:13px;margin:0 0 6px">Escribe arriba cuántos litros por hora gasta tu bote y te digo cuánto combustible llevar.</p>'}
     ${u.comb.slice(0, 5).map(x => filaSitio(x, a.dist)).join('')}
     ${lejano ? `<p style="font-size:14px;line-height:1.45;margin:8px 0 0">No tenemos muelles con combustible cerca de esta ruta. Sal con el tanque lleno.</p><p class="mut" style="font-size:13px;margin:4px 0 0">El más cercano: ${esc(lejano.s.n)}, a ${Math.round(lejano.d)} mn de la ruta.</p>` : ''}
     <p class="mut" style="font-size:12px;margin:8px 0 0">Horarios y disponibilidad cambian. Llama antes de contar con ese combustible.</p></div>
@@ -1691,12 +1698,12 @@ V.ruta.mount = () => {
     let hl = hl0; alAvanzar = () => { [f.f, f.h] = proxSalida(); hl = horaTxt(Date.now() + a.horas * 36e5); $('#rSale').textContent = `Sales ${f.h} · llegas ${hl}`; };
     const rh = $('#rHora'); if (rh) rh.onclick = () => { ahora = false; $('#fruta').h.value = a.mejor.hora; $('#fruta').requestSubmit(); };
     $('#rZarpa').onclick = () => VIAJE.v ? (toast('Ya estás compartiendo un trayecto.'), location.hash = '#/viaje') : zarpar(rd, a.tz, Math.max(1, Math.round(a.horas * 60)));
-    $('#rAvisa').onclick = () => { track('ruta-avisar'); const en = window.WA_LANG === 'en', q = [en ? 'My boating plan (Water App)' : 'Mi plan de navegación (Water App)', `${ro.n} → ${rd.n}`, en ? `Leaving ${f.f} at ${f.h}. Arriving around ${hl}.` : `Salgo el ${f.f} a las ${f.h}. Llego hacia las ${hl}.`, en ? `${una(a.dist)} nautical miles at ${vel} knots.` : `${una(a.dist)} millas náuticas a ${vel} nudos.`, (en ? 'From: ' : 'Salida: ') + `https://maps.google.com/?q=${ro.lat},${ro.lon}`, (en ? 'To: ' : 'Destino: ') + `https://maps.google.com/?q=${rd.lat},${rd.lon}`, en ? 'If you do not hear from me, call the Coast Guard: 146.' : 'Si no sabes de mí, llama a Guardacostas: 146.']; window.open('https://wa.me/?text=' + encodeURIComponent(q.join('\n')), '_blank', 'noopener'); };
+    $('#rAvisa').onclick = () => { track('ruta-avisar'); const bz = BOTES.elegido(), en = window.WA_LANG === 'en', q = [en ? 'My boating plan (Water App)' : 'Mi plan de navegación (Water App)', ...(bz ? [(en ? 'Boat: ' : 'Bote: ') + bz.nombre + (bz.eslora ? ` (${bz.eslora})` : '')] : []), `${ro.n} → ${rd.n}`, en ? `Leaving ${f.f} at ${f.h}. Arriving around ${hl}.` : `Salgo el ${f.f} a las ${f.h}. Llego hacia las ${hl}.`, en ? `${una(a.dist)} nautical miles at ${vel} knots.` : `${una(a.dist)} millas náuticas a ${vel} nudos.`, (en ? 'From: ' : 'Salida: ') + `https://maps.google.com/?q=${ro.lat},${ro.lon}`, (en ? 'To: ' : 'Destino: ') + `https://maps.google.com/?q=${rd.lat},${rd.lon}`, en ? 'If you do not hear from me, call the Coast Guard: 146.' : 'Si no sabes de mí, llama a Guardacostas: 146.']; window.open('https://wa.me/?text=' + encodeURIComponent(q.join('\n')), '_blank', 'noopener'); };
     $('#rGpx').onclick = async () => { track('ruta-gps'); const arch = new File([RUTAS.gpx(ro, rd, a.tz.pts)], 'ruta-water-app.gpx', { type: 'application/gpx+xml' });
       try { if (navigator.canShare && navigator.canShare({ files: [arch] })) return await navigator.share({ files: [arch] }); } catch (err) { if (err && err.name === 'AbortError') return; }
       const l = document.createElement('a'); l.href = URL.createObjectURL(arch); l.download = arch.name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 6e4); toast('Archivo GPX listo para tu GPS o tu app de navegación.'); };
     $('#rCap').onclick = () => {
-      const txt = `Quiero zarpar el ${f.f} a las ${f.h} desde ${ro.n} hacia ${rd.n} (${Math.round(a.dist)} millas por el agua, a ${vel} nudos${gasto ? ', gasto ' + gasto + ' litros por hora' : ''}). Según el pronóstico, en la ruta el mar llega a Douglas ${p ? p.dg + ' (' + DG[p.dg][0] + ')' : 'sin datos'} y ráfagas de hasta ${Math.round(a.rafMax)} nudos. Estado: ${a.estado}. ¿Qué me recomiendas: hora de salida y regreso, ruta, combustible, qué revisar antes del zarpe y precauciones?`;
+      const bz = BOTES.elegido(), txt = `${bz ? `Voy en ${bz.nombre}${[bz.tipo, bz.eslora, bz.motores].filter(Boolean).length ? ' (' + [bz.tipo, bz.eslora, bz.motores].filter(Boolean).join(', ') + ')' : ''}. ` : ''}Quiero zarpar el ${f.f} a las ${f.h} desde ${ro.n} hacia ${rd.n} (${Math.round(a.dist)} millas por el agua, a ${vel} nudos${gasto ? ', gasto ' + gasto + ' litros por hora' : ''}). Según el pronóstico, en la ruta el mar llega a Douglas ${p ? p.dg + ' (' + DG[p.dg][0] + ')' : 'sin datos'} y ráfagas de hasta ${Math.round(a.rafMax)} nudos. Estado: ${a.estado}. ¿Qué me recomiendas: hora de salida y regreso, ruta, combustible, qué revisar antes del zarpe y precauciones?`;
       S.rutaCap = { txt, q: { o: ro, d: rd, fecha: f.f, hora: f.h, velocidad: vel } };
       S.chat.push({ role: 'user', content: txt }); ls.set('wa_chat', S.chat); location.hash = '#/chat'; };
   };
@@ -1747,27 +1754,22 @@ ${CAPITANIAS.filter(c => c[3]).map(c => `<a class="row" href="tel:+57${c[3]}" st
 
 /* bitácora */
 V.bitacora = () => {
-  const d = S.datos, b = d.bote;
+  const b = BOTES.enBitacora(), regs = BOTES.registros();
   let alerta = '';
   if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); alerta = `<div class="alert" style="margin-top:14px;${falta > 15 ? 'background:var(--card)' : ''}"><span class="ico" style="background:${falta > 15 ? 'var(--sea)' : 'var(--coral)'}">${ic('bell', falta > 15 ? 'var(--aqua)' : '#3a1e1f')}</span><div><strong>Próximo cambio de aceite</strong><p class="mut" style="margin:2px 0 6px;font-size:14px">${falta <= 0 ? 'Ya se pasó por ' + (-falta) + ' horas. ¡Agéndalo!' : 'Faltan ' + falta + ' horas de motor (cada ' + b.intervalo + ' h).'}</p>${falta > 15 ? '<a href="#/directorio" style="font-size:14px;font-weight:700">Buscar taller certificado</a>' : ''}</div></div>${falta <= 15 ? talleresAceite() || '<a href="#/directorio" style="display:block;margin-top:8px;font-size:14px;font-weight:700">Buscar taller certificado</a>' : ''}`; }
-  return `${cab('Bitácora','herramientas')}<div class="pad">
-${b ? `<div class="wx"><div class="row" style="justify-content:space-between"><p class="k" style="margin:0">Mi bote</p><button class="ib" id="editbote" aria-label="Editar bote" style="width:36px;height:36px;background:rgba(255,255,255,.35);color:#10303d">${ic('wrench','#10303d',18)}</button></div><p class="disp" style="margin:2px 0 0;font-size:22px">${esc(b.nombre || 'Mi bote')}</p><p style="margin:2px 0 0;font-size:14px;font-weight:600">${esc([b.tipo, b.eslora, b.motores].filter(String).join(' · '))}</p>
-<div class="row" style="margin-top:12px;gap:8px"><div class="c"><p style="font-size:12px;font-weight:600">Horas de motor</p><p style="font-size:20px;font-weight:800">${b.horas} h</p></div><div class="c"><p style="font-size:12px;font-weight:600">Registros</p><p style="font-size:20px;font-weight:800">${d.bitacora.length}</p></div></div></div>${alerta}`
+  return `${cab('Bitácora','herramientas','<a class="ch" href="#/botes" style="min-height:44px">My boats</a>')}<div class="pad">
+${BOTES.fichas()}${b ? `<div class="wx"><div class="row" style="justify-content:space-between"><p class="k" style="margin:0">Mi bote</p><button class="ib" id="editbote" aria-label="Editar bote" style="width:36px;height:36px;background:rgba(255,255,255,.35);color:#10303d">${ic('wrench','#10303d',18)}</button></div><p class="disp" style="margin:2px 0 0;font-size:22px">${esc(b.nombre || 'Mi bote')}</p><p style="margin:2px 0 0;font-size:14px;font-weight:600">${esc([b.tipo, b.eslora, b.motores].filter(String).join(' · '))}</p>
+<div class="row" style="margin-top:12px;gap:8px"><div class="c"><p style="font-size:12px;font-weight:600">Horas de motor</p><p style="font-size:20px;font-weight:800">${b.horas} h</p></div><div class="c"><p style="font-size:12px;font-weight:600">Registros</p><p style="font-size:20px;font-weight:800">${regs.length}</p></div></div></div>${alerta}`
  : `<div class="cd"><p class="k" style="margin:0;color:var(--lime)">Registra tu bote</p><p class="mut" style="font-size:14px">Con los datos de tu bote llevamos las horas de motor y te avisamos el mantenimiento.</p><button class="btn aq" id="editbote">Registrar mi bote</button></div>`}
 <div style="margin-top:12px">${ad('bitacora')}</div>
 <div class="row" style="justify-content:space-between;margin:20px 0 12px"><h2 class="k mut" style="margin:0;font-weight:400">Historial</h2><button class="btn" id="nuevo" style="min-height:42px">${ic('plus','#3a1e1f',16)}Registrar</button></div>
-${d.bitacora.length ? `<div class="list">${d.bitacora.map(r => `<div class="row" style="align-items:flex-start"><span class="ico" style="width:38px;height:38px">${ic(/zarpe/i.test(r.tipo) ? 'anchor' : /combus/i.test(r.tipo) ? 'route' : 'wrench', /arreglo/i.test(r.tipo) ? 'var(--coral)' : /manten/i.test(r.tipo) ? 'var(--lime)' : 'var(--aqua)', 20)}</span><div style="flex:1;border-bottom:1px solid #444;padding-bottom:12px"><div class="row" style="justify-content:space-between"><strong>${esc(r.tipo)}</strong><span class="mut" style="font-size:13px">${esc(String(r.fecha).slice(0,10))}</span></div><p class="mut" style="margin:3px 0 0;font-size:14px">${esc(r.detalle)}${r.horas ? ' · ' + esc(r.horas) + ' h' : ''}${r.costo ? ' · ' + cop(r.costo) : ''}${r.proveedor ? ' · ' + esc(r.proveedor) : ''}</p></div></div>`).join('')}</div>` : `<div class="empty">Aún no hay registros. Anota tu próximo zarpe o mantenimiento.</div>`}</div>`;
+${regs.length ? `<div class="list">${regs.map(r => `<div class="row" style="align-items:flex-start"><span class="ico" style="width:38px;height:38px">${ic(/zarpe/i.test(r.tipo) ? 'anchor' : /combus/i.test(r.tipo) ? 'route' : 'wrench', /arreglo/i.test(r.tipo) ? 'var(--coral)' : /manten/i.test(r.tipo) ? 'var(--lime)' : 'var(--aqua)', 20)}</span><div style="flex:1;border-bottom:1px solid #444;padding-bottom:12px"><div class="row" style="justify-content:space-between"><strong>${esc(r.tipo)}</strong><span class="mut" style="font-size:13px">${esc(String(r.fecha).slice(0,10))}</span></div><p class="mut" style="margin:3px 0 0;font-size:14px">${esc(r.detalle)}${r.horas ? ' · ' + esc(r.horas) + ' h' : ''}${r.costo ? ' · ' + cop(r.costo) : ''}${r.proveedor ? ' · ' + esc(r.proveedor) : ''}</p></div></div>`).join('')}</div>` : `<div class="empty">Aún no hay registros. Anota tu próximo zarpe o mantenimiento.</div>`}</div>`;
 };
 V.bitacora.mount = () => {
-  const b = S.datos.bote || {};
-  $('#editbote').onclick = () => modal(`<h2 class="t" style="font-size:22px">Mi bote</h2><form id="fb"><label class="f">Nombre del bote<input class="in" name="nombre" value="${esc(b.nombre||'')}" required></label><label class="f">Tipo<input class="in" name="tipo" value="${esc(b.tipo||'')}" placeholder="Lancha, velero, jet ski…"></label><label class="f">Eslora<input class="in" name="eslora" value="${esc(b.eslora||'')}" placeholder="Ej. 24 pies"></label><label class="f">Motores<input class="in" name="motores" value="${esc(b.motores||'')}" placeholder="Ej. 2 x 150 HP fuera de borda"></label>
-<label class="f">Horas de motor actuales<input class="in" type="number" name="horas" min="0" value="${esc(b.horas||0)}"></label><label class="f">Cambio de aceite cada (horas)<input class="in" type="number" name="intervalo" min="10" value="${esc(b.intervalo||100)}"></label><label class="f">Horas en el último cambio de aceite<input class="in" type="number" name="ultimoAceite" min="0" value="${esc(b.ultimoAceite||0)}"></label>
-<input type="hidden" name="contacto" value="${esc(b.contacto||'')}"><input type="hidden" name="contactoCel" value="${esc(b.contactoCel||'')}">
-<button class="btn w" style="margin-top:14px">Guardar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
-    m.querySelector('#fb').onsubmit = async e => { e.preventDefault(); try { await api('appBote', S.token, Object.fromEntries(new FormData(e.target))); m.remove(); toast('Bote guardado'); await cargar(true); render(); } catch (err) { toast(err.message); } };
-  });
+  const b = BOTES.enBitacora() || {};
+  $('#editbote').onclick = () => BOTES.form(b.id ? b : null, () => render(), true); BOTES.montarFichas();
   $('#nuevo').onclick = () => modal(`<h2 class="t" style="font-size:22px">Nuevo registro</h2><form id="fn"><label class="f">Tipo<select class="in" name="tipo"><option>Zarpe</option><option>Mantenimiento</option><option>Arreglo</option><option>Combustible</option><option>Otro</option></select></label><label class="f">Fecha<input class="in" type="date" name="fecha" value="${new Date().toISOString().slice(0,10)}" required></label><label class="f">Detalle<input class="in" name="detalle" placeholder="Ej. Salida a Puerto Velero / cambio de filtros"></label><label class="f">Horas de motor al terminar<input class="in" type="number" name="horas" min="0" value="${esc(b.horas||'')}"></label><label class="f row" style="gap:10px"><input type="checkbox" name="aceite" style="width:22px;height:22px"> Incluyó cambio de aceite</label><label class="f">Costo (COP)<input class="in" type="number" name="costo" min="0"></label><label class="f">Proveedor<input class="in" name="proveedor"></label><button class="btn w" style="margin-top:14px">Guardar en la bitácora</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
-    m.querySelector('#fn').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); f.aceite = !!f.aceite; try { const r = await api('appBitacora', S.token, f); if (!r.ok) throw new Error(r.error); m.remove(); toast('Guardado en la bitácora'); await cargar(true); render(); } catch (err) { toast(err.message); } };
+    m.querySelector('#fn').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); f.aceite = !!f.aceite; f.bote = b.id; try { const r = await api('appBitacora', S.token, f); if (!r.ok) throw new Error(r.error); m.remove(); toast('Guardado en la bitácora'); await cargar(true); render(); } catch (err) { toast(err.message); } };
   });
 };
 
@@ -1950,7 +1952,7 @@ V.sos = () => {
   return `${cab('Emergencia', 'inicio')}<div class="pad" style="text-align:center">
 <p class="mut" style="margin:0;line-height:1.45">Mantén presionado el botón <strong>3 segundos</strong> para pedir ayuda.</p>
 <button class="sosbtn" id="sosbtn" aria-label="Mantén presionado 3 segundos para activar el SOS"><span class="fill"></span><span style="position:relative">SOS</span><span style="position:relative;font-family:Barlow;font-size:14px;font-weight:700">Mantén 3 s</span></button>
-<label class="f" style="text-align:left;margin-top:26px">Personas a bordo<input class="in" id="personas" type="number" min="1" value="${esc(ls.get('wa_personas', 2))}"></label>
+<label class="f" style="text-align:left;margin-top:26px">Personas a bordo<input class="in" id="personas" type="number" min="1" value="${esc(ls.get('wa_personas', 2))}"></label>${BOTES.sos()}
 <div class="list" style="gap:8px;text-align:left;margin-top:16px">
 <div class="cd row" style="padding:12px 14px">${ic('phone','var(--red)')}<span style="font-size:14px"><strong>Llama al 146</strong>, Guardacostas de la Armada (24 h)</span></div>
 <div class="cd row" style="padding:12px 14px"><img src="${CAP}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover"><span style="font-size:14px"><strong>El Capitán Monkey te guía paso a paso</strong> y todo queda registrado con tu ubicación</span></div>
@@ -1961,7 +1963,7 @@ ${aQuienSOS().length ? `<a class="cd row" href="#/contactos" style="padding:12px
 };
 V.sos.mount = () => {
   if (S.sos) return V.sosActivo.mount();
-  const btn = $('#sosbtn'); let t = null;
+  BOTES.montarSos(); const btn = $('#sosbtn'); let t = null;
   const start = e => { e.preventDefault(); btn.classList.add('hold'); if (navigator.vibrate) navigator.vibrate(50); t = setTimeout(activarSOS, 3000); };
   const stop = () => { btn.classList.remove('hold'); clearTimeout(t); };
   btn.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
@@ -1971,8 +1973,8 @@ async function activarSOS() {
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   const personas = +($('#personas') && $('#personas').value) || '';
   ls.set('wa_personas', personas);
-  const b = S.datos.bote || {};
-  S.sos = { id: '', inicio: new Date().toISOString(), personas, bote: b.nombre || '', chat: [], lat: null, lon: null, con: aQuienSOS().map(c => ({ nombre: c.nombre })), avisoEn: Date.now() + AVISO_ESPERA };
+  const b = BOTES.elegido() || {};
+  S.sos = { id: '', inicio: new Date().toISOString(), personas, bote: b.nombre || '', boteD: [b.eslora, b.matricula && 'matrícula ' + b.matricula].filter(Boolean).join(', '), chat: [], lat: null, lon: null, con: aQuienSOS().map(c => ({ nombre: c.nombre })), avisoEn: Date.now() + AVISO_ESPERA };
   ls.set('wa_sos', S.sos); render(); track('sos-activado');
   const p = await posicion(8000); if (p) { S.sos.lat = p.lat; S.sos.lon = p.lon; }
   await registrarSOS(); if (!S.sos) return;
@@ -2009,7 +2011,7 @@ const misContactos = () => (S.datos && S.datos.contactosSOS) || [];
 /* a quiénes les llega el SOS: los contactos de emergencia y, si va en un viaje compartido, las personas que eligió al zarpar */
 const aQuienSOS = () => { const l = misContactos(), v = VIAJE.v, ya = l.map(c => c.nombre.toLowerCase()); return [...l, ...((v && v.gente) || []).filter(n => !ya.includes(n.toLowerCase())).map(n => ({ nombre: n }))]; };
 /* para SMS y WhatsApp también sirve el contacto que ya estaba en los datos del bote */
-const contactosTel = () => { const l = misContactos(), b = (S.datos && S.datos.bote) || {}; return l.length ? l : b.contactoCel ? [{ nombre: b.contacto || 'Mi contacto', cel: telWa(b.contactoCel), correo: '' }] : []; };
+const contactosTel = () => { const l = misContactos(), b = (S.datos && (S.datos.bote || S.datos.contactoBote)) || {}; return l.length ? l : b.contactoCel ? [{ nombre: b.contacto || 'Mi contacto', cel: telWa(b.contactoCel), correo: '' }] : []; };
 const telWa = v => { const d = String(v || '').replace(/\D/g, ''); return /^3\d{9}$/.test(d) ? '57' + d : d; };
 const smsTodos = texto => { const n = contactosTel().map(c => '+' + telWa(c.cel)), ios = /iPhone|iPad|iPod/.test(navigator.userAgent), t = encodeURIComponent(texto); return ios ? (n.length > 1 ? `sms:/open?addresses=${n.join(',')}&body=${t}` : `sms:${n[0]}&body=${t}`) : `sms:${n.join(',')}?body=${t}`; };
 const mensajeContacto = () => { const s = S.sos, u = S.datos.usuario, en = window.WA_LANG === 'en', m = s.lat != null ? 'https://maps.google.com/?q=' + s.lat + ',' + s.lon : ''; return en
@@ -2071,7 +2073,7 @@ setInterval(() => { if (S.sos && S.sos.avisoEn && !S.sos.aviso) { const f = S.so
 setInterval(() => { avisarContactos(); seguirUbicacion(); mandarCierres(); }, 20000);
 window.addEventListener('online', () => { avisarContactos(); mandarCierres(); });
 window.addEventListener('online', reintentarSOS);
-const mensajeGC = () => { const s = S.sos, u = S.datos.usuario, b = S.datos.bote || {}; return `🚨 EMERGENCIA EN EL MAR – reportada desde Water App\nNombre: ${u.nombre}\nBote: ${s.bote || 'sin dato'}${b.eslora ? ' (' + b.eslora + ')' : ''}\nPersonas a bordo: ${s.personas || 'sin dato'}\nUbicación: ${s.lat ? 'https://maps.google.com/?q=' + s.lat + ',' + s.lon : 'sin GPS'}\nHora: ${new Date().toLocaleString('es-CO')}`; };
+const mensajeGC = () => { const s = S.sos, u = S.datos.usuario; return `🚨 EMERGENCIA EN EL MAR – reportada desde Water App\nNombre: ${u.nombre}\nBote: ${s.bote || 'sin dato'}${s.boteD ? ' (' + s.boteD + ')' : ''}\nPersonas a bordo: ${s.personas || 'sin dato'}\nUbicación: ${s.lat ? 'https://maps.google.com/?q=' + s.lat + ',' + s.lon : 'sin GPS'}\nHora: ${new Date().toLocaleString('es-CO')}`; };
 V.sosActivo = () => `<header class="top" style="background:var(--red);color:#fff;margin-bottom:12px"><h1 class="t" style="flex:1;font-size:22px">SOS activo</h1><button class="btn" id="fin" style="background:#fff;color:var(--red);min-height:40px">Estoy a salvo</button></header>
 <div class="pad" id="sosInfo">${V.sosActivo.info()}</div>
 <div class="msgs" id="msgs" style="margin-top:12px;padding-bottom:140px">${burbujas(S.sos.chat)}</div>
@@ -2148,7 +2150,7 @@ async function guardarContactos(l) {
 }
 function ponerContactos(r) { if (!r.ok) throw new Error(r.error); S.datos.contactosSOS = r.contactos; if (r.app) S.datos.contactosApp = r.app; ls.set('wa_cache', S.datos); }
 function editarContacto(i, pre) {
-  const l = misContactos(), b = S.datos.bote || {}, c = l[i] || pre || (!l.length && b.contactoCel ? { nombre: b.contacto || '', cel: b.contactoCel } : {}), nuevo = !l[i];
+  const l = misContactos(), b = S.datos.bote || S.datos.contactoBote || {}, c = l[i] || pre || (!l.length && b.contactoCel ? { nombre: b.contacto || '', cel: b.contactoCel } : {}), nuevo = !l[i];
   modal(`<h2 class="t" style="font-size:22px">${nuevo ? 'Agregar contacto' : 'Editar contacto'}</h2><form id="fct"><label class="f">Nombre<input class="in" name="nombre" maxlength="60" value="${esc(c.nombre || '')}" required></label><label class="f">Quién es para ti (opcional)<input class="in" name="parentesco" maxlength="30" value="${esc(c.parentesco || '')}" placeholder="Ej. mi hermana"></label><label class="f">Celular<input class="in" name="cel" type="tel" inputmode="tel" value="${esc(c.cel || '')}" placeholder="300 123 4567" required></label><label class="f">Correo (ahí le llega el aviso)<input class="in" name="correo" type="email" inputmode="email" autocapitalize="off" value="${esc(c.correo || '')}"></label>
 <label class="row" style="gap:10px;margin-top:14px;align-items:flex-start;font-size:14px;line-height:1.45"><input type="checkbox" name="autoriza" required style="width:22px;height:22px;flex-shrink:0"${nuevo ? '' : ' checked'}><span>Esta persona está de acuerdo con que la registre y con recibir mis avisos de emergencia.</span></label>
 <p id="ctErr" style="color:var(--gold);font-size:14px;margin:10px 0 0"></p><button class="btn w" style="margin-top:6px">Guardar</button>${nuevo ? '' : `<button type="button" class="btn sec w" id="ctDel" style="margin-top:10px">Quitar contacto</button>`}<button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
@@ -2167,7 +2169,7 @@ V.contactos.mount = () => {
   hacer('[data-cr]', b => confirm(WA_T(`¿Dejar de ser contacto de emergencia de ${b.dataset.n}? Le avisamos para que escoja a otra persona.`)) && api('appContactoQuitar', S.token, b.dataset.cr));
   if (Date.now() - (LISTA.tc || 0) > 15000) { LISTA.tc = Date.now(); const a = JSON.stringify([misContactos(), contactosApp()]); api('appContactosEstado', S.token).then(r => { ponerContactos(r); if (location.hash === '#/contactos' && JSON.stringify([misContactos(), contactosApp()]) !== a && !document.querySelector('.modal')) render(); }).catch(() => {}); }
   document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editarContacto(+b.dataset.ed));
-  const p = $('#ctPrueba'); if (p) p.onclick = async () => { p.disabled = true; p.textContent = 'Enviando la prueba…'; try { const g = await posicion(8000), r = await api('appProbarSOS', S.token, { lat: g && g.lat, lon: g && g.lon, personas: ls.get('wa_personas', '') }); if (!r.ok) throw new Error(r.error); toast(`Prueba enviada a tu correo ${r.correo}`); } catch (e) { toast(e.message); } p.disabled = false; p.textContent = 'Mandarme una prueba a mí'; };
+  const p = $('#ctPrueba'); if (p) p.onclick = async () => { p.disabled = true; p.textContent = 'Enviando la prueba…'; try { const g = await posicion(8000), r = await api('appProbarSOS', S.token, { lat: g && g.lat, lon: g && g.lon, bote: (BOTES.elegido() || {}).id || '', personas: ls.get('wa_personas', '') }); if (!r.ok) throw new Error(r.error); toast(`Prueba enviada a tu correo ${r.correo}`); } catch (e) { toast(e.message); } p.disabled = false; p.textContent = 'Mandarme una prueba a mí'; };
 };
 
 /* si alguien acepta mientras esta pantalla está abierta, sale sin tener que cerrar la app */
@@ -2450,7 +2452,7 @@ async function montarInvCap() {
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
 <a class="cd lnk" href="#/aprende" style="margin-top:12px;align-items:center">${APRENDE.estrella(22, true)}<strong style="flex:1">Mis estrellas</strong><strong style="font-size:18px">${APRENDE.total()}</strong></a>
 <button type="button" class="cd lnk" id="crewPerfil" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('foto','var(--gold)')}<strong>Mi foto y apodo en Crew</strong></button>
-${anioFila()}${JUEGO.fila()}<div id="misPtos"></div>
+${BOTES.enlace()}${anioFila()}${JUEGO.fila()}<div id="misPtos"></div>
 <div id="misEmp">${misEmpresas()}</div>
 <a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
 <a class="cd lnk" href="#/gente" style="margin-top:12px;align-items:center">${ic('user','var(--aqua)')}<strong>Mi gente en Water App</strong></a>
@@ -2487,7 +2489,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Home', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Tools', 'tools'], ['reservas', 'Bookings', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2511,7 +2513,7 @@ async function render() {
   document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos\b|chat\b|ripa\b|ancla\b|mapa\b|viaje\b|rutas\/.|aprende\/.)/.test(location.hash));
   if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
-    const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
+    const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = BOTES.aplica(c);
     if (!S.datos) app.innerHTML = `<div class="empty" style="padding-top:40vh">Cargando Water App…</div>`;
     if (S.datos) refrescar(); else try { await cargar(true); } catch (e) { if (!S.datos) { app.innerHTML = `<div class="empty" style="padding-top:30vh">No pudimos conectarnos.<br><button class="btn" onclick="render()" style="margin-top:14px">Reintentar</button></div>`; return; } }
     if (!S.token) return;
