@@ -53,7 +53,9 @@ function appInvitacionAceptar(token, clave) {
         const f = filas_().find(x => String(x[2]) === yo), correo = norm_(f[6]), cel = String(f[5]).replace(/\D/g, ''), mias = contactosSOS_(de);
         if (!mias.some(c => (c.correo && c.correo === correo) || dig_(c.cel) === dig_(cel))) {
           if (mias.length >= MAX_CONTACTOS) { err = 'Ya tiene ' + MAX_CONTACTOS + ' contactos. Pídele que quite a alguien primero.'; return; }
-          contactosHoja_().appendRow([de, limpio_(nombreFila_(f), 60), '', "'" + (/^3\d{9}$/.test(cel) ? '57' + cel : cel), correoOk_(correo) ? limpio_(correo, 120) : '', 'Sí, en la app', hoy_()]);
+          const g = contactosFilas_(), i = g.findIndex(r => String(r[0]) === de && String(r[8]) === yo);   // ya la había invitado por la lista
+          if (i >= 0) { contactosHoja_().getRange(i + 2, 6, 1, 2).setValues([['Sí, en la app', hoy_()]]); contactosHoja_().getRange(i + 2, 10).setValue('aceptado'); }
+          else contactosHoja_().appendRow([de, limpio_(nombreFila_(f), 60), '', '', '', 'Sí, en la app', hoy_(), 'C' + Utilities.getUuid().replace(/-/g, '').slice(0, 14), yo, 'aceptado']);
         }
       } else {
         const sh = genteHoja_(), g = genteFilas_(), i = g.findIndex(r => (String(r[1]) === de && String(r[2]) === yo) || (String(r[1]) === yo && String(r[2]) === de));

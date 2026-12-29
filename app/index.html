@@ -719,6 +719,7 @@ ${ad('inicio') ? `<div style="margin-top:20px">${ad('inicio')}</div>` : ''}
 </div>`;
 };
 V.inicio.mount = async () => {
+  LISTA.preguntar();
   capBannerMount();
   $('#compartir').onclick = async () => { const u = S.datos.usuario; const t = '¡Súmate a Water App by Water Pro! Afíliate gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } };
   $('#historia').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); };
@@ -1259,7 +1260,7 @@ const hora12 = t => new Date(t).toLocaleTimeString(window.WA_LANG === 'en' ? 'en
 const nombresTxt = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (window.WA_LANG === 'en' ? ' and ' : ' y ') + l[l.length - 1];
 const haceTxt = ms => { const m = Math.floor(ms / 6e4); return m < 1 ? 'hace menos de 1 min' : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h ${m % 60} min`; };
 /* ---------- mi gente: personas con Water App a las que se les avisa al zarpar ----------
-   No hay lista de afiliados: se invita con el celular o el correo exactos y la otra persona acepta. */
+   Se escoge en la lista (solo sale quien dijo que sí) o se invita con el celular o el correo exactos. La otra persona siempre acepta. */
 const miGente = () => (S.datos && S.datos.gente) || { gente: [], pedidas: [], porAceptar: [], viajes: [] };
 const GENTE = {
   poner(r) { if (!r || !r.ok) throw new Error((r && r.error) || 'No pudimos conectarnos. Intenta de nuevo.'); S.datos.gente = { gente: r.gente, pedidas: r.pedidas, porAceptar: r.porAceptar, viajes: r.viajes }; ls.set('wa_cache', S.datos); },
@@ -1271,7 +1272,8 @@ const GENTE = {
   /* avisos para Inicio: alguien te invitó o alguien te comparte su trayecto ahora */
   viajes: () => miGente().viajes.map(v => `<a class="cd lnk" href="/app/viaje.html#${esc(v.clave)}" style="margin-bottom:12px;align-items:center;border:1.5px solid ${v.sos ? 'var(--red)' : 'var(--aqua)'}">${ic('mira', v.sos ? 'var(--red)' : 'var(--aqua)')}<span style="flex:1;min-width:0"><strong style="display:block">${v.sos ? `${esc(v.nombre)} activó el SOS` : `${esc(v.nombre)} está navegando`}</strong><span class="mut" style="font-size:14px"><span>Hacia</span> <span translate="no">${esc(v.destino)}</span></span></span></a>`).join(''),
   inicio() { const g = miGente(); return GENTE.viajes()
-    + (g.porAceptar.length ? `<a class="cd lnk" href="#/gente" style="margin-bottom:12px;align-items:center;border:1.5px solid var(--lime)">${ic('user','var(--lime)')}<strong>${esc(g.porAceptar[0].nombre)} te quiere agregar</strong></a>` : ''); }
+    + (g.porAceptar.length ? `<a class="cd lnk" href="#/gente" style="margin-bottom:12px;align-items:center;border:1.5px solid var(--lime)">${ic('user','var(--lime)')}<strong>${esc(g.porAceptar[0].nombre)} te quiere agregar</strong></a>` : '')
+    + (contactosApp().porAceptar.length ? `<a class="cd lnk" href="#/contactos" style="margin-bottom:12px;align-items:center;border:1.5px solid var(--lime)">${ic('user','var(--lime)')}<strong>${esc(contactosApp().porAceptar[0].nombre)} te quiere de contacto de emergencia</strong></a>` : ''); }
 };
 /* ---------- agregar a alguien: contactos del teléfono, invitación por WhatsApp o escribiendo sus datos ----------
    Android (Chrome) abre la lista de contactos del teléfono y a la app solo le llega el que la persona escoge.
@@ -1293,6 +1295,7 @@ const SUMAR = {
     const sos = tipo === 'sos', ag = SUMAR.hayAgenda();
     const op = (id, icono, t, d) => `<button type="button" id="${id}" class="cd lnk" style="width:100%;margin-top:10px;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none;min-height:64px">${icono}<span style="flex:1"><strong style="display:block">${t}</strong><span class="mut" style="font-size:13px;line-height:1.35">${d}</span></span></button>`;
     modal(`<h2 class="t" style="font-size:22px">${sos ? 'Agregar contacto' : 'Agregar a mi gente'}</h2>
+${op('smL', ic('dir','var(--lime)'), 'Escoger de la lista', 'Personas con Water App que aceptaron aparecer')}
 ${ag ? op('smA', ic('user','var(--lime)'), 'Buscar en mis contactos', 'Escoges a una persona. Solo usamos esa.') : ''}
 <a id="smW" class="cd lnk" target="_blank" rel="noopener" aria-disabled="true" style="margin-top:10px;align-items:center;min-height:64px;opacity:.55">${ic('wa','var(--lime)')}<span style="flex:1"><strong style="display:block">Invitar por WhatsApp</strong><span class="mut" id="smWt" style="font-size:13px;line-height:1.35">Preparando tu enlace…</span></span></a>
 ${sos ? op('smM', ic('plus','var(--aqua)'), 'Escribirlo a mano', 'Nombre, celular y correo') : `<form id="smF" style="margin-top:16px"><label class="f">O escribe su celular o correo<input class="in" name="dato" autocapitalize="off" autocomplete="off" maxlength="120" required></label><button class="btn aq w" style="margin-top:10px">Invitar</button></form>`}
@@ -1313,6 +1316,9 @@ ${sos ? op('smM', ic('plus','var(--aqua)'), 'Escribirlo a mano', 'Nombre, celula
         if (c.cel.length < 10 && !c.correo) { err.textContent = 'Ese contacto no tiene un celular completo ni correo.'; return; }
         a.disabled = true; try { await invitar(c.cel.length >= 10 ? c.cel : c.correo, c.nombre); } catch (e) { err.textContent = e.message; } a.disabled = false;
       };
+      m.querySelector('#smL').onclick = () => { m.remove(); LISTA.elegir(sos ? { titulo: 'Escoge a tu contacto', pregunta: 'Le preguntamos si quiere ser tu contacto de emergencia. Cuenta desde que acepte.', boton: 'Pedirle que sea mi contacto', quien: true, extra: miGente().gente.map(g => ({ id: g.id, nombre: g.nombre, ciudad: '', gente: true })),
+          async listo(x, quien) { ponerContactos(await api('appContactoInvitar', S.token, x.id, quien)); track('contacto-sos', 'lista'); toast('Le preguntamos. Te avisamos cuando responda.'); render(); } }
+        : { titulo: 'Agregar a mi gente', pregunta: 'Le llega una invitación. Cuando acepte, la podrás elegir al zarpar.', boton: 'Invitar', async listo(x) { GENTE.poner(await api('appGenteInvitar', S.token, { lista: x.id })); track('gente-invitar', 'lista'); toast('Invitación enviada'); alCambiar(); } }); };
       const h = m.querySelector('#smM'); if (h) h.onclick = () => { m.remove(); editarContacto(-1); };
       const f = m.querySelector('#smF'); if (f) f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; try { await invitar(f.dato.value.trim()); f.reset(); } catch (x) { err.textContent = x.message; } b.disabled = false; };
     });
@@ -1333,6 +1339,48 @@ V.invita.mount = async clave => {
       aviso(`<strong style="font-size:18px">¡Listo!</strong><p style="margin:8px 0 0">${sos ? `Ya eres contacto de emergencia de <span translate="no">${esc(r.de)}</span>.` : `<span translate="no">${esc(r.de)}</span> <span>ya está en tu gente.</span>`}</p><a class="btn aq w" href="#/${sos ? '' : 'gente'}" style="margin-top:14px">Seguir</a>`); }
     catch (x) { toast(x.message); b.disabled = false; } };
 };
+/* ---------- lista de afiliados: solo salen quienes dijeron que sí ---------- */
+const contactosApp = () => (S.datos && S.datos.contactosApp) || { pedidas: [], porAceptar: [], soy: [] };
+const LISTA = {
+  l: null, t: 0,
+  async traer() { if (this.l && Date.now() - this.t < 60000) return this.l; const r = await api('appLista', S.token); if (!r.ok) throw new Error(r.error); this.l = r.lista; this.t = Date.now(); return this.l; },
+  async permiso(si) { const r = await api('appListaPermiso', S.token, si); if (!r.ok) throw new Error(r.error); S.datos.enLista = r.lista; ls.set('wa_cache', S.datos); track('lista', si ? 'si' : 'no'); },
+  /* o = { titulo, pregunta, boton, quien (pide "quién es para ti"), extra: [{id,nombre,ciudad}], listo(persona, quien) } */
+  elegir(o) {
+    const sin = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const m = modal(`<h2 class="t" style="font-size:22px">${o.titulo}</h2><div id="liC"><input class="in" id="liQ" type="search" autocomplete="off" placeholder="Buscar por nombre o ciudad" aria-label="Buscar por nombre o ciudad"><div id="liL" style="margin-top:10px;max-height:46vh;overflow:auto"><p class="mut">Cargando la lista…</p></div><p class="mut" style="font-size:13px;line-height:1.45;margin:12px 0 0">Aquí salen solo las personas que aceptaron aparecer.</p></div><button type="button" class="btn sec w" data-close style="margin-top:12px">Cerrar</button>`);
+    const q = m.querySelector('#liQ'), L = m.querySelector('#liL'); q.blur();   // sin teclado encima: primero se ve la lista
+    let todos = null;
+    const confirmar = x => {
+      m.querySelector('#liC').innerHTML = `<p style="font-size:18px;margin:4px 0 0"><strong translate="no">${esc(x.nombre)}</strong>${x.ciudad ? ` <span class="mut" translate="no">· ${esc(x.ciudad)}</span>` : ''}</p><p style="line-height:1.5;margin:8px 0 0">${o.pregunta}</p>${o.quien ? `<label class="f">Quién es para ti (opcional)<input class="in" id="liP" maxlength="30" placeholder="Ej. mi hermana"></label>` : ''}<p id="liE" role="alert" style="color:var(--gold);font-size:14px;margin:10px 0 0"></p><button type="button" class="btn aq w" id="liS" style="margin-top:8px">${o.boton}</button>`;
+      const b = m.querySelector('#liS'); b.onclick = async () => { b.disabled = true; try { await o.listo(x, o.quien ? m.querySelector('#liP').value.trim() : ''); m.remove(); } catch (e) { m.querySelector('#liE').textContent = e.message; b.disabled = false; } };
+    };
+    const pinta = () => {
+      if (!todos) return;
+      const p = sin(q.value).split(/\s+/).filter(Boolean), r = todos.filter(x => { const w = sin(x.nombre + ' ' + (x.ciudad || '')).split(/\s+/); return p.every(t => w.some(y => y.startsWith(t))); });
+      L.innerHTML = r.length ? r.map(x => `<button type="button" data-li="${esc(x.id)}" class="row" style="width:100%;gap:12px;padding:10px 0;min-height:56px;background:none;border:none;border-bottom:1px solid #444;color:inherit;font:inherit;text-align:left;cursor:pointer"><span class="ico" translate="no" style="width:40px;height:40px;border-radius:50%;font-weight:700;color:var(--aqua)">${esc(x.nombre[0].toUpperCase())}</span><span style="flex:1;min-width:0"><strong translate="no" style="display:block">${esc(x.nombre)}</strong>${x.gente ? '<span class="mut" style="font-size:13px">Mi gente</span>' : `<span class="mut" translate="no" style="font-size:13px">${esc(x.ciudad)}</span>`}</span></button>`).join('')
+        : `<p class="mut" style="line-height:1.5">${todos.length ? 'No encontramos a esa persona. Puede que todavía no haya aceptado aparecer: agrégala con su celular o su correo.' : 'Todavía no hay nadie en la lista. Agrégala con su celular o su correo.'}</p>`;
+      L.querySelectorAll('[data-li]').forEach(b => b.onclick = () => confirmar(todos.find(x => x.id === b.dataset.li)));
+    };
+    q.oninput = pinta;
+    this.traer().then(l => { todos = [...(o.extra || []), ...l]; pinta(); }).catch(() => { todos = (o.extra || []); if (todos.length) pinta(); else L.innerHTML = '<p class="mut">No pudimos cargar la lista. Revisa tu conexión.</p>'; });
+  },
+  texto: '<p style="line-height:1.5;margin:0">Otros afiliados podrán escogerte como contacto de emergencia o para avisarte cuando zarpen. Tú decides si aceptas.</p><p class="mut" style="font-size:14px;line-height:1.5;margin:10px 0 0">Solo ven tu nombre, la inicial de tu apellido y tu ciudad. Nunca tu celular ni tu correo sin tu permiso. Lo puedes cambiar en Mi perfil.</p>',
+  /* una sola vez, en Inicio y sin tapar nada más */
+  preguntar() {
+    if (!S.datos || S.datos.enLista !== null || ls.get('wa_lista_preg', 0)) return;
+    setTimeout(() => {
+      if (!S.token || S.sos || VIAJE.v || !/^#?\/?(inicio)?$/.test(location.hash) || document.querySelector('.modal,.llamada') || S.datos.enLista !== null) return;
+      ls.set('wa_lista_preg', Date.now());
+      modal(`<h2 class="t" style="font-size:22px">¿Quieres que tu gente te encuentre para cuidarse en el mar?</h2>${LISTA.texto}<button type="button" class="btn aq w" id="lpSi" style="margin-top:16px;min-height:56px;font-size:16px">Sí, claro</button><button type="button" class="btn sec w" id="lpNo" style="margin-top:10px">No, gracias</button>`, m => {
+        const r = (id, si) => m.querySelector(id).onclick = async () => { m.querySelectorAll('button').forEach(b => b.disabled = true); try { await LISTA.permiso(si); toast(si ? '¡Listo! Ya te pueden encontrar.' : 'Listo, no aparecerás en la lista.'); } catch (e) { ls.set('wa_lista_preg', 0); toast('No pudimos guardarlo. Te preguntamos después.'); } m.remove(); };
+        r('#lpSi', true); r('#lpNo', false);
+      });
+    }, 2500);
+  }
+};
+V.aparecer = () => { const si = S.datos.enLista === true; return `${cab('Aparecer en la lista','perfil')}<div class="pad"><div class="cd" style="padding:18px"><h2 style="font-size:20px;line-height:1.3;margin:0 0 10px">${si ? 'Tu gente ya te puede encontrar' : '¿Quieres que tu gente te encuentre para cuidarse en el mar?'}</h2>${LISTA.texto}<button class="btn ${si ? 'sec' : 'aq'} w" id="apB" style="margin-top:16px;min-height:56px;font-size:16px">${si ? 'Dejar de aparecer' : 'Sí, claro'}</button></div></div>`; };
+V.aparecer.mount = () => { const b = $('#apB'); b.onclick = async () => { b.disabled = true; try { await LISTA.permiso(S.datos.enLista !== true); toast(S.datos.enLista ? '¡Listo! Ya te pueden encontrar.' : 'Listo, no aparecerás en la lista.'); render(); } catch (e) { toast('No pudimos guardarlo. Intenta de nuevo.'); b.disabled = false; } }; };
 V.gente = () => { const g = miGente(), fila = (x, n, b) => `<div class="cd row" style="padding:12px 14px;gap:10px;margin-top:8px"><strong translate="no" style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(n)}</strong>${b}</div>`, quitar = (x, t) => `<button class="btn sec" data-gq="${esc(x.id)}" style="min-height:44px;padding:0 14px;font-size:12px">${t}</button>`;
   return `${cab('Mi gente','perfil')}<div class="pad"><p style="margin:0 0 12px;line-height:1.5">Personas con Water App que puedes elegir cuando zarpas. Ven tu viaje en vivo y les avisamos si activas el SOS.</p>
 ${GENTE.viajes()}
@@ -1340,7 +1388,8 @@ ${g.porAceptar.map(x => `<div class="cd" style="padding:14px;border:1.5px solid 
 <div id="gMas"></div>
 ${g.gente.map(x => fila(x, x.nombre, quitar(x, 'Quitar'))).join('')}
 ${g.pedidas.length ? `<p class="k mut" style="margin:18px 0 0">Esperando que acepten</p>${g.pedidas.map(x => fila(x, x.dato, quitar(x, 'Cancelar'))).join('')}` : ''}
-${g.gente.length || g.pedidas.length ? '' : '<p class="mut" style="margin:12px 0 0;line-height:1.5">Aún no has agregado a nadie.</p>'}</div>`; };
+${g.gente.length || g.pedidas.length ? '' : '<p class="mut" style="margin:12px 0 0;line-height:1.5">Aún no has agregado a nadie.</p>'}
+<a class="cd lnk" href="#/contactos" style="margin-top:18px;align-items:center">${ic('phone','var(--lime)')}<span style="flex:1;min-width:0"><strong style="display:block">Tus contactos de emergencia</strong><span class="mut" style="font-size:14px;overflow-wrap:anywhere">${misContactos().length ? `<span translate="no">${esc(misContactos().map(c => c.nombre).join(', '))}</span>` : 'Todavía no tienes contactos registrados.'}</span></span></a></div>`; };
 V.gente.mount = async () => {
   GENTE.agregar($('#gMas'), () => { if (location.hash === '#/gente') render(); });
   const hacer = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = async () => { b.disabled = true; try { GENTE.poner(await fn(b)); render(); } catch (e) { toast(e.message); b.disabled = false; } });
@@ -1919,21 +1968,24 @@ V.sosActivo.mount = async () => {
 
 /* Mis contactos de emergencia: a quién se le avisa cuando la persona activa el SOS. */
 V.contactos = () => {
-  const l = misContactos();
+  const l = misContactos(), a = contactosApp(), n = l.length + a.pedidas.length, primero = x => esc(x.nombre.split(' ')[0]);
   return `${cab('Contactos de emergencia', 'seguridad')}<div class="pad">
 <p style="margin:0 0 14px;line-height:1.5">Si activas el SOS, les llega un correo con tu nombre, tu bote y <strong>tu ubicación</strong>.</p>
-${l.length ? `<div class="list" style="gap:10px">${l.map((c, i) => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0" translate="no"><strong style="font-size:17px">${esc(c.nombre)}</strong>${c.parentesco ? `<span class="mut" style="font-size:14px"> · ${esc(c.parentesco)}</span>` : ''}<p class="mut" style="margin:4px 0 0;font-size:14px;overflow-wrap:anywhere">+${esc(c.cel)}${c.correo ? '<br>' + esc(c.correo) : ''}</p></div><button class="ib" data-ed="${i}" aria-label="Editar contacto">${ic('wrench')}</button></div>${c.correo ? '' : `<p style="margin:8px 0 0;font-size:14px;color:var(--gold)">Sin correo no le llega solo: tendrías que mandarle el SMS tú.</p>`}<a href="https://wa.me/${esc(c.cel)}?text=${encodeURIComponent(contarle(c))}" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;font-size:14px;font-weight:700">Contarle por WhatsApp</a></div>`).join('')}</div>` : `<div class="empty" style="padding:24px 0">Todavía no tienes contactos registrados.</div>`}
-${l.length < 5 ? `<button class="btn w" id="ctAdd" style="margin-top:14px">${ic('plus','currentColor',18)}Agregar contacto</button>` : ''}
+${a.porAceptar.map(x => `<div class="cd" style="padding:14px;border:1.5px solid var(--lime);margin-bottom:12px"><strong>${esc(x.nombre)} te quiere de contacto de emergencia</strong><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.45">Si activa el SOS o no confirma que llegó de un viaje, te llega su ubicación por correo y notificación. Si aceptas, verá tu nombre, tu celular y tu correo.</p><div class="grid2" style="gap:8px;margin-top:12px"><button class="btn sec" data-cn="${esc(x.id)}">No, gracias</button><button class="btn aq" data-cs="${esc(x.id)}">Aceptar</button></div></div>`).join('')}
+${l.length ? `<div class="list" style="gap:10px">${l.map((c, i) => `<div class="cd" style="padding:14px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0" translate="no"><strong style="font-size:17px">${esc(c.nombre)}</strong>${c.parentesco ? `<span class="mut" style="font-size:14px"> · ${esc(c.parentesco)}</span>` : ''}<p class="mut" style="margin:4px 0 0;font-size:14px;overflow-wrap:anywhere">+${esc(c.cel)}${c.correo ? '<br>' + esc(c.correo) : ''}</p></div>${c.app ? `<button class="btn sec" data-cq="${esc(c.app)}" style="min-height:44px;padding:0 14px;font-size:12px">Quitar</button>` : `<button class="ib" data-ed="${i}" aria-label="Editar contacto">${ic('wrench')}</button>`}</div>${c.app ? '<p style="margin:8px 0 0;font-size:14px;color:var(--lime)">Aceptó en Water App</p>' : ''}${c.correo ? '' : `<p style="margin:8px 0 0;font-size:14px;color:var(--gold)">Sin correo no le llega solo: tendrías que mandarle el SMS tú.</p>`}${c.app ? '' : `<a href="https://wa.me/${esc(c.cel)}?text=${encodeURIComponent(contarle(c))}" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;font-size:14px;font-weight:700">Contarle por WhatsApp</a>`}</div>`).join('')}</div>` : a.pedidas.length ? '' : `<div class="empty" style="padding:24px 0">Todavía no tienes contactos registrados.</div>`}
+${a.pedidas.map(x => `<div class="cd row" style="padding:14px;gap:10px;margin-top:10px"><span style="flex:1;min-width:0"><strong translate="no" style="font-size:17px">${esc(x.nombre)}</strong><span style="display:block;margin-top:4px;font-size:14px;line-height:1.4;color:var(--gold)">${x.estado === 'pendiente' ? 'Falta que acepte. Todavía no le avisamos si activas el SOS.' : 'No es tu contacto. Escoge a otra persona.'}</span></span><button class="btn sec" data-cq="${esc(x.id)}" style="min-height:44px;padding:0 14px;font-size:12px">${x.estado === 'pendiente' ? 'Cancelar' : 'Quitar'}</button></div>`).join('')}
+${n < 5 ? `<button class="btn w" id="ctAdd" style="margin-top:14px">${ic('plus','currentColor',18)}Agregar contacto</button>` : ''}
 ${l.length ? `<button class="btn sec w" id="ctPrueba" style="margin-top:10px">Mandarme una prueba a mí</button><p class="mut" style="font-size:13px;line-height:1.45;margin:8px 0 0">La prueba solo te llega a ti, para que veas cómo se ve.</p>` : ''}
+${a.soy.length ? `<p class="k mut" style="margin:20px 0 0">Eres contacto de emergencia de</p>${a.soy.map(x => `<div class="cd row" style="padding:12px 14px;gap:10px;margin-top:8px"><strong translate="no" style="flex:1;min-width:0">${esc(x.nombre)}</strong><button class="btn sec" data-cr="${esc(x.id)}" data-n="${primero(x)}" style="min-height:44px;padding:0 14px;font-size:12px">Dejar de serlo</button></div>`).join('')}` : ''}
 <div class="row cd" style="margin-top:16px;background:var(--sea)">${ic('phone','var(--aqua)')}<span style="font-size:14px;line-height:1.45">Esto no le avisa a Guardacostas. En una emergencia, <strong>llama primero al 146</strong> o usa el VHF 16.</span></div></div>`;
 };
 const contarle = c => window.WA_LANG === 'en' ? `Hi ${c.nombre.split(' ')[0]}, I added you as my emergency contact in Water App. If I press SOS on the water, you'll get an email from admin@waterpro.com.co with my location. Please save that address so it doesn't go to spam.`
   : `Hola ${c.nombre.split(' ')[0]}, te puse como mi contacto de emergencia en Water App. Si activo el SOS en el agua, te llega un correo de admin@waterpro.com.co con mi ubicación. Guarda esa dirección en tus contactos para que no caiga en spam.`;
 async function guardarContactos(l) {
   const r = await api('appGuardarContactos', S.token, l.map(c => ({ ...c, autoriza: true })));
-  if (!r.ok) throw new Error(r.error);
-  S.datos.contactosSOS = r.contactos; ls.set('wa_cache', S.datos);
+  ponerContactos(r);
 }
+function ponerContactos(r) { if (!r.ok) throw new Error(r.error); S.datos.contactosSOS = r.contactos; if (r.app) S.datos.contactosApp = r.app; ls.set('wa_cache', S.datos); }
 function editarContacto(i, pre) {
   const l = misContactos(), b = S.datos.bote || {}, c = l[i] || pre || (!l.length && b.contactoCel ? { nombre: b.contacto || '', cel: b.contactoCel } : {}), nuevo = !l[i];
   modal(`<h2 class="t" style="font-size:22px">${nuevo ? 'Agregar contacto' : 'Editar contacto'}</h2><form id="fct"><label class="f">Nombre<input class="in" name="nombre" maxlength="60" value="${esc(c.nombre || '')}" required></label><label class="f">Quién es para ti (opcional)<input class="in" name="parentesco" maxlength="30" value="${esc(c.parentesco || '')}" placeholder="Ej. mi hermana"></label><label class="f">Celular<input class="in" name="cel" type="tel" inputmode="tel" value="${esc(c.cel || '')}" placeholder="300 123 4567" required></label><label class="f">Correo (ahí le llega el aviso)<input class="in" name="correo" type="email" inputmode="email" autocapitalize="off" value="${esc(c.correo || '')}"></label>
@@ -1949,11 +2001,22 @@ function editarContacto(i, pre) {
 }
 V.contactos.mount = () => {
   const a = $('#ctAdd'); if (a) a.onclick = () => SUMAR.abrir('sos', () => {});
-  /* si alguien aceptó por el enlace, aparece al volver a esta pantalla */
-  if (Date.now() - (V.contactos.t || 0) > 15000) { V.contactos.t = Date.now(); const n = JSON.stringify(misContactos()); cargar(true).then(() => { if (location.hash === '#/contactos' && JSON.stringify(misContactos()) !== n && !document.querySelector('.modal')) render(); }).catch(() => {}); }
+  const hacer = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await fn(b); if (r) { ponerContactos(r); render(); } else b.disabled = false; } catch (e) { toast(e.message); b.disabled = false; } });
+  hacer('[data-cs]', b => api('appContactoResponder', S.token, b.dataset.cs, true)); hacer('[data-cn]', b => api('appContactoResponder', S.token, b.dataset.cn, false)); hacer('[data-cq]', b => api('appContactoQuitar', S.token, b.dataset.cq));
+  hacer('[data-cr]', b => confirm(WA_T(`¿Dejar de ser contacto de emergencia de ${b.dataset.n}? Le avisamos para que escoja a otra persona.`)) && api('appContactoQuitar', S.token, b.dataset.cr));
+  if (Date.now() - (LISTA.tc || 0) > 15000) { LISTA.tc = Date.now(); const a = JSON.stringify([misContactos(), contactosApp()]); api('appContactosEstado', S.token).then(r => { ponerContactos(r); if (location.hash === '#/contactos' && JSON.stringify([misContactos(), contactosApp()]) !== a && !document.querySelector('.modal')) render(); }).catch(() => {}); }
   document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editarContacto(+b.dataset.ed));
   const p = $('#ctPrueba'); if (p) p.onclick = async () => { p.disabled = true; p.textContent = 'Enviando la prueba…'; try { const g = await posicion(8000), r = await api('appProbarSOS', S.token, { lat: g && g.lat, lon: g && g.lon, personas: ls.get('wa_personas', '') }); if (!r.ok) throw new Error(r.error); toast(`Prueba enviada a tu correo ${r.correo}`); } catch (e) { toast(e.message); } p.disabled = false; p.textContent = 'Mandarme una prueba a mí'; };
 };
+
+/* si alguien acepta mientras esta pantalla está abierta, sale sin tener que cerrar la app */
+const refrescaGente = (() => { let t = 0; return ya => {
+  const v = { '#/contactos': 'contactos', '#/gente': 'gente' }[location.hash];
+  if (!v || !S.token || !S.datos || S.sos || document.hidden || document.querySelector('.modal') || (!ya && Date.now() - t < 5000)) return;
+  t = Date.now(); LISTA.tc = 0; GENTE.t = 0; V[v].mount();
+}; })();
+addEventListener('focus', () => refrescaGente()); document.addEventListener('visibilitychange', () => refrescaGente());
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'aviso') refrescaGente(true); });
 
 V.admin = () => `${cab('Analítica','inicio')}<div class="empty">Cargando…</div>`;
 
@@ -2228,6 +2291,7 @@ V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio'
 <div id="misEmp">${misEmpresas()}</div>
 <a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
 <a class="cd lnk" href="#/gente" style="margin-top:12px;align-items:center">${ic('user','var(--aqua)')}<strong>Mi gente en Water App</strong></a>
+<a class="cd lnk" href="#/aparecer" style="margin-top:12px;align-items:center">${ic('dir','var(--aqua)')}<strong style="flex:1">Aparecer en la lista</strong><span class="mut">${S.datos.enLista ? 'Sí' : 'No'}</span></a>
 <button class="cd lnk" id="invCap" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('send','var(--lime)')}<span style="flex:1"><strong style="display:block">Invitar a un capitán</strong><span class="mut" id="invCapN" style="font-size:13px">Con tu enlace queda registrado que lo trajiste tú</span></span></button>
 ${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a><a class="cd lnk" href="#/solicitudes" style="margin-top:12px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores (solo administrador)</strong><span class="solBadge" style="display:none"></span></a><a class="cd lnk" href="#/puntos" style="margin-top:12px;align-items:center">${ic('pin','var(--lime)')}<strong>Puntos del mapa (solo administrador)</strong></a>` : ''}<div class="cd row" style="margin-top:12px;justify-content:space-between" translate="no"><strong>${WA_LANG === 'en' ? 'Language' : 'Idioma'}</strong>${WA_LANG_BTN()}</div>${PUSH.filaPerfil()}<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center">${ic('idea','var(--lime)')}<strong>Buzón de sugerencias${u.admin ? ' · ver respuestas' : ''}</strong></a><a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('ig','var(--aqua)')}<strong>Instagram de Water Pro · @waterprofest</strong></a><a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
 ${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-top:12px;align-items:center">${ic('home','var(--lime)')}<strong>Instalar Water App en el celular</strong></a>` : ''}<a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
@@ -2260,7 +2324,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', puntos: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', puntos: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
