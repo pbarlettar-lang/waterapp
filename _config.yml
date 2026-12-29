@@ -5,4 +5,5 @@ include:
 exclude:
   - tiendas
   - servidor-chat
+  - respaldo
   - .github
