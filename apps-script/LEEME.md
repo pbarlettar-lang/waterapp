@@ -112,7 +112,10 @@ Mientras el activador no corra, la app no muestra ni promete el aviso. Los tiemp
 (llave de Mux con permiso "Mux Video", leer y escribir) y `CREW_VIDEOS` = `Admin`; 2) pegar los tres archivos y publicar una versión nueva;
 3) publicar la app. Sin esas propiedades los videos quedan apagados y Crew sigue igual.
 - `CREW_VIDEOS`: `Admin` = solo administradores (prueba), `Sí` = todos, vacío = apagado. `CREW_VIDEOS_MAX`: tope de videos guardados (10 si está vacío).
-- La pestaña "Crew videos" se crea sola. Todo video espera a un administrador; quitarlo o borrarlo también lo borra de Mux.
+- La pestaña "Crew videos" se crea sola. Quitar o borrar un video también lo borra de Mux.
+- Nadie aprueba los videos: la IA mira un cuadro cada 2 segundos y lo que se dice. Limpio sale solo; con algo prohibido (`CREWVI_PIDE`) se bloquea, se borra y su autor ve el motivo.
+  Si la IA no contesta, se reintenta por unas 4 horas y después queda en "Por revisar", sin aviso a los administradores. `crewVideoReloj` es un activador que se pone y se quita solo mientras hay videos por revisar.
+- `crewVideoPonerAlDia`: a mano, una vez, para los videos que quedaron esperando con las reglas de antes.
 - Si alguien pide borrar su cuenta, borrar sus videos desde la app o con `crewVideoBorrar_('CR-…')`.
 
 ## Crew: avisos de publicaciones nuevas y etiquetas
