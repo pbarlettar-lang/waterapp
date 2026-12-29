@@ -56,7 +56,7 @@ const crewOcultos_ = (B, codigo) => { const s = {}; B.forEach(r => { const a = S
 const crewSuspendido_ = codigo => crewF_(crewH_('b')).some(r => r[0] === '*' && String(r[1]) === String(codigo));
 const CREW_ERR = { ido: { ok: false, falta: true, error: 'Esa publicación ya no está.' }, sus: { ok: false, error: 'Tu cuenta no puede publicar en Crew. Escríbenos a fundacionwaterpro@gmail.com.' }, cer: { ok: false, cerrada: true, error: 'Crew está cerrada por un momento. Vuelve más tarde.' } };
 
-/** El muro. antes: milisegundos de la última publicación recibida (para "ver más"); 0 trae la primera página, lo mejor de la semana y la foto ganadora. una: ID de una publicación, para abrirla desde un aviso. */
+/** El muro. antes: milisegundos de la última publicación recibida (para "ver más"); 0 trae la primera página, lo mejor de la semana y la foto ganadora. una: ID de una publicación (CR-…), para abrirla desde un aviso, o de una persona (CU-…), para ver su perfil. */
 function appCrew(token, antes, una) {
   return conSesion_(token, u => {
     if (crewCerrada_()) return CREW_ERR.cer;
@@ -66,7 +66,7 @@ function appCrew(token, antes, una) {
     const todos = crewF_(crewH_('p')).map(crewPost_).filter(p => p.id && !ocultos[p.cod] && !repMios[p.id]);
     const verV = crewVideoPara_(u), VI = verV ? crewVideoMapa_(todos) : {}; if (!verV) for (let i = todos.length - 1; i >= 0; i--) if (todos[i].tipo === 'video') todos.splice(i, 1);
     const V = {}; crewF_(crewH_('v')).forEach(r => { const id = String(r[0]), x = V[id] = V[id] || { n: 0, s: 0, mio: 0 }, n = Number(r[2]) || 0; if (!n) return; x.n++; x.s += n; if (String(r[1]) === yo) x.mio = n; });
-    const P = crewPerfiles_(), ver = (cod, q) => ({ q: (P[cod] && P[cod].apodo) || q, av: (P[cod] && P[cod].av) || '' });
+    const P = crewPerfiles_(), PID = {}, ver = (cod, q) => ({ q: (P[cod] && P[cod].apodo) || q, av: (P[cod] && P[cod].av) || '', u: PID[cod] = PID[cod] || crewPid_(cod) });   // u: con qué se abre su perfil, nunca el código
     const C = {}; crewF_(crewH_('c')).map(crewCom_).forEach(c => { if (c.est === 'Publicado' && !ocultos[c.cod] && !repMios[c.id]) (C[c.post] = C[c.post] || []).push(Object.assign({ id: c.id, t: c.t, f: c.f, mio: c.cod === yo }, ver(c.cod, c.q))); });
     const E = crewEtFilas_(yo, ocultos, ver);
     const caps = capitanesAprobados_(), estrella = {};
@@ -74,13 +74,20 @@ function appCrew(token, antes, una) {
     const publica = x => x.n >= CREW_MIN && x.s / x.n >= CREW_BAJA ? Math.round(x.s / x.n * 10) / 10 : 0;
     const sale = p => {
       const x = V[p.id] || { n: 0, s: 0, mio: 0 }, mio = p.cod === yo;
-      const w = ver(p.cod, p.q), o = { id: p.id, q: w.q, av: w.av, cap: !!caps[p.cod], est: estrella[p.cod] || 0, tipo: p.tipo, t: p.t, lu: p.lu, p: p.p, nota: p.nota, f: p.f, mio: mio, n: x.n, v: x.mio, cs: (C[p.id] || []).slice(-40), nc: (C[p.id] || []).length };
+      const w = ver(p.cod, p.q), o = { id: p.id, q: w.q, av: w.av, u: w.u, cap: !!caps[p.cod], est: estrella[p.cod] || 0, tipo: p.tipo, t: p.t, lu: p.lu, p: p.p, nota: p.nota, f: p.f, mio: mio, n: x.n, v: x.mio, cs: (C[p.id] || []).slice(-40), nc: (C[p.id] || []).length };
       if (VI[p.id]) Object.assign(o, VI[p.id]);
       if (p.nota && (mio || x.mio)) o.prom = publica(x);
-      const et = E[p.id]; if (et) { o.et = et.filter(e => e.est === 'Sí' || mio).map(e => mio ? { q: e.q, id: e.id, pend: e.est !== 'Sí' } : { q: e.q }); const m = et.find(e => e.cod === yo); if (m) o.yoEt = m.est; }
+      const et = E[p.id]; if (et) { o.et = et.filter(e => e.est === 'Sí' || mio).map(e => mio ? { q: e.q, u: e.u, id: e.id, pend: e.est !== 'Sí' } : { q: e.q, u: e.u }); const m = et.find(e => e.cod === yo); if (m) o.yoEt = m.est; }
       if (p.est !== 'Publicado') { o.estado = p.est; o.mot = p.mot; }
       return o;
     };
+    if (/^CU-/.test(una || '')) {   // el perfil de una persona: solo lo que ya se ve en Crew
+      const suyas = todos.filter(p => crewPidDe_(PID, p.cod) === String(una) && (p.est === 'Publicado' || (p.cod === yo && /^(En revisión|Escondido|Quitado)$/.test(p.est)))).sort((a, b) => b.f - a.f);
+      const cod = suyas.length ? suyas[0].cod : filas_().map(f => String(f[2])).find(c => c && crewPidDe_(PID, c) === String(una)); if (!cod || ocultos[cod]) return { ok: false, falta: true, error: 'No encontramos a esa persona en Crew.' };
+      if (!suyas.length && cod !== yo && !crewAceptadas_(cod)) return { ok: false, falta: true, error: 'No encontramos a esa persona en Crew.' };
+      const f = suyas.length ? null : filas_().find(x => String(x[2]) === cod), w = ver(cod, suyas.length ? suyas[0].q : nombreCorto_(f)), pub = suyas.filter(p => p.est === 'Publicado'), v = id => V[id] || { n: 0, s: 0 }, r = T0 ? suyas.filter(p => p.f < T0) : suyas;
+      return { ok: true, persona: { u: String(una), q: w.q, av: w.av, cap: !!caps[cod], est: estrella[cod] || 0, mio: cod === yo, n: pub.length, cool: pub.reduce((s, p) => s + (p.nota ? 0 : v(p.id).n), 0), mejor: pub.reduce((m, p) => p.nota ? Math.max(m, publica(v(p.id))) : m, 0) }, lista: r.slice(0, 30).map(sale), mas: r.length > 30 };
+    }
     if (una) { const p = todos.find(x => x.id === String(una) && (x.est === 'Publicado' || x.cod === yo)); return p && p.est !== 'Borrado' ? { ok: true, post: sale(p) } : CREW_ERR.ido; }
     const vis = todos.filter(p => p.est === 'Publicado' || (p.cod === yo && /^(En revisión|Escondido|Quitado)$/.test(p.est))).sort((a, b) => b.f - a.f);
     const resto = T0 ? vis.filter(p => p.f < T0) : vis;
@@ -321,6 +328,7 @@ function crewPid_(codigo) {
   if (!crewPid_.k) { crewPid_.k = Utilities.getUuid(); props.setProperty('CREW_CLAVE', crewPid_.k); }
   return 'CU-' + Utilities.computeHmacSha256Signature(String(codigo), crewPid_.k).slice(0, 9).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
 }
+const crewPidDe_ = (m, c) => m[c] = m[c] || crewPid_(c);
 /** Ajustes de Crew. Devuelve una función código → { nuevas, conmigo, etiquetar }; sin fila, todo está prendido. */
 function crewAjustes_() {
   const o = {}; crewF_(crewH_('j')).forEach(r => { o[String(r[0])] = { nuevas: r[1] !== 'No', conmigo: r[2] !== 'No', etiquetar: r[3] !== 'No' }; });
@@ -330,7 +338,7 @@ function crewAjustes_() {
 function crewEtFilas_(yo, ocultos, ver) {
   const F = crewF_(crewH_('e')).filter(r => (r[2] === 'Sí' || r[2] === 'Pendiente') && !ocultos[String(r[1])]), o = {}; if (!F.length) return o;
   const nom = {}; filas_().forEach(f => { nom[String(f[2])] = nombreCorto_(f); });
-  F.forEach(r => { const c = String(r[1]); if (nom[c]) (o[String(r[0])] = o[String(r[0])] || []).push({ cod: c, q: ver(c, nom[c]).q, id: String(r[3]) === yo ? crewPid_(c) : '', est: String(r[2]) }); });
+  F.forEach(r => { const c = String(r[1]); if (nom[c]) (o[String(r[0])] = o[String(r[0])] || []).push({ cod: c, q: ver(c, nom[c]).q, u: ver(c, nom[c]).u, id: String(r[3]) === yo ? crewPid_(c) : '', est: String(r[2]) }); });
   return o;
 }
 /** A quién puede etiquetar una persona: quienes ya están en Crew y su gente. dentro: ya aceptó las reglas, su nombre ya se ve en Crew. */
