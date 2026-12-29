@@ -1,7 +1,7 @@
 /* Water App · puntos en el mapa que registran los afiliados.
    Salen para todos apenas se registran y siempre dicen que nadie los ha verificado. No cambian la ruta ni lo que sabe el Capitán.
    Sin señal se ven los últimos que se cargaron, y los nuevos quedan en este celular y se envían cuando vuelva.
-   Al acercar el mapa sale el nombre de quien lo puso. Quien ayuda gana puntaje, que siempre calcula el servidor (Puntos.gs).
+   Al acercar el mapa sale el nombre del sitio; quién lo puso, al tocarlo. Quien ayuda gana puntaje, que siempre calcula el servidor (Puntos.gs).
    Marcador cuadrado y oscuro, para que no se confundan con los sitios de la app (redondos) ni parezcan avisos oficiales. */
 const PUNTOS = (() => {
   const T = { peligro: ['Peligro', 'aviso', '#f5c451'], fondeo: ['Buen fondeadero', 'anchor', '#bde682'], muelle: ['Muelle o marina', 'pin', '#ebe3d8'], combustible: ['Combustible', 'fuel', '#ebe3d8'], pesca: ['Pesca', 'pez', '#22b5e3'], buceo: ['Buceo o snorkel', 'wave', '#22b5e3'], playa: ['Playa', 'sun', '#bde682'], restaurante: ['Restaurante', 'comer', '#f5c451'], otro: ['Otro', 'idea', '#ebe3d8'] };
@@ -13,7 +13,7 @@ const PUNTOS = (() => {
   const datos = () => { const c = cod(); if (!D || D.c !== c) { const g = ls.get('wa_puntos', null); D = g && g.c === c ? { cola: [], lista: [], ...g } : { c, cola: [], lista: [] }; t = 0; } return D; };
   const guarda = () => ls.set('wa_puntos', D);
   const todos = () => { const d = datos(), ids = new Set(d.lista.map(p => p.id)); return [...d.cola.filter(p => !ids.has(p.id)).map(p => ({ ...p, mio: true, espera: true })), ...d.lista]; };
-  const icono = p => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: `<div class="pto${p.malo ? ' malo' : ''}" style="border-color:${tipo(p)[2]}${p.espera ? ';opacity:.6' : ''}">${ic(tipo(p)[1], tipo(p)[2], 17)}</div><span class="ptoQ" translate="no">${esc(p.q)}</span>` });
+  const icono = p => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: `<div class="pto${p.malo ? ' malo' : ''}" style="border-color:${tipo(p)[2]}${p.espera ? ';opacity:.6' : ''}">${ic(tipo(p)[1], tipo(p)[2], 17)}</div><span class="ptoQ"${p.n ? ' translate="no"' : ''}>${esc(nombre(p))}</span>` });
   const pinta = c => { c.g.clearLayers(); todos().forEach(p => { const m = L.marker([p.lat, p.lon], { icon: icono(p), title: nombre(p), alt: nombre(p), interactive: c.libre, zIndexOffset: p.t === 'peligro' ? 600 : 300 }).addTo(c.g); if (c.libre) m.on('click', () => ver(p.id)); }); };
   const repinta = () => capas.forEach(c => { if (c.m.getContainer().isConnected) pinta(c); else capas.delete(c); });
 
