@@ -5,7 +5,7 @@
  * así que lo que se borra, se quita o queda mal calificado deja de sumar solo.
  *   Capitán aprobado que llegó con su enlace 50 · persona invitada que entró 20 · punto en el mapa 10 (máximo 5 al día, PUNTAJE de Puntos.gs)
  *   cada estrella de la Escuela 10 · publicar en Crew 5 (máximo 3 al día; las historias de 24 horas no) · 4 o 5 anclas en un punto suyo 2
- *   recibir un Cool o una nota de 8 a 10: 1 (máximo 20 por publicación) · comentar o calificar 1 (máximo 5 al día entre todo).
+ *   foto en un punto del mapa 2 (máximo 5 al día) · recibir un Cool o una nota de 8 a 10: 1 (máximo 20 por publicación) · comentar o calificar 1 (máximo 5 al día entre todo).
  *   ruta hecha a mano para todos 10 (máximo 3 al día) y 4 o 5 anclas en ella 2 (RUTAS_PUNTAJE de RutasGente.gs).
  *   El SOS y navegar nunca dan puntos.
  * Quién dio Cool se ve solo si la persona lo dio desde una versión de la app que se lo avisa (columna "Con nombre" de "Crew votos").
@@ -13,7 +13,7 @@
  *
  * API (lista "permitidas" de WhatsApp.gs): appJuego. Avisos al celular: ejecutar UNA vez prenderAvisosJuego desde el editor.
  */
-const JUEGO = { capitan: 50, invitado: 20, estrella: 10, crew: 5, crewDia: 3, cool: 1, coolMax: 20, hacer: 1, hacerDia: 5 };
+const JUEGO = { capitan: 50, invitado: 20, estrella: 10, crew: 5, crewDia: 3, cool: 1, coolMax: 20, hacer: 1, hacerDia: 5, foto: 2, fotoDia: 5 };
 const juegoDia_ = ms => Math.floor((ms - 18e6) / 864e5);   // día de Colombia (UTC-5)
 const juegoMs_ = v => { const m = Date.parse(fmtF_(v).slice(0, 16).replace(' ', 'T') + ':00-05:00'); return isNaN(m) ? 0 : m; };
 
@@ -33,6 +33,12 @@ function juegoTodos_() {
     const b = p.suma && a >= 4; if (b) buenos[r[0]] = (buenos[r[0]] || 0) + 1;
     pon(p.c, { k: 'anclas', n: b && buenos[r[0]] <= PUNTAJE.votos ? PUNTAJE.voto : 0, f: f, a: a, t: p.t, ti: p.ti, id: String(r[0]), rec: true });
     hechos.push({ c: quien, f: f });
+  });
+  /* fotos de los puntos: solo las que ya se ven, en puntos que siguen en el mapa */
+  const diaF = {};
+  puntosFotosFilas_(puntosFotosHoja_()).filter(r => r[6] === 'Publicado' && punto[String(r[2])]).sort((a, b) => Number(a[10]) - Number(b[10])).forEach(r => {
+    const c = String(r[3]), f = Number(r[10]) || 0, k = c + '|' + juegoDia_(f), p = punto[String(r[2])]; diaF[k] = (diaF[k] || 0) + 1;
+    pon(c, { k: 'foto', n: diaF[k] <= JUEGO.fotoDia ? JUEGO.foto : 0, f: f, t: p.t, ti: p.ti, id: String(r[2]) });
   });
   /* rutas hechas a mano */
   const RT = rutasFilas_(rutasHoja_()), RF = RT.filter(r => r[8] === 'Publicada' && r[7] === 'Todos').sort((a, b) => Number(a[11]) - Number(b[11])), RV = rutasVotos_(RT, ''), ruta = {}, diaR = {}, buenasR = {};
@@ -66,6 +72,8 @@ function juegoTodos_() {
     pon(p.cod, { k: 'com', n: 0, f: c.f, de: c.cod, ver: true, x: c.t.replace(/\s+/g, ' ').slice(0, 90), ti: p.tipo, t: p.lu, id: p.id, rec: true });
   });
   crewF_(crewH_('e')).forEach(r => { const p = post[String(r[0])]; if (p && (r[2] === 'Sí' || r[2] === 'Pendiente')) pon(String(r[1]), { k: 'etiqueta', n: 0, f: Number(r[4]) || 0, de: String(r[3]), ver: true, ti: p.tipo, t: p.lu, id: p.id, rec: true }); });
+  /* quién empezó a seguirme: sale en Actividad, no da puntos */
+  crewSeguidoresNuevos_().forEach(s => pon(s.c, { k: 'sigue', n: 0, f: s.f, de: s.de, ver: true, rec: true }));
   /* comentar y calificar: un renglón por día */
   const porDia = {}; hechos.forEach(h => { const k = h.c + '|' + juegoDia_(h.f), x = porDia[k] = porDia[k] || { c: h.c, m: 0, f: 0 }; x.m++; x.f = Math.max(x.f, h.f); });
   Object.keys(porDia).forEach(k => { const x = porDia[k]; pon(x.c, { k: 'hacer', n: Math.min(x.m, JUEGO.hacerDia) * JUEGO.hacer, f: x.f, a: x.m }); });
@@ -101,6 +109,47 @@ function appJuego(token) {
       return o;
     });
     return { ok: true, total: juegoSuma_(L), hoy: juegoDia_(Date.now()), lista: lista, rec: V.filter(e => e.rec).length };
+  });
+}
+
+/* ---------- tabla de posiciones, rangos y "Está pasando" ---------- */
+const JUEGO_RANGOS = [0, 100, 300, 800, 2000, 5000];   // igual que NIV en app/juego.js
+const juegoRango_ = n => JUEGO_RANGOS.reduce((a, x, i) => n >= x ? i : a, 0);
+
+/** Lo mismo para todos, guardado 10 minutos: gente [código, id público, nombre visible, foto, total, semana] y novedades. Los códigos nunca salen de aquí.
+ *  Solo entra quien aceptó las reglas de Crew, con el nombre que se ve allí. */
+function juegoGente_() {
+  const cache = CacheService.getScriptCache(); let g = null; try { g = JSON.parse(cache.get('juego_gente') || 'null'); } catch (e) {} if (g) return g;
+  const J = juegoTodos_(), P = crewPerfiles_(), dentro = {}, ahora = Date.now(), lunes = crewLunes_(ahora), L = [], pasa = [], nom = {};
+  crewF_(crewH_('a')).forEach(r => { dentro[String(r[0])] = 1; });
+  filas_().forEach(f => {
+    const c = String(f[2]), l = J[c]; if (!dentro[c] || !l) return;
+    const total = juegoSuma_(l); if (!total) return; nom[c] = (P[c] && P[c].apodo) || nombreCorto_(f);
+    L.push([c, crewPid_(c), nom[c], (P[c] && P[c].av) || '', total, juegoSuma_(l.filter(e => e.f >= lunes))]);
+    /* cuándo llegó a su rango de hoy */
+    const r = juegoRango_(total); let s = 0, f0 = 0; if (r) l.slice().sort((a, b) => a.f - b.f).some(e => { s += e.n; f0 = e.f; return s >= JUEGO_RANGOS[r]; });
+    if (r && ahora - f0 < 3 * 864e5) pasa.push({ k: 'sube', c: c, r: r, f: f0 });
+    /* puntos y fotos: uno por persona, y el punto solo tres horas después, para no decir dónde está alguien ahora */
+    const u = k => l.filter(e => e.k === k && ahora - e.f < 2 * 864e5 && (k !== 'punto' || ahora - e.f > 108e5)).sort((a, b) => b.f - a.f)[0], pt = u('punto'), ft = u('crew');
+    if (pt) pasa.push({ k: 'punto', c: c, t: pt.t, ti: pt.ti, id: pt.id, f: pt.f });
+    if (ft) pasa.push({ k: 'crew', c: c, ti: ft.ti, id: ft.id, f: ft.f });
+  });
+  L.sort((a, b) => b[4] - a[4]);
+  g = { L: L.slice(0, 400), pasa: ['sube', 'punto', 'crew'].reduce((o, k) => o.concat(pasa.filter(x => x.k === k).sort((a, b) => b.f - a.f).slice(0, 4)), []) };
+  try { cache.put('juego_gente', JSON.stringify(g), 600); } catch (e) { console.error(e); }
+  return g;
+}
+
+/** Los 50 primeros de la semana y del total, mi puesto, el rango de cada persona de Crew y lo último que pasó. Sin los bloqueados ni los suspendidos. */
+function appJuegoTabla(token) {
+  return conSesion_(token, u => {
+    if (crewCerrada_()) return { ok: true, semana: [], general: [], yo: {}, rangos: {}, pasa: [] };
+    const yo = String(u.codigo), B = crewF_(crewH_('b')), oc = crewOcultos_(B, yo), g = juegoGente_(), quien = {}; B.forEach(r => { if (r[0] === '*') oc[String(r[1])] = 1; });
+    const L = g.L.filter(x => !oc[x[0]]), rangos = {}; L.forEach(x => { quien[x[0]] = x; rangos[x[1]] = [juegoRango_(x[4]), x[4]]; });
+    const tabla = i => L.filter(x => x[i] > 0).sort((a, b) => b[i] - a[i] || b[4] - a[4]), fila = i => x => { const o = { u: x[1], q: x[2], av: x[3], n: x[i], r: juegoRango_(x[4]) }; if (x[0] === yo) o.yo = true; return o; };
+    const S = tabla(5), G = tabla(4), mio = (T, i) => { const p = T.findIndex(x => x[0] === yo); return p < 0 ? null : Object.assign({ p: p + 1 }, fila(i)(T[p])); };
+    const pasa = g.pasa.filter(x => quien[x.c]).map(x => { const o = { k: x.k, q: quien[x.c][2], u: quien[x.c][1] }; ['r', 't', 'ti', 'id'].forEach(y => { if (x[y]) o[y] = x[y]; }); return o; });
+    return { ok: true, semana: S.slice(0, 50).map(fila(5)), general: G.slice(0, 50).map(fila(4)), yo: { semana: mio(S, 5), general: mio(G, 4) }, rangos: rangos, pasa: pasa };
   });
 }
 
