@@ -53,19 +53,35 @@ function correoCodigo_(u, otp) {
   const llave = props.getProperty('RESEND_API_KEY'), de = props.getProperty('CORREO_REMITENTE');
   if (llave && de) {
     try {
-      const r = UrlFetchApp.fetch('https://api.resend.com/emails', {
+      const enviar = () => UrlFetchApp.fetch('https://api.resend.com/emails', {
         method: 'post', contentType: 'application/json', muteHttpExceptions: true,
         headers: { Authorization: 'Bearer ' + llave },
         payload: JSON.stringify({ from: de, to: [u.correo], subject: asunto, html: html, text: texto })
       });
-      if (r.getResponseCode() < 300) return;
+      let r = enviar();
+      if (r.getResponseCode() === 429 && !/quota/i.test(r.getContentText())) { Utilities.sleep(1200); r = enviar(); }   // muchos en el mismo segundo: se repite una vez
+      if (r.getResponseCode() < 300) { avisoCupo_(r); return; }
       console.error('Resend ' + r.getResponseCode() + ': ' + r.getContentText());
       alertaCorreo_('Resend respondió ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 300));
     } catch (e) { console.error(e); alertaCorreo_('Error llamando a Resend: ' + String(e).slice(0, 300)); }
   } else {
     alertaCorreo_('Faltan las propiedades RESEND_API_KEY o CORREO_REMITENTE.');
   }
+  /* Gmail también tiene 100 correos al día y es el respaldo del SOS: los códigos nunca gastan los últimos RESERVA_SOS_. */
+  if (MailApp.getRemainingDailyQuota() <= RESERVA_SOS_) throw new Error('cupo-correo');
   MailApp.sendEmail({ to: u.correo, name: 'Water App by Water Pro', subject: asunto, body: texto, htmlBody: html });
+}
+const RESERVA_SOS_ = 40;
+
+/** Plan gratis de Resend (100 al día): al llegar a 80 avisa a los administradores, una vez al día. En el plan pago Resend no manda este dato y no hace nada. */
+function avisoCupo_(r) {
+  try {
+    const h = r.getHeaders(), k = Object.keys(h).find(x => x.toLowerCase() === 'x-resend-daily-quota'), usados = k ? Number(h[k]) : 0;
+    const cache = CacheService.getScriptCache();
+    if (!(usados >= 80) || cache.get('cupo_correo')) return;
+    cache.put('cupo_correo', '1', 21600);
+    pushAdmins_('Correos: van ' + usados + ' de 100 hoy', 'Si se acaban, los códigos salen por Gmail y pueden caer en spam. El cupo se renueva a las 7 p. m.', '/app/');
+  } catch (e) { console.error('avisoCupo_: ' + e); }
 }
 
 /**

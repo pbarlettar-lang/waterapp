@@ -221,9 +221,41 @@ La hoja sigue siendo la principal. `Base.gs` (nuevo) copia cada cambio a Cloudfl
 
 1. Cloudflare: crear la base D1 `waterapp-datos` y correr `esquema.sql`; crear el Worker con `worker.js` y unirle la base como `DB`. No conectar waterpro.com.co.
 2. Publicar la política de privacidad nueva (va en esta misma versión de la app).
-3. Apps Script: archivo nuevo `Base.gs`; cambian dos líneas de `WhatsApp.gs` (`appBasePase` en `permitidas` y la llamada a `baseDespues_`). Versión nueva.
+3. Apps Script: archivo nuevo `Base.gs`; cambian `Zarpes.gs` (`appZarpes`) y dos líneas de `WhatsApp.gs` (`appBasePase` y `appZarpes` en `permitidas` y la llamada a `baseDespues_`). Versión nueva.
 4. Propiedad `BASE_URL` (la del Worker, sin / al final). Ejecutar `prepararBase` UNA vez: crea la clave, copia los datos, crea el activador `baseReloj` (cada 10 minutos) y deja `BASE_CREW` = `Admin`.
 5. Probar con un administrador, comparar cuántas filas hay en cada lado y medir. Con el visto bueno de Paolo: `BASE_CREW` = `Sí`.
 
 Para apagarla: ejecutar `apagarBase`. Si se cierra Crew con `CREW_CERRADA`, ejecutar también `baseReloj` para no esperar los 10 minutos.
+Los zarpes no van a la base: la app los pide aparte con `appZarpes` (`Zarpes.gs`), porque las copias de seguridad de 30 días guardarían cuándo alguien no está en su casa.
 Si se cambia `appCrew`, `appCrewPersonas`, `appCrewSeguidores` o `appJuego`, hay que cambiar lo mismo en `worker.js`. Lo dice la prueba: `node --experimental-sqlite servidor-datos/prueba.mjs`.
+
+## Crew: próximo zarpe
+
+`Zarpes.gs` es un archivo nuevo; cambian también `Crew.gs` (`appCrew` devuelve `zarpes`, `crewAutor_` entiende `zarpe`) y `WhatsApp.gs` (cinco funciones `appZarpe…` en `permitidas` y dos en las bloqueadas al revisor). Va después de seguir gente y mensajes (PR 118). Primero el servidor y después la app.
+La pestaña "Zarpes" se crea sola y cada fila se borra al terminar el día. No necesita activador. No toca `Viaje.gs` ni `Llegada.gs`.
+Si alguien pide borrar su cuenta, borrar sus filas de "Zarpes" y su código en las columnas "Buena mar" y "Reportes".
+
+## Autorización única
+
+`Autorizaciones.gs` es un archivo nuevo; cambian `Código.gs` (`registrar`), `Gente.gs` (`listaPoner_`), `Crew.gs` (`crewAceptar_`) y `WhatsApp.gs` (`appDatos` y tres funciones en `permitidas`). Primero el servidor y después la app.
+La pestaña "Autorizaciones" se crea sola y es la prueba ante la SIC: no editar ni borrar renglones. El texto vive en `/autoriza.js` y en `Autorizaciones.gs`, palabra por palabra igual; si cambia, subir la versión en los dos y la app le pregunta otra vez a todos.
+Al borrar una cuenta, conservar o borrar sus renglones según lo que diga el abogado.
+
+## Crew: quién vio tu story y guardar
+
+`CrewVistas.gs` y `CrewGuardar.gs` son archivos nuevos; cambian también `Crew.gs`, `CrewReto.gs` (textos), `CapitanApp.gs` (nombres del menú) y `WhatsApp.gs` (`appCrewVio`, `appCrewVistas` y `appCrewGuardar` en `permitidas`). Primero el servidor y después la app.
+
+### Crew: Groups por deporte
+
+Archivo nuevo `CrewGrupos.gs` (pestaña "Crew grupos", se crea sola); cambian `Crew.gs` (columna 17 "Grupo"), `CrewVideo.gs` y `WhatsApp.gs` (`appCrewGrupos` y `appCrewGrupo` en `permitidas`). En la app: `crew-grupos.js`. Primero el servidor y después la app.
+
+## Listo para el lanzamiento (hilo "Dejar la app lista para el lanzamiento")
+Pegar ANTES de unir el PR: `CorreoCodigo.gs` completo y, en `WhatsApp.gs`, solo la función `appPedirCodigo`. Guardar y nueva versión. Como toca el correo de los códigos, después se pide UN código real para comprobar.
+
+## Rutas hechas a mano por la gente
+
+1. Archivo nuevo `RutasGente.gs` (usa funciones de `Puntos.gs` y `Crew.gs`); cambian `WhatsApp.gs` (siete funciones `appRuta…` en `permitidas` y tres en las bloqueadas al revisor), `Juego.gs` (puntos por compartir rutas) y `CapitanApp.gs` (guía).
+2. Versión nueva de la implementación y después publicar la app (subir la versión de `sw.js`). Las pestañas "Rutas" y "Rutas votos" se crean solas.
+
+Topes: 100 puntos por ruta, 10 rutas al día. Con 3 reportes se esconde sola y ahí se avisa a los administradores, que la revisan desde la app (Rutas).
+Si alguien pide borrar su cuenta, borrar también sus filas de "Rutas" y "Rutas votos".

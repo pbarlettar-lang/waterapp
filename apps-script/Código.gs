@@ -136,6 +136,8 @@ function contar() {
 
 function registrar(d) {
   if (!d || !d.nombre || !d.correo || dig_(d.celular).length < 7) return { ok: false, error: 'Datos incompletos' };
+  if (d.aut && d.aut.base !== true) return { ok: false, error: 'Falta la autorización de datos' };
+  let nuevo = null;
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -153,17 +155,20 @@ function registrar(d) {
       Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd HH:mm'), numero, codigo,
       limpio_(d.nombre, 60), limpio_(d.apellido, 60), "'" + String(d.celular).slice(0, 25), limpio_(d.correo, 120),
       limpio_(d.pais, 40), limpio_(d.ciudad, 60), limpio_(d.perfiles, 300), limpio_(d.embarcacion, 40),
-      limpio_(d.tipoEmb, 100), limpio_(d.fuente, 40), ref, 'Sí', d.okNoticias ? 'Sí' : 'No', d.okVoluntario ? 'Sí' : 'No'
+      limpio_(d.tipoEmb, 100), limpio_(d.fuente, 40), ref, 'Sí', (d.aut ? d.aut.nov === true : d.okNoticias) ? 'Sí' : 'No', d.okVoluntario ? 'Sí' : 'No'
     ]);
     SpreadsheetApp.flush();
     if (d.okLista === true) try { listaPoner_(codigo, true); } catch (e) { console.error(e); }   // nunca daña el registro
-    return {
+    nuevo = {
       ok: true, numero: numero, codigo: codigo, nombre: String(d.nombre).slice(0, 60), correo: d.correo,
       link: 'https://www.waterpro.com.co/?ref=' + codigo, referidos: 0
     };
   } finally {
     lock.releaseLock();
   }
+  // fuera del candado, y solo para cuentas nuevas: si el correo ya existía, nadie acepta a nombre de otra persona
+  if (d.aut) try { const e = autorizaGuardar_(nuevo, Object.assign({}, d.aut, { de: 'registro' })); if (e) console.error(e); } catch (e) { console.error(e); }   // si falla, la app le pregunta al entrar
+  return nuevo;
 }
 
 /** Pública (página web): sin celular ni correo, porque el código de socio viaja en los enlaces de invitación. */

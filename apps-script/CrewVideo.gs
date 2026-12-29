@@ -13,6 +13,7 @@
  * El código para verlo solo se entrega a su autor y a los administradores hasta que se publica.
  * Lo adelanta el celular mientras la app está abierta y, si la cierran, crewVideoReloj (un activador que solo existe mientras hay videos por revisar).
  * Al borrarlo o quitarlo también se borra de Mux.
+ * También sirve para una story (d.tipo = 'historia'): en "Crew" queda con tipo "historia" y la palabra "video" en la columna del archivo. Gasta los mismos topes y a las 24 horas se borra de Mux.
  *
  * API (lista "permitidas" de WhatsApp.gs): appCrewVideoSubir, appCrewVideoListo.
  */
@@ -53,6 +54,9 @@ function crewVideoBorrar_(id, estado) {
   } catch (e) { console.error(e); crewViPon_(v, 'as', v.as || ''); crewViPon_(v, 'est', 'Por borrar'); }
 }
 
+/** Lo que Mux no dejó borrar se vuelve a intentar cada hora. */
+function crewVideoPorBorrar_() { crewViTodos_().filter(v => v.est === 'Por borrar').slice(0, 10).forEach(v => crewVideoBorrar_(v.id)); }
+
 /** Paso 1. d: { id, t, lu, p (alto/ancho), gente, ig, acepta, ini (segundo donde empieza) }. Devuelve la dirección para subir el archivo. */
 function appCrewVideoSubir(token, d) {
   return conSesion_(token, u => {
@@ -74,7 +78,7 @@ function appCrewVideoSubir(token, d) {
       s = crewViMux_('post', 'uploads', crewViPide_(id));
     } catch (e) { console.error(e); }
     if (!s || !s.url) return { ok: false, error: 'No pudimos preparar la subida. Intenta más tarde.' };
-    const dat = { t: String(d.t || '').trim().slice(0, 300), lu: String(d.lu || '').slice(0, CREW_LUGARES), p: Math.round(Math.min(1.4, Math.max(0.5, Number(d.p) || 1)) * 100) / 100, gente: d.gente === true, ig: d.ig === true };
+    const h = d.tipo === 'historia', dat = { h: h, t: String(d.t || '').trim().slice(0, h ? 150 : 300), lu: String(d.lu || '').slice(0, CREW_LUGARES), p: Math.round(Math.min(1.4, Math.max(0.5, Number(d.p) || 1)) * 100) / 100, gente: d.gente === true, ig: !h && d.ig === true, g: h ? '' : crewGrVal_(d.gr, d.gc) };
     crewLock_(() => {
       const sh = crewViH_(), i = crewViTodos_().findIndex(v => v.id === id), fila = [id, hoy_(), yo, s.id, '', '', '', Math.max(0, Number(d.ini) || 0), '', 'Subiendo', '', Date.now(), JSON.stringify(dat)];
       if (i >= 0) sh.getRange(i + 2, 1, 1, fila.length).setValues([fila]); else sh.appendRow(fila);
@@ -96,9 +100,10 @@ function appCrewVideoListo(token, id) {
     const d = JSON.parse(v.d || '{}'), nombre = crewNombre_(u);
     const nuevo = crewLock_(() => {
       const sh = crewH_('p'); if (crewF_(sh).some(r => String(r[0]) === v.id)) return false;
-      sh.appendRow([v.id, hoy_(), yo, puntoTexto_(nombre, 60), 'video', puntoTexto_(d.t, 800), puntoTexto_(d.lu, CREW_LUGARES), '', d.p, d.gente ? 'No' : 'Sí', d.ig ? 'Sí' : 'No', 'En revisión', '', '', Date.now()]);
+      sh.appendRow([v.id, hoy_(), yo, puntoTexto_(nombre, 60), d.h ? 'historia' : 'video', puntoTexto_(d.t, 800), puntoTexto_(d.lu, CREW_LUGARES), d.h ? 'video' : '', d.p, d.gente || d.h ? 'No' : 'Sí', d.ig ? 'Sí' : 'No', 'En revisión', '', '', Date.now()]);
       crewViPon_(v, 'as', s.asset_id); crewViPon_(v, 'est', 'Preparando'); return true;
     });
+    if (nuevo && d.g) try { crewGrPost_(v.id, yo, d.g); } catch (e) { console.error(e); }
     if (nuevo) crewViReloj_();
     return { ok: true, estado: 'En revisión' };
   });
@@ -110,6 +115,7 @@ function crewViPost_(id, col, valor) { const sh = crewH_('p'), i = crewF_(sh).fi
 
 function crewViAvisa_(v, titulo, texto, ruta) { if (!v.cod) return; try { enviarAviso_({ codigo: '', nombre: 'Crew' }, titulo, texto, ruta, false, v.cod); } catch (e) { console.error(e); } }
 
+const crewViHist_ = v => { try { return JSON.parse(v.d || '{}').h === true; } catch (e) { return false; } };
 /** Sale al muro, una sola vez aunque lo pidan dos a la vez. */
 function crewViSale_(v) {
   const salio = crewLock_(() => {
@@ -117,6 +123,7 @@ function crewViSale_(v) {
     sh.getRange(i + 2, 15).setValue(Date.now()); sh.getRange(i + 2, 12, 1, 3).setValues([['Publicado', '', 'Revisión automática']]); return true;
   });
   v.fuera = true; if (!salio) return;
+  if (crewViHist_(v)) return crewViAvisa_(v, 'Tu story ya salió en Crew', 'Se ve por 24 horas.', '/app/#/crew');
   crewViAvisa_(v, 'Tu video ya salió en Crew', 'Toca para verlo.', '/app/#/crew/' + v.id); try { crewAvisar_(); } catch (e) { console.error(e); }
 }
 
@@ -133,7 +140,7 @@ function crewVideoReloj() {
 }
 /** Se corre a mano una vez: vuelve a revisar, con estas reglas, los videos que esperaban a un administrador. */
 function crewVideoPonerAlDia() {
-  const P = crewF_(crewH_('p')).filter(r => String(r[4]) === 'video' && String(r[11]) === 'En revisión').map(r => String(r[0])), L = crewViTodos_().filter(v => P.indexOf(v.id) >= 0 && /^(Listo|Preparando)$/.test(v.est));
+  const P = crewF_(crewH_('p')).filter(r => (r[4] === 'video' || r[7] === 'video') && String(r[11]) === 'En revisión').map(r => String(r[0])), L = crewViTodos_().filter(v => P.indexOf(v.id) >= 0 && /^(Listo|Preparando)$/.test(v.est));
   L.forEach(v => { if (v.est === 'Listo') { crewViPon_(v, 'ia', ''); crewViPon_(v, 'est', 'Preparando'); } }); crewVideoReloj();
   const Q = crewF_(crewH_('p')); console.log('Videos revisados de nuevo: ' + L.length + '. ' + L.map(v => { const r = Q.find(x => String(x[0]) === v.id); return r[11] + (r[12] ? ' (' + r[12] + ')' : ''); }).join(', '));
 }
@@ -167,8 +174,8 @@ function crewVideoAvanza_(v) {
     }
     if (v.orig) { crewViBorraMux_(v.orig); crewViPon_(v, 'orig', ''); }
     if (ia && !ia.ok) {
-      const mot = ia.motivo || 'No va con las reglas de Crew'; crewViPon_(v, 'ia', JSON.stringify({ ok: false, oyo: dice !== null, mot: mot })); crewViFalla_(v, mot, 'Bloqueado');
-      crewViAvisa_(v, 'Tu video no salió en Crew', 'Motivo: ' + mot + '. Si crees que fue un error, escríbenos.', '/app/#/crew/reglas'); return v;
+      const mot = ia.motivo || 'No va con las reglas de Crew', hi = crewViHist_(v); crewViPon_(v, 'ia', JSON.stringify({ ok: false, oyo: dice !== null, mot: mot })); crewViFalla_(v, mot, 'Bloqueado');
+      crewViAvisa_(v, hi ? 'Tu story no salió en Crew' : 'Tu video no salió en Crew', 'Motivo: ' + mot + '. Si crees que fue un error, escríbenos.', '/app/#/crew/reglas'); return v;
     }
     if (ia && ia.personas) crewViPost_(v.id, 10, 'No');
     if (ia) crewViPon_(v, 'ia', JSON.stringify({ ok: true, oyo: dice !== null, mot: '' }));
@@ -179,10 +186,10 @@ function crewVideoAvanza_(v) {
 }
 
 /** Para el muro: lo que cada video necesita para verse. Solo lee la pestaña si hay videos. */
-function crewVideoMapa_(posts) { const m = {}, nivel = crewViFrenoNivel_(); if (posts.some(p => p.tipo === 'video')) crewViTodos_().forEach(v => { if (v.est === 'Listo') m[v.id] = v.ver && nivel < 3 ? { vid: v.ver, dur: v.dur } : { pausa: true, dur: v.dur }; }); return m; }
+function crewVideoMapa_(posts) { const m = {}, nivel = crewViFrenoNivel_(); if (posts.some(p => p.pv)) crewViTodos_().forEach(v => { if (v.est === 'Listo') m[v.id] = v.ver && nivel < 3 ? { vid: v.ver, dur: v.dur } : { pausa: true, dur: v.dur }; }); return m; }
 /** Para la pantalla de revisar: adelanta los pendientes y dice qué encontró la revisión automática. */
 function crewVideoRevision_(p) {
-  if (p.tipo !== 'video') return {}; let v = crewViDe_(p.id); if (!v) return { video: true };
+  if (!p.pv) return {}; let v = crewViDe_(p.id); if (!v) return { video: true };
   v = crewVideoAvanza_(v); const ia = v.ia ? JSON.parse(v.ia) : null; return { video: true, mot: (ia && ia.mot) || p.mot || '', prep: v.est === 'Preparando', fallo: CREWVI_FIN.test(v.est) || !!v.fuera, vid: v.est === 'Listo' ? v.ver : '', dur: v.dur, ia: ia };
 }
 

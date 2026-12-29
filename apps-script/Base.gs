@@ -15,8 +15,9 @@
 const BASE_TROZO = 100, BASE_PASE = 7 * 864e5;
 /** Qué tablas cambia cada función de la app. Lo que no esté aquí llega con el repaso de cada 10 minutos. */
 const BASE_TOCA = {
-  appCrewPublicar: ['pub', 'etiq', 'retofoto', 'persona'], appCrewVotar: ['voto'], appCrewComentar: ['com', 'persona'], appCrewComCool: ['voto'], appCrewEditar: ['pub'], appCrewBorrar: ['pub', 'com'],
-  appCrewReportar: ['rep', 'pub', 'com'], appCrewBloquear: ['blq'], appCrewBloqueados: ['blq'], appCrewResolver: ['rep', 'pub', 'com', 'blq', 'persona'], appCrewVideoSubir: ['pub', 'persona'], appCrewVideoListo: ['pub'],
+  appCrewPublicar: ['pub', 'etiq', 'retofoto', 'persona', 'grupo'], appCrewVotar: ['voto'], appCrewComentar: ['com', 'persona'], appCrewComCool: ['voto'], appCrewEditar: ['pub', 'grupo'], appCrewBorrar: ['pub', 'com', 'vista'],
+  appCrewReportar: ['rep', 'pub', 'com'], appCrewBloquear: ['blq'], appCrewBloqueados: ['blq'], appCrewResolver: ['rep', 'pub', 'com', 'blq', 'persona'], appCrewVideoSubir: ['pub', 'persona'], appCrewVideoListo: ['pub', 'grupo'],
+  appCrewVio: ['vista'], appCrewGuardar: ['guarda'], appCrewGrupo: ['grupo'], appRutaGuardar: ['ruta', 'rvoto'], appRutaCalificar: ['rvoto'], appRutaReportar: ['ruta', 'rvoto'], appRutaQuitar: ['ruta', 'rvoto'], appRutaOk: ['ruta', 'rvoto'], appPuntoFoto: ['pfoto'], appPuntoFotoBorrar: ['pfoto'], appPuntoFotoReportar: ['pfoto'], appPuntoFotoOk: ['pfoto'],
   appCrewPerfilGuardar: ['persona'], appCrewEtiquetar: ['etiq', 'persona'], appCrewEtiqueta: ['etiq'], appCrewEntrar: ['persona'], appCrewSeguir: ['sigue', 'persona'], appCrewRetoTema: ['reto'],
   appChatBloquear: ['blq'], appChatResolver: ['blq', 'persona'], appPuntoGuardar: ['punto'], appPuntoReportar: ['punto'], appPuntoQuitar: ['punto'], appPuntoOk: ['punto'], appPuntoCalificar: ['pvoto'],
   appExamen: ['logro', 'persona'], appCursosVisible: ['persona'], appRevisarPostulacion: ['logro', 'persona']
@@ -37,6 +38,7 @@ function appBasePase(token) {
   });
 }
 
+const baseRutas_ = () => rutasFilas_(rutasHoja_()).filter(r => r[8] === 'Publicada' && r[7] === 'Todos');   // las mismas que suman en Juego.gs
 /** tabla → sus filas, en el mismo orden de la hoja. pid: código → CU-. */
 const BASE_TABLAS = {
   persona: pid => {
@@ -46,9 +48,9 @@ const BASE_TABLAS = {
     const A = crewF_(crewAmigosH_()); if (A.length) A.forEach(r => { am[String(r[0])] = 1; }); else Object.keys(D).forEach(c => { am[c] = 1; });   // igual que crewSigue_
     /* el nombre corto solo viaja si la persona ya se ve en Crew: entró, publicó, votó, comentó o la etiquetaron */
     [['p', [2]], ['v', [1]], ['c', [3]], ['e', [1, 3]]].forEach(x => crewF_(crewH_(x[0])).forEach(r => x[1].forEach(i => { sale[String(r[i])] = 1; })));
-    return F.filter(f => f[2]).map(f => { const c = String(f[2]), p = P[c] || {}; return [pid(c), si[c] || sale[c] ? nombreCorto_(f) : '', p.apodo || '', p.av || '', caps[c] ? 1 : 0, est[c] || 0, D[c] ? 1 : 0, si[c] || 0, am[c] || 0, esAdmin_({ correo: f[6] }) ? 1 : 0]; });
+    return F.filter(f => f[2]).map(f => { const c = String(f[2]), p = P[c] || {}; return [pid(c), si[c] || sale[c] ? nombreCorto_(f) : '', p.apodo || '', p.av || '', caps[c] ? 1 : 0, est[c] || 0, D[c] ? 1 : 0, si[c] || 0, am[c] || 0, esAdmin_({ correo: f[6] }) ? 1 : 0, D[c] ? CREWG_CIU.find(x => crewGrLlano_(x) === crewGrLlano_(f[8])) || '' : '']; });
   },
-  pub: pid => { const L = crewF_(crewH_('p')).map(crewPost_), V = crewVideoMapa_(L); return L.map(p => { const v = V[p.id] || {}; return [p.id, pid(p.cod), p.q, p.tipo, p.t, p.lu, p.p, p.nota ? 1 : 0, p.est, p.mot, p.f || 0, p.x.length, v.pausa ? '*' : v.vid || '', v.dur || 0]; }); },
+  pub: pid => { const L = crewF_(crewH_('p')).map(crewPost_), V = crewVideoMapa_(L); return L.map(p => { const v = V[p.id] || {}; return [p.id, pid(p.cod), p.q, p.tipo, p.t, p.lu, p.p, p.nota ? 1 : 0, p.est, p.mot, p.f || 0, p.x.length, v.pausa ? '*' : v.vid || '', v.dur || 0, p.g, p.gc, p.pv ? 1 : 0]; }); },
   voto: pid => crewF_(crewH_('v')).map(r => [String(r[0]), pid(r[1]), Number(r[2]) || 0, Number(r[3]) || 0, si_(r[4]) ? 1 : 0]),
   com: pid => crewF_(crewH_('c')).map(crewCom_).map(c => [c.id, c.post, pid(c.cod), c.q, c.t, c.est, c.f || 0, c.a]),
   etiq: pid => crewF_(crewH_('e')).map(r => [String(r[0]), pid(r[1]), String(r[2]), pid(r[3]), Number(r[4]) || 0]),
@@ -56,6 +58,14 @@ const BASE_TABLAS = {
   blq: pid => crewF_(crewH_('b')).map(r => [r[0] === '*' ? '*' : pid(r[0]), pid(r[1])]),
   sigue: pid => crewF_(crewSegH_()).map(r => [pid(r[0]), pid(r[1]), r[2] === 'Sí' ? 1 : 0, Number(r[3]) || 0]),
   retofoto: () => crewF_(crewRetoFotos_()).map(r => [String(r[0]), Number(r[1]) || 0]),
+  guarda: pid => crewF_(crewGuardaH_()).map(r => [pid(r[0]), String(r[1]), Number(r[2]) || 0]),
+  /* de las stories solo viaja cuántos la vieron; quiénes fueron se le sigue preguntando a la hoja */
+  vista: () => { const n = {}; crewF_(crewVistasH_()).forEach(r => { n[String(r[0])] = (n[String(r[0])] || 0) + 1; }); return Object.keys(n).map(k => [k, n[k]]); },
+  grupo: pid => crewF_(crewGrH_()).map(r => [pid(r[0]), String(r[1]), r[2] === 'Sí' ? 1 : 0]),
+  pfoto: pid => puntosFotosFilas_(puntosFotosHoja_()).map(r => [String(r[2]), pid(r[3]), String(r[6]), Number(r[10]) || 0]),
+  /* solo las rutas que ya ve todo el mundo, y nunca por dónde pasan */
+  ruta: pid => baseRutas_().map(r => [String(r[0]), pid(r[2]), puntoLee_(r[4]), Number(r[11]) || 0]),
+  rvoto: pid => rutasVotosVale_(baseRutas_()).map(r => [String(r[0]), pid(r[1]), Number(r[2]), Number(r[3]) || 0]),
   punto: pid => puntosFilas_(puntosHoja_()).map(r => [String(r[0]), pid(r[2]), String(r[4]), puntoLee_(r[5]), String(r[9]), Number(r[12]) || 0]),
   pvoto: pid => puntosVotosFilas_(puntosVotosHoja_()).map(r => [String(r[0]), pid(r[1]), Number(r[2]) || 0, Number(r[3]) || 0]),
   /* lo mismo que suma juegoTodos_ (Juego.gs) y no sale de Crew ni del mapa */
