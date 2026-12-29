@@ -89,6 +89,7 @@ const lineaDe_ = (txt, k) => { const m = String(txt || '').match(new RegExp('^' 
  *  y, si es un capitán, le manda al administrador las fotos de la licencia. */
 function guardarExtrasPostulacion_(d) {
   if (d && d.licencia) { try { correoLicenciaCapitan_(d); } catch (err) { console.error(err); } delete d.licencia; }
+  if (d && d.capitan) { try { guardarReferidoCapitan_(d); } catch (err) { console.error(err); } }
   if (!d || !LOGO_OK_(d.logo)) return;
   const sh = H('postulaciones'); const n = sh.getLastRow();
   if (sh.getRange(1, 15).getValue() !== 'Logo') sh.getRange(1, 15).setValue('Logo').setFontWeight('bold');
