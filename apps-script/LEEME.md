@@ -66,6 +66,17 @@ las posiciones se borran cuando la persona llega, deja de compartir o el enlace 
 
 La app funciona también sin estos pasos: la llamada del SOS sale con el saludo normal y el modo emergencia va como contexto.
 
+## Riesgos y zonas prohibidas (28 de diciembre de 2026, en vivo desde la versión 51)
+
+Los datos viven en un solo lugar: `app/riesgos.js`. De ahí salen los avisos de "Revisar mi ruta" y, con
+`node apps-script/generar_zonas.js`, el archivo `ZonasCapitan.gs` (chat y voz). Nada entra sin fuente.
+
+1. En el editor, crear el archivo **ZonasCapitan** y pegar `ZonasCapitan.gs`.
+2. Correr `probarRiesgosCapitan` y leer las respuestas en el registro (no toca a los usuarios).
+3. En `CapitanApp.gs`, `armarContextoCapitan_`: agregar `zonasCapitan_(hoy), '',` después de `REGLAS_APP_CAPITAN, '',`,
+   y en `contextoCapitan_`, el respaldo queda `txt = GUIA_APP_CAPITAN + '\n\n' + zonasCapitan_('');`.
+4. Implementar › Administrar implementaciones › lápiz › Nueva versión. La voz se pone al día sola en la próxima llamada.
+
 ## Cursos y estrellas (28 de diciembre de 2026, en vivo desde la versión 50)
 
 `Cursos.gs` es un archivo nuevo. Para publicarlo: crear el archivo "Cursos" en el editor, sumar `appCursos`, `appExamen` y
