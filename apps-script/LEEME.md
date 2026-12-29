@@ -198,3 +198,15 @@ Cambian `Crew.gs` y `WhatsApp.gs` (`appCrewComCool` en `permitidas`). La columna
 ## Crew: corregir el texto
 
 Cambian `Crew.gs` y `WhatsApp.gs` (`appCrewEditar` en `permitidas`).
+
+## Crew: seguir gente y mensajes directos
+
+Seguir (`CrewSeguir.gs`) vive en la hoja. Los mensajes (`CrewChat.gs`) viven en Cloudflare, en `servidor-chat/`: Worker `waterapp-chat` + base D1 `waterapp-chat`. Nada se prende solo: cada función tiene su propiedad.
+
+1. Cloudflare: crear la base D1 y correr `esquema.sql`; crear el Worker con `worker.js`, unirle la base como `DB` y un Cron Trigger diario `17 8 * * *`.
+2. Apps Script: archivos nuevos `CrewSeguir.gs` y `CrewChat.gs`; cambian `Crew.gs`, `Push.gs` y `WhatsApp.gs`. En la pestaña "Crew ajustes", escribir `Avisar mensajes` en F1. Versión nueva.
+3. Propiedades: `CHAT_URL` (la del Worker), `CHAT_APP` (la `/exec?api=1` de la app). Ejecutar `prepararChat` UNA vez: crea la clave de los dos servidores sin que nadie la escriba. Luego `CREW_SEGUIR` = `Admin` y `CREW_MENSAJES` = `Admin`: así solo lo ven los administradores.
+4. Publicar la app. Probar con dos administradores.
+5. Con el visto bueno de Paolo: ejecutar `prenderSeguirCrew` UNA vez (guarda quiénes arrancan siguiéndose) y poner `CREW_MENSAJES` = `Sí`.
+
+Para apagar: borrar `CREW_MENSAJES` o `CREW_SEGUIR`. Al eliminar una cuenta: `CREW_BORRAR` = código WA- y ejecutar `borrarSocialDePropiedad` ANTES de borrar la fila de "Afiliados".
