@@ -10,7 +10,7 @@
  */
 const AVISOCREW_HORA = '2026-12-29T10:00:00-05:00';
 const AVISOCREW = ['Crew: la red social de la gente del mar', 'Sube tus fotos, sigue a tus amigos y gana puntos. Entra y busca a tu gente.', '/app/#/crew'];
-const CORREOCREW_OK = false;   // candado: en false no se le envía a nadie más que a Paolo
+const CORREOCREW_OK = true;   // OK de Paolo: 29 dic 2026, 2:05 a. m. En false solo sale la prueba
 const CORREOCREW_LOTE = 'crew-2027-01';
 const CORREOCREW_DESDE = '2027-01-03';
 const CORREOCREW_MAX_DIA = 50;
