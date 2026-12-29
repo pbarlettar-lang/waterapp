@@ -1,8 +1,8 @@
-const C = 'waterapp-v99';
+const C = 'waterapp-v110';
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
-const SHELL = ['/app/', '/i18n.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/mapas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/juego.js', '/app/mar.js', '/app/crew.js', '/app/crew-chat.js', '/app/crew-video.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png', '/app/admin.js', '/historia/historia.js', '/app/fuentes/barlow-400.woff2', '/app/fuentes/barlow-500.woff2', '/app/fuentes/barlow-600.woff2', '/app/fuentes/barlow-700.woff2', '/app/fuentes/barlow-800.woff2', '/app/fuentes/bowlby-one-400.woff2'];
+const SHELL = ['/app/', '/i18n.js', '/autoriza.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/mapas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/botes.js', '/app/trazos.js', '/app/juego.js', '/app/mar.js', '/app/pesca.js', '/app/crew.js', '/app/crew-chat.js', '/app/zarpes.js', '/app/crew-video.js', '/app/compartir.js', '/app/crew-grupos.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png', '/app/admin.js', '/historia/historia.js', '/app/fuentes/barlow-400.woff2', '/app/fuentes/barlow-500.woff2', '/app/fuentes/barlow-600.woff2', '/app/fuentes/barlow-700.woff2', '/app/fuentes/barlow-800.woff2', '/app/fuentes/bowlby-one-400.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(x => new Request(x, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'wa-crew-fotos' && x !== 'wa-ir' && x !== FIJO).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'wa-crew-fotos' && x !== 'wa-ir' && x !== 'wa-recibir' && x !== FIJO).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
 /* La app abre con lo que ya está guardado en el celular, sin esperar la red.
    IMPORTANTE: al publicar un cambio hay que subir el número de C (arriba). Así el celular baja la versión nueva completa y la app se recarga sola.
@@ -38,6 +38,24 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(deRed(e, C, nav ? { cache: 'no-cache', credentials: 'same-origin' } : undefined).catch(() => caches.match(e.request).then(r => r || (nav ? caches.match('/app/') : Response.error()))));
+});
+
+/* Menú Compartir de Android: el celular manda aquí las fotos o el video. Se guardan un momento en el mismo celular y la app abre "Publicar en Crew" (compartir.js). */
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'POST' || new URL(e.request.url).pathname !== '/app/recibir') return;
+  e.respondWith((async () => {
+    const d = { t: Date.now(), n: 0, a: [], texto: '' };
+    try {
+      await caches.delete('wa-recibir'); const c = await caches.open('wa-recibir');
+      try {
+        const f = await e.request.formData(); d.texto = ['texto', 'enlace'].map(k => f.get(k)).filter(x => typeof x === 'string' && x).join(' ').slice(0, 800);
+        const l = f.getAll('archivos').filter(x => typeof x !== 'string' && x.size).slice(0, 5);
+        for (const x of l) { await c.put('/recibir/' + d.n, new Response(x)); d.a.push({ nombre: x.name, tipo: x.type }); d.n++; }
+      } catch (_) { d.error = 1; }
+      await c.put('/recibir/datos', new Response(JSON.stringify(d)));
+    } catch (_) {}
+    return Response.redirect('/app/#/crew', 303);
+  })());
 });
 
 /* Notificaciones push: el servidor manda un "toque" sin contenido y aquí se trae el aviso más reciente. */

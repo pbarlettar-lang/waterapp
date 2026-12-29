@@ -124,7 +124,7 @@ const PUNTOS = (() => {
           const r = await api('appPuntoFoto', S.token, { id, punto: p.id, foto: foto.d, p: foto.p, acepta: !f.acepta || f.acepta.checked });
           if (!r.ok) { if (r.reglas) datos().acepto = false; throw new Error(r.error); }
           track('punto-foto'); mem.set(id, foto.d); await traer(true).catch(() => {}); m.remove();
-          toast('¡Listo! Ya ven tu foto en el punto.'); ver(p.id, luego);
+          toast('¡Listo! Ya ven tu foto en el punto.'); ver(p.id, luego); JUEGO.gano('Gracias por la foto');
         } catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Publicar foto'; }
       };
     });
