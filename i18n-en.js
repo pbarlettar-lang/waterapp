@@ -2561,5 +2561,9 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Olas hasta {0} m en mar abierto. Viento hasta {1} nudos, ráfagas de {2}. Posibles tormentas eléctricas. Condiciones fuertes: mira la DIMAR antes de salir.":"Waves up to {0} m on open water. Wind up to {1} knots, gusts of {2}. Possible thunderstorms. Rough conditions: check DIMAR before you go.",
 "Mañana":"Morning",
 "Tarde":"Afternoon",
-"Por ahora no se pueden subir fotos. Intenta más tarde.":"Photos can't be added right now. Try later."
+"Por ahora no se pueden subir fotos. Intenta más tarde.":"Photos can't be added right now. Try later.",
+"Buscar personas":"Search people",
+"Nombre o apodo":"Name or nickname",
+"No encontramos a nadie con ese nombre en Crew.":"We couldn't find anyone with that name in Crew.",
+"Todavía no hay más personas en Crew.":"There is no one else in Crew yet.",
 };
