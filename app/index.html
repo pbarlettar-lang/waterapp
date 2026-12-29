@@ -1117,8 +1117,8 @@ V.clima.mount = async () => {
 };
 
 const hoyISO = (d = 0) => { const x = new Date(Date.now() + d * 864e5); return new Date(x.getTime() - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
-/* Salida sugerida: 8 a. m. de hoy; si ya pasó, la próxima hora en punto; desde las 4 p. m., mañana a las 8. */
-const proxSalida = () => { const h = new Date().getHours(); return h < 8 ? [hoyISO(), '08:00'] : h < 16 ? [hoyISO(), String(h + 1).padStart(2, '0') + ':00'] : [hoyISO(1), '08:00']; };
+/* La salida es siempre la hora actual, mientras la persona no ponga otra. */
+const horaTxt = t => new Date(t).toTimeString().slice(0, 5), proxSalida = () => [hoyISO(), horaTxt(Date.now())];
 /* ---------- navegar: una sola pantalla, con o sin viaje ----------
    #/mapa y #/viaje abren lo mismo. Sin viaje: mapa, brújula, velocidad, ancla y SOS. Con viaje se suman el destino, cuánto falta y quién te ve. */
 const navBotones = medio => `<div class="navB"><a class="btn sec" href="#/ancla">${ic('anchor','var(--sand)',18)}<span>${ANCLAJE.v ? 'Ver ancla' : 'Anclé'}</span></a>${medio}<a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a></div>`;
@@ -1337,11 +1337,17 @@ async function pintarMapaRuta(res) {
 const llamarA = s => s.wa ? `<a class="ib" style="background:var(--ink2)" target="_blank" rel="noopener" href="https://wa.me/${s.wa}" aria-label="WhatsApp ${esc(s.n)}">${ic('wa','var(--lime)')}</a>` : s.tel ? `<a class="ib" style="background:var(--ink2)" href="tel:${s.tel}" aria-label="Llamar ${esc(s.n)}">${ic('phone','var(--aqua)')}</a>` : '';
 const filaSitio = (x, dist) => `<div class="sitio"><span class="ico" style="width:38px;height:38px;border-radius:12px">${ic(x.s.comb ? 'fuel' : 'anchor', x.s.comb ? 'var(--gold)' : 'var(--sand)', 20)}</span><span style="flex:1;min-width:0"><strong style="display:block;font-size:15px">${esc(x.s.n)}</strong><span class="mut" style="display:block;font-size:13px">${x.en < 1.5 ? 'En la salida' : x.en > dist - 1.5 ? 'En el destino' : 'En la milla ' + Math.round(x.en)}${x.d >= 1 ? ' · a ' + una(x.d) + ' mn de la ruta' : ''}</span>${x.s.d ? `<span style="display:block;font-size:13px;line-height:1.35">${esc(x.s.d)}</span>` : ''}${x.s.vhf ? `<span class="mut" style="display:block;font-size:13px">VHF ${esc(x.s.vhf)}</span>` : ''}</span>${llamarA(x.s)}</div>`;
 V.ruta.mount = () => {
-  const cambio = () => { $('#rres').innerHTML = ''; $('#rmapa').innerHTML = ''; pintarMapaRuta(); };
+  let ahora = true, alAvanzar = null;
+  const cambio = () => { alAvanzar = null; $('#rres').innerHTML = ''; $('#rmapa').innerHTML = ''; pintarMapaRuta(); };
   $('#pO').onclick = () => elegirLugar('¿De dónde sales?', true, l => { RT.o = l; $('#tO').textContent = l.n; cambio(); }, RT.o || RT.d);
   $('#pD').onclick = () => elegirLugar('¿A dónde vas?', false, l => { RT.d = l; $('#tD').textContent = l.n; cambio(); }, RT.d || RT.o);
   RUTAS.cargar(); pintarMapaRuta();
-  $('#fruta').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), vel = +f.v || 20, gasto = +f.c || 0;
+  /* la hora avanza con el reloj hasta que la persona la cambie; el resultado ya abierto también */
+  const F = $('#fruta');
+  const alDia = () => { if (!ahora || F.contains(document.activeElement) && /^[fh]$/.test(document.activeElement.name)) return; const [f, h] = proxSalida(); if (F.f.value === f && F.h.value === h) return; F.f.min = f; F.f.max = hoyISO(6); F.f.value = f; F.h.value = h; if (alAvanzar) alAvanzar(); };
+  F.f.oninput = F.h.oninput = () => { ahora = false; };
+  const pulso = setInterval(() => F.isConnected ? alDia() : clearInterval(pulso), 2000);
+  $('#fruta').onsubmit = async e => { e.preventDefault(); alAvanzar = null; if (ahora) { [F.f.value, F.h.value] = proxSalida(); } const f = Object.fromEntries(new FormData(e.target)), vel = +f.v || 20, gasto = +f.c || 0;
     if (!RT.o || !RT.d) return toast('Elige la salida y el destino.');
     ls.set('wa_vel', vel); ls.set('wa_consumo', gasto);
     const R = $('#rres'); R.innerHTML = '<div class="cd mut">Revisando el mar en tu ruta…</div>';
@@ -1349,14 +1355,14 @@ V.ruta.mount = () => {
     let a; try { a = await analizarRuta(ro, rd, f.f, f.h, vel); } catch (err) { R.innerHTML = '<div class="cd mut">No pudimos revisar la ruta. Intenta de nuevo.</div>'; return; }
     if (ro !== RT.o || rd !== RT.d || !R.isConnected) return;   // cambió los puntos mientras cargaba
     pintarMapaRuta(a.res);
-    const p = a.peor, u = utiles(a.tz), hl = a.llegada.toTimeString().slice(0, 5), hd = a.llegada.getHours() + a.llegada.getMinutes() / 60, noche = hd >= 18 || hd < 5.5;
+    const p = a.peor, u = utiles(a.tz), hl0 = horaTxt(a.llegada), hd = a.llegada.getHours() + a.llegada.getMinutes() / 60, noche = hd >= 18 || hd < 5.5;
     const zv = a.zonas.map(z => [z.t, z.d, z.tipo === 'prohibido']), proh = zv.filter(z => z[2]);
     const avisos = [...proh, ...(a.tz.bajos ? [['Arrecifes o bajos', 'La ruta pasa por zona de arrecife o poco fondo. Baja la velocidad y mira la carta náutica.']] : []), ...(noche ? [['Llegarías de noche', 'Con esta hora llegas sin luz. Sal más temprano si puedes.']] : []), ...zv.filter(z => !z[2])], nv = Math.max(3, proh.length);   // a la vista lo prohibido y lo más importante; el resto, plegado
     const avisoP = (x, i) => `<p style="margin:${i ? 10 : 0}px 0 0;font-size:14px;line-height:1.4"><strong style="display:block">${x[2] ? '<span>Prohibido</span>: ' : ''}<span>${x[0]}</span></strong><span>${x[1]}</span></p>`;
     const lejano = u.comb.length ? null : RUTAS.SITIOS.filter(s => s.comb).map(s => ({ s, ...RUTAS.junto(s, a.tz.pts) })).sort((x, y) => x.d - y.d)[0];
     const litros = gasto ? Math.ceil(gasto * a.horas) : 0;
     R.innerHTML = `<div class="cd" style="border:2px solid ${VCOL[a.estado]}"><p class="k" style="margin:0;color:${VCOL[a.estado]}">${a.estado}</p>
-    <p style="margin:6px 0 0;font-size:15px">Sales ${f.h} · llegas ${hl}</p>
+    <p id="rSale" style="margin:6px 0 0;font-size:15px">Sales ${f.h} · llegas ${hl0}</p>
     ${p ? `<div class="row" style="margin-top:12px"><span class="dgn" style="background:${DGCOL[p.dg]};color:${p.dg >= 7 ? '#fff' : '#10303d'}">${p.dg}</span><span><span class="k mut" style="font-weight:400">Lo más fuerte del trayecto</span><strong style="display:block;font-size:18px">${DG[p.dg][0]}</strong><span style="font-size:13px"><span>${DG[p.dg][1]}</span> <span>${p.nombre}</span>, ${p.hora}.</span></span></div>` : '<p class="mut">No hay pronóstico para esa fecha y hora.</p>'}
     ${a.mejor ? `<div style="background:var(--sea);border-radius:14px;padding:12px 14px;margin-top:14px"><div class="row" style="justify-content:space-between"><span><span class="mut" style="display:block;font-size:13px">${a.mejor.estado === 'No recomendado' ? 'Hora menos fuerte ese día' : 'Mejor hora para salir ese día'}</span><strong style="font-size:18px">${a.mejor.hora}</strong></span><button type="button" class="btn aq" id="rHora" style="min-height:44px;padding:0 16px;font-size:12px">Usar esta hora</button></div><p style="margin:6px 0 0;font-size:13px">Mar ${DG[a.mejor.peor.dg][0].toLowerCase()} (Douglas ${a.mejor.peor.dg}), ráfagas de ${Math.round(a.mejor.rafMax)} nudos</p></div>` : ''}
     <details class="det" style="margin-top:8px"><summary>El mar tramo a tramo</summary>${a.res.map(r => `<div class="rp"><span class="dgs" style="background:${r.dg == null ? '#c9c0b4' : DGCOL[r.dg]};color:${r.dg >= 7 ? '#fff' : '#10303d'}">${r.dg == null ? '–' : r.dg}</span><span style="flex:1"><strong>${r.nombre}</strong> <span class="mut">${r.hora}</span><span class="mut" style="display:block;font-size:12px">${r.dg == null ? 'Sin datos' : r.prot ? 'Río o bahía' : DG[r.dg][0] + (r.est ? ' (estimada por viento)' : '')}</span></span><span style="text-align:right;font-size:13px">${r.ola == null ? '' : r.ola + ' m · '}${r.v == null ? '--' : Math.round(r.v)} kn<span class="mut" style="display:block;font-size:12px">ráf. ${r.g == null ? '--' : Math.round(r.g)}</span></span></div>`).join('')}</details></div>
@@ -1371,7 +1377,8 @@ V.ruta.mount = () => {
     <button class="btn sec w" id="rCap" style="margin-top:10px">Pedir consejo al Capitán Monkey</button>
     <div class="row" style="margin-top:10px"><button class="btn sec" id="rAvisa" style="flex:1;padding:0 10px;font-size:12px">${ic('wa','var(--sand)',18)}<span>Avisar mi plan</span></button><button class="btn sec" id="rGpx" style="flex:1;padding:0 10px;font-size:12px">${ic('route','var(--sand)',18)}<span>Llevar al GPS</span></button></div>
     <p class="mut" style="font-size:12px;line-height:1.45;margin:12px 0 0">Ruta sugerida solo como guía: no mira la profundidad ni reemplaza la carta náutica. Pronóstico de Open-Meteo. Confirma con el boletín de la DIMAR antes de zarpar.</p>`;
-    const rh = $('#rHora'); if (rh) rh.onclick = () => { $('#fruta').h.value = a.mejor.hora; $('#fruta').requestSubmit(); };
+    let hl = hl0; alAvanzar = () => { [f.f, f.h] = proxSalida(); hl = horaTxt(Date.now() + a.horas * 36e5); $('#rSale').textContent = `Sales ${f.h} · llegas ${hl}`; };
+    const rh = $('#rHora'); if (rh) rh.onclick = () => { ahora = false; $('#fruta').h.value = a.mejor.hora; $('#fruta').requestSubmit(); };
     $('#rZarpa').onclick = () => VIAJE.v ? (toast('Ya estás compartiendo un trayecto.'), location.hash = '#/viaje') : zarpar(rd, a.tz, Math.max(1, Math.round(a.horas * 60)));
     $('#rAvisa').onclick = () => { track('ruta-avisar'); const en = window.WA_LANG === 'en', q = [en ? 'My boating plan (Water App)' : 'Mi plan de navegación (Water App)', `${ro.n} → ${rd.n}`, en ? `Leaving ${f.f} at ${f.h}. Arriving around ${hl}.` : `Salgo el ${f.f} a las ${f.h}. Llego hacia las ${hl}.`, en ? `${una(a.dist)} nautical miles at ${vel} knots.` : `${una(a.dist)} millas náuticas a ${vel} nudos.`, (en ? 'From: ' : 'Salida: ') + `https://maps.google.com/?q=${ro.lat},${ro.lon}`, (en ? 'To: ' : 'Destino: ') + `https://maps.google.com/?q=${rd.lat},${rd.lon}`, en ? 'If you do not hear from me, call the Coast Guard: 146.' : 'Si no sabes de mí, llama a Guardacostas: 146.']; window.open('https://wa.me/?text=' + encodeURIComponent(q.join('\n')), '_blank', 'noopener'); };
     $('#rGpx').onclick = async () => { track('ruta-gps'); const arch = new File([RUTAS.gpx(ro, rd, a.tz.pts)], 'ruta-water-app.gpx', { type: 'application/gpx+xml' });
