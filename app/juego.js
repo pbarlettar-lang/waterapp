@@ -64,6 +64,7 @@ const JUEGO = (() => {
     nota: (e, g) => { const a = g.filter(x => x.a).map(x => x.a); return [caja(ic('wave', 'var(--gold)')), `<span>${a.length && a.length === g.length ? 'Nota para' : g.length > 1 ? `${g.length} personas calificaron` : 'Calificaron'} ${TU[e.ti]}${a.length === g.length ? ':' : ''}</span>${a.length === g.length ? ` <b>${a.join(', ')}</b>` : ''}`, aPost(e), mini(e)]; },
     anclas: (e, g) => [caja(ANCLA(22, 'var(--gold)')), `<span>${g.length > 1 ? `${g.length} personas calificaron tu punto` : 'Calificaron tu punto'}</span> ${sitio(e)}<span>:</span> <b>${g.map(x => x.a).join(', ')}</b> <span>${g.length === 1 && e.a === 1 ? 'ancla' : 'anclas'}</span>`, '#/mapa/' + e.id, pin(e)],
     punto: (e, g) => [pin(e), g.length > 1 ? `<span>${`Marcaste ${g.length} puntos en el mapa`}</span>` : `<span>Marcaste un punto:</span> ${sitio(e)}`, g.length > 1 ? '#/perfil' : '#/mapa/' + e.id, ''],
+    foto: (e, g) => [pin(e), `<span>${g.length > 1 ? `Subiste ${g.length} fotos a un punto:` : 'Subiste una foto a un punto:'}</span> ${sitio(e)}`, '#/mapa/' + e.id, ''],
     crew: (e, g) => [caja(ic('foto', 'var(--aqua)')), `<span>${g.length > 1 ? `Publicaste ${g.length} veces en Crew` : { foto: 'Publicaste una foto', video: 'Publicaste un video' }[e.ti] || 'Contaste una anécdota'}</span>`, aPost(e), g.length > 1 ? '' : mini(e)],
     hacer: () => [caja(ic('chat', 'var(--sand)')), '<span>Comentaste o calificaste</span>', '#/crew', ''],
     escuela: e => [caja(APRENDE.estrella(22, true)), `<span>${e.a === 1 ? 'Ganaste 1 estrella en' : `Ganaste ${e.a} estrellas en`}</span> <b>${APRENDE.titulo(e.id)}</b>`, '#/aprende', ''],
@@ -95,7 +96,7 @@ const JUEGO = (() => {
   }, () => { ls.set('wa_juego_a', { c: cod(), n: datos().rec || 0 }); puntico(); });
   const ganar = () => `${cab('Cómo ganar', 'juego')}<div class="pad">${[
     [ic('user', 'var(--lime)'), 'Traer a un capitán aprobado', 50, '#/perfil'], [ic('user', 'var(--aqua)'), 'Invitar a alguien que entra', 20, '#/'], [ic('pin', 'var(--lime)'), 'Marcar un punto en el mapa', 10, '#/mapa'], [APRENDE.estrella(22, true), 'Cada estrella de la Escuela', 10, '#/aprende'],
-    [ic('foto', 'var(--aqua)'), 'Publicar en Crew', 5, '#/crew'], [ANCLA(22, 'var(--gold)'), 'Que tu punto reciba 4 o 5 anclas', 2, '#/mapa'], [ic('wave', 'var(--aqua)'), 'Recibir un Cool o una nota de 8 a 10', 1, '#/crew'], [ic('chat', 'var(--sand)'), 'Comentar o calificar', 1, '#/crew']
+    [ic('foto', 'var(--aqua)'), 'Publicar en Crew', 5, '#/crew'], [ANCLA(22, 'var(--gold)'), 'Que tu punto reciba 4 o 5 anclas', 2, '#/mapa'], [ic('foto', 'var(--lime)'), 'Subir una foto a un punto del mapa', 2, '#/mapa'], [ic('wave', 'var(--aqua)'), 'Recibir un Cool o una nota de 8 a 10', 1, '#/crew'], [ic('chat', 'var(--sand)'), 'Comentar o calificar', 1, '#/crew']
   ].map(([i, x, n, h]) => `<a class="jgI" href="${h}">${caja(i)}<span><strong>${x}</strong></span><b>${n}</b></a>`).join('')}
   <p class="mut" style="font-size:14px;line-height:1.45;margin:18px 0 0">Hay un máximo por día. Si algo se borra, sus puntos se restan.</p></div>`;
 

@@ -5,14 +5,14 @@
  * así que lo que se borra, se quita o queda mal calificado deja de sumar solo.
  *   Capitán aprobado que llegó con su enlace 50 · persona invitada que entró 20 · punto en el mapa 10 (máximo 5 al día, PUNTAJE de Puntos.gs)
  *   cada estrella de la Escuela 10 · publicar en Crew 5 (máximo 3 al día; las historias de 24 horas no) · 4 o 5 anclas en un punto suyo 2
- *   recibir un Cool o una nota de 8 a 10: 1 (máximo 20 por publicación) · comentar o calificar 1 (máximo 5 al día entre todo).
+ *   foto en un punto del mapa 2 (máximo 5 al día) · recibir un Cool o una nota de 8 a 10: 1 (máximo 20 por publicación) · comentar o calificar 1 (máximo 5 al día entre todo).
  *   El SOS y navegar nunca dan puntos.
  * Quién dio Cool se ve solo si la persona lo dio desde una versión de la app que se lo avisa (columna "Con nombre" de "Crew votos").
  * Las notas del 1 al 10 y las anclas son anónimas: se entrega el número y el día, nunca quién ni la hora. Las notas de menos de CREW_BAJA van sin número.
  *
  * API (lista "permitidas" de WhatsApp.gs): appJuego. Avisos al celular: ejecutar UNA vez prenderAvisosJuego desde el editor.
  */
-const JUEGO = { capitan: 50, invitado: 20, estrella: 10, crew: 5, crewDia: 3, cool: 1, coolMax: 20, hacer: 1, hacerDia: 5 };
+const JUEGO = { capitan: 50, invitado: 20, estrella: 10, crew: 5, crewDia: 3, cool: 1, coolMax: 20, hacer: 1, hacerDia: 5, foto: 2, fotoDia: 5 };
 const juegoDia_ = ms => Math.floor((ms - 18e6) / 864e5);   // día de Colombia (UTC-5)
 const juegoMs_ = v => { const m = Date.parse(fmtF_(v).slice(0, 16).replace(' ', 'T') + ':00-05:00'); return isNaN(m) ? 0 : m; };
 
@@ -32,6 +32,12 @@ function juegoTodos_() {
     const b = p.suma && a >= 4; if (b) buenos[r[0]] = (buenos[r[0]] || 0) + 1;
     pon(p.c, { k: 'anclas', n: b && buenos[r[0]] <= PUNTAJE.votos ? PUNTAJE.voto : 0, f: f, a: a, t: p.t, ti: p.ti, id: String(r[0]), rec: true });
     hechos.push({ c: quien, f: f });
+  });
+  /* fotos de los puntos: solo las que ya se ven, en puntos que siguen en el mapa */
+  const diaF = {};
+  puntosFotosFilas_(puntosFotosHoja_()).filter(r => r[6] === 'Publicado' && punto[String(r[2])]).sort((a, b) => Number(a[10]) - Number(b[10])).forEach(r => {
+    const c = String(r[3]), f = Number(r[10]) || 0, k = c + '|' + juegoDia_(f), p = punto[String(r[2])]; diaF[k] = (diaF[k] || 0) + 1;
+    pon(c, { k: 'foto', n: diaF[k] <= JUEGO.fotoDia ? JUEGO.foto : 0, f: f, t: p.t, ti: p.ti, id: String(r[2]) });
   });
   /* Crew */
   const post = {}, diaC = {}, cool = {};
