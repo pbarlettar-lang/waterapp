@@ -19,7 +19,7 @@
 <script src="/app/anclaje.js"></script>
 <script src="/app/puntos.js"></script><script src="/app/juego.js"></script>
 <script src="/app/mar.js"></script>
-<script src="/app/crew.js"></script><script src="/app/crew-chat.js"></script><script src="/app/crew-video.js"></script>
+<script src="/app/base.js"></script><script src="/app/crew.js"></script><script src="/app/crew-chat.js"></script><script src="/app/crew-video.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
@@ -267,18 +267,20 @@ const rating = p => p.votos ? `<span class="row" style="gap:4px;font-size:13px;f
 /* Con mala señal una consulta puede quedarse colgada: se corta para que la app siga respondiendo. */
 const ESPERA = { appSOS: 20000, appSOSChat: 25000, appAvisarSOS: 45000 };
 async function api(fn, ...args) {
+  const rapido = await BASE.lee(fn, args); if (rapido) return rapido;   // base.js: Crew y puntaje
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ESPERA[fn] || 60000);
   let j;
   try { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }), signal: ac.signal }); j = await r.json(); }
   catch (e) { const x = new Error('No pudimos conectarnos. Revisa tu señal e intenta de nuevo.'); x.red = true; throw x; }
   finally { clearTimeout(t); }
   if (j.error) throw new Error(j.error);
+  if (j.base === false) BASE.atrasada();
   const res = j.r;
   if (res && res.sesion === false) { salir(); throw new Error(res.error); }
   return res;
 }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
-function salir() { ANCLAJE.soltar(); CREW.salir(); if (VIAJE.v) { api('appViajeTerminar', S.token, VIAJE.v.clave, false).catch(() => {}); VIAJE.soltar(); } S.token = ''; ls.set('wa_token', ''); S.datos = null; location.hash = '#/'; render(); }
+function salir() { ANCLAJE.soltar(); CREW.salir(); BASE.salir(); if (VIAJE.v) { api('appViajeTerminar', S.token, VIAJE.v.clave, false).catch(() => {}); VIAJE.soltar(); } S.token = ''; ls.set('wa_token', ''); S.datos = null; location.hash = '#/'; render(); }
 async function cargar(force) {
   if (!S.token) return;
   if (S.datos && !force) return;

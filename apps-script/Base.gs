@@ -1,0 +1,117 @@
+/**
+ * Water App – base de datos, etapa 1: Crew y puntaje (Paolo, 29 de diciembre de 2026: "importante tener una base de datos real").
+ *
+ * La hoja sigue siendo la principal: todo se guarda aquí como siempre. Después de cada cambio, baseSinc_ manda a Cloudflare
+ * (servidor-datos/) solo lo que cambió, y la app lee de allá porque es mucho más rápido. Cada 10 minutos baseReloj repasa todo,
+ * también lo que alguien cambie a mano en la hoja. Si Cloudflare no contesta, la app vuelve sola a la hoja.
+ *
+ * Nunca salen de aquí códigos WA-, celulares, correos ni la posición de los puntos: cada persona va como CU- (crewPid_).
+ *
+ * Propiedades: BASE_CREW: "Admin" = solo administradores (prueba), "Sí" = todos, vacío = apagada · BASE_URL (dirección del Worker, sin / al final) ·
+ *   BASE_SECRETO (la crea prepararBase, nadie la escribe a mano).
+ * Para apagarla ya: ejecutar apagarBase(). Las tablas y su orden están en servidor-datos/esquema.sql y en COLS de worker.js.
+ * API (lista "permitidas" de WhatsApp.gs): appBasePase. api_ llama a baseDespues_ al terminar cada función de BASE_TOCA.
+ */
+const BASE_TROZO = 100, BASE_PASE = 7 * 864e5;
+/** Qué tablas cambia cada función de la app. Lo que no esté aquí llega con el repaso de cada 10 minutos. */
+const BASE_TOCA = {
+  appCrewPublicar: ['pub', 'etiq', 'retofoto', 'persona'], appCrewVotar: ['voto'], appCrewComentar: ['com', 'persona'], appCrewComCool: ['voto'], appCrewEditar: ['pub'], appCrewBorrar: ['pub', 'com'],
+  appCrewReportar: ['rep', 'pub', 'com'], appCrewBloquear: ['blq'], appCrewBloqueados: ['blq'], appCrewResolver: ['rep', 'pub', 'com', 'blq', 'persona'], appCrewVideoSubir: ['pub', 'persona'], appCrewVideoListo: ['pub'],
+  appCrewPerfilGuardar: ['persona'], appCrewEtiquetar: ['etiq', 'persona'], appCrewEtiqueta: ['etiq'], appCrewEntrar: ['persona'], appCrewSeguir: ['sigue', 'persona'], appCrewRetoTema: ['reto'],
+  appChatBloquear: ['blq'], appChatResolver: ['blq', 'persona'], appPuntoGuardar: ['punto'], appPuntoReportar: ['punto'], appPuntoQuitar: ['punto'], appPuntoOk: ['punto'], appPuntoCalificar: ['pvoto'],
+  appExamen: ['logro', 'persona'], appCursosVisible: ['persona'], appRevisarPostulacion: ['logro', 'persona']
+};
+const baseP_ = k => String(PropertiesService.getScriptProperties().getProperty(k) || '').trim();
+const baseModo_ = k => { const m = baseP_(k); return /^admin/i.test(m) ? 'a' : si_(m) ? 's' : ''; };
+const baseLista_ = () => !!(baseP_('BASE_URL') && baseP_('BASE_SECRETO'));
+function baseFirma_(o) {
+  const b = x => Utilities.base64EncodeWebSafe(x).replace(/=+$/, ''), c = Utilities.base64EncodeWebSafe(JSON.stringify(o), Utilities.Charset.UTF_8).replace(/=+$/, '');
+  return c + '.' + b(Utilities.computeHmacSha256Signature(c, baseP_('BASE_SECRETO')));
+}
+
+/** Con esto la app lee de la base durante 7 días. Solo sirve para leer lo que esa persona ya puede ver. */
+function appBasePase(token) {
+  return conSesion_(token, u => {
+    const m = baseModo_('BASE_CREW'); if (!baseLista_() || !(m === 's' || (m === 'a' && esAdmin_(u)))) return { ok: false };
+    const exp = Date.now() + BASE_PASE; return { ok: true, url: baseP_('BASE_URL'), exp: exp, pase: baseFirma_({ k: 'base', u: crewPid_(u.codigo), q: crewNombre_(u), exp: exp }) };
+  });
+}
+
+/** tabla → sus filas, en el mismo orden de la hoja. pid: código → CU-. */
+const BASE_TABLAS = {
+  persona: pid => {
+    const F = filas_(), P = crewPerfiles_(), D = crewDentro_(), caps = capitanesAprobados_(), si = {}, est = {}, sale = {}, am = {};
+    crewF_(crewH_('a')).forEach(r => { si[String(r[0])] = 1; });
+    crewF_(cursosHoja_()).forEach(r => { if (si_(r[6])) est[String(r[1])] = (est[String(r[1])] || 0) + (Number(r[5]) || 0); });
+    const A = crewF_(crewAmigosH_()); if (A.length) A.forEach(r => { am[String(r[0])] = 1; }); else Object.keys(D).forEach(c => { am[c] = 1; });   // igual que crewSigue_
+    /* el nombre corto solo viaja si la persona ya se ve en Crew: entró, publicó, votó, comentó o la etiquetaron */
+    [['p', [2]], ['v', [1]], ['c', [3]], ['e', [1, 3]]].forEach(x => crewF_(crewH_(x[0])).forEach(r => x[1].forEach(i => { sale[String(r[i])] = 1; })));
+    return F.filter(f => f[2]).map(f => { const c = String(f[2]), p = P[c] || {}; return [pid(c), si[c] || sale[c] ? nombreCorto_(f) : '', p.apodo || '', p.av || '', caps[c] ? 1 : 0, est[c] || 0, D[c] ? 1 : 0, si[c] || 0, am[c] || 0, esAdmin_({ correo: f[6] }) ? 1 : 0]; });
+  },
+  pub: pid => { const L = crewF_(crewH_('p')).map(crewPost_), V = crewVideoMapa_(L); return L.map(p => { const v = V[p.id] || {}; return [p.id, pid(p.cod), p.q, p.tipo, p.t, p.lu, p.p, p.nota ? 1 : 0, p.est, p.mot, p.f || 0, p.x.length, v.vid || '', v.dur || 0]; }); },
+  voto: pid => crewF_(crewH_('v')).map(r => [String(r[0]), pid(r[1]), Number(r[2]) || 0, Number(r[3]) || 0, si_(r[4]) ? 1 : 0]),
+  com: pid => crewF_(crewH_('c')).map(crewCom_).map(c => [c.id, c.post, pid(c.cod), c.q, c.t, c.est, c.f || 0, c.a]),
+  etiq: pid => crewF_(crewH_('e')).map(r => [String(r[0]), pid(r[1]), String(r[2]), pid(r[3]), Number(r[4]) || 0]),
+  rep: pid => crewF_(crewH_('r')).map(r => [String(r[2]), String(r[3]), pid(r[4]), String(r[7]), /sin permiso/.test(r[6]) ? 1 : 0]),
+  blq: pid => crewF_(crewH_('b')).map(r => [r[0] === '*' ? '*' : pid(r[0]), pid(r[1])]),
+  sigue: pid => crewF_(crewSegH_()).map(r => [pid(r[0]), pid(r[1]), r[2] === 'Sí' ? 1 : 0, Number(r[3]) || 0]),
+  retofoto: () => crewF_(crewRetoFotos_()).map(r => [String(r[0]), Number(r[1]) || 0]),
+  punto: pid => puntosFilas_(puntosHoja_()).map(r => [String(r[0]), pid(r[2]), String(r[4]), puntoLee_(r[5]), String(r[9]), Number(r[12]) || 0]),
+  pvoto: pid => puntosVotosFilas_(puntosVotosHoja_()).map(r => [String(r[0]), pid(r[1]), Number(r[2]) || 0, Number(r[3]) || 0]),
+  /* lo mismo que suma juegoTodos_ (Juego.gs) y no sale de Crew ni del mapa */
+  logro: pid => {
+    const L = [], A = filas_(), hay = {}; A.forEach(f => { hay[String(f[2])] = f; });
+    cursosFilas_(cursosHoja_()).forEach(r => { const e = Number(r[5]) || 0; if (e > 0 && r[1]) L.push([pid(r[1]), 'escuela', e * JUEGO.estrella, juegoMs_(r[0]), e, String(r[3]), '']); });
+    A.forEach(f => { const c = String(f[13] || '').trim().toUpperCase(); if (hay[c] && c !== String(f[2])) L.push([pid(c), 'invitado', JUEGO.invitado, juegoMs_(f[0]), 0, '', nombreCorto_(f)]); });
+    capitanesReferidos_().forEach(x => { const c = x.ref && x.ref.codigo; if (x.aprobado && hay[c] && x.claves.indexOf(c) < 0) L.push([pid(c), 'capitan', JUEGO.capitan, juegoMs_(x.aprobado), 0, '', String(x.nombre || '').trim().split(/\s+/)[0]]); });
+    return L;
+  }
+};
+/** Lo que no es una tabla: qué está prendido y el reto de esta semana y las vecinas. */
+function baseEstado_() {
+  const F = crewF_(crewRetoHoja_()), lunes = crewLunes_(Date.now()), reto = {}, seg = baseModo_('CREW_SEGUIR'), men = baseP_('CHAT_URL') && baseP_('CHAT_SECRETO') ? baseModo_('CREW_MENSAJES') : '';
+  [-1, 0, 1, 2].forEach(k => { const sem = lunes + k * 6048e5, i = crewRetoFila_(F, sem); reto[sem] = { t: crewRetoTema_(F, sem), g: i < 0 ? '' : String(F[i][4]), n: i < 0 ? 0 : Number(F[i][5]) || 0 }; });
+  return { modo: baseModo_('BASE_CREW'), cerrada: crewCerrada_(), sg: seg, men: !seg || !men ? '' : seg === 'a' ? 'a' : men, vid: baseP_('MUX_TOKEN_ID') ? baseModo_('CREW_VIDEOS') : '', retoMin: CREW_RETO_MIN, reto: reto };
+}
+function baseManda_(o) {
+  const r = UrlFetchApp.fetch(baseP_('BASE_URL') + '/interno', { method: 'post', contentType: 'text/plain', muteHttpExceptions: true, payload: baseFirma_(Object.assign({ k: 'int', op: 'poner', exp: Date.now() + 120000 }, o)) });
+  if (r.getResponseCode() !== 200 || !JSON.parse(r.getContentText()).ok) throw new Error('base ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
+}
+/** Manda los pedazos que cambiaron desde la última vez. todo: manda todo aunque parezca igual. Devuelve true, false (falló) o null (apagada). */
+function baseSinc_(tablas, todo) {
+  if (!baseLista_() || !baseModo_('BASE_CREW')) return null;
+  try {
+    const v = Date.now(), cache = CacheService.getScriptCache(), m = {}, pid = c => c === '' || c == null ? '' : crewPidDe_(m, String(c)), tot = {}, L = [], huellas = {};
+    tablas.filter(t => BASE_TABLAS[t]).forEach(t => {
+      const F = BASE_TABLAS[t](pid), K = []; tot[t] = F.length;
+      for (let i = 0; i < F.length; i += BASE_TROZO) K.push({ t: t, d: i + 1, n: BASE_TROZO, F: F.slice(i, i + BASE_TROZO) });
+      const claves = K.map(x => 'bs_' + t + '_' + x.d), ya = todo || !K.length ? {} : cache.getAll(claves);
+      K.forEach((x, i) => { const s = JSON.stringify(x.F), h = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, s, Utilities.Charset.UTF_8)); if (ya[claves[i]] !== h) { x.largo = s.length; L.push(x); huellas[claves[i]] = h; } });
+    });
+    let g = [], n = 0; const limpio = l => l.map(x => ({ t: x.t, d: x.d, n: x.n, F: x.F }));
+    L.forEach(x => { if (g.length && n + x.largo > 700000) { baseManda_({ v: v, l: limpio(g) }); g = []; n = 0; } g.push(x); n += x.largo; });
+    baseManda_({ v: v, l: limpio(g), tot: tot, est: baseEstado_() });   // el estado va de último: con él la base cuenta como al día
+    if (L.length) cache.putAll(huellas, 21600);
+    return true;
+  } catch (e) { console.error('baseSinc_: ' + e); return false; }
+}
+/** La llama api_ (WhatsApp.gs) al terminar cada función. */
+function baseDespues_(fn, r) { try { return BASE_TOCA[fn] && r && r.ok !== false ? baseSinc_(BASE_TOCA[fn]) : null; } catch (e) { console.error('baseDespues_: ' + e); return false; } }   // el cambio ya quedó en la hoja: nunca se daña por esto
+
+/** El repaso de cada 10 minutos. */
+function baseReloj() {
+  if (!baseLista_() || !baseModo_('BASE_CREW')) return;
+  try { crewHistLimpiar_(); } catch (e) { console.error(e); }   // antes lo hacía appCrew al abrir Crew
+  baseSinc_(Object.keys(BASE_TABLAS));
+}
+/** Ejecutar UNA vez desde el editor, con BASE_URL ya puesta: crea la clave, la registra y copia los datos. Queda en "Admin": solo la usan los administradores. */
+function prepararBase() {
+  const p = PropertiesService.getScriptProperties(); if (!baseP_('BASE_URL')) throw new Error('Falta BASE_URL.'); if (baseP_('BASE_SECRETO')) throw new Error('Ya está preparada.');
+  const s = [1, 2, 3, 4].map(() => Utilities.getUuid().replace(/-/g, '')).join(''), r = JSON.parse(UrlFetchApp.fetch(baseP_('BASE_URL') + '/clave', { method: 'post', contentType: 'text/plain', muteHttpExceptions: true, payload: JSON.stringify({ s: s }) }).getContentText());
+  if (!r.ok) throw new Error(r.error); p.setProperty('BASE_SECRETO', s); p.setProperty('BASE_CREW', 'Admin');
+  if (!baseSinc_(Object.keys(BASE_TABLAS), true)) throw new Error('La clave quedó, pero falló la copia. Mira el registro.');
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'baseReloj').forEach(t => ScriptApp.deleteTrigger(t)); ScriptApp.newTrigger('baseReloj').timeBased().everyMinutes(10).create();
+  console.log('Listo: base copiada y prendida solo para administradores.');
+}
+/** La apaga ya mismo para todos: la app vuelve a la hoja en la siguiente consulta. */
+function apagarBase() { const p = PropertiesService.getScriptProperties(); p.setProperty('BASE_CREW', 'No'); try { baseManda_({ v: Date.now(), est: { modo: '' } }); console.log('Apagada.'); } catch (e) { console.log('Apagada aquí. Cloudflare no contestó; en máximo 40 minutos la app vuelve sola a la hoja. ' + e); } }

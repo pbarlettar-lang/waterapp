@@ -175,7 +175,7 @@ function api_(e) {
     appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible,
     appPuntos: appPuntos, appPuntoGuardar: appPuntoGuardar, appPuntoReportar: appPuntoReportar, appPuntoQuitar: appPuntoQuitar, appPuntoOk: appPuntoOk, appPuntoCalificar: appPuntoCalificar, appMar: appMar,
     appPuntoFoto: appPuntoFoto, appPuntoFotos: appPuntoFotos, appPuntoFotoBorrar: appPuntoFotoBorrar, appPuntoFotoReportar: appPuntoFotoReportar, appPuntoFotoOk: appPuntoFotoOk,
-    appCrew: appCrew, appCrewFotos: appCrewFotos, appCrewPublicar: appCrewPublicar, appCrewVotar: appCrewVotar, appCrewComentar: appCrewComentar, appCrewBorrar: appCrewBorrar, appCrewReportar: appCrewReportar, appCrewBloquear: appCrewBloquear, appCrewBloqueados: appCrewBloqueados, appCrewRevision: appCrewRevision, appCrewResolver: appCrewResolver, appCrewVideoSubir: appCrewVideoSubir, appCrewVideoListo: appCrewVideoListo, appCrewPerfil: appCrewPerfil, appCrewPerfilGuardar: appCrewPerfilGuardar, appCrewGente: appCrewGente, appCrewEtiquetar: appCrewEtiquetar, appCrewEtiqueta: appCrewEtiqueta, appCrewAjustes: appCrewAjustes, appCrewPersonas: appCrewPersonas, appCrewComCool: appCrewComCool, appCrewRetoTema: appCrewRetoTema, appCrewEditar: appCrewEditar, appCrewEntrar: appCrewEntrar, appCrewSeguir: appCrewSeguir, appCrewSeguidores: appCrewSeguidores,
+    appCrew: appCrew, appCrewFotos: appCrewFotos, appCrewPublicar: appCrewPublicar, appCrewVotar: appCrewVotar, appCrewComentar: appCrewComentar, appCrewBorrar: appCrewBorrar, appCrewReportar: appCrewReportar, appCrewBloquear: appCrewBloquear, appCrewBloqueados: appCrewBloqueados, appCrewRevision: appCrewRevision, appCrewResolver: appCrewResolver, appCrewVideoSubir: appCrewVideoSubir, appCrewVideoListo: appCrewVideoListo, appCrewPerfil: appCrewPerfil, appCrewPerfilGuardar: appCrewPerfilGuardar, appCrewGente: appCrewGente, appCrewEtiquetar: appCrewEtiquetar, appCrewEtiqueta: appCrewEtiqueta, appCrewAjustes: appCrewAjustes, appCrewPersonas: appCrewPersonas, appCrewComCool: appCrewComCool, appCrewRetoTema: appCrewRetoTema, appCrewEditar: appCrewEditar, appBasePase: appBasePase, appCrewEntrar: appCrewEntrar, appCrewSeguir: appCrewSeguir, appCrewSeguidores: appCrewSeguidores,
     appChatPase: appChatPase, appChatAbrir: appChatAbrir, appChatBloquear: appChatBloquear, appChatReportar: appChatReportar, appChatReportes: appChatReportes, appChatResolver: appChatResolver, chatAviso: chatAviso };
   let out;
   try {
@@ -185,6 +185,7 @@ function api_(e) {
       out = { r: { ok: false, error: 'Cuenta de demostración: esta acción avisa a personas reales y está desactivada para revisores.' } };
     } else {
       out = f ? { r: f.apply(null, b.args || []) } : { error: 'Función no permitida' };
+      if (f) { const al = baseDespues_(b.fn, out.r); if (al !== null) out.base = al; }   // Base.gs: el cambio también va a la base de datos
     }
   } catch (err) {
     console.error(err);
