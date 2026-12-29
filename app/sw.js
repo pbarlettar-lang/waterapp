@@ -1,4 +1,4 @@
-const C = 'waterapp-v113';
+const C = 'waterapp-v114';
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
 const SHELL = ['/app/', '/i18n.js', '/autoriza.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/mapas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/botes.js', '/app/trazos.js', '/app/juego.js', '/app/mar.js', '/app/pesca.js', '/app/crew.js', '/app/crew-chat.js', '/app/zarpes.js', '/app/crew-video.js', '/app/compartir.js', '/app/crew-grupos.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png', '/app/admin.js', '/historia/historia.js', '/app/fuentes/barlow-400.woff2', '/app/fuentes/barlow-500.woff2', '/app/fuentes/barlow-600.woff2', '/app/fuentes/barlow-700.woff2', '/app/fuentes/barlow-800.woff2', '/app/fuentes/bowlby-one-400.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(x => new Request(x, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
