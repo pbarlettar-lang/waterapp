@@ -2216,4 +2216,13 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "hace {0} días":"{0} days ago",
 "Reglas":"Rules",
 "Foto":"Photo",
+"La red social de la gente del mar":"The social network for people who love the sea",
+"1 nueva":"1 new",
+"{0} nuevas":"{0} new",
+"Ver todo":"See all",
+"Sube tu foto":"Post your photo",
+"Sube fotos del mar, vota las de los demás del 1 al 10 y cuenta tus anécdotas.":"Post photos of the sea, rate other people's from 1 to 10 and tell your stories.",
+"Sube tus fotos del mar":"Post your photos of the sea",
+"Vota las de los demás del 1 al 10":"Rate other people's from 1 to 10",
+"Cuenta anécdotas y comenta":"Tell stories and comment",
 };
