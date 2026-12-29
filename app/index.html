@@ -87,6 +87,8 @@ nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
 nav.tabs a.on{color:var(--aqua)}
 /* Crew resalta en el menú: pastilla dorada; azul cuando estás ahí. El rojo queda solo para el SOS */
 nav.tabs a[href="#/crew"]{color:var(--gold);font-weight:800;font-size:13px;position:relative}nav.tabs a[href="#/crew"] svg{box-sizing:border-box;width:64px;height:64px;padding:13px;margin:-38px 0 -3px;border-radius:50%;background:var(--gold);color:#3a2a00;border:4px solid var(--ink2);box-shadow:0 -3px 12px rgba(0,0,0,.35)}
+/* en el mapa, el chat y el SOS el círculo no sube: tapaba los botones de esas pantallas */
+body.sin-inst nav.tabs a[href="#/crew"] svg{width:42px;height:42px;padding:8px;margin:-14px 0 -3px;border-width:3px}body.sin-inst nav.tabs a[href="#/crew"] .crGl,body.sin-inst nav.tabs a[href="#/crew"] .jgP{top:-8px!important}
 nav.tabs a[href="#/crew"].on svg{border-color:var(--sand)}nav.tabs a[href="#/crew"] .crGl{top:-30px;left:calc(50% + 14px)}nav.tabs a[href="#/crew"] .jgP{top:-24px!important;left:calc(50% + 18px)!important}
 .sos{min-height:44px;padding:0 16px;border-radius:999px;background:var(--red);color:#fff;display:inline-flex;align-items:center;font-family:'Bowlby One',sans-serif;font-size:15px;text-decoration:none;border:none}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--sand);color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.4)}
@@ -165,7 +167,8 @@ body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 #inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:536px;margin:0 auto;background:#10303d;border:1.5px solid var(--aqua);border-radius:18px;padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #inst[hidden]{display:none}
 /* en el SOS y en el chat el aviso de instalar taparía la caja de texto */
-body.sin-inst #inst{display:none}
+body.sin-inst #inst,body.en-codigo #inst,body.en-codigo .pad>[role=note]{display:none!important}
+body.en-codigo .capL{width:84px!important;height:84px!important;margin-top:14px!important}
 nav.tabs:not([hidden]) ~ #inst{bottom:calc(78px + env(safe-area-inset-bottom))}
 #inst img{width:48px;height:48px;border-radius:12px;flex-shrink:0}
 #inst .tx{flex:1;font-size:14px;line-height:1.35}
@@ -266,12 +269,18 @@ const rating = p => p.votos ? `<span class="row" style="gap:4px;font-size:13px;f
 /* ---------- utilidades ---------- */
 /* Con mala señal una consulta puede quedarse colgada: se corta para que la app siga respondiendo. */
 const ESPERA = { appSOS: 20000, appSOSChat: 25000, appAvisarSOS: 45000 };
+/* Consultas que solo leen: si el sistema está lleno (mucha gente a la vez) se repiten solas, con pausas distintas en cada celular. Lo que guarda o avisa nunca se repite. */
+const SOLO_LEE = /^app(Datos|Crew|CrewFotos|Juego|Puntos|Gente|Cursos|Mar|ContactosEstado|ViajeVer|MisPostulaciones)$/;
 async function api(fn, ...args) {
-  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ESPERA[fn] || 60000);
   let j;
-  try { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }), signal: ac.signal }); j = await r.json(); }
-  catch (e) { const x = new Error('No pudimos conectarnos. Revisa tu señal e intenta de nuevo.'); x.red = true; throw x; }
-  finally { clearTimeout(t); }
+  for (let n = 0; ; n++) {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), ESPERA[fn] || 60000);
+    try { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }), signal: ac.signal }); j = await r.json(); break; }
+    catch (e) {
+      if (n > 1 || !SOLO_LEE.test(fn) || ac.signal.aborted || navigator.onLine === false) { const x = new Error('No pudimos conectarnos. Revisa tu señal e intenta de nuevo.'); x.red = true; throw x; }
+    } finally { clearTimeout(t); }
+    await new Promise(r => setTimeout(r, (1000 + Math.random() * 1500) * (n + 1)));
+  }
   if (j.error) throw new Error(j.error);
   const res = j.r;
   if (res && res.sesion === false) { salir(); throw new Error(res.error); }
@@ -282,7 +291,13 @@ function salir() { ANCLAJE.soltar(); CREW.salir(); if (VIAJE.v) { api('appViajeT
 async function cargar(force) {
   if (!S.token) return;
   if (S.datos && !force) return;
-  S.datos = await api('appDatos', S.token);
+  const k = S.token;
+  if (S.datos || !cargar.p || cargar.k !== k) { cargar.k = k; cargar.p = api('appDatos', k); }   // al entrar se pedía dos veces
+  const p = cargar.p; let d;
+  try { d = await p; } finally { if (cargar.p === p) cargar.p = null; }
+  if (!d || !d.usuario) throw new Error((d && d.error) || 'Error del servidor');   // una respuesta dañada nunca reemplaza lo guardado
+  if (S.token !== k) return;
+  S.datos = d;
   ls.set('wa_cache', S.datos);
 }
 function posicion(timeout, aprox) {
@@ -330,7 +345,7 @@ function track(sec, det) {
   if (EVQ.length >= 10) flushEv();
 }
 function flushEv() { if (!EVQ.length || !S.token) return; const lote = EVQ.splice(0, 30); api('appEvento', S.token, lote).catch(() => {}); }
-setInterval(flushEv, 15000);
+setInterval(flushEv, 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushEv(); });
 
 /* ---------- pauta ---------- */
@@ -605,7 +620,7 @@ function sinPermiso() {
     : ['Toca el ícono a la izquierda de la dirección', 'Toca <strong>Permisos</strong>', 'Permite la <strong>Ubicación</strong>'];
   modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">Activa tu ubicación</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
   <ol style="margin:14px 0 0;padding-left:22px;line-height:1.9;font-size:16px">${pasos.map(p => `<li>${p}</li>`).join('')}</ol>
-  <button class="btn w" style="margin-top:16px" id="ubiYa">Ya la activé</button>`, m => { m.querySelector('#ubiYa').onclick = () => location.reload(); });
+  <button class="btn w" style="margin-top:16px" id="ubiYa">Ya la activé</button>`, m => { m.querySelector('#ubiYa').onclick = () => location.reload(); addEventListener('hashchange', () => m.remove(), { once: true }); });   // al volver atrás no se queda tapando la otra pantalla (ni el SOS)
 }
 function montarCambio(pinta) {
   const poner = async l => { S.lugar = l.gps ? null : l; ls.set('wa_lugar', S.lugar); try { pinta(await clima(true)); } catch (err) { toast('No pudimos cargar el clima.'); } };
@@ -648,7 +663,7 @@ const PRONTO = (compacto) => `<div role="note" style="display:flex;gap:12px;alig
 V.login = () => `
 <div class="pad" style="padding-top:calc(40px + var(--st));text-align:center;position:relative"><div style="position:absolute;top:calc(12px + var(--st));right:18px">${WA_LANG_BTN()}</div>
 <img src="${LOGO}" alt="Water App by Water Pro" style="height:86px;width:auto">
-<img src="${CAP}" alt="" style="display:block;width:130px;height:130px;border-radius:50%;object-fit:cover;margin:22px auto 0;border:4px solid var(--aqua)">
+<img class="capL" src="${CAP}" alt="" style="display:block;width:130px;height:130px;border-radius:50%;object-fit:cover;margin:22px auto 0;border:4px solid var(--aqua)">
 <h1 class="t" style="margin-top:18px">¡Buena mar, marinero!</h1>
 <p class="mut" style="line-height:1.5">Entra con el correo o celular con el que te afiliaste. Te enviamos un código a tu correo.</p>
 ${PRONTO()}
@@ -668,6 +683,8 @@ ${PRONTO()}
 </div>`;
 V.login.mount = () => {
   let id = '';
+  /* Con el código en camino queda solo lo necesario: el aviso de instalar tapaba la casilla del código. */
+  const paso2 = si => { $('#f1').classList.toggle('hide', si); $('#f2').classList.toggle('hide', !si); document.body.classList.toggle('en-codigo', si); };
   const qs = new URLSearchParams(location.search), pre = qs.get('id'), lu = qs.get('u'), lc = qs.get('c');
   const pend = ls.get('wa_pend', null);
   if (navigator.standalone === true) $('#pistaApp').classList.remove('hide');
@@ -681,20 +698,20 @@ V.login.mount = () => {
   if (lu && solo6(lc).length === 6) {
     // Botón "Entrar con un toque" del correo: el código ya viene en el enlace
     id = lu; history.replaceState(null, '', location.pathname + location.hash);
-    $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#enviado').textContent = 'Entrando con tu código…';
+    paso2(true); $('#enviado').textContent = 'Entrando con tu código…';
     otp.value = solo6(lc); setTimeout(() => $('#f2').requestSubmit(), 200);
   } else if (pend && Date.now() - pend.t < 600000) {
     // Volviste del correo (en iPhone la app se recarga): seguimos en la pantalla del código
     id = pend.id; $('#f1').id.value = pend.id; $('#enviado').textContent = 'Te enviamos un código a ' + pend.correo + '. Escríbelo aquí o pégalo.' + (/@(hotmail|outlook|live|msn)\./i.test(pend.correo) ? ' En Hotmail u Outlook revisa «Correo no deseado».' : '');
-    $('#f1').classList.add('hide'); $('#f2').classList.remove('hide');
+    paso2(true);
   } else if (pre) { $('#f1').id.value = pre; history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => $('#f1').requestSubmit(), 300); }
   $('#f1').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Enviando…';
-    try { id = e.target.id.value.trim(); const r = await api('appPedirCodigo', id); if (!r.ok) throw new Error(r.error); ls.set('wa_pend', { id, correo: r.correo, t: Date.now() }); $('#enviado').textContent = 'Te enviamos un código a ' + r.correo + '. Usa el del correo más reciente y revisa también la carpeta de spam.' + (/@(hotmail|outlook|live|msn)\./i.test(r.correo) ? ' En Hotmail u Outlook suele llegar a «Correo no deseado»: búscalo ahí y márcalo como «No es correo no deseado».' : ''); ultimo = ''; $('#f2').otp.value = ''; $('#f1').classList.add('hide'); $('#f2').classList.remove('hide'); $('#f2').otp.focus(); }
+    try { id = e.target.id.value.trim(); const r = await api('appPedirCodigo', id); if (!r.ok) throw new Error(r.error); ls.set('wa_pend', { id, correo: r.correo, t: Date.now() }); $('#enviado').textContent = 'Te enviamos un código a ' + r.correo + '. Usa el del correo más reciente y revisa también la carpeta de spam.' + (/@(hotmail|outlook|live|msn)\./i.test(r.correo) ? ' En Hotmail u Outlook suele llegar a «Correo no deseado»: búscalo ahí y márcalo como «No es correo no deseado».' : ''); ultimo = ''; $('#f2').otp.value = ''; paso2(true); $('#f2').otp.focus(); }
     catch (err) { toast(err.message); } b.disabled = false; b.textContent = 'Enviarme el código'; };
   $('#f2').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button:not([type=button])'); if (b.disabled) return; b.disabled = true;
     try { ultimo = solo6(e.target.otp.value); const r = await api('appVerificar', id, ultimo); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); ls.set('wa_pend', null); { const dd = ls.get('wa_dest', null); ls.set('wa_dest', null); location.hash = dd && Date.now() - dd.t < 864e5 ? dd.h : '#/'; } await render(); PUSH.sincronizar(); }
     catch (err) { toast(err.message); } b.disabled = false; };
-  $('#otro').onclick = () => { ls.set('wa_pend', null); $('#f2').classList.add('hide'); $('#f1').classList.remove('hide'); };
+  $('#otro').onclick = () => { ls.set('wa_pend', null); paso2(false); };
 };
 
 // proveedores destacados: certificados primero, luego por estrellas (sin capitanes, que tienen su propia sección)
@@ -2383,6 +2400,7 @@ document.addEventListener('visibilitychange', () => {
 });
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
+  document.body.classList.remove('en-codigo');
   document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos\b|chat\b|ripa\b|ancla\b|mapa\b|viaje\b|aprende\/.)/.test(location.hash));
   if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {

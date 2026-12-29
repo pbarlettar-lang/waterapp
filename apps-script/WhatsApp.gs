@@ -257,7 +257,11 @@ function appPedirCodigo(id) {
   cache.put('otp_' + u.codigo, otp, 600);
   cache.put('otpn_' + u.codigo, String(intentos + 1), 600);
   cache.remove('otpf_' + u.codigo); // código nuevo = intentos nuevos
-  correoCodigo_(u, otp);
+  try { correoCodigo_(u, otp); }
+  catch (e) {
+    console.error(e); cache.put('otpn_' + u.codigo, String(intentos), 600);   // no salió: ese intento no cuenta
+    return { ok: false, error: 'Hoy entró muchísima gente y no pudimos enviar tu código. Tu cuenta está guardada: intenta más tarde.' };
+  }
   const c = String(u.correo), at = c.indexOf('@');
   return { ok: true, correo: c.slice(0, 2) + '•••' + c.slice(at) };
 }
