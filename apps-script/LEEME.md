@@ -10,6 +10,8 @@ en el editor, copiar aquí el archivo cambiado en el mismo cambio.
 Copia rápida de todo el proyecto: Google Drive exporta el proyecto con el tipo
 `application/vnd.google-apps.script+json` (todos los archivos en un JSON).
 
+Copia automática diaria: `respaldo/Respaldo.gs`, en un proyecto de Apps Script aparte (instrucciones en el archivo).
+
 Las claves (Anthropic, ElevenLabs, Resend, push) viven en *Propiedades del script*, nunca en el código.
 
 ## Revisión del 19 de diciembre de 2026, 9:45 p. m.
@@ -115,6 +117,8 @@ Mientras el activador no corra, la app no muestra ni promete el aviso. Los tiemp
 - La pestaña "Crew videos" se crea sola. Quitar o borrar un video también lo borra de Mux.
 - Nadie aprueba los videos: la IA mira un cuadro cada 2 segundos y lo que se dice. Limpio sale solo; con algo prohibido (`CREWVI_PIDE`) se bloquea, se borra y su autor ve el motivo.
   Si la IA no contesta, se reintenta por unas 4 horas y después queda en "Por revisar", sin aviso a los administradores. `crewVideoReloj` es un activador que se pone y se quita solo mientras hay videos por revisar.
+- Freno del gasto: ejecutar una vez `prenderFrenoVideos`. Cada hora mide los minutos vistos en Mux (31 días) y guarda el resultado en `CREW_GASTO`. Con 50 % y 80 % de
+  `CREWVI_TOPE` avisa a los administradores; desde 80 % no entran videos nuevos; con 100 % se quitan las direcciones públicas en Mux y vuelven solas al bajar de 70 %.
 - `crewVideoPonerAlDia`: a mano, una vez, para los videos que quedaron esperando con las reglas de antes.
 - Si alguien pide borrar su cuenta, borrar sus videos desde la app o con `crewVideoBorrar_('CR-…')`.
 
