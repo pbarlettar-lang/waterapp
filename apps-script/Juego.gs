@@ -46,7 +46,11 @@ function juegoTodos_() {
     pon(p.cod, { k: p.nota ? 'nota' : 'cool', n: b && cool[p.id] <= JUEGO.coolMax ? JUEGO.cool : 0, f: f, a: p.nota ? v : 0, de: p.nota ? '' : quien, ver: si_(r[4]), ti: p.tipo, t: p.lu, id: p.id, rec: true });
     if (p.tipo !== 'historia') hechos.push({ c: quien, f: f });
   });
-  crewF_(crewH_('c')).map(crewCom_).forEach(c => { const p = post[c.post]; if (c.est === 'Publicado' && p && p.cod !== c.cod) hechos.push({ c: c.cod, f: c.f }); });
+  crewF_(crewH_('c')).map(crewCom_).forEach(c => {
+    const p = post[c.post]; if (c.est !== 'Publicado' || !p || p.cod === c.cod) return; hechos.push({ c: c.cod, f: c.f });
+    pon(p.cod, { k: 'com', n: 0, f: c.f, de: c.cod, ver: true, x: c.t.replace(/\s+/g, ' ').slice(0, 90), ti: p.tipo, t: p.lu, id: p.id, rec: true });
+  });
+  crewF_(crewH_('e')).forEach(r => { const p = post[String(r[0])]; if (p && (r[2] === 'Sí' || r[2] === 'Pendiente')) pon(String(r[1]), { k: 'etiqueta', n: 0, f: Number(r[4]) || 0, de: String(r[3]), ver: true, ti: p.tipo, t: p.lu, id: p.id, rec: true }); });
   /* comentar y calificar: un renglón por día */
   const porDia = {}; hechos.forEach(h => { const k = h.c + '|' + juegoDia_(h.f), x = porDia[k] = porDia[k] || { c: h.c, m: 0, f: 0 }; x.m++; x.f = Math.max(x.f, h.f); });
   Object.keys(porDia).forEach(k => { const x = porDia[k]; pon(x.c, { k: 'hacer', n: Math.min(x.m, JUEGO.hacerDia) * JUEGO.hacer, f: x.f, a: x.m }); });
@@ -68,18 +72,20 @@ function juegoTotales_() {
   return o;
 }
 
-/** Mi total y mi actividad, lo más reciente primero. De las notas y las anclas solo sale el día. */
+/** Mi total y mi actividad, lo más reciente primero. De lo anónimo (notas, anclas y Cool sin nombre) solo sale el día, nunca la hora.
+ *  rec: cuánto le han dado los demás, para el puntico de Crew. Para agregar otro tipo (por ejemplo, "empezó a seguirte"): pon(código, { k, n: 0, f, de, ver: true, rec: true }) en juegoTodos_ y su texto en COMO de app/juego.js. */
 function appJuego(token) {
   return conSesion_(token, u => {
     const yo = String(u.codigo), L = (juegoTodos_()[yo] || []).sort((a, b) => b.f - a.f), P = crewPerfiles_(), oc = crewOcultos_(crewF_(crewH_('b')), yo), de = {};
     filas_().forEach(f => { de[String(f[2])] = f; });
-    const lista = L.filter(e => !(e.de && oc[e.de])).slice(0, 100).map(e => {
-      const o = { k: e.k, n: e.n, d: juegoDia_(e.f) }; ['t', 'ti', 'id'].forEach(x => { if (e[x]) o[x] = e[x]; });
+    const V = L.filter(e => !(e.de && oc[e.de])), lista = V.slice(0, 100).map(e => {
+      const o = { k: e.k, n: e.n, d: juegoDia_(e.f) }; ['t', 'ti', 'id', 'x'].forEach(x => { if (e[x]) o[x] = e[x]; });
       if (e.a && !(e.k === 'nota' && e.a < CREW_BAJA)) o.a = e.a;
       if (e.de && e.ver && de[e.de]) { const p = P[e.de] || {}; o.q = p.apodo || nombreCorto_(de[e.de]); o.av = p.av || ''; o.u = crewPid_(e.de); }
+      if (e.k !== 'nota' && e.k !== 'anclas' && !(e.k === 'cool' && !o.q)) o.m = e.f;
       return o;
     });
-    return { ok: true, total: juegoSuma_(L), hoy: juegoDia_(Date.now()), lista: lista };
+    return { ok: true, total: juegoSuma_(L), hoy: juegoDia_(Date.now()), lista: lista, rec: V.filter(e => e.rec).length };
   });
 }
 

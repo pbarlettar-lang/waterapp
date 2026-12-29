@@ -2388,11 +2388,11 @@ async function render() {
   const view = ruta === 'p' ? 'prov' : (V[ruta] ? ruta : 'inicio');
   const g = GRUPO[ruta] != null ? GRUPO[ruta] : ruta;
   tabs.hidden = false;
-  $('#tabsin').innerHTML = TABS.filter(t => t[0] !== 'tienda' || (S.datos.productos || []).length || g === 'tienda').map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join(''); CREW.globo();
+  $('#tabsin').innerHTML = TABS.filter(t => t[0] !== 'tienda' || (S.datos.productos || []).length || g === 'tienda').map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join(''); CREW.globo(); JUEGO.puntico();
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
