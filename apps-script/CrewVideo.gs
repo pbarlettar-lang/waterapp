@@ -32,6 +32,7 @@ function crewViMux_(metodo, ruta, cuerpo) {
   if (c >= 300) throw new Error('Mux ' + c + ': ' + r.getContentText().slice(0, 200));
   const t = r.getContentText(); return t ? JSON.parse(t).data : {};
 }
+const crewViPide_ = id => ({ cors_origin: 'https://www.waterpro.com.co', timeout: 3600, new_asset_settings: { playback_policies: ['public'], video_quality: 'basic', max_resolution_tier: '1080p', passthrough: id, inputs: [{ generated_subtitles: [{ language_code: 'es', name: 'Español' }] }] } });
 const crewViBorraMux_ = as => { if (as) crewViMux_('delete', 'assets/' + encodeURIComponent(as)); };
 
 /** Borra el video de Mux y deja la fila marcada. Si Mux falla, queda "Por borrar" y se reintenta en la próxima subida. */
@@ -60,7 +61,7 @@ function appCrewVideoSubir(token, d) {
     if (vivos.length >= (Number(crewViProp_('CREW_VIDEOS_MAX')) || 10)) return { ok: false, error: 'Por ahora no caben más videos. Puedes subir una foto.' };
     if (vivos.filter(v => v.cod === yo && Date.now() - v.f < 864e5).length >= CREWVI_DIA && !esAdmin_(u)) return { ok: false, error: 'Ya subiste ' + CREWVI_DIA + ' videos hoy. Sigue mañana.' };
     let s; try {
-      s = crewViMux_('post', 'uploads', { cors_origin: 'https://www.waterpro.com.co', timeout: 3600, new_asset_settings: { playback_policies: ['public'], video_quality: 'basic', max_resolution_tier: '1080p', passthrough: id, inputs: [{ generated_subtitles: [{ language_code: 'es', name: 'Español' }] }] } });
+      s = crewViMux_('post', 'uploads', crewViPide_(id));
     } catch (e) { console.error(e); }
     if (!s || !s.url) return { ok: false, error: 'No pudimos preparar la subida. Intenta más tarde.' };
     const dat = { t: String(d.t || '').trim().slice(0, 300), lu: String(d.lu || '').slice(0, CREW_LUGARES), p: Math.round(Math.min(1.4, Math.max(0.5, Number(d.p) || 1)) * 100) / 100, gente: d.gente === true, ig: d.ig === true };
@@ -131,4 +132,10 @@ function crewVideoMapa_(posts) { const m = {}; if (posts.some(p => p.tipo === 'v
 function crewVideoRevision_(p) {
   if (p.tipo !== 'video') return {}; let v = crewViDe_(p.id); if (!v) return { video: true };
   v = crewVideoAvanza_(v); const ia = v.ia ? JSON.parse(v.ia) : null; return { video: true, mot: (ia && ia.mot) || p.mot || '', prep: v.est === 'Preparando', fallo: v.est === 'Falló', vid: v.est === 'Listo' ? v.ver : '', dur: v.dur, ia: ia };
+}
+
+/** Se corre a mano desde el editor: comprueba la llave de Mux y que acepte la subida (la pide y la cancela). No guarda nada. */
+function probarMuxCrew() {
+  const n = (crewViMux_('get', 'assets?limit=100') || []).length, s = crewViMux_('post', 'uploads', crewViPide_('prueba'));
+  const c = crewViMux_('put', 'uploads/' + s.id + '/cancel'); console.log('Mux conecta. Videos guardados: ' + n + '. Subida pedida: ' + !!s.url + '. Quedó: ' + (c && c.status));
 }
