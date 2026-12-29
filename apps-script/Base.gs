@@ -48,7 +48,7 @@ const BASE_TABLAS = {
     [['p', [2]], ['v', [1]], ['c', [3]], ['e', [1, 3]]].forEach(x => crewF_(crewH_(x[0])).forEach(r => x[1].forEach(i => { sale[String(r[i])] = 1; })));
     return F.filter(f => f[2]).map(f => { const c = String(f[2]), p = P[c] || {}; return [pid(c), si[c] || sale[c] ? nombreCorto_(f) : '', p.apodo || '', p.av || '', caps[c] ? 1 : 0, est[c] || 0, D[c] ? 1 : 0, si[c] || 0, am[c] || 0, esAdmin_({ correo: f[6] }) ? 1 : 0]; });
   },
-  pub: pid => { const L = crewF_(crewH_('p')).map(crewPost_), V = crewVideoMapa_(L); return L.map(p => { const v = V[p.id] || {}; return [p.id, pid(p.cod), p.q, p.tipo, p.t, p.lu, p.p, p.nota ? 1 : 0, p.est, p.mot, p.f || 0, p.x.length, v.vid || '', v.dur || 0]; }); },
+  pub: pid => { const L = crewF_(crewH_('p')).map(crewPost_), V = crewVideoMapa_(L); return L.map(p => { const v = V[p.id] || {}; return [p.id, pid(p.cod), p.q, p.tipo, p.t, p.lu, p.p, p.nota ? 1 : 0, p.est, p.mot, p.f || 0, p.x.length, v.pausa ? '*' : v.vid || '', v.dur || 0]; }); },
   voto: pid => crewF_(crewH_('v')).map(r => [String(r[0]), pid(r[1]), Number(r[2]) || 0, Number(r[3]) || 0, si_(r[4]) ? 1 : 0]),
   com: pid => crewF_(crewH_('c')).map(crewCom_).map(c => [c.id, c.post, pid(c.cod), c.q, c.t, c.est, c.f || 0, c.a]),
   etiq: pid => crewF_(crewH_('e')).map(r => [String(r[0]), pid(r[1]), String(r[2]), pid(r[3]), Number(r[4]) || 0]),

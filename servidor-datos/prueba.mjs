@@ -67,6 +67,9 @@ llama('prepararBase'); await vacia(); A.throws(() => llama('prepararBase')); A.e
 A.equal(llama('appBasePase', cods[5]).ok, false); A.equal(llama('appBasePase', cods[0]).ok, true); await igual(cods[0], 'appCrew', 0);   // en "Admin" solo entra el administrador
 props.BASE_CREW = 'Sí'; llama('baseReloj'); await vacia(); await todo(cods);
 for (const [k, v] of [['CREW_VIDEOS', 'Admin'], ['CREW_SEGUIR', ''], ['CREW_SEGUIR', 'Admin']]) { props[k] = v; llama('baseReloj'); await vacia(); for (const c of cods.slice(0, 4)) { await igual(c, 'appCrew', 0); await igual(c, 'appCrew', 0, cu(de(cods))); } } Object.assign(props, { CREW_VIDEOS: 'Sí', CREW_SEGUIR: 'Sí' });
+/* freno de Mux: los videos en pausa se ven igual por los dos lados */
+props.CREW_GASTO = JSON.stringify({ t: ahora, nivel: 3 }); llama('baseReloj'); await vacia(); A.ok(db.prepare("SELECT COUNT(*) n FROM pub WHERE vid='*'").get().n > 0); for (const c of cods.slice(0, 6)) await igual(c, 'appCrew', 0);
+delete props.CREW_GASTO; llama('baseReloj'); await vacia(); await igual(cods[1], 'appCrew', 0);
 
 /* nada que no deba salir */
 const volcado = ['persona', 'pub', 'voto', 'com', 'etiq', 'rep', 'blq', 'sigue', 'punto', 'pvoto', 'logro', 'estado'].map(t => JSON.stringify(db.prepare('SELECT * FROM ' + t).all())).join(''); A.ok(!/WA-|@|"300\d+"|"3100000/.test(volcado));

@@ -6,4 +6,5 @@ exclude:
   - tiendas
   - servidor-chat
   - servidor-datos
+  - respaldo
   - .github

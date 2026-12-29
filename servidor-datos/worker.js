@@ -82,7 +82,7 @@ async function armar(db, yo, posts) {
   return p => {
     const soy = p.u === yo.u, cs = C[p.id] || [], v = mio[p.id] || 0;
     const o = { id: p.id, q: p.ap || p.q, av: p.av || '', u: p.u, cap: !!p.cap, est: p.estrella || 0, tipo: p.tipo, t: p.t, lu: p.lu, p: p.p, nota: !!p.nota, f: p.f, mio: soy, n: p.vn, v, cs: cs.slice(-40), nc: cs.length };
-    if (p.x) o.x = p.x; if (p.vid) { o.vid = p.vid; o.dur = p.dur; }
+    if (p.x) o.x = p.x; if (p.vid) { if (p.vid === '*') o.pausa = true; else o.vid = p.vid; o.dur = p.dur; }   // '*': videos en pausa por el freno de Mux
     if (p.nota && (soy || v)) o.prom = publica(p.vn, p.vs);
     const et = E[p.id]; if (et) { o.et = et.filter(e => e.est === 'Sí' || soy).map(e => soy ? { q: e.q, u: e.u, id: e.id, pend: e.est !== 'Sí' } : { q: e.q, u: e.u }); const m = et.find(e => e.u === yo.u); if (m) o.yoEt = m.est; }
     if (p.est !== 'Publicado') { o.estado = p.est; o.mot = p.mot; }

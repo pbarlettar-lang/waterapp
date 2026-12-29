@@ -1,7 +1,7 @@
 /* Water App · Videos cortos en Crew (hasta 30 segundos). El archivo sube directo del celular a Mux, sin pasar por nuestra hoja.
    Nada se descarga hasta que la persona toca el video: así no gasta datos en el agua. Solo suena uno a la vez. */
 const CREWVID = (() => {
-  const SEG = 30, MAX_MB = 200, HLS = '/app/vendor/hls-1.7.5.min.js';
+  const SEG = 30, LARGO = 180, MAX_MB = 200, HLS = '/app/vendor/hls-1.7.5.min.js';
   const css = document.createElement('style');
   css.textContent = `.cvB{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;color:#fff;cursor:pointer}.crF .cvB i{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#000a;display:grid;place-items:center}.crF .cvT{inset:auto 10px 10px auto;background:#000a;color:#fff;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;display:block}
 .crF video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}.crF video~.cvT{display:none}.cvP{display:block;width:100%;max-height:300px;border-radius:14px;margin-top:10px;background:#000}.cvR{width:100%;height:44px;accent-color:var(--gold);margin:6px 0 0}.cvL{display:flex;justify-content:space-between;gap:10px;font-size:14px}`;
@@ -14,6 +14,7 @@ const CREWVID = (() => {
   /* cuadro de un video; con "toca" se puede reproducir ahí mismo */
   function marco(p, alto, toca) {
     const est = alto || `aspect-ratio:1/${p.p}`;
+    if (p.pausa) return `<span class="crF" style="${est}"><span>Los videos están en pausa unos días. Vuelven pronto.</span></span>`;
     if (!okId(p.vid)) return `<span class="crF" style="${est}"><span>Preparando el video…</span></span>`;
     const im = `<img src="${poster(p.vid, toca ? 720 : 360)}" alt="${esc(p.t || 'Video de Crew')}" loading="lazy">`;
     return `<span class="crF" style="${est}">${im}${toca ? `<button type="button" class="cvB" data-video="${p.vid}" aria-label="Ver el video"><i>${tri}</i></button>` : `<span style="color:#fff">${tri}</span>`}${toca && p.dur ? `<span class="cvT">${mmss(p.dur)}</span>` : ''}</span>`;
@@ -56,6 +57,7 @@ const CREWVID = (() => {
       D.innerHTML = '<video class="cvP" muted playsinline controls preload="metadata"></video><div></div>'; const v = D.firstElementChild, R = D.lastElementChild;
       v.onloadedmetadata = () => {
         o.dur = isFinite(v.duration) ? v.duration : 0; if (v.videoWidth) o.p = +(v.videoHeight / v.videoWidth).toFixed(2);
+        if (o.dur > LARGO + 1) { o.soltar(); o.archivo = null; D.innerHTML = ''; T.textContent = 'Escoger video'; return toast('Ese video dura más de 3 minutos. Escoge uno más corto.'); }
         if (o.dur <= SEG + .9) return;
         const tope = Math.floor(o.dur - SEG);
         R.innerHTML = `<input type="range" class="cvR" min="0" max="${tope}" step="1" value="0" aria-label="Desde dónde empieza"><div class="cvL"><span class="mut">Mueve para escoger tu mejor parte</span><strong style="color:var(--lime);white-space:nowrap" translate="no"></strong></div>`;
