@@ -1560,7 +1560,7 @@ const INST = (() => {
   const pasos = () => {
     if (ev) return { t: 'Tenla en tu celular como una app, con un toque.', b: `<button class="btn aq" id="instOk">Instalar</button>` };
     if (enApp) return { t: `Estás dentro de otra app. Toca <strong>${ios ? '⋯ o el ícono de brújula' : '⋮'}</strong> y elige <strong>“Abrir en ${ios ? 'Safari' : 'Chrome'}”</strong> para poder instalarla.`, b: `<button class="btn aq" id="instCopia">Copiar enlace</button>` };
-    if (ios) return { t: `Toca ${SH} <strong>Compartir</strong>${iosOtro ? ' (arriba o abajo)' : ''} y luego <strong>“Agregar a inicio”</strong>.`, b: `<button class="btn sec" id="instYa" style="font-size:11px">Ya la agregué</button>` };
+    if (ios) return { t: `Toca ${SH} <strong>Compartir</strong>${iosOtro ? ' (arriba o abajo)' : ''} y luego <strong>“Agregar a inicio”</strong>. <span>Si no ves Compartir, toca primero los tres puntos (···).</span>`, b: `<button class="btn sec" id="instYa" style="font-size:11px">Ya la agregué</button>` };
     return { t: 'Toca el menú <strong>⋮</strong> del navegador y elige <strong>“Instalar app”</strong> o <strong>“Agregar a pantalla principal”</strong>.', b: '' };
   };
   const pinta = () => {
