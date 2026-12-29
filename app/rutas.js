@@ -1,9 +1,10 @@
 /* Water App · rutas por el agua, sitios náuticos y dónde tanquear.
    - SITIOS: clubes, marinas, playas e islas que el buscador encuentra sin internet.
    - costa.bin: mapa de agua y tierra del Caribe colombiano y Panamá en cuadros de 0,0025° (unos 275 m), hecho con datos abiertos
-     de Overture Maps / OpenStreetMap (ODbL). Valores: 0 tierra, 1 agua, 2 agua con cuidado (arrecife, bajo o paso angosto).
+     de Overture Maps / OpenStreetMap (ODbL). Valores: 0 tierra, 1 agua, 2 agua con cuidado (arrecife, bajo o paso angosto), 3 zona que se rodea (sale de riesgos.js, no del archivo).
    No trae profundidades: la ruta es una guía, no reemplaza la carta náutica. */
 const RUTAS = (() => {
+  const R_ = typeof RIESGOS !== 'undefined' ? RIESGOS : require('./riesgos.js');
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const VACIAS = /^(de|del|la|las|el|los|en|y|a|al)$/;
   const palabras = s => norm(s).split(' ').filter(w => w && !VACIAS.test(w));
@@ -107,7 +108,15 @@ const RUTAS = (() => {
     const capa = (i, fin, val) => { let pos = 0, on = 0; while (i < fin) { let v = 0, s = 0, c; do { c = b[i++]; v |= (c & 127) << s; s += 7; } while (c > 127); if (on) m.fill(val, pos, pos + v); pos += v; on ^= 1; } };
     capa(8, 8 + n, 1); capa(8 + n, b.length, 2); return m;
   }
-  const cargar = () => M ? Promise.resolve(true) : cargando || (cargando = fetch('/app/costa.bin').then(r => { if (!r.ok) throw new Error('costa'); return r.arrayBuffer(); }).then(x => { M = leer(x); return true; }).catch(() => { cargando = null; return false; }));
+  /* pinta las zonas prohibidas y bajos marcados con boyas para que la ruta les dé la vuelta (si el destino está adentro, igual llega y sale el aviso) */
+  function rodear(m) {
+    R_.LISTA.filter(z => z.evita).forEach(z => {
+      const e = z.evita, caja = Array.isArray(e) ? e : [z.p.lat - e / 60, z.p.lat + e / 60, z.p.lon - e / 58, z.p.lon + e / 58];
+      for (let f = fil(caja[1]); f <= fil(caja[0]); f++) for (let c = col(caja[2]); c <= col(caja[3]); c++) { const i = f * G.w + c; if (m[i] && (Array.isArray(e) || dist(punto(c, f), z.p) <= e)) m[i] = 3; }
+    });
+    return m;
+  }
+  const cargar = () => M ? Promise.resolve(true) : cargando || (cargando = fetch('/app/costa.bin').then(r => { if (!r.ok) throw new Error('costa'); return r.arrayBuffer(); }).then(x => { M = rodear(leer(x)); return true; }).catch(() => { cargando = null; return false; }));
   const col = lon => Math.floor((lon - G.x0) / G.p), fil = lat => Math.floor((G.y1 - lat) / G.p);
   const dentro = (c, f) => c >= 0 && f >= 0 && c < G.w && f < G.h;
   const punto = (c, f) => ({ lat: +(G.y1 - (f + 0.5) * G.p).toFixed(5), lon: +(G.x0 + (c + 0.5) * G.p).toFixed(5) });
@@ -124,7 +133,7 @@ const RUTAS = (() => {
   }
 
   const NM = 60;   // millas por grado
-  const COSTO = [0, 2.4, 1.6, 1.25, 1], CUIDADO = 7;   // cerca de tierra "cuesta" más, así la ruta se abre de la costa
+  const COSTO = [0, 2.4, 1.6, 1.25, 1], CUIDADO = 7, RODEAR = 25;   // cerca de tierra "cuesta" más, así la ruta se abre de la costa
   function camino(a, b, margen) {
     const c0 = Math.max(0, Math.min(a[0], b[0]) - margen), c1 = Math.min(G.w - 1, Math.max(a[0], b[0]) + margen), f0 = Math.max(0, Math.min(a[1], b[1]) - margen), f1 = Math.min(G.h - 1, Math.max(a[1], b[1]) + margen);
     const w = c1 - c0 + 1, h = f1 - f0 + 1, N = w * h, k = new Float32Array(N), cl = new Uint8Array(N).fill(4);
@@ -132,7 +141,7 @@ const RUTAS = (() => {
     for (let f = 0; f < h; f++) for (let c = 0; c < w; c++) if (!M[(f + f0) * G.w + c + c0]) cl[f * w + c] = 0;
     for (let f = 0; f < h; f++) for (let c = 0; c < w; c++) { const i = f * w + c; if (!cl[i] && ((c && cl[i - 1]) || (c < w - 1 && cl[i + 1]) || (f && cl[i - w]) || (f < h - 1 && cl[i + w]))) ola.push(i); }
     for (let d = 1; d <= 3; d++) { const sig = []; for (const i of ola) { const c = i % w, f = (i / w) | 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const cc = c + x, ff = f + y; if (cc < 0 || ff < 0 || cc >= w || ff >= h) continue; const j = ff * w + cc; if (cl[j] > d) { cl[j] = d; sig.push(j); } } } ola = sig; }
-    for (let i = 0; i < N; i++) k[i] = !cl[i] ? 0 : M[(((i / w) | 0) + f0) * G.w + (i % w) + c0] === 2 ? CUIDADO : COSTO[cl[i]];
+    for (let i = 0; i < N; i++) { const v = M[(((i / w) | 0) + f0) * G.w + (i % w) + c0]; k[i] = !cl[i] ? 0 : v === 3 ? RODEAR : v === 2 ? CUIDADO : COSTO[cl[i]]; }
     const s = (a[1] - f0) * w + a[0] - c0, t = (b[1] - f0) * w + b[0] - c0, tc = b[0] - c0, tf = b[1] - f0;
     const g = new Float32Array(N).fill(Infinity), pa = new Int32Array(N).fill(-1), listo = new Uint8Array(N);
     const H = i => { const x = Math.abs(i % w - tc), y = Math.abs(((i / w) | 0) - tf); return (x + y - 0.5858 * Math.min(x, y)) * 1.0005; };
@@ -199,11 +208,8 @@ const RUTAS = (() => {
 
   /* ---------- avisos de zonas conocidas ---------- */
   const PASO_BG = { lat: 10.3895, lon: -75.5714 };
-  const ZONAS = [
-    { p: { lat: 11.107, lon: -74.853 }, r: 1.2, t: 'Bocas de Ceniza', d: 'El río choca con el mar: ola corta, corriente fuerte y troncos. Crúzala de día y con la proa a la ola.' },
-    { p: PASO_BG, r: 0.4, t: 'Paso de Bocagrande', d: 'Hay un muro sumergido. El paso mide unos 70 m de ancho y 2,6 m de fondo, y no es entrada oficial. Si no lo conoces, entra por Bocachica.' }
-  ];
-  const zonas = pts => ZONAS.filter(z => junto(z.p, pts).d <= z.r);
+  /* Riesgos y zonas (riesgos.js) que quedan cerca de la ruta: primero lo prohibido, luego los peligros y las normas, en el orden del viaje */
+  const zonas = pts => R_.vigentes(new Date().toLocaleDateString('sv')).filter(z => z.p).map(z => { const j = junto(z.p, pts); return { ...z, t: z.n, lejos: j.d, en: j.en }; }).filter(z => z.lejos <= z.r).sort((a, b) => R_.ORDEN[a.tipo] - R_.ORDEN[b.tipo] || a.en - b.en);
   /* Río y bahías: ahí la ola de mar abierto no aplica */
   const protegida = p => (p.lat > 9.9 && p.lat < 11.085 && p.lon > -74.846 && p.lon < -74.70) || (p.lat > 10.27 && p.lat < 10.43 && p.lon > -75.565 && p.lon < -75.49) || (p.lat > 10.72 && p.lat < 10.99 && p.lon > -74.56 && p.lon < -74.27);
 
