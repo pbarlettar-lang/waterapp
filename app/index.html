@@ -11,7 +11,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Water App">
-<script src="/i18n-en.js"></script><script src="/i18n.js"></script>
+<link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<script>
+/* El diccionario de inglés pesa bastante: solo se carga si la app está en inglés (misma regla que i18n.js). */
+(() => {
+  let l = null; try { const q = new URLSearchParams(location.search).get('lang'), g = localStorage.getItem('wa_lang'), v = x => x === 'en' || x === 'es'; l = v(q) ? q : v(g) ? g : null; } catch (e) {}
+  if (l ? l === 'en' : /^en\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || 'es')) document.write('<script src="/i18n-en.js"><\/script>');
+})();
+</script>
+<script src="/i18n.js"></script><script src="/autoriza.js"></script>
 <script src="/app/riesgos.js"></script>
 <script src="/app/rutas.js"></script><script src="/app/mapas.js"></script>
 <script src="/app/cursos.js"></script>
@@ -19,9 +27,15 @@
 <script src="/app/anclaje.js"></script>
 <script src="/app/puntos.js"></script><script src="/app/juego.js"></script>
 <script src="/app/mar.js"></script>
-<script src="/app/crew.js"></script><script src="/app/crew-chat.js"></script><script src="/app/crew-video.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="/app/crew.js"></script><script src="/app/crew-chat.js"></script><script src="/app/crew-video.js"></script><script src="/app/crew-grupos.js"></script>
+<style>/* Letras de la marca guardadas en la app: no se esperan de otro servidor. Barlow y Bowlby One, licencia SIL OFL 1.1. */
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(/app/fuentes/barlow-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(/app/fuentes/barlow-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(/app/fuentes/barlow-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(/app/fuentes/barlow-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:800;font-display:swap;src:url(/app/fuentes/barlow-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Bowlby One';font-weight:400;font-display:swap;src:url(/app/fuentes/bowlby-one-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
 <script>
 /* En algunos iPhone la app instalada ya empieza debajo de la barra de la hora y aun así el teléfono reporta ese margen:
    quedaba un espacio vacío arriba. Si a la pantalla le falta justo ese alto, el margen no se suma otra vez. */
@@ -287,7 +301,7 @@ async function api(fn, ...args) {
   return res;
 }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
-function salir() { ANCLAJE.soltar(); CREW.salir(); if (VIAJE.v) { api('appViajeTerminar', S.token, VIAJE.v.clave, false).catch(() => {}); VIAJE.soltar(); } S.token = ''; ls.set('wa_token', ''); S.datos = null; location.hash = '#/'; render(); }
+function salir() { ANCLAJE.soltar(); CREW.salir(); if (VIAJE.v) { api('appViajeTerminar', S.token, VIAJE.v.clave, false).catch(() => {}); VIAJE.soltar(); } S.token = ''; ls.set('wa_token', ''); ls.set('wa_wx', null); S.wx = null; S.datos = null; location.hash = '#/'; render(); }
 async function cargar(force) {
   if (!S.token) return;
   if (S.datos && !force) return;
@@ -451,6 +465,8 @@ async function lugarClima() {
   return p ? { n: 'Mi ubicación actual', lat: p.lat, lon: p.lon, gps: true } : lugarGuardado();
 }
 const WX_VIGENTE = 20 * 60e3;   // el clima se vuelve a pedir pasados 20 minutos
+/* Al volver a abrir la app dentro de esos 20 minutos se muestra lo ya consultado, sin esperar otra vez la ubicación ni el pronóstico. */
+(() => { const w = ls.get('wa_wx', null), e = w && Date.now() - w.t; if (S.token && w && w.gps && e >= 0 && e < WX_VIGENTE) S.wx = w; })();
 async function clima(force) {
   if (S.wx && !force && Date.now() - S.wx.t < WX_VIGENTE) return S.wx;
   const p = await lugarClima();
@@ -466,7 +482,7 @@ async function clima(force) {
   w.dg = w.ola != null ? douglas(w.ola) : douglasViento(w.viento);
   w.estado = w.viento == null && w.ola == null ? 'Sin datos' : veredicto(w.dg, w.rafaga || w.viento);
   w.sol = f && f.daily && f.daily.sunrise ? [f.daily.sunrise[0], f.daily.sunset[0]].map(x => String(x).slice(11, 16)) : null;
-  w.t = Date.now(); if (w.estado !== 'Sin datos') S.wx = w;   // si falló, se intenta de nuevo la próxima vez
+  w.t = Date.now(); if (w.estado !== 'Sin datos') { S.wx = w; if (w.gps) ls.set('wa_wx', w); }   // si falló, se intenta de nuevo la próxima vez
   return w;
 }
 const rumbo = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d / 45) % 8];
@@ -751,7 +767,7 @@ V.inicio = () => {
 <header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:40px;width:auto;min-width:0;flex-shrink:1"><span class="row" style="gap:6px"><span class="langTop">${WA_LANG_BTN()}</span><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
 <div class="pad"><a href="#/buzon" class="row" style="gap:8px;text-decoration:none;color:var(--sand);background:var(--ink2);border:1px solid #4a5a3a;border-radius:99px;padding:7px 12px;font-size:13px;margin-bottom:14px"><span aria-hidden="true">🚧</span><span style="flex:1">Prelanzamiento: ¿qué te hace falta?</span><strong style="color:var(--lime);white-space:nowrap">Cuéntanos →</strong></a>
 <p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
-<a class="btn aq w" href="#/mapa" style="margin:14px 0 4px;min-height:60px;font-size:17px;gap:10px">${ic('mira','#10303d',24)}<span>Navegar</span></a>
+<a class="btn aq w" href="#/mapa" style="margin:14px 0 4px;min-height:60px;font-size:17px;gap:10px">${ic('mira','#10303d',24)}<span>Map</span></a>
 <div id="crewIni">${CREW.tarjeta()}</div>
 ${anioFila(true)}
 ${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
@@ -767,7 +783,7 @@ ${ad('inicio') ? `<div style="margin-top:20px">${ad('inicio')}</div>` : ''}
 </div>`;
 };
 V.inicio.mount = async () => {
-  LISTA.preguntar();
+  if (!PERMISO.falta()) LISTA.preguntar();
   capBannerMount();
   $('#compartir').onclick = async () => { const u = S.datos.usuario; const t = '¡Súmate a Water App by Water Pro! Afíliate gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } };
   $('#historia').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); };
@@ -1151,8 +1167,8 @@ function reservar(p) {
 /* herramientas */
 V.herramientas = () => {
   const t = (i, ti, d, h, c) => `<a class="cd lnk" href="#/${h}" style="align-items:center"><span class="ico">${ic(i, c || 'var(--aqua)', 24)}</span><span style="flex:1"><strong style="display:block">${ti}</strong><span class="mut" style="font-size:14px">${d}</span></span></a>`;
-  return `${cab('Herramientas')}<div class="pad list">
-${t('mira','Navegar','Mapa en vivo, brújula, velocidad y alarma de ancla','mapa','var(--lime)')}
+  return `${cab('Tools')}<div class="pad list">
+${t('mira','Map','Mapa en vivo, brújula, velocidad y alarma de ancla','mapa','var(--lime)')}
 ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
 ${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde tanquear','ruta')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
@@ -1185,14 +1201,14 @@ const navCoord = `<button type="button" class="navC" id="yCo" disabled><strong i
 const navMapa = con => `<div class="mapa navM${con ? ' conV' : ''}"><div></div><button type="button" class="amp" id="yPto" style="background:var(--lime);color:var(--ink)">+ <span>Marcar punto</span></button></div>`;
 V.mapa = () => {
   const v = VIAJE.v; if (v) return navViaje(v);
-  return `${cab('Navegar','inicio')}${navMapa(false)}<div class="pad">
+  return `${cab('Map','inicio')}${navMapa(false)}<div class="pad">
 ${navCoord}
 ${navBotones(`<button type="button" class="btn aq" id="yRu">${ic('route','#10303d',18)}<span>¿A dónde vas?</span></button>`)}
 <button type="button" class="btn sec w" id="yE" disabled style="margin-top:10px;font-size:12px">${ic('wa','var(--sand)',18)}<span>Enviar dónde estoy</span></button>
 <p class="mut" style="font-size:12px;line-height:1.45;margin:12px 0 0">El punto se mueve contigo mientras tengas esta pantalla abierta. Si apagas la pantalla o cambias de app, se detiene y sigue cuando vuelvas.</p></div>`;
 };
 V.viaje = V.mapa;
-const navViaje = v => `${cab('Navegar','inicio')}<div class="navT"><div id="vjEst" class="vjEst" role="status"></div><button type="button" class="ib" id="vjWa" aria-label="Enviar enlace" title="Enviar enlace">${ic('wa','var(--lime)')}</button></div>
+const navViaje = v => `${cab('Map','inicio')}<div class="navT"><div id="vjEst" class="vjEst" role="status"></div><button type="button" class="ib" id="vjWa" aria-label="Enviar enlace" title="Enviar enlace">${ic('wa','var(--lime)')}</button></div>
 ${navMapa(true)}<div class="pad"><div id="vjLleg"></div>
 <div class="duo"><div><span>Te faltan</span><strong id="vjFalta">--</strong></div><div><span>Llegas</span><strong id="vjHora">--</strong></div></div>
 ${navCoord}
@@ -1235,11 +1251,12 @@ V.puntos = PUNTOS.vista;
 V.juego = JUEGO.total; V.actividad = JUEGO.actividad; V.ganar = JUEGO.ganar;
 V.crew = CREW.vista;
 /* Tu año en el mar (anio.js): solo se carga al entrar. La tarjeta sale en Inicio y en Mi perfil del 26 de diciembre al 10 de enero */
-const ANIO_YA = () => { const h = new Date(), m = h.getMonth(), d = h.getDate(); return (m === 11 && d >= 26) || (m === 0 && d <= 10); };
+const ANIO_ON = false;   // apagada por Paolo (29 dic 2026) hasta que la gente tenga fotos y zarpes. En true vuelve la tarjeta y el enlace #/anio
+const ANIO_YA = () => { if (!ANIO_ON) return false; const h = new Date(), m = h.getMonth(), d = h.getDate(); return (m === 11 && d >= 26) || (m === 0 && d <= 10); };
 const anioFila = quita => ANIO_YA() && !(quita && ls.get('wa_anio_no', 0) === new Date(Date.now() + 864e6).getFullYear()) ? `<div class="cd" id="anioT" style="margin-top:12px;padding:0;display:flex;align-items:center;background:#0098ce;color:#fff"><a href="#/anio" style="flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:14px 0 14px 16px;color:inherit;text-decoration:none">${ic('wave', '#fff', 26)}<span><strong class="disp" style="display:block;font-weight:400;font-size:17px">My year en el mar</strong><span style="font-size:14px">Tu imagen lista para compartir</span></span></a>${quita ? '<button type="button" class="ib" style="background:none;color:#fff" aria-label="Quitar">✕</button>' : '<span style="padding:0 16px" aria-hidden="true">→</span>'}</div>` : '';
 let anioJs = null;
-V.anio = () => typeof ANIO !== 'undefined' ? ANIO.html() : `${cab('My year en el mar', 'inicio')}<div class="empty" id="anE">Cargando…</div>`;
-V.anio.mount = async () => {
+if (ANIO_ON) V.anio = () => typeof ANIO !== 'undefined' ? ANIO.html() : `${cab('My year en el mar', 'inicio')}<div class="empty" id="anE">Cargando…</div>`;
+if (ANIO_ON) V.anio.mount = async () => {
   if (typeof ANIO !== 'undefined') return ANIO.montar();
   try { await (anioJs = anioJs || new Promise((ok, mal) => { const s = document.createElement('script'); s.src = '/app/anio.js'; s.onload = ok; s.onerror = () => { s.remove(); mal(); }; document.head.appendChild(s); })); }
   catch (e) { anioJs = null; const E = $('#anE'); if (E) { E.innerHTML = 'No pudimos conectarnos.<br><button type="button" class="btn" style="margin-top:14px">Reintentar</button>'; E.querySelector('button').onclick = () => render(); } return; }
@@ -1448,6 +1465,61 @@ const LISTA = {
       });
     }, 2500);
   }
+};
+/* ---------- autorización única (textos en /autoriza.js) ----------
+   Sale una vez, en cualquiera de estas pantallas, a quien no la ha respondido. Nunca en un SOS, un viaje, el mapa ni la alarma de ancla, y lleva su propio botón SOS. */
+const PERMISO = {
+  aqui: () => ['', 'inicio', 'aparecer', 'gente', 'perfil', 'directorio', 'p', 'crew', 'herramientas', 'reservas', 'tienda'].includes(location.hash.replace(/^#\/?/, '').split('/')[0]),
+  falta: () => !!(S.datos && S.datos.autoriza !== undefined && S.datos.autoriza !== AUTORIZA.V && Date.now() > ls.get('wa_aut_luego', 0)),
+  async guardar(d) {
+    const r = await api('appAutorizar', S.token, d); if (!r.ok) throw new Error(r.error);
+    S.datos.autoriza = r.v; S.datos.enLista = r.lista; ls.set('wa_cache', S.datos); if (r.com) CREW.yaAcepto(); track('autoriza', d.com && d.nov ? 'todo' : 'parte'); return r;
+  },
+  preguntar() {
+    if (!this.falta() || !this.aqui()) return;
+    clearTimeout(this.r);
+    this.r = setTimeout(() => { const a = document.activeElement; if (S.token && !S.sos && !VIAJE.v && !ANCLAJE.v && this.falta() && this.aqui() && !document.querySelector('.modal,.llamada,.crVz') && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) this.abrir('app', () => render()); }, 1200);
+  },
+  abrir(de, listo) {
+    let elegir = false;
+    const luego = () => { if (de === 'app') ls.set('wa_aut_luego', Date.now() + 3 * 864e5); };
+    const m = modal('', () => {});
+    m.addEventListener('click', e => { if (!m.isConnected && !m.hecho) luego(); });
+    const caja = m.querySelector('.sheet');
+    const pinta = () => {
+      caja.innerHTML = `<div class="row" style="justify-content:space-between;gap:12px;margin-bottom:16px"><h2 class="t" style="font-size:22px">Tu permiso, una sola vez</h2><a class="sos" href="#/sos" data-close aria-label="Botón de pánico SOS">SOS</a></div>${AUTORIZA.lista(elegir)}${elegir ? '<p class="auN mut">Lo que ya habías aceptado en Crew o en la lista no cambia.</p>' : ''}<p id="auE" role="alert" style="color:var(--gold);font-size:14px;margin:0"></p><button type="button" class="btn aq w" id="auS" style="min-height:56px;font-size:16px">${elegir ? 'Guardar' : 'Acepto todo'}</button><button type="button" class="btn sec w" id="auX" style="margin-top:10px">${elegir ? 'Volver' : 'Escoger qué acepto'}</button><button type="button" data-close style="display:block;margin:6px auto 0;min-height:44px;padding:0 16px;background:none;border:none;color:var(--muted);font:inherit;font-size:15px;cursor:pointer">Ahora no</button>`;
+      caja.scrollTop = 0;
+      caja.querySelector('#auX').onclick = () => { elegir = !elegir; pinta(); };
+      caja.querySelector('#auS').onclick = async () => {
+        const d = elegir ? AUTORIZA.leer(caja, de) : AUTORIZA.todo(de), er = caja.querySelector('#auE'), B = caja.querySelectorAll('button');
+        if (!d.base) { er.textContent = 'Marca “Mi cuenta y la app” para seguir, o toca Ahora no.'; return; }
+        er.textContent = ''; B.forEach(b => b.disabled = true);
+        try { await PERMISO.guardar(d); m.hecho = true; m.remove(); toast('¡Listo! No te lo volvemos a preguntar.'); if (listo) listo(); }
+        catch (e) { er.textContent = e.message; B.forEach(b => b.disabled = false); }
+      };
+    };
+    pinta(); track('autoriza', 'vista');
+  }
+};
+V.permisos = () => `${cab('Mis autorizaciones','perfil')}<div class="pad" id="auV"><p class="mut">Cargando…</p></div>`;
+V.permisos.mount = async () => {
+  const c = $('#auV'), T = k => AUTORIZA.ITEMS.find(x => x.k === k);
+  const pinta = r => {
+    if (!c.isConnected) return;
+    const fila = (k, si) => `<div class="cd" style="padding:16px;margin-bottom:12px"><div class="row" style="justify-content:space-between;gap:12px"><strong style="font-size:17px">${T(k).t}</strong><span style="font-weight:700;color:var(${si ? '--lime' : '--muted'})">${si ? 'Aceptado' : 'Sin aceptar'}</span></div><p class="mut" style="font-size:14px;line-height:1.45;margin:8px 0 0">${T(k).d}</p>${si && k !== 'base' ? `<button type="button" class="btn sec" data-re="${k}" style="margin-top:12px;min-height:44px">Retirar</button>` : ''}</div>`;
+    const base = r.v === AUTORIZA.V;
+    c.innerHTML = fila('base', base) + fila('com', r.com) + fila('nov', r.nov)
+      + (base && r.com && r.nov ? '' : `<button type="button" class="btn aq w" id="auA" style="min-height:56px;font-size:16px">Dar mi permiso</button>`)
+      + `<a class="cd lnk" href="#/aparecer" style="margin-top:12px;align-items:center">${ic('dir','var(--aqua)')}<strong style="flex:1">Aparecer en la lista</strong><span class="mut">${r.lista ? 'Sí' : 'No'}</span></a><p class="mut" style="font-size:14px;line-height:1.45;margin:14px 0 0"><span>${AUTORIZA.APARTE}</span> <a href="/privacidad/" target="_blank" rel="noopener">Política de privacidad</a></p>`;
+    const a = c.querySelector('#auA'); if (a) a.onclick = () => PERMISO.abrir('perfil', () => render());
+    c.querySelectorAll('[data-re]').forEach(b => b.onclick = () => {
+      const k = b.dataset.re;
+      modal(`<h2 class="t" style="font-size:22px">¿Retirar tu permiso?</h2><p style="line-height:1.5;margin:10px 0 0">${k === 'com' ? 'Dejas de salir en el buscador de Crew y en la lista. Lo que ya publicaste sigue hasta que lo borres.' : 'Dejamos de enviarte novedades por WhatsApp y correo. Las notificaciones del celular se apagan aparte, en Mi perfil.'}</p><button type="button" class="btn aq w" id="auR" style="margin-top:16px">Retirar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button>`, m => {
+        m.querySelector('#auR').onclick = async e => { e.target.disabled = true; try { const x = await api('appAutorizaRetirar', S.token, k); if (!x.ok) throw new Error(x.error); S.datos.enLista = x.lista; ls.set('wa_cache', S.datos); if (k === 'com') CREW.salir(); m.remove(); toast('Listo, retiramos tu permiso.'); pinta(x); } catch (er) { toast(er.message); e.target.disabled = false; } };
+      });
+    });
+  };
+  try { const r = await api('appAutorizaciones', S.token); if (!r.ok) throw new Error(r.error); pinta(r); if (r.v !== AUTORIZA.V && c.isConnected && !S.sos && !document.querySelector('.modal')) PERMISO.abrir('perfil', () => render()); } catch (e) { if (c.isConnected) c.innerHTML = `<p class="mut">${esc(e.message)}</p>`; }
 };
 V.aparecer = () => { const si = S.datos.enLista === true; return `${cab('Aparecer en la lista','perfil')}<div class="pad"><div class="cd" style="padding:18px"><h2 style="font-size:20px;line-height:1.3;margin:0 0 10px">${si ? 'Tu gente ya te puede encontrar' : '¿Quieres que tu gente te encuentre para cuidarse en el mar?'}</h2>${LISTA.texto}<button class="btn ${si ? 'sec' : 'aq'} w" id="apB" style="margin-top:16px;min-height:56px;font-size:16px">${si ? 'Dejar de aparecer' : 'Sí, claro'}</button></div></div>`; };
 V.aparecer.mount = () => { const b = $('#apB'); b.onclick = async () => { b.disabled = true; try { await LISTA.permiso(S.datos.enLista !== true); toast(S.datos.enLista ? '¡Listo! Ya te pueden encontrar.' : 'Listo, no aparecerás en la lista.'); render(); } catch (e) { toast('No pudimos guardarlo. Intenta de nuevo.'); b.disabled = false; } }; };
@@ -1686,7 +1758,7 @@ let tabRes = null;
 V.reservas = () => {
   if (tabRes == null) { const i = CAT_RES.findIndex(c => S.datos.proveedores.some(p => p.reservable && c[1].test(p.tipo))); tabRes = i < 0 ? 0 : i; }
   const lista = S.datos.proveedores.filter(p => p.reservable && CAT_RES[tabRes][1].test(p.tipo));
-  return `${cab('Reservas')}<div class="chips">${CAT_RES.map((c, i) => `<button class="ch ${i === tabRes ? 'on' : ''}" data-r="${i}">${c[0]}</button>`).join('')}</div><div class="pad">
+  return `${cab('Bookings')}<div class="chips">${CAT_RES.map((c, i) => `<button class="ch ${i === tabRes ? 'on' : ''}" data-r="${i}">${c[0]}</button>`).join('')}</div><div class="pad">
 ${lista.length ? `<div class="list">${lista.map(p => `<div class="cd" style="padding:0;overflow:hidden">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:100%;height:120px;object-fit:cover;display:block">` : ''}<div style="padding:12px 14px"><div class="row" style="justify-content:space-between"><strong style="font-size:16px">${esc(p.nombre)}</strong>${rating(p)}</div><p class="mut" style="margin:3px 0 0;font-size:14px">${esc(p.desc)} · ${esc(p.ciudad)}</p><div class="row" style="justify-content:space-between;margin-top:10px"><span style="font-weight:700;color:var(--lime)">${p.desde ? 'Desde ' + cop(p.desde) : ''}</span><button class="btn" data-res="${esc(p.id)}" style="min-height:40px">Reservar</button></div></div></div>`).join('')}</div>`
  : `<div class="empty">Pronto podrás reservar ${CAT_RES[tabRes][0].toLowerCase()} aliados de Water Pro desde aquí.</div>`}</div>`;
 };
@@ -2253,7 +2325,7 @@ V.buzon.mount = async () => {
   if (S.datos.usuario.admin && !SUG) { try { const r = await api('appSugerencias', S.token); if (!r.ok) throw new Error(r.error); SUG = r.lista || []; } catch (err) { toast(err.message); SUG = []; } if (/^#\/buzon/.test(location.hash)) render(); }
 };
 /* notificaciones: panel de envío (solo administrador) */
-const DESTINOS = [['/app/', 'Inicio'], ['/app/#/hoy', 'El mar de hoy'], ['/app/#/clima', 'Clima'], ['/app/#/directorio', 'Directorio'], ['/app/#/chat', 'Chat con el Capitán'], ['/app/#/herramientas', 'Herramientas'], ['/app/#/reservas', 'Reservas'], ['/app/#/tienda', 'Tienda'], ['https://cccartagena.com/events/feria-internacional-colombia-nautica-2027/', 'Feria Colombia Náutica 2027']];
+const DESTINOS = [['/app/', 'Home'], ['/app/#/hoy', 'El mar de hoy'], ['/app/#/clima', 'Clima'], ['/app/#/directorio', 'Directorio'], ['/app/#/chat', 'Chat con el Capitán'], ['/app/#/herramientas', 'Tools'], ['/app/#/reservas', 'Bookings'], ['/app/#/tienda', 'Tienda'], ['https://cccartagena.com/events/feria-internacional-colombia-nautica-2027/', 'Feria Colombia Náutica 2027']];
 let AV = null, AVL = null;
 const nombreAviso = cod => ((AV && AV.gente || []).find(g => g.codigo === cod) || { nombre: cod }).nombre;
 /* cuántas personas recibieron y abrieron cada aviso (pestaña "Lecturas avisos") */
@@ -2363,7 +2435,7 @@ ${anioFila()}${JUEGO.fila()}<div id="misPtos"></div>
 <div id="misEmp">${misEmpresas()}</div>
 <a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
 <a class="cd lnk" href="#/gente" style="margin-top:12px;align-items:center">${ic('user','var(--aqua)')}<strong>Mi gente en Water App</strong></a>
-<a class="cd lnk" href="#/aparecer" style="margin-top:12px;align-items:center">${ic('dir','var(--aqua)')}<strong style="flex:1">Aparecer en la lista</strong><span class="mut">${S.datos.enLista ? 'Sí' : 'No'}</span></a>
+<a class="cd lnk" href="#/permisos" style="margin-top:12px;align-items:center">${ic('cert','var(--aqua)')}<strong>Mis autorizaciones</strong></a>
 <button class="cd lnk" id="invCap" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('send','var(--lime)')}<span style="flex:1"><strong style="display:block">Invitar a un capitán</strong><span class="mut" id="invCapN" style="font-size:13px">Con tu enlace queda registrado que lo trajiste tú</span></span></button>
 ${u.admin ? `<a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica (solo administrador)</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación (solo administrador)</strong></a><a class="cd lnk" href="#/solicitudes" style="margin-top:12px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores (solo administrador)</strong><span class="solBadge" style="display:none"></span></a><a class="cd lnk" href="#/puntos" style="margin-top:12px;align-items:center">${ic('pin','var(--lime)')}<strong>Puntos del mapa (solo administrador)</strong></a><a class="cd lnk" href="#/crew/revisar" style="margin-top:12px;align-items:center">${ic('shield','var(--lime)')}<strong>Revisar Crew (solo administrador)</strong></a>` : ''}<div class="cd row" style="margin-top:12px;justify-content:space-between" translate="no"><strong>${WA_LANG === 'en' ? 'Language' : 'Idioma'}</strong>${WA_LANG_BTN()}</div>${PUSH.filaPerfil()}<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center">${ic('idea','var(--lime)')}<strong>Buzón de sugerencias${u.admin ? ' · ver respuestas' : ''}</strong></a><a class="cd lnk" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center">${ic('ig','var(--aqua)')}<strong>Instagram de Water Pro · @waterprofest</strong></a><a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Mi bote y bitácora</strong></a>
 ${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-top:12px;align-items:center">${ic('home','var(--lime)')}<strong>Instalar Water App en el celular</strong></a>` : ''}<a class="cd lnk" href="/" style="margin-top:12px;align-items:center">${ic('home','var(--aqua)')}<strong>Página de Water App</strong></a>
@@ -2395,12 +2467,15 @@ function borrarCuenta() {
 }
 
 /* ---------- router ---------- */
-const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const TABS = [['', 'Home', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Tools', 'tools'], ['reservas', 'Bookings', 'res'], ['tienda', 'Tienda', 'shop']];
+const GRUPO = { admin: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
+  const antes = JSON.stringify(S.datos);
   try { await cargar(true); } catch (e) { return; }
+  PERMISO.preguntar();   // lo guardado puede ser de antes de que existiera la autorización
+  if (JSON.stringify(S.datos) === antes) return;   // nada cambió: no se vuelve a dibujar la pantalla
   const v = location.hash.replace(/^#\/?/, '').split('/')[0], a = document.activeElement;
   if (!S.token || S.sos || !VISTAS_LISTA.includes(v) || document.querySelector('.modal') || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
   const y = window.scrollY; await render(); window.scrollTo(0, y);
@@ -2430,7 +2505,7 @@ async function render() {
   $('#tabsin').innerHTML = TABS.filter(t => t[0] !== 'tienda' || (S.datos.productos || []).length || g === 'tienda').map(t => `<a href="#/${t[0]}" class="${(t[0] === g || (!t[0] && view === 'inicio')) ? 'on' : ''}" ${(t[0] === g) ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join(''); CREW.globo(); JUEGO.puntico();
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
-  if (!S.sos && view !== 'sos') PUSH.pantalla();
+  if (!S.sos && view !== 'sos') { PERMISO.preguntar(); PUSH.pantalla(); }
   CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'anio'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
@@ -2611,7 +2686,7 @@ ${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:
     const muestra = e0 === 'default' ? Promise.race([MAR.traer().catch(() => null), new Promise(f => setTimeout(() => f(null), 6000))]) : null;
     setTimeout(async () => {
       const mar = await muestra;
-      if (!enInicio() || document.querySelector('.modal')) { pantallaVista = false; return; }
+      if (!enInicio() || document.querySelector('.modal') || PERMISO.falta()) { pantallaVista = false; return; }
       if (!S.token || S.sos || (VIAJE.v && /^#\/(viaje|mapa)\b/.test(location.hash)) || /^#\/(sos|ripa)\b/.test(location.hash) || $('#pushFull')) return;
       // bloqueadas: la explicación sale como mucho una vez por semana, para no insistir en cada apertura
       if (estado() === 'denied') { if (Date.now() - ls.get('wa_push_bloq', 0) > 7 * 864e5) ayuda('bloq'); return; }
