@@ -111,7 +111,7 @@ const CREW = (() => {
     try { const r = await api('appCrewEtiqueta', S.token, p.id, si); if (!r.ok && !r.falta) throw new Error(r.error); track('crew-etiqueta', si ? 'si' : 'no'); toast(si ? 'Listo, ya sale tu nombre.' : 'Listo, ya no sales ahí.'); const yo = D && D.yo ? D.yo.q : ''; iguales(p.id, x => { x.et = (x.et || []).filter(e => e.q !== yo); if (si) { x.et.push({ q: yo }); x.yoEt = 'Sí'; } else delete x.yoEt; }); if (D) { D.etiquetas = (D.etiquetas || []).filter(x => x.id !== p.id); guarda(); } repinta(p.id); avisoEt(); }
     catch (e) { toast(e.message); repinta(p.id); }
   }
-  const dentro = (p, cambia) => `<div class="crA">${alPerfil(p.u, cara(p.q, p.av) + `<span>${quien(p)}<small>${p.lu ? `<span translate="no">${esc(p.lu)}</span>, ` : ''}<span>${hace(p.f)}</span></small></span>`)}<button type="button" class="ib" style="background:none" data-menu aria-label="Opciones de esta publicación"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+  const dentro = (p, cambia) => `<div class="crA">${alPerfil(p.u, cara(p.q, p.av) + `<span>${quien(p)}<small>${GRUPOS.nombre(p.gr) ? `<span>${GRUPOS.nombre(p.gr)}</span> · ` : ''}${p.lu ? `<span translate="no">${esc(p.lu)}</span>, ` : ''}<span>${hace(p.f)}</span></small></span>`)}<button type="button" class="ib" style="background:none" data-menu aria-label="Opciones de esta publicación"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
     ${p.tipo !== 'texto' ? marco(p, '', true) : `<p class="crT" translate="no">${esc(p.t)}</p>`}${avisoEst(p)}
     <div class="crB">${p.tipo !== 'texto' && !p.estado ? `<div data-nota>${nota(p, cambia)}</div>` : ''}${pie(p)}${p.tipo !== 'texto' && p.t ? `<p class="crTx" translate="no"><strong>${alPerfil(p.u, esc(p.q))}</strong> ${esc(p.t)}</p>` : ''}${con(p)}${platica(p)}</div>`;
   /* la marea: al votar, el agua sube hasta la nota. En fotos con gente, una ola con "Cool" */
@@ -182,13 +182,13 @@ const CREW = (() => {
       im.onerror = () => { URL.revokeObjectURL(u); mal(new Error('imagen')); }; im.src = u;
     });
   }
-  function publicar(tipo0) {
+  function publicar(tipo0, enG) {
     const hi = tipo0 === 'historia', re = tipo0 === 'reto' && D && D.reto; let et = [], tipo = hi || re ? 'foto' : tipo0 || 'foto', foto = null, lf = [], video = null, gente = false, nuevo = id('CR'); const u = S.datos.usuario;
     const m = modal(`${cabeza(hi ? 'Nueva story' : re ? 'Entrar al challenge' : 'Publicar en Crew')}<form id="crF">${hi ? '<p class="mut" style="margin:8px 0 0;line-height:1.4">Dura 24 horas y se borra sola.</p>' : re ? `<p style="margin:10px 0 0;font-weight:700;font-size:18px;line-height:1.3">${esc(re.tema)}</p><p class="mut" style="margin:4px 0 0;line-height:1.4">Una foto por persona. Las fotos con personas no entran, porque aquí se califica la foto, nunca a la gente.</p>` : ''}<div class="crE" style="${hi || re ? 'display:none;' : ''}margin-top:14px${D && D.videos ? ';grid-template-columns:repeat(3,minmax(0,1fr))' : ''}"><button type="button" data-ti="foto">Fotos</button>${D && D.videos ? '<button type="button" data-ti="video">Un video</button>' : ''}<button type="button" data-ti="texto">Una anécdota</button></div>
     <div id="crFo"><div id="crVi" hidden></div><div id="crFi1"><label class="crFi">${ic('plus', 'var(--aqua)', 20)}<span id="crFt">${hi || re ? 'Escoger foto' : 'Escoger fotos'}</span><input type="file" accept="image/*"${hi || re ? '' : ' multiple'}></label><div id="crVe"></div></div>
     <p id="crQq" style="margin:16px 0 0;font-weight:600;font-size:14px"><span id="crQue"></span></p><div class="crE" id="crQe"><button type="button" data-ge="0">Mar, animales o botes</button><button type="button" data-ge="1">Personas</button></div><p class="mut" id="crGe" style="font-size:14px;margin:8px 0 0">Lleva "Cool" en vez de nota: se califica la foto, nunca a la gente.</p></div>
     <label class="f"><span id="crTx"></span><textarea class="in" name="t"></textarea></label>
-    <label class="f">Ciudad o playa (opcional)<input class="in" name="lu" maxlength="60" autocomplete="off" placeholder="Ej. Cartagena"></label><p class="mut" style="font-size:13px;margin:6px 0 0">La foto se sube sin tu ubicación exacta.</p>
+    <label class="f">Ciudad o playa (opcional)<input class="in" name="lu" maxlength="60" autocomplete="off" placeholder="Ej. Cartagena"></label><p class="mut" style="font-size:13px;margin:6px 0 0">La foto se sube sin tu ubicación exacta.</p>${hi || re ? '' : GRUPOS.campo(enG && enG.k, enG && enG.c)}
     <button type="button" class="crFi" id="crEt" style="width:100%;border-style:solid">${ic('user', 'var(--aqua)', 20)}<span id="crEn">Etiquetar personas (opcional)</span></button>
     <label class="crK" id="crIg"><input type="checkbox" name="ig"><span>Water Pro puede compartirla en Instagram con mi nombre (opcional)</span></label>${acepta()}
     <button class="btn aq w" style="margin-top:16px">Publicar</button></form>`, m => {
@@ -197,7 +197,7 @@ const CREW = (() => {
         const vi = tipo === 'video', fo = tipo !== 'texto'; m.querySelector('#crFo').hidden = !fo; m.querySelector('#crFi1').hidden = vi; m.querySelector('#crEt').style.display = vi ? 'none' : ''; m.querySelector('#crVi').hidden = !vi; if (vi && !video) video = CREWVID.campo(m.querySelector('#crVi')); m.querySelector('#crQue').textContent = vi ? '¿Qué se ve en el video?' : lf.length > 1 ? '¿Qué se ve en las fotos?' : '¿Qué se ve en la foto?'; m.querySelector('#crIg').style.display = fo && !hi ? '' : 'none'; if (hi || re) [...(hi ? ['#crEt'] : []), '#crQq', '#crQe', '#crGe'].forEach(q => { m.querySelector(q).style.display = 'none'; }); m.querySelector('#crGe').hidden = !gente;
         m.querySelector('#crTx').textContent = fo ? 'Texto (opcional)' : 'Tu anécdota'; f.t.placeholder = fo ? '¿Qué estaba pasando?' : 'Una vez en el mar…'; f.t.maxLength = hi ? 150 : fo ? 300 : 800; f.t.style.minHeight = fo ? '80px' : '150px';
       };
-      sinTeclado(); pinta();
+      sinTeclado(); pinta(); GRUPOS.oyeCampo(f);
       f.querySelectorAll('[data-ti]').forEach(x => x.onclick = () => { tipo = x.dataset.ti; pinta(); }); f.querySelectorAll('[data-ge]').forEach(x => x.onclick = () => { gente = x.dataset.ge === '1'; pinta(); });
       m.querySelector('#crEt').onclick = () => elegir(et, l => { et = l; const n = m.querySelector('#crEn'); n.textContent = l.length ? l.map(x => x.q).join(', ') : 'Etiquetar personas (opcional)'; n.setAttribute('translate', l.length ? 'no' : 'yes'); });
       f.querySelector('[type=file]').onchange = async e => {
@@ -217,13 +217,13 @@ const CREW = (() => {
         if (tipo === 'foto' && !foto) return toast('Escoge una foto.'); if (tipo === 'video' && !(video && video.archivo)) return toast('Escoge un video.'); if (tipo === 'texto' && txt.length < 10) return toast('Cuéntanos un poco más.');
         if (f.acepta && !f.acepta.checked) return toast('Acepta las reglas para publicar.');
         b.disabled = true; b.textContent = 'Publicando…';
-        const d = { id: nuevo, tipo, t: txt, lu: f.lu.value.trim(), et: et.map(x => x.id), gente, ig: tipo !== 'texto' && f.ig.checked, acepta: !!f.acepta || !!(D && D.acepto) }; if (tipo === 'foto') { d.foto = foto.d; d.p = foto.p; if (lf.length > 1) d.mas = lf.slice(1).map(x => x.d); } if (hi) d.tipo = 'historia'; if (re) d.reto = true;
+        const d = { id: nuevo, tipo, t: txt, lu: f.lu.value.trim(), et: et.map(x => x.id), gente, ig: tipo !== 'texto' && f.ig.checked, acepta: !!f.acepta || !!(D && D.acepto) }; if (tipo === 'foto') { d.foto = foto.d; d.p = foto.p; if (lf.length > 1) d.mas = lf.slice(1).map(x => x.d); } if (hi) d.tipo = 'historia'; if (re) d.reto = true; if (f.gr && f.gr.value) { d.gr = f.gr.value; d.gc = f.gc.value; }
         try {
           const r = tipo === 'video' ? await CREWVID.subir(d, video, n => { b.textContent = `Subiendo ${n} %`; }) : await api('appCrewPublicar', S.token, d); if (!r.ok) throw new Error(r.error);
           track('crew-publicar', d.tipo); m.remove(); if (tipo === 'foto') { mem.set(nuevo, foto.d); lf.slice(1).forEach((x, i) => mem.set(nuevo + '~' + (i + 2), x.d)); } if (video) video.soltar();
           toast(re && r.reto === false && r.estado === 'Publicado' ? (r.nota ? 'Quedó en Crew, pero ya tenías una foto en este challenge.' : 'Quedó en Crew, pero no entró al challenge porque salen personas.') : r.estado === 'Publicado' ? re ? '¡Listo! Tu foto ya está en el challenge.' : hi ? '¡Listo! Tu story ya se ve.' : '¡Listo! Ya está en Crew.' : tipo === 'video' ? 'Tu video ya subió. Sale solo en un momento.' : 'La recibimos. La revisamos y te avisamos cuando salga.'); if (r.estado === 'Publicado' && !hi) JUEGO.gano('Gracias por publicar');
           if (tipo === 'video' && r.estado !== 'Publicado') CREWVID.seguir(nuevo, salio => { if (salio) JUEGO.gano('Gracias por publicar'); return traer(true).then(() => { if (/^#\/crew$/.test(location.hash) && window.scrollY < 300 && !CREWVID.viendo() && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) V.crew.mount(''); }).catch(() => {}); });
-          await traer(true).catch(() => {}); if (/^#\/crew$/.test(location.hash)) { V.crew.mount(''); window.scrollTo(0, 0); } else location.hash = '#/crew';
+          [...PER.keys()].forEach(k => { if (k.startsWith('g-')) PER.delete(k); }); await traer(true).catch(() => {}); if (enG) return render(); if (/^#\/crew$/.test(location.hash)) { V.crew.mount(''); window.scrollTo(0, 0); } else location.hash = '#/crew';
         } catch (x) { toast(x.message); b.disabled = false; b.textContent = 'Publicar'; }
       };
     });
@@ -308,9 +308,9 @@ const CREW = (() => {
   }
   function corregir(p) {
     const tx = p.tipo === 'texto';
-    modal(`${cabeza('Corregir el texto')}<form><label class="f">${tx ? 'Tu anécdota' : 'Texto (opcional)'}<textarea class="in" name="t" maxlength="${tx ? 800 : 300}" style="min-height:${tx ? 170 : 100}px"></textarea></label><label class="f">Ciudad o playa (opcional)<input class="in" name="lu" maxlength="60" autocomplete="off" placeholder="Ej. Cartagena"></label><button class="btn aq w" style="margin-top:16px">Guardar</button></form>`, m => {
-      const f = m.querySelector('form'), b = f.querySelector('.btn'); f.t.value = p.t || ''; f.lu.value = p.lu || '';
-      f.onsubmit = async e => { e.preventDefault(); if (tx && f.t.value.trim().length < 10) return toast('Cuéntanos un poco más.'); b.disabled = true; b.textContent = 'Guardando…'; try { const r = await api('appCrewEditar', S.token, p.id, { t: f.t.value, lu: f.lu.value }); if (!r.ok) throw new Error(r.error); track('crew-corregir'); iguales(p.id, x => { x.t = r.t; x.lu = r.lu; }); guarda(); m.remove(); repinta(p.id); toast('Listo, quedó corregido.'); } catch (x) { toast(x.message); b.disabled = false; b.textContent = 'Guardar'; } };
+    modal(`${cabeza('Corregir el texto')}<form><label class="f">${tx ? 'Tu anécdota' : 'Texto (opcional)'}<textarea class="in" name="t" maxlength="${tx ? 800 : 300}" style="min-height:${tx ? 170 : 100}px"></textarea></label><label class="f">Ciudad o playa (opcional)<input class="in" name="lu" maxlength="60" autocomplete="off" placeholder="Ej. Cartagena"></label>${GRUPOS.campo(p.gr, p.gc)}<button class="btn aq w" style="margin-top:16px">Guardar</button></form>`, m => {
+      const f = m.querySelector('form'), b = f.querySelector('.btn'); f.t.value = p.t || ''; f.lu.value = p.lu || ''; GRUPOS.oyeCampo(f);
+      f.onsubmit = async e => { e.preventDefault(); if (tx && f.t.value.trim().length < 10) return toast('Cuéntanos un poco más.'); b.disabled = true; b.textContent = 'Guardando…'; try { const r = await api('appCrewEditar', S.token, p.id, { t: f.t.value, lu: f.lu.value, gr: f.gr.value, gc: f.gc.value }); if (!r.ok) throw new Error(r.error); track('crew-corregir'); iguales(p.id, x => { x.t = r.t; x.lu = r.lu; x.gr = r.gr; x.gc = r.gc; }); guarda(); m.remove(); repinta(p.id); toast('Listo, quedó corregido.'); } catch (x) { toast(x.message); b.disabled = false; b.textContent = 'Guardar'; } };
     });
   }
   function menu(p) {
@@ -422,7 +422,7 @@ const CREW = (() => {
     const mejor = modo === 'mejor';
     if (modo === 'siguiendo') return !SIG || SIG.c !== cod() ? '<div class="empty">Cargando…</div>' : SIG.l.length ? SIG.l.map(post).join('') + (SIG.mas ? verMas : '<p class="empty">Ya viste todo.</p>') : '<div class="empty"><strong style="display:block;color:var(--sand);font-size:19px;margin-bottom:6px">Aquí sale lo de la gente que sigues</strong>Busca a tus amigos y tócales Seguir.<br><a class="btn aq" href="#/crew/buscar" style="margin-top:16px">Buscar personas</a></div>';
     if (!D) return '<div class="empty">Cargando Crew…</div>';
-    if (!mejor) return D.lista.length ? D.lista.map(post).join('') + (D.mas ? verMas : '<p class="empty">Ya viste todo.</p>') : vacio;
+    if (!mejor) return GRUPOS.tira(D.gr) + (D.lista.length ? D.lista.map(post).join('') + (D.mas ? verMas : '<p class="empty">Ya viste todo.</p>') : vacio);
     const l = D.mejores || [];
     return `<div class="pad" style="padding-top:18px">${l[0] ? grande(l[0], 'Va ganando') + l.slice(1).map((p, i) => fila(p, i + 2)).join('') : '<div class="empty">Todavía no hay fotos con nota esta semana. ¡Vota!</div>'}<p class="mut" style="font-size:14px;line-height:1.45">Entran las fotos con nota. El lunes sale la foto de la semana en Home.</p>${D.ganadora ? `<h2 class="disp" style="font-size:19px;margin:24px 0 12px">Foto de la semana pasada</h2>${grande(D.ganadora, 'Ganadora')}` : ''}${D.cuento ? `<h2 class="disp" style="font-size:19px;margin:24px 0 0">La anécdota de la semana</h2></div>${post(D.cuento)}` : '</div>'}`;
   }
@@ -444,13 +444,13 @@ const CREW = (() => {
   }
   const pestanas = modo => [['', 'New'], ...(D && D.sg || modo === 'siguiendo' ? [['siguiendo', 'Siguiendo']] : []), ['mejor', 'Top']].map(([k, t]) => `<a href="#/crew${k ? '/' + k : ''}" class="${k === modo ? 'on' : ''}"${k === modo ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   /* la primera vez: reglas y Entrar. Sin entrar no se sale en el buscador ni se puede seguir o escribir */
-  const falta = a => !!(D && D.c === cod() && D.acepto === false && ['', 'mejor', 'siguiendo', 'buscar', 'mensajes'].includes(a || ''));
+  const falta = a => !!(D && D.c === cod() && D.acepto === false && ['', 'mejor', 'siguiendo', 'buscar', 'mensajes'].includes(a || '')) || !!(D && D.c === cod() && D.acepto === false && GRUPOS.es(a));
   const punto = (i, t) => `<span class="crPa">${ic(i, 'var(--gold)', 22)}<span>${t}</span></span>`;
   const entrada = () => `${cab2('Crew', '')}<form class="pad" id="crEn"><h2 class="disp" style="font-size:24px;line-height:1.2;margin:14px 0 16px">La red social de la gente del mar</h2>${punto('foto', 'Sube tus fotos y cuenta tus anécdotas')}${punto('star', 'Vota las de los demás del 1 al 10')}${punto('user', 'Encuentra a tus amigos del agua')}<div style="margin-top:20px">${acepta()}</div><button class="btn aq w" style="margin-top:16px">Entrar a Crew</button></form>`;
   const montarEntrada = () => { const F = $('#crEn'), b = F.querySelector('.btn'); F.onsubmit = async e => { e.preventDefault(); if (!F.acepta.checked) return toast('Marca la casilla para entrar.'); b.disabled = true; try { const r = await api('appCrewEntrar', S.token, true); if (!r.ok) throw new Error(r.error); D.acepto = true; guarda(); ls.set('wa_crew_hola', 1); t = 0; track('crew-entrar'); render(); } catch (x) { toast(x.message); b.disabled = false; } }; };
   const vista = a => {
     local(); if (falta(a)) return entrada();
-    if (CHAT.es(a)) return CHAT.vista(a);
+    if (CHAT.es(a)) return CHAT.vista(a); if (GRUPOS.es(a)) return GRUPOS.vista(a, cab2);
     if (a === 'buscar') { vengo = 'crew/buscar'; return `${cab2('Buscar', 'crew')}<form class="pad" role="search" action="#">${lupa(`<input type="search" id="crBi" enterkeyhint="search" autocomplete="off" autocorrect="off" maxlength="40" placeholder="Nombre o apodo" aria-label="Nombre o apodo" value="${esc(busco)}">`, true)}</form><div class="pad" id="crBl" aria-live="polite" style="padding-top:8px">${buscarHTML()}</div>`; }
     if (a === 'guardadas') { local(); return `${cab2('Saved', D && D.yo && D.yo.u ? 'crew/' + D.yo.u : 'crew')}<div id="crGa">${guardadasHTML()}</div>`; }
     if (a === 'reglas') return `${cab2('Reglas', 'crew')}<div class="pad"><div class="cd"><ul style="margin:0;padding-left:20px;line-height:1.5">${REGLAS.map(r => `<li style="margin:7px 0">${r}</li>`).join('')}</ul></div><p class="mut" style="line-height:1.5">Si algo no va, tócale los tres puntos y repórtalo. Lo revisamos en máximo 24 horas y podemos quitarlo o suspender a quien lo publicó. Contacto: <a href="mailto:fundacionwaterpro@gmail.com">fundacionwaterpro@gmail.com</a>.</p><p class="mut" style="line-height:1.5">Tus fotos siguen siendo tuyas: nos dejas mostrarlas en la app. Las borras cuando quieras. Las notas son secretas; quien publicó sí ve quién le dio Cool y quién vio su story. Lo que guardas solo lo ves tú. Un programa de inteligencia artificial revisa cada publicación antes de salir. <a href="/privacidad/" target="_blank" rel="noopener">Política de privacidad</a>.</p><div id="crBq"></div></div>`;
@@ -518,7 +518,7 @@ const CREW = (() => {
   };
   vista.mount = async a => {
     if ($('#crEn')) return montarEntrada();
-    if (CHAT.es(a)) return CHAT.montar(a);
+    if (CHAT.es(a)) return CHAT.montar(a); if (GRUPOS.es(a)) return GRUPOS.montar(a);
     if (a === 'reglas') { const B = $('#crBq'); const pinta = async q => { try { const r = await api('appCrewBloqueados', S.token, q || ''); if (!r.ok || !B.isConnected) return; if (q) t = 0; B.innerHTML = r.lista.length ? `<h2 class="disp" style="font-size:18px;margin:22px 0 4px">Personas bloqueadas</h2>${r.lista.map(x => `<div class="row" style="min-height:54px;border-bottom:1px solid #474747"><strong translate="no" style="flex:1">${esc(x.q)}</strong><button type="button" class="crL" data-q="${esc(x.id)}">Desbloquear</button></div>`).join('')}` : ''; B.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { b.disabled = true; pinta(b.dataset.q); }); } catch (e) {} }; return pinta(); }
     if (a === 'reto') return verReto(); if (a === 'guardadas') return verGuardadas();
     if (a === 'revisar') { if (S.datos.usuario.admin) { CHAT.reportes($('#crRc')); revisar(); } return; } if (a === 'buscar') return buscar();
@@ -527,10 +527,10 @@ const CREW = (() => {
     const modo = a === 'mejor' || a === 'siguiendo' ? a : ''; $('#crPub').onclick = () => publicar(); armar(modo); if (modo === 'siguiendo') siguiendo();
     const q = $('#crHola'); if (q) q.querySelector('button').onclick = () => { ls.set('wa_crew_hola', 1); q.remove(); };
     if (abrir) { const x = abrir; abrir = ''; if (x === '+') publicar(); else abrirPost(x); }
-    const antes = D && JSON.stringify([D.lista, D.mejores, D.yo, D.etiquetas, D.historias, D.reto]);
+    const antes = D && JSON.stringify([D.lista, D.mejores, D.yo, D.etiquetas, D.historias, D.reto, D.gr]);
     try { await traer(); } catch (e) { const C = $('#crM'); if (C && !D) { C.innerHTML = `<div class="empty">${esc(e.message)}<br><button type="button" class="btn" style="margin-top:14px">Reintentar</button></div>`; C.querySelector('button').onclick = () => render(); } return; }
     if (falta(modo) && /^#\/crew(\/(mejor|siguiendo))?$/.test(location.hash)) return render();
-    const aqui = location.hash.replace(/^#\/?/, ''); if (aqui === 'crew' + (modo ? '/' + modo : '') && JSON.stringify([D.lista, D.mejores, D.yo, D.etiquetas, D.historias, D.reto]) !== antes) { const y = window.scrollY; armar(modo); window.scrollTo(0, y); }
+    const aqui = location.hash.replace(/^#\/?/, ''); if (aqui === 'crew' + (modo ? '/' + modo : '') && JSON.stringify([D.lista, D.mejores, D.yo, D.etiquetas, D.historias, D.reto, D.gr]) !== antes) { const y = window.scrollY; armar(modo); window.scrollTo(0, y); }
   };
   async function siguiendo() {
     const C = $('#crM'), c = cod(); if (SIG && SIG.c === c && Date.now() - SIG.t < 60000) return;
@@ -559,8 +559,8 @@ const CREW = (() => {
   const globo = () => { const a = document.querySelector('#tabsin a[href="#/crew"]'); if (!a) return; const n = nuevas(), x = a.querySelector('.crGl'); if (x) x.remove(); if (n && !/^#\/crew/.test(location.hash)) { a.style.position = 'relative'; a.insertAdjacentHTML('beforeend', `<span class="crGl" aria-hidden="true">${n >= 12 ? '12+' : n}</span>`); } };
   let abrir = '';
   const montarTarjeta = async () => { const pinta = () => { const E = $('#crewIni'); if (!E) return; const h = tarjeta(); if (E.dataset.h !== h) { E.dataset.h = h; E.innerHTML = h; fotos(E); E.onclick = e => { const b = e.target.closest('[data-ab]'); if (b) { abrir = b.dataset.ab; location.hash = '#/crew'; } }; } globo(); }; pinta(); try { await traer(); pinta(); } catch (e) {} };
-  const salir = () => { D = null; CHAT.salir(); GEN = SIG = null; busco = vengo = ''; PER.clear(); t = 0; mem.clear(); cola.clear(); try { localStorage.removeItem('wa_crew'); ['wa_crew_vista', 'wa_crew_vio'].forEach(k => localStorage.removeItem(k)); caches.delete(CACHE); } catch (e) {} };
-  return { achicar, vista, reto, globo, perfil, avisos, tarjeta: () => { try { return tarjeta(); } catch (e) { console.warn(e); return ''; } }, montarTarjeta, salir, cara, fotos, hace, cabeza, acepta, MOTIVOS,
+  const salir = () => { D = null; CHAT.salir(); GRUPOS.salir(); GEN = SIG = null; busco = vengo = ''; PER.clear(); t = 0; mem.clear(); cola.clear(); try { localStorage.removeItem('wa_crew'); ['wa_crew_vista', 'wa_crew_vio'].forEach(k => localStorage.removeItem(k)); caches.delete(CACHE); } catch (e) {} };
+  return { achicar, vista, reto, globo, perfil, avisos, tarjeta: () => { try { return tarjeta(); } catch (e) { console.warn(e); return ''; } }, montarTarjeta, salir, cara, fotos, hace, cabeza, acepta, MOTIVOS, PER, oye, post, publicar, misGrupos: l => { if (D) { D.gr = l; guarda(); } },
     quien: u => { const x = PER.get(u), p = (x && x.persona) || (GEN && GEN.l.find(y => y.u === u)) || todas().find(y => y.u === u); return p ? { q: p.q, av: p.av } : null; },
     olvida: u => { PER.delete(u); GEN = SIG = null; t = 0; if (D) D.lista = D.lista.filter(p => p.u !== u); } };
 })();
