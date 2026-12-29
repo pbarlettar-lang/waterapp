@@ -1,4 +1,4 @@
-const C = 'waterapp-v93';
+const C = 'waterapp-v94';
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
 const SHELL = ['/app/', '/i18n.js', '/autoriza.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/mapas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/juego.js', '/app/mar.js', '/app/crew.js', '/app/crew-chat.js', '/app/crew-video.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(x => new Request(x, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
