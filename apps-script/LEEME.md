@@ -1,0 +1,39 @@
+# Backend de Water App (Google Apps Script)
+
+Copia del proyecto en vivo **"Water App – Registro y Capitán Marea"** en Google Apps Script
+(id `13NRM5QXh-y5fnFwx0LRYEETjR7hFVNfMIRszFDgbaXF6Ow_4DGbXAQfh`).
+
+Estos archivos **no se publican solos**: lo que corre de verdad es lo que está en el editor de Apps Script.
+Esta carpeta es la copia de respaldo para poder volver atrás y ver qué cambió. Cada vez que se cambie algo
+en el editor, copiar aquí el archivo cambiado en el mismo cambio.
+
+Copia rápida de todo el proyecto: Google Drive exporta el proyecto con el tipo
+`application/vnd.google-apps.script+json` (todos los archivos en un JSON).
+
+Las claves (Anthropic, ElevenLabs, Resend, push) viven en *Propiedades del script*, nunca en el código.
+
+## Revisión del 19 de diciembre de 2026, 9:45 p. m.
+
+`Código.gs` (registro y chat del Capitán), `Index.html` (página de registro) y `appsscript.json` se agregaron
+copiados del editor. Los demás archivos ya estaban aquí. Comparados con el editor:
+
+- Iguales: `AvisosLecturas.gs`, `CapitanApp.gs`, `CorreoCodigo.gs`, `Proveedores.gs`, `Sugerencias.gs`, `WhatsApp.gs`.
+- `Voz.gs`: el del editor es **más viejo** (no tiene la herramienta `consultar_mar`). La llamada funciona porque el
+  agente de ElevenLabs ya quedó configurado, pero no corran `crearAgenteCapitan()` desde el editor sin pegar antes
+  el `Voz.gs` de esta carpeta.
+- `Push.gs`: misma función, ordenada distinto en el editor.
+
+## Revisión del 22 de diciembre de 2026, 11:26 p. m. (en vivo, versión 40)
+
+Solo `Voz.gs` sigue distinto en el editor (más viejo). Cambios publicados:
+
+- `Código.gs`: `ingresar` y `registrar` ya no devuelven celular ni correo (`publico_`); el último mensaje al Capitán
+  admite 4000 caracteres (los datos de la ruta se cortaban en 1500); `max_tokens` 4000.
+- `Push.gs`, `appPushUltimo(endpoint)`: cada celular recibe solo los avisos que son para él. Los de administradores
+  y las pruebas ya no le salen a otra persona.
+- `CorreoCertificados.gs`: archivo unido (tope de 60 al día + `List-Unsubscribe`).
+
+## Revisión del 28 de diciembre de 2026, 6:16 p. m. (en vivo, versión 41)
+
+- `WhatsApp.gs`: función pública `contarProveedores` (proveedores activos, sin capitanes) para el aviso de arriba de la página.
+- Siguen distintos en el editor solo `Voz.gs` (más viejo) y `Push.gs` (misma función, en otro orden).

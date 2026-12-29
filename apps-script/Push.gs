@@ -12,7 +12,7 @@
  *   las notificaciones, así que no las borres.
  *
  * Funciones de la API (agregarlas a la lista "permitidas" de api_()):
- *   appPushClave, appPushGuardar, appPushQuitar, appPushUltimo, appPushEstado, appPushEnviar
+ *   appPushClave, appPushGuardar, appPushQuitar, appPushUltimo, appPushEstado, appPushEnviar, appPushCertificado
  */
 
 const PUSH_SUJETO = 'https://www.waterpro.com.co';
@@ -59,12 +59,23 @@ function appPushQuitar(token, endpoint) {
   });
 }
 
-/** El celular la llama al recibir el toque, para saber qué mostrar. Los avisos son para todos, no son privados. */
-function appPushUltimo() {
+/** El celular la llama al recibir el toque, para saber qué mostrar: el último aviso que es para él.
+ *  Los avisos a una sola persona (tipo "Persona WA-XXXXX") solo se le entregan a ella.
+ *  Los avisos de administradores (traen nombres y sugerencias) y las pruebas solo se entregan a sus dueños.
+ *  Una versión vieja de la app no manda su endpoint: si el último aviso no es para todos, recibe un texto genérico. */
+function appPushUltimo(endpoint) {
   const sh = avisosHoja_(), n = sh.getLastRow();
   if (n < 2) return { ok: true, aviso: null };
-  const r = sh.getRange(n, 1, 1, AVISO_COLS.length).getValues()[0];
-  return { ok: true, aviso: { id: String(r[1]), titulo: String(r[2]), texto: String(r[3]), url: String(r[4] || '/app/') } };
+  const filas = sh.getRange(Math.max(2, n - 29), 1, Math.min(30, n - 1), AVISO_COLS.length).getValues().reverse();
+  const aviso = r => ({ id: String(r[1]), titulo: String(r[2]), texto: String(r[3]), url: String(r[4] || '/app/') });
+  const sub = endpoint ? pushFilas_().find(r => String(r[3]) === String(endpoint)) : null;
+  if (!sub) {
+    const r = filas[0];
+    return { ok: true, aviso: String(r[5]) === 'Todos' ? aviso(r) : { id: String(r[1]), titulo: 'Water App', texto: 'Tienes una novedad en Water App. Toca para verla.', url: '/app/' } };
+  }
+  const f = filas_().find(x => String(x[2]) === String(sub[1])), admin = !!f && esAdmin_({ correo: f[6] });
+  const r = filas.find(x => { const t = String(x[5]); return t === 'Todos' || t === 'Persona ' + sub[1] || (admin && (t === 'Administradores' || (t === 'Prueba' && String(x[8]) === String(sub[2])))); });
+  return { ok: true, aviso: r ? aviso(r) : null };
 }
 
 /** Panel del administrador: cuántos están suscritos y los últimos avisos. */
@@ -79,12 +90,15 @@ function appPushEstado(token) {
       .map(r => ({ fecha: String(r[0]), titulo: String(r[2]), texto: String(r[3]), tipo: String(r[5]), enviados: r[6], fallidos: r[7] }));
     return {
       ok: true, suscritos: act.length, personas: new Set(act.map(r => r[1])).size, dispositivos: disp,
-      mios: act.filter(r => r[1] === u.codigo).length, avisos
+      mios: act.filter(r => r[1] === u.codigo).length, avisos,
+      gente: Object.entries(act.reduce((g, r) => { g[r[1]] = String(r[2]); return g; }, {})).map(([codigo, nombre]) => ({ codigo, nombre }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre))
     };
   });
 }
 
-/** Envía un aviso. d = { titulo, texto, url, prueba }. Con prueba: true solo le llega al administrador. */
+/** Envía un aviso. d = { titulo, texto, url, prueba, para }. Con prueba: true solo le llega al administrador.
+ *  Con para (código de afiliado, ej. WA-AB123) solo le llega a esa persona; sin para, a todos. */
 function appPushEnviar(token, d) {
   return conSesion_(token, u => {
     if (!esAdminPush_(u)) return { ok: false, error: 'Solo el administrador puede enviar notificaciones.' };
@@ -92,31 +106,59 @@ function appPushEnviar(token, d) {
     let url = String(d && d.url || '/app/').trim();
     if (!/^\/app\/(#\/[\w\/-]*)?$/.test(url) && !/^https:\/\/[^\s"<>]+$/.test(url)) url = '/app/';
     if (!titulo || !texto) return { ok: false, error: 'Escribe el título y el mensaje.' };
-    const prueba = !!(d && d.prueba);
+    return enviarAviso_(u, titulo, texto, url, !!(d && d.prueba), String(d && d.para || '').trim());
+  });
+}
 
-    const lock = LockService.getScriptLock(); lock.waitLock(30000);
-    try {
-      const subs = pushFilas_().map((r, i) => ({ fila: i + 2, codigo: r[1], ep: String(r[3]), activo: si_(r[7]) }))
-        .filter(s => s.activo && (!prueba || s.codigo === u.codigo));
-      if (!subs.length) return { ok: false, error: prueba ? 'Activa primero las notificaciones en este celular para recibir la prueba.' : 'Todavía no hay nadie suscrito a las notificaciones.' };
+/** Manda un aviso a todos los suscritos (con prueba, solo a los celulares de quien lo envía; con para, solo a los de ese código). */
+function enviarAviso_(u, titulo, texto, url, prueba, para) {
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const subs = pushFilas_().map((r, i) => ({ fila: i + 2, codigo: r[1], ep: String(r[3]), activo: si_(r[7]) }))
+      .filter(s => s.activo && (prueba ? s.codigo === u.codigo : !para || s.codigo === para));
+    if (!subs.length) return { ok: false, error: prueba ? 'Activa primero las notificaciones en este celular para recibir la prueba.' : para ? 'Esa persona no tiene las notificaciones activadas.' : 'Todavía no hay nadie suscrito a las notificaciones.' };
 
-      const id = 'AV-' + Utilities.formatDate(new Date(), ZONA, 'yyyyMMddHHmmss');
-      const sh = avisosHoja_();
-      sh.appendRow([hoy_(), id, limpio_(titulo, 60), limpio_(texto, 200), url, prueba ? 'Prueba' : 'Todos', '', '', u.nombre]);
-      const filaAviso = sh.getLastRow();
-      SpreadsheetApp.flush();   // el celular lee el aviso apenas recibe el toque
+    const id = 'AV-' + Utilities.formatDate(new Date(), ZONA, 'yyyyMMddHHmmss');
+    const sh = avisosHoja_();
+    sh.appendRow([hoy_(), id, limpio_(titulo, 60), limpio_(texto, 200), url, prueba ? 'Prueba' : para ? 'Persona ' + para : 'Todos', '', '', u.nombre]);
+    const filaAviso = sh.getLastRow();
+    SpreadsheetApp.flush();   // el celular lee el aviso apenas recibe el toque
 
-      const res = enviarPush_(subs.map(s => s.ep));
-      const ph = pushHoja_();
-      res.forEach((r, i) => {
-        if (r.ok) return;
-        if (r.code === 404 || r.code === 410) ph.getRange(subs[i].fila, 8, 1, 2).setValues([['No', 'Vencida ' + hoy_()]]);
-        else ph.getRange(subs[i].fila, 9).setValue(r.code + ' ' + hoy_());
-      });
-      const enviados = res.filter(r => r.ok).length, fallidos = res.length - enviados;
-      sh.getRange(filaAviso, 7, 1, 2).setValues([[enviados, fallidos]]);
-      return { ok: true, enviados, fallidos, total: res.length };
-    } finally { lock.releaseLock(); }
+    const res = enviarPush_(subs.map(s => s.ep));
+    const ph = pushHoja_();
+    res.forEach((r, i) => {
+      if (r.ok) return;
+      if (r.code === 404 || r.code === 410) ph.getRange(subs[i].fila, 8, 1, 2).setValues([['No', 'Vencida ' + hoy_()]]);
+      else ph.getRange(subs[i].fila, 9).setValue(r.code + ' ' + hoy_());
+    });
+    const enviados = res.filter(r => r.ok).length, fallidos = res.length - enviados;
+    sh.getRange(filaAviso, 7, 1, 2).setValues([[enviados, fallidos]]);
+    return { ok: true, enviados, fallidos, total: res.length };
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- Aviso a todos: nuevo proveedor certificado ---------- */
+
+/** Texto del aviso "Nuevo proveedor Water Pro Certified". Al tocarlo abre el perfil del proveedor. */
+function avisoCertificado_(p) {
+  const nombre = String(p.r[2]).replace(/\s+/g, ' ').trim();
+  const capitan = /^(Licencia|Disponible en):/m.test(String(p.r[3]));   // igual que esCapitan() en la app
+  return {
+    titulo: capitan ? 'Nuevo capitán Water Pro Certified' : 'Nuevo proveedor Water Pro Certified',
+    texto: (capitan ? 'El capitán ' + nombre : nombre) + ' ya tiene el sello Water Pro Certified. Toca para ver su perfil.',
+    url: '/app/?inst=1#/p/' + String(p.r[0])
+  };
+}
+
+/** Administrador: manda el aviso de un proveedor certificado. Con prueba: true solo llega a sus propios celulares. */
+function appPushCertificado(token, id, prueba) {
+  return conSesion_(token, u => {
+    if (!esAdminPush_(u)) return { ok: false, error: 'Solo el administrador puede enviar notificaciones.' };
+    const p = filaProveedor_(id);
+    if (!p) return { ok: false, error: 'No encontramos ese proveedor.' };
+    if (!prueba && !si_(p.r[6])) return { ok: false, error: 'Este proveedor todavía no está certificado.' };
+    const a = avisoCertificado_(p);
+    return enviarAviso_(u, a.titulo, a.texto, a.url, !!prueba);
   });
 }
 
@@ -137,10 +179,9 @@ function enviarPush_(endpoints) {
     const reqs = lote.map(ep => {
       const aud = ep.match(/^https:\/\/[^\/]+/)[0];
       jwts[aud] = jwts[aud] || jwtVapid_(aud, k);
-      return {
-        url: ep, method: 'post', muteHttpExceptions: true, followRedirects: false,
-        headers: { Authorization: 'vapid t=' + jwts[aud] + ', k=' + k.publica, TTL: '86400', Urgency: 'normal', Topic: 'aviso' }
-      };
+      const headers = { Authorization: 'vapid t=' + jwts[aud] + ', k=' + k.publica, TTL: '86400', Urgency: 'normal' };
+      if (!/push\.apple\.com/i.test(aud)) headers.Topic = 'aviso';   // Apple rechaza el Topic (400 BadWebPushTopic): sin esto no les llegaba nada a los iPhone
+      return { url: ep, method: 'post', muteHttpExceptions: true, followRedirects: false, headers: headers };
     });
     let resp;
     try { resp = UrlFetchApp.fetchAll(reqs); }

@@ -60,7 +60,53 @@ function correoCodigo_(u, otp) {
       });
       if (r.getResponseCode() < 300) return;
       console.error('Resend ' + r.getResponseCode() + ': ' + r.getContentText());
-    } catch (e) { console.error(e); }
+      alertaCorreo_('Resend respondió ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 300));
+    } catch (e) { console.error(e); alertaCorreo_('Error llamando a Resend: ' + String(e).slice(0, 300)); }
+  } else {
+    alertaCorreo_('Faltan las propiedades RESEND_API_KEY o CORREO_REMITENTE.');
   }
   MailApp.sendEmail({ to: u.correo, name: 'Water App by Water Pro', subject: asunto, body: texto, htmlBody: html });
+}
+
+/**
+ * Alarma: si Resend no envía un código, avisa a los administradores (push + correo a ADMIN_CORREO)
+ * como máximo una vez cada 3 horas, para que el problema no pase en silencio.
+ * El código igual sale por MailApp (Gmail), pero ese suele caer en spam.
+ */
+function alertaCorreo_(detalle) {
+  try {
+    const cache = CacheService.getScriptCache();
+    if (cache.get('alerta_correo')) return;
+    cache.put('alerta_correo', '1', 3 * 60 * 60);
+    const titulo = '⚠️ Los códigos de Water App no salen por Resend';
+    const texto = 'Resend rechazó un código de ingreso. Los códigos están saliendo de respaldo desde Gmail y pueden caer en spam.\n\n' +
+      'Detalle: ' + detalle + '\n\nRevisa resend.com > Domains (waterpro.com.co) y los registros DNS en Hostinger.';
+    MailApp.sendEmail({ to: ADMIN_CORREO, name: 'Water App · Alarma', subject: titulo, body: texto });
+    if (typeof pushAdmins_ === 'function') pushAdmins_('Alarma: códigos de ingreso', 'Resend no está enviando los códigos. Revisa el correo de alarma.', '/app/');
+  } catch (e) { console.error('alertaCorreo_: ' + e); }
+}
+
+/**
+ * Revisión diaria (activador de tiempo, 1 vez al día): manda un correo de prueba a la casilla
+ * de pruebas de Resend (delivered@resend.dev, no le llega a nadie). Si Resend lo rechaza
+ * (dominio sin verificar, clave mala, cupo), suena la alarma aunque nadie haya pedido código.
+ */
+function revisarCorreoDiario() {
+  const props = PropertiesService.getScriptProperties();
+  const llave = props.getProperty('RESEND_API_KEY'), de = props.getProperty('CORREO_REMITENTE');
+  if (!llave || !de) return alertaCorreo_('Faltan las propiedades RESEND_API_KEY o CORREO_REMITENTE.');
+  try {
+    const r = UrlFetchApp.fetch('https://api.resend.com/emails', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + llave },
+      payload: JSON.stringify({ from: de, to: ['delivered@resend.dev'], subject: 'Revisión diaria Water App', text: 'ok' })
+    });
+    if (r.getResponseCode() >= 300) alertaCorreo_('Revisión diaria: Resend respondió ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 300));
+  } catch (e) { alertaCorreo_('Revisión diaria: ' + String(e).slice(0, 300)); }
+}
+
+/** Ejecutar UNA vez desde el editor para crear el activador diario (8 a. m.). */
+function crearRevisionDiariaCorreo() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'revisarCorreoDiario').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('revisarCorreoDiario').timeBased().everyDays(1).atHour(8).create();
 }
