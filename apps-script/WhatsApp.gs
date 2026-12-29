@@ -175,6 +175,7 @@ function api_(e) {
     appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible,
     appPuntos: appPuntos, appPuntoGuardar: appPuntoGuardar, appPuntoReportar: appPuntoReportar, appPuntoQuitar: appPuntoQuitar, appPuntoOk: appPuntoOk, appPuntoCalificar: appPuntoCalificar, appMar: appMar,
     appPuntoFoto: appPuntoFoto, appPuntoFotos: appPuntoFotos, appPuntoFotoBorrar: appPuntoFotoBorrar, appPuntoFotoReportar: appPuntoFotoReportar, appPuntoFotoOk: appPuntoFotoOk,
+    appRutas: appRutas, appRuta: appRuta, appRutaGuardar: appRutaGuardar, appRutaCalificar: appRutaCalificar, appRutaReportar: appRutaReportar, appRutaQuitar: appRutaQuitar, appRutaOk: appRutaOk,
     appCrewVio: appCrewVio, appCrewVistas: appCrewVistas, appCrewGuardar: appCrewGuardar, appCrewGrupos: appCrewGrupos, appCrewGrupo: appCrewGrupo,
     appCrew: appCrew, appCrewFotos: appCrewFotos, appCrewPublicar: appCrewPublicar, appCrewVotar: appCrewVotar, appCrewComentar: appCrewComentar, appCrewBorrar: appCrewBorrar, appCrewReportar: appCrewReportar, appCrewBloquear: appCrewBloquear, appCrewBloqueados: appCrewBloqueados, appCrewRevision: appCrewRevision, appCrewResolver: appCrewResolver, appCrewVideoSubir: appCrewVideoSubir, appCrewVideoListo: appCrewVideoListo, appCrewPerfil: appCrewPerfil, appCrewPerfilGuardar: appCrewPerfilGuardar, appCrewGente: appCrewGente, appCrewEtiquetar: appCrewEtiquetar, appCrewEtiqueta: appCrewEtiqueta, appCrewAjustes: appCrewAjustes, appCrewPersonas: appCrewPersonas, appCrewComCool: appCrewComCool, appCrewRetoTema: appCrewRetoTema, appCrewEditar: appCrewEditar, appZarpePublicar: appZarpePublicar, appZarpeQuitar: appZarpeQuitar, appZarpeBuenaMar: appZarpeBuenaMar, appZarpeReportar: appZarpeReportar, appZarpeOk: appZarpeOk, appCrewEntrar: appCrewEntrar, appCrewSeguir: appCrewSeguir, appCrewSeguidores: appCrewSeguidores,
     appChatPase: appChatPase, appChatAbrir: appChatAbrir, appChatBloquear: appChatBloquear, appChatReportar: appChatReportar, appChatReportes: appChatReportes, appChatResolver: appChatResolver, chatAviso: chatAviso };
@@ -232,7 +233,7 @@ function instalarApp() { Object.keys(T).forEach(H); }
    Esa cuenta no puede avisar ni escribir a personas reales. */
 const REVISOR_BLOQUEADAS_ = ['appSOS', 'appAvisarSOS', 'appProbarSOS', 'appSOSChat', 'appGenteInvitar', 'appContactoInvitar', 'appGuardarContactos',
   'appReservar', 'appPedido', 'appPostular', 'appViajeIniciar', 'appViajeAvisar', 'appViajeDemora', 'appInvitarEnlace', 'appListaPermiso',
-  'appPuntoGuardar', 'appPuntoCalificar', 'appPuntoFoto', 'appCalificar', 'appPushEnviar', 'appCrewVideoSubir', 'appCrewPublicar', 'appCrewComentar', 'appCrewEtiquetar', 'appZarpePublicar', 'appZarpeBuenaMar', 'appCrewSeguir', 'appChatAbrir', 'appCrewVio'];
+  'appPuntoGuardar', 'appPuntoCalificar', 'appPuntoFoto', 'appRutaGuardar', 'appRutaCalificar', 'appRutaReportar', 'appCalificar', 'appPushEnviar', 'appCrewVideoSubir', 'appCrewPublicar', 'appCrewComentar', 'appCrewEtiquetar', 'appZarpePublicar', 'appZarpeBuenaMar', 'appCrewSeguir', 'appChatAbrir', 'appCrewVio'];
 function esSesionRevisor_(args) {
   const correo = String(PropertiesService.getScriptProperties().getProperty('REVISOR_CORREO') || '').trim().toLowerCase();
   if (!correo) return false;
