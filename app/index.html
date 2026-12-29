@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Water App">
 <script src="/i18n-en.js"></script><script src="/i18n.js"></script>
+<script src="/app/rutas.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -98,6 +99,16 @@ body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .rp{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #4a4a4a;font-size:14px}
 .rp .dgs{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Bowlby One',sans-serif;color:#10303d;flex-shrink:0}
 .pick{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;min-height:52px;border-radius:12px;border:1.5px solid #555;background:var(--ink2);color:var(--sand);padding:10px 12px;font-size:16px;text-align:left;cursor:pointer}
+.mapa{position:relative;z-index:0;isolation:isolate;border-radius:16px;overflow:hidden;background:#a9d3de;height:270px}
+.mapa .leaflet-container{background:#a9d3de;font-family:Barlow,sans-serif}.mapa>div:first-child{position:absolute;inset:0}
+.mapa .leaflet-control-attribution{font-size:10px;color:#333}.mapa .leaflet-control-attribution a{color:#14607f}
+.mapa .amp{position:absolute;right:10px;top:10px;z-index:1000;background:#10303d;color:#fff;border:none;border-radius:99px;min-height:40px;padding:0 14px;font-weight:700;font-size:13px;cursor:pointer}
+.mapa .mira{position:absolute;left:50%;top:50%;z-index:1000;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.mapa.full{height:min(62vh,520px)}
+.mk{display:flex;align-items:center;justify-content:center;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);font:800 13px/1 Barlow,sans-serif;color:#10303d}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.trio>div{background:var(--ink2);border-radius:12px;padding:10px;min-width:0}.trio span{display:block;font-size:12px;color:var(--muted)}.trio strong{display:block;font-size:18px;line-height:1.15;margin-top:2px}
+.sitio{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #4a4a4a}.sitio:first-of-type{border-top:none}
+.det summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none;display:flex;justify-content:space-between}.det summary::after{content:"+";color:var(--aqua);font-size:20px;line-height:1}.det[open] summary::after{content:"–"}.det summary::-webkit-details-marker{display:none}
 .hide{display:none!important}
 @media (max-width:379px){.langTop{display:none}}
 @media (prefers-reduced-motion: reduce){.sosbtn.hold .fill{transition:none}}
@@ -162,6 +173,7 @@ const P = {
  tools:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/>',
  res:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', shop:'<path d="M5 7h14l-1 13H6z"/><path d="M9 7a3 3 0 016 0"/>',
  wind:'<path d="M3 8h11a3 3 0 10-3-3"/><path d="M3 12h16a3 3 0 11-3 3"/><path d="M3 16h7"/>', wave:'<path d="M2 12c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/><path d="M2 17c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/>',
+ fuel:'<path d="M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M4 11h10"/><path d="M14 8h2a2 2 0 012 2v6a1.5 1.5 0 003 0V9l-3-3"/>', mapa:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
  route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 000-6H9a3 3 0 010-6h7"/>', check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', book:'<path d="M4 4h11a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M4 17a3 3 0 013-3h11"/>',
  wrench:'<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>', anchor:'<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13a7 7 0 0014 0M8 11h8"/>',
@@ -366,47 +378,119 @@ function wxCard(w, acc) {
   ${acc ? `<div class="row" style="margin-top:12px;gap:8px"><a class="btn dk" href="#/ruta" style="flex:1;min-height:44px;font-size:12px">${ic('route','var(--aqua)',18)}Revisar mi ruta</a><a class="btn" href="#/clima" style="flex:1;min-height:44px;font-size:12px;background:rgba(255,255,255,.45);color:#10303d">Próximas horas</a></div>` : ''}
   <p style="margin:10px 0 0;font-size:11px">Pronóstico de Open-Meteo, solo orientativo. Antes de zarpar confirma con el boletín oficial de la DIMAR.</p></div>`;
 }
-/* Selector de lugar: ubicación actual, lugares frecuentes o búsqueda */
-function elegirLugar(titulo, conGps, cb) {
+/* Buscador en internet (OpenStreetMap por Photon); si no responde, el de Open-Meteo, que solo conoce pueblos y ciudades */
+async function buscarEnMapa(q) {
+  const c = S.pos || { lat: 10.9, lon: -75.2 }, corta = new AbortController(), t = setTimeout(() => corta.abort(), 6000);
+  try {
+    const j = await fetch(`https://photon.komoot.io/api?q=${encodeURIComponent(q)}&limit=6&lat=${c.lat.toFixed(1)}&lon=${c.lon.toFixed(1)}&bbox=-83,-4.5,-66.5,14.5`, { signal: corta.signal }).then(r => { if (!r.ok) throw 0; return r.json(); });
+    const v = new Set(), rs = j.features.map(f => ({ n: f.properties.name, z: [f.properties.city || f.properties.county, f.properties.state, f.properties.country !== 'Colombia' && f.properties.country].filter(Boolean).filter((x, i, l) => l.indexOf(x) === i).join(', '), lat: +f.geometry.coordinates[1].toFixed(5), lon: +f.geometry.coordinates[0].toFixed(5) })).filter(x => x.n && !v.has(x.n + x.z) && v.add(x.n + x.z));
+    if (rs.length) return rs;
+  } catch (e) {} finally { clearTimeout(t); }
+  const j = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=es`).then(r => r.json()).catch(() => null);
+  return ((j && j.results) || []).map(x => ({ n: x.name, z: [x.admin1, x.country].filter(Boolean).join(', '), lat: +x.latitude.toFixed(4), lon: +x.longitude.toFixed(4) }));
+}
+/* Selector de lugar: ubicación actual, mapa, lugares frecuentes o búsqueda mientras se escribe */
+function elegirLugar(titulo, conGps, cb, centro) {
   modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">${titulo}</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
-  ${conGps ? `<button class="btn aq w" id="lgGps" style="margin-top:14px">${ic('pin','#10303d')}Usar mi ubicación actual</button>` : ''}
-  <form id="lgF" class="row" style="margin-top:14px;gap:8px"><input class="in" id="lgQ" placeholder="Busca un lugar: marina, playa, ciudad…" style="margin:0;flex:1" autocomplete="off"><button class="btn" style="min-height:48px;padding:0 16px;background:var(--lime);color:#10303d">Buscar</button></form>
-  <div id="lgR" class="list" style="margin-top:10px"></div>
-  <p class="k mut" style="margin:16px 0 8px;font-weight:400">Lugares frecuentes</p>
+  <form id="lgF" style="margin-top:14px"><input class="in" id="lgQ" type="search" enterkeyhint="search" aria-label="Busca un lugar" placeholder="Busca un club, marina, playa o isla" style="margin:0" autocomplete="off"></form>
+  <div id="lgR" class="list" style="margin-top:10px;gap:8px" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px;gap:8px">${conGps ? `<button class="btn aq" id="lgGps" style="flex:1;padding:0 10px;font-size:12px">${ic('pin','#10303d',18)}<span>Mi ubicación</span></button>` : ''}<button class="btn sec" id="lgMapa" style="flex:1;padding:0 10px;font-size:12px">${ic('mapa','var(--sand)',18)}<span>Elegir en el mapa</span></button></div>
+  <p class="k mut" style="margin:18px 0 8px;font-weight:400">Lugares frecuentes</p>
   <div style="display:flex;flex-wrap:wrap;gap:8px">${LUGARES.map((l, i) => `<button class="ch" data-lg="${i}">${esc(l.n)}</button>`).join('')}</div>`, m => {
     const fin = l => { m.remove(); cb(l); };
-    const g = m.querySelector('#lgGps'); if (g) g.onclick = async () => { g.textContent = 'Buscando tu ubicación…'; const p = await posicion(10000); if (!p) { g.textContent = 'Usar mi ubicación actual'; return toast('Activa el permiso de ubicación.'); } fin({ n: 'Mi ubicación actual', lat: p.lat, lon: p.lon, gps: true }); };
+    const g = m.querySelector('#lgGps'); if (g) g.onclick = async () => { const s = g.querySelector('span'); s.textContent = 'Buscando…'; const p = await posicion(10000); if (!p) { s.textContent = 'Mi ubicación'; return toast('Activa el permiso de ubicación.'); } fin({ n: 'Mi ubicación actual', lat: p.lat, lon: p.lon, gps: true }); };
     m.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => fin(LUGARES[+b.dataset.lg]));
-    m.querySelector('#lgF').onsubmit = async e => { e.preventDefault(); const q = m.querySelector('#lgQ').value.trim(); if (q.length < 2) return; const R = m.querySelector('#lgR'); R.innerHTML = '<p class="mut">Buscando…</p>';
-      const j = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=es`).then(r => r.json()).catch(() => null);
-      const rs = (j && j.results) || []; if (!rs.length) { R.innerHTML = '<p class="mut" style="margin:0">No encontramos ese lugar. Prueba con la ciudad o el pueblo más cercano.</p>'; return; }
-      R.innerHTML = rs.map((x, i) => `<button class="check" data-r="${i}">${ic('pin','var(--aqua)')}<span><strong>${esc(x.name)}</strong><span class="mut" style="display:block;font-size:13px">${esc([x.admin1, x.country].filter(Boolean).join(', '))}</span></span></button>`).join('');
-      R.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const x = rs[+b.dataset.r]; fin({ n: x.name + (x.admin1 ? ', ' + x.admin1 : ''), lat: +x.latitude.toFixed(4), lon: +x.longitude.toFixed(4) }); }); };
+    m.querySelector('#lgMapa').onclick = () => { m.remove(); elegirEnMapa(titulo, centro, cb); };
+    const Q = m.querySelector('#lgQ'), R = m.querySelector('#lgR'); let turno = 0, espera = 0;
+    const pinta = (rs, nota) => {
+      R.innerHTML = rs.map((x, i) => `<button type="button" class="check" data-r="${i}">${ic(x.comb ? 'fuel' : 'pin','var(--aqua)')}<span style="min-width:0"><strong>${esc(x.n)}</strong><span class="mut" style="display:block;font-size:13px">${esc(x.z)}</span></span></button>`).join('') + (nota ? `<p class="mut" style="margin:0;font-size:14px">${nota}</p>` : '');
+      R.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const x = rs[+b.dataset.r]; fin({ n: x.n, lat: x.lat, lon: x.lon }); });
+    };
+    const busca = async ya => {
+      const q = Q.value.trim(), t = ++turno; clearTimeout(espera); if (q.length < 2) { R.innerHTML = ''; return; }
+      const mios = RUTAS.buscar(q, 5); pinta(mios, q.length > 2 ? 'Buscando…' : '');
+      if (q.length < 3) return;
+      espera = setTimeout(async () => {
+        const mas = await buscarEnMapa(q); if (t !== turno || !m.isConnected) return;
+        const rs = [...mios, ...mas.filter(x => !mios.some(y => RUTAS.dist(x, y) < 0.4))].slice(0, 8);
+        pinta(rs, rs.length ? '' : 'No encontramos ese lugar. Toca “Elegir en el mapa” y márcalo tú.');
+      }, ya ? 0 : 600);
+    };
+    Q.oninput = () => busca(false);
+    m.querySelector('#lgF').onsubmit = e => { e.preventDefault(); busca(true); };
+  });
+}
+/* ---------- mapa (Leaflet, se carga solo cuando hace falta) ---------- */
+let mapaListo = null;
+const cargarMapa = () => window.L ? Promise.resolve() : mapaListo || (mapaListo = new Promise((si, no) => {
+  const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = '/app/vendor/leaflet/leaflet.css';
+  const j = document.createElement('script'); j.src = '/app/vendor/leaflet/leaflet.js'; j.onload = si; j.onerror = () => { mapaListo = null; c.remove(); no(new Error('mapa')); };
+  document.head.append(c, j);
+}));
+function crearMapa(el, libre) {
+  const m = L.map(el, { zoomControl: false, attributionControl: true, dragging: libre, touchZoom: libre, scrollWheelZoom: libre, doubleClickZoom: libre, boxZoom: libre, keyboard: libre, zoomSnap: 0.5 });
+  m.attributionControl.setPrefix(false);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(m);
+  L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { minZoom: 9, maxZoom: 18, attribution: '© <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a>' }).addTo(m);
+  if (libre) L.control.zoom({ position: 'bottomleft', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(m);
+  return m;
+}
+const marca = (txt, fondo, t, color) => L.divIcon({ className: '', iconSize: [t, t], iconAnchor: [t / 2, t / 2], html: `<div class="mk" style="width:${t}px;height:${t}px;background:${fondo};color:${color || '#10303d'}">${txt}</div>` });
+/* Dibuja la ruta: salida (A), destino (B), línea por el agua, estado del mar por tramo y sitios útiles */
+function dibujarRuta(el, o, d, tz, extra, libre) {
+  const m = crearMapa(el, libre), ll = tz.pts.map(p => [p.lat, p.lon]);
+  m.fitBounds(L.latLngBounds(ll), { padding: [34, 34], maxZoom: 14, animate: false });
+  L.polyline(ll, { color: '#fff', weight: 8, opacity: .9 }).addTo(m); L.polyline(ll, { color: '#0b6fa4', weight: 4, dashArray: tz.agua ? null : '8 8' }).addTo(m);
+  (extra && extra.sitios || []).forEach(x => L.marker([x.s.lat, x.s.lon], { icon: marca(ic(x.s.comb ? 'fuel' : 'anchor', '#10303d', 14), x.s.comb ? '#f5c451' : '#ebe3d8', 26), title: x.s.n, interactive: libre }).addTo(m).bindPopup(`<strong>${esc(x.s.n)}</strong><br>${esc(x.s.comb ? x.s.d : RUTAS.TIPO[x.s.t])}`));
+  (extra && extra.res || []).slice(1, -1).forEach(r => { if (r.dg != null) L.marker([r.lat, r.lon], { icon: marca(r.dg, DGCOL[r.dg], 24, r.dg >= 7 ? '#fff' : ''), interactive: false }).addTo(m); });
+  L.marker(ll[0], { icon: marca('A', '#22b5e3', 30), title: o.n, zIndexOffset: 900, interactive: libre }).addTo(m).bindPopup(esc(o.n)); L.marker(ll[ll.length - 1], { icon: marca('B', '#bde682', 30), title: d.n, zIndexOffset: 900, interactive: libre }).addTo(m).bindPopup(esc(d.n));
+  return m;
+}
+function verMapaGrande(o, d, tz, extra) {
+  modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">Tu ruta</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div><div class="mapa full" style="margin-top:12px"><div></div></div>
+  <p class="mut" style="font-size:13px;line-height:1.45;margin:12px 0 0">Los números son la escala Douglas en cada tramo. ${ic('fuel','var(--gold)',14)} combustible · ${ic('anchor','var(--sand)',14)} marina o Guardacostas.</p>`, m => dibujarRuta(m.querySelector('.mapa>div'), o, d, tz, extra, true));
+}
+function elegirEnMapa(titulo, centro, cb) {
+  modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">${titulo}</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
+  <p class="mut" style="margin:8px 0 0;font-size:14px">Mueve el mapa hasta que el pin quede en tu punto.</p>
+  <div class="mapa full" style="margin-top:12px"><div></div><svg class="mira" width="38" height="46" viewBox="0 0 38 46" aria-hidden="true"><path d="M19 45C19 45 3 28 3 17a16 16 0 0132 0c0 11-16 28-16 28z" fill="#e5484d" stroke="#fff" stroke-width="2.5"/><circle cx="19" cy="17" r="6" fill="#fff"/></svg></div>
+  <button class="btn w" id="emOk" style="margin-top:14px" disabled>Usar este punto</button>`, async m => {
+    try { await cargarMapa(); } catch (e) { m.remove(); return toast('No pudimos cargar el mapa. Revisa tu conexión.'); }
+    if (!m.isConnected) return;
+    const c = centro || S.pos || { lat: 10.98, lon: -74.95 }, mp = crearMapa(m.querySelector('.mapa>div'), true).setView([c.lat, c.lon], centro || S.pos ? 12 : 10), b = m.querySelector('#emOk'); b.disabled = false;
+    b.onclick = () => { const x = mp.getCenter(), p = { lat: +x.lat.toFixed(5), lon: +x.lng.toFixed(5) }, s = RUTAS.SITIOS.map(y => ({ y, d: RUTAS.dist(p, y) })).sort((a, z) => a.d - z.d)[0]; m.remove(); cb({ n: s.d < 0.15 ? s.y.n : s.d < 8 ? 'Punto cerca de ' + s.y.n : 'Punto en el mapa', ...p }); };
   });
 }
 function montarCambio(pinta) {
   const b = $('#cambiaLugar'); if (!b) return;
   b.onclick = e => { e.preventDefault(); elegirLugar('¿Dónde quieres ver el mar?', true, async l => { ls.set('wa_lugar', l.gps ? null : l); if (l.gps) S.pos = { lat: l.lat, lon: l.lon }; try { pinta(await clima(true)); } catch (err) { toast('No pudimos cargar el clima.'); } }); };
 }
-/* Ruta: puntos intermedios y Douglas a lo largo del trayecto */
-const millas = (a, b) => { const R = 3440.065, t = x => x * Math.PI / 180, dLa = t(b.lat - a.lat), dLo = t(b.lon - a.lon); const h = Math.sin(dLa / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+/* Ruta: va por el agua (RUTAS.trazar) y revisa viento, ola y Douglas a lo largo del trayecto */
 async function analizarRuta(o, d, fecha, hora, vel) {
-  const dist = millas(o, d), horas = dist / Math.max(vel, 1), N = Math.min(8, Math.max(3, Math.ceil(dist / 8) + 1));
-  const pts = Array.from({ length: N }, (_, i) => ({ lat: o.lat + (d.lat - o.lat) * i / (N - 1), lon: o.lon + (d.lon - o.lon) * i / (N - 1) }));
+  const tz = await RUTAS.trazar(o, d), dist = RUTAS.largo(tz.pts), horas = dist / Math.max(vel, 1), N = Math.min(10, Math.max(3, Math.ceil(dist / 8) + 1));
+  const pts = RUTAS.muestras(tz.pts, N);
   const [fs, ms] = await Promise.all([viento(pts, 'hourly=wind_speed_10m,wind_gusts_10m&forecast_days=8'), mar(pts, 'hourly=wave_height&forecast_days=8')]);
-  const sal = new Date(`${fecha}T${hora}`).getTime();
-  const res = pts.map((p, i) => {
-    const t = sal + horas * 36e5 * i / (N - 1), f = fs[i], m = ms[i];
-    const idx = (h) => { if (!h || !h.time) return -1; let best = -1, bd = Infinity; h.time.forEach((x, k) => { const dd = Math.abs(new Date(x).getTime() - t); if (dd < bd) { bd = dd; best = k; } }); return bd <= 2 * 36e5 ? best : -1; };
-    const fi = idx(f && f.hourly), mi = idx(m && m.hourly);
-    const v = fi >= 0 ? f.hourly.wind_speed_10m[fi] : null, g = fi >= 0 ? f.hourly.wind_gusts_10m[fi] : null, ola = mi >= 0 ? m.hourly.wave_height[mi] : null;
-    const dg = ola != null ? douglas(ola) : douglasViento(v);
-    return { nombre: i === 0 ? 'Salida' : i === N - 1 ? 'Llegada' : 'Punto ' + i, hora: new Date(t).toTimeString().slice(0, 5), v, g, ola, dg, est: ola == null };
-  });
-  const val = res.filter(r => r.dg != null);
-  const peor = val.reduce((a, b) => (b.dg > (a ? a.dg : -1) ? b : a), null);
-  const rafMax = Math.max(0, ...res.map(r => r.g || 0));
-  return { dist, horas, res, peor, rafMax, estado: peor ? veredicto(peor.dg, rafMax) : 'Sin datos' };
+  const horasDe = h => h && h.time ? h.time.map(x => new Date(x).getTime()) : [], TF = fs.map(f => horasDe(f && f.hourly)), TM = ms.map(m => horasDe(m && m.hourly));
+  const idx = (T, t) => { let best = -1, bd = Infinity; T.forEach((x, k) => { const dd = Math.abs(x - t); if (dd < bd) { bd = dd; best = k; } }); return bd <= 2 * 36e5 ? best : -1; };
+  const evaluar = sal => {
+    const res = pts.map((p, i) => {
+      const t = sal + horas * 36e5 * i / (N - 1), fi = idx(TF[i] || [], t), mi = idx(TM[i] || [], t), prot = RUTAS.protegida(p);
+      const v = fi >= 0 ? fs[i].hourly.wind_speed_10m[fi] : null, g = fi >= 0 ? fs[i].hourly.wind_gusts_10m[fi] : null, ola = !prot && mi >= 0 ? ms[i].hourly.wave_height[mi] : null;
+      const dv = douglasViento(v), dg = ola != null ? douglas(ola) : prot && dv != null ? Math.min(3, dv) : dv;   // en río y bahía la ola no crece como en mar abierto
+      return { nombre: i === 0 ? 'Salida' : i === N - 1 ? 'Llegada' : 'Punto ' + i, hora: new Date(t).toTimeString().slice(0, 5), milla: dist * i / (N - 1), lat: p.lat, lon: p.lon, v, g, ola, dg, est: ola == null, prot };
+    });
+    const peor = res.reduce((a, b) => (b.dg != null && b.dg > (a ? a.dg : -1) ? b : a), null), rafMax = Math.max(0, ...res.map(r => r.g || 0));
+    return { res, peor, rafMax, estado: peor ? veredicto(peor.dg, rafMax) : 'Sin datos' };
+  };
+  const sal = new Date(`${fecha}T${hora}`).getTime(), e = evaluar(sal);
+  /* La hora más tranquila de ese día, entre las 6 a. m. y las 4 p. m., llegando con luz */
+  let mejor = null; const nota = x => x.peor.dg * 10 + x.rafMax * 0.5;
+  if (e.peor) for (let h = 6; h <= 16; h++) {
+    const H = String(h).padStart(2, '0') + ':00', t = new Date(`${fecha}T${H}`).getTime(); if (t < Date.now() || (horas < 12 && h + horas > 17.75)) continue;
+    const x = evaluar(t); if (x.peor && x.res.every(r => r.dg != null) && (!mejor || nota(x) < nota(mejor) - 0.5)) mejor = { ...x, hora: H };
+  }
+  if (mejor && nota(mejor) > nota(e) - 2) mejor = null;   // si casi no cambia, no vale la pena mover la salida
+  return { dist, horas, ...e, mejor, tz, zonas: RUTAS.zonas(tz.pts), llegada: new Date(sal + horas * 36e5) };
 }
 
 /* ---------- vistas ---------- */
@@ -875,7 +959,7 @@ V.herramientas = () => {
   const t = (i, ti, d, h, c) => `<a class="cd lnk" href="#/${h}" style="align-items:center"><span class="ico">${ic(i, c || 'var(--aqua)', 24)}</span><span style="flex:1"><strong style="display:block">${ti}</strong><span class="mut" style="font-size:14px">${d}</span></span></a>`;
   return `${cab('Herramientas')}<div class="pad list">
 ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
-${t('route','Revisar mi ruta','Cómo va a estar el mar de la salida al destino (escala Douglas)','ruta')}
+${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde tanquear','ruta')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
 ${t('book','Bitácora del bote','Zarpes, mantenimientos, arreglos y horas de motor','bitacora')}
 ${t('shield','Seguridad y botón de pánico','Recomendaciones y SOS a Guardacostas','seguridad','var(--coral)')}
@@ -893,33 +977,78 @@ const hoyISO = (d = 0) => { const x = new Date(Date.now() + d * 864e5); return n
 /* Salida sugerida: 8 a. m. de hoy; si ya pasó, la próxima hora en punto; desde las 4 p. m., mañana a las 8. */
 const proxSalida = () => { const h = new Date().getHours(); return h < 8 ? [hoyISO(), '08:00'] : h < 16 ? [hoyISO(), String(h + 1).padStart(2, '0') + ':00'] : [hoyISO(1), '08:00']; };
 const RT = { o: null, d: null };
+const durac = h => { let m = Math.max(1, Math.round(h * 60)); const x = Math.floor(m / 60); m -= x * 60; return (x ? x + ' h' : '') + (x && m ? ' ' : '') + (m || !x ? m + ' min' : ''); };
+const una = x => Math.round(x * 10) / 10;
 V.ruta = () => `${cab('Revisar mi ruta','herramientas')}<div class="pad">
-<div class="row cd" style="background:var(--sand);color:var(--ink)"><img src="${CAP}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><p style="margin:0;font-size:15px">Dime de dónde sales y a dónde vas. Te digo cómo va a estar el mar en todo el trayecto, según la escala Douglas.</p></div>
+<p class="mut" style="margin:0;font-size:15px;line-height:1.45">Dime de dónde sales y a dónde vas. Te muestro la ruta por el agua, cómo va a estar el mar y dónde tanquear.</p>
 <form id="fruta"><label class="f">Salgo desde</label><button type="button" class="pick" id="pO">${ic('pin','var(--aqua)')}<span id="tO">${RT.o ? esc(RT.o.n) : '<span class="mut">Elige el punto de salida</span>'}</span></button>
 <label class="f">Voy hacia</label><button type="button" class="pick" id="pD">${ic('pin','var(--lime)')}<span id="tD">${RT.d ? esc(RT.d.n) : '<span class="mut">Elige el destino</span>'}</span></button>
-<div class="grid2"><label class="f">Fecha<input class="in" type="date" name="f" required value="${proxSalida()[0]}" min="${hoyISO()}" max="${hoyISO(6)}"></label><label class="f">Hora de salida<input class="in" type="time" name="h" required value="${proxSalida()[1]}"></label></div>
-<label class="f">Velocidad crucero (nudos)<input class="in" type="number" name="v" min="2" max="60" value="20"></label>
+<div id="rmapa"></div>
+<div class="grid2"><label class="f">Fecha<input class="in" type="date" name="f" required value="${proxSalida()[0]}" min="${hoyISO()}" max="${hoyISO(6)}"></label><label class="f">Hora de salida<input class="in" type="time" name="h" required value="${proxSalida()[1]}"></label>
+<label class="f" style="margin-top:0">Velocidad (nudos)<input class="in" type="number" name="v" min="2" max="60" value="${+ls.get('wa_vel', 20) || 20}"></label><label class="f" style="margin-top:0">Gasto (litros por hora)<input class="in" type="number" name="c" min="1" max="2000" step="any" placeholder="Opcional" value="${+ls.get('wa_consumo', 0) || ''}"></label></div>
 <button class="btn w" style="margin-top:14px">Revisar ruta</button></form>
 <div id="rres" style="margin-top:16px"></div>
 <div class="cd" style="margin-top:16px"><p class="k" style="margin:0;color:var(--lime)">Zarpe</p><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.5">Cuando aplique, tramita el zarpe ante la Capitanía de Puerto de la DIMAR de tu jurisdicción, con los documentos de la embarcación y del capitán al día. Avisa a alguien en tierra tu ruta y tu hora de regreso.</p></div></div>`;
+const utiles = tz => { const c = RUTAS.cerca(tz.pts, s => s.comb, 5), r = RUTAS.cerca(tz.pts, s => !s.comb && (s.t === 'marina' || s.t === 'guardacostas'), 5); return { comb: c, refug: r, sitios: [...c, ...r] }; };
+/* Tarjeta con el mapa, la distancia, el tiempo y el rumbo. Sale apenas hay salida y destino. */
+let turnoMapa = 0;
+async function pintarMapaRuta(res) {
+  const M = $('#rmapa'), o = RT.o, d = RT.d, t = ++turnoMapa; if (!M) return;
+  if (!o || !d) { M.innerHTML = ''; return; }
+  if (RUTAS.dist(o, d) < 0.05) { M.innerHTML = ''; return toast('La salida y el destino son el mismo punto.'); }
+  if (!M.firstChild) M.innerHTML = '<div class="cd mut" style="margin-top:14px">Trazando tu ruta por el agua…</div>';
+  const tz = await RUTAS.trazar(o, d); if (t !== turnoMapa || !M.isConnected) return;
+  const u = utiles(tz), dist = RUTAS.largo(tz.pts), vel = +$('#fruta').v.value || 20, i = tz.pts.findIndex((p, k) => k && RUTAS.dist(tz.pts[0], p) > Math.min(1, dist / 3)), rb = RUTAS.rumboG(tz.pts[0], tz.pts[i < 1 ? 1 : i]);
+  M.innerHTML = `<div class="mapa" style="margin-top:14px"><div></div><button type="button" class="amp">Ampliar</button></div>
+  <div class="trio"><div><span>Distancia</span><strong>${una(dist)} mn</strong><span>${una(dist * 1.852)} km</span></div><div><span>Tiempo</span><strong id="rTpo">${durac(dist / vel)}</strong><span id="rVel">a ${vel} nudos</span></div><div><span>Rumbo al salir</span><strong>${String(Math.round(rb) % 360).padStart(3, '0')}°</strong><span>${rumbo(rb)}</span></div></div>
+  ${!tz.agua ? '<p class="mut" style="font-size:13px;margin:10px 0 0">Aquí no tenemos el mapa de la costa: la línea es recta y puede cruzar tierra.</p>' : tz.lejos > 1 ? `<p class="mut" style="font-size:13px;margin:10px 0 0">Uno de tus puntos queda a ${una(tz.lejos)} mn del agua navegable. Si puedes, elige un muelle o una playa.</p>` : ''}`;
+  $('#fruta').v.oninput = e => { const v = +e.target.value; if (v > 0 && $('#rTpo')) { $('#rTpo').textContent = durac(dist / v); $('#rVel').textContent = 'a ' + v + ' nudos'; } };
+  const caja = M.querySelector('.mapa'), extra = { sitios: u.sitios, res };
+  try { await cargarMapa(); if (t !== turnoMapa || !caja.isConnected) return; dibujarRuta(caja.firstElementChild, o, d, tz, extra, false); caja.querySelector('.amp').onclick = () => verMapaGrande(o, d, tz, extra); }
+  catch (e) { caja.remove(); }   // sin mapa igual quedan la distancia y el tiempo
+}
+const llamarA = s => s.wa ? `<a class="ib" style="background:var(--ink2)" target="_blank" rel="noopener" href="https://wa.me/${s.wa}" aria-label="WhatsApp ${esc(s.n)}">${ic('wa','var(--lime)')}</a>` : s.tel ? `<a class="ib" style="background:var(--ink2)" href="tel:${s.tel}" aria-label="Llamar ${esc(s.n)}">${ic('phone','var(--aqua)')}</a>` : '';
+const filaSitio = (x, dist) => `<div class="sitio"><span class="ico" style="width:38px;height:38px;border-radius:12px">${ic(x.s.comb ? 'fuel' : 'anchor', x.s.comb ? 'var(--gold)' : 'var(--sand)', 20)}</span><span style="flex:1;min-width:0"><strong style="display:block;font-size:15px">${esc(x.s.n)}</strong><span class="mut" style="display:block;font-size:13px">${x.en < 1.5 ? 'En la salida' : x.en > dist - 1.5 ? 'En el destino' : 'En la milla ' + Math.round(x.en)}${x.d >= 1 ? ' · a ' + una(x.d) + ' mn de la ruta' : ''}</span>${x.s.d ? `<span style="display:block;font-size:13px;line-height:1.35">${esc(x.s.d)}</span>` : ''}${x.s.vhf ? `<span class="mut" style="display:block;font-size:13px">VHF ${esc(x.s.vhf)}</span>` : ''}</span>${llamarA(x.s)}</div>`;
 V.ruta.mount = () => {
-  $('#pO').onclick = () => elegirLugar('¿De dónde sales?', true, l => { RT.o = l; $('#tO').textContent = l.n; });
-  $('#pD').onclick = () => elegirLugar('¿A dónde vas?', false, l => { RT.d = l; $('#tD').textContent = l.n; });
-  $('#fruta').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
+  const cambio = () => { $('#rres').innerHTML = ''; $('#rmapa').innerHTML = ''; pintarMapaRuta(); };
+  $('#pO').onclick = () => elegirLugar('¿De dónde sales?', true, l => { RT.o = l; $('#tO').textContent = l.n; cambio(); }, RT.o || RT.d);
+  $('#pD').onclick = () => elegirLugar('¿A dónde vas?', false, l => { RT.d = l; $('#tD').textContent = l.n; cambio(); }, RT.d || RT.o);
+  RUTAS.cargar(); pintarMapaRuta();
+  $('#fruta').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), vel = +f.v || 20, gasto = +f.c || 0;
     if (!RT.o || !RT.d) return toast('Elige la salida y el destino.');
+    ls.set('wa_vel', vel); ls.set('wa_consumo', gasto);
     const R = $('#rres'); R.innerHTML = '<div class="cd mut">Revisando el mar en tu ruta…</div>';
     const ro = RT.o, rd = RT.d;
-    let a; try { a = await analizarRuta(ro, rd, f.f, f.h, +f.v || 20); } catch (err) { R.innerHTML = '<div class="cd mut">No pudimos revisar la ruta. Intenta de nuevo.</div>'; return; }
-    const p = a.peor, hh = Math.floor(a.horas), mm = Math.round((a.horas - hh) * 60);
+    let a; try { a = await analizarRuta(ro, rd, f.f, f.h, vel); } catch (err) { R.innerHTML = '<div class="cd mut">No pudimos revisar la ruta. Intenta de nuevo.</div>'; return; }
+    if (ro !== RT.o || rd !== RT.d || !R.isConnected) return;   // cambió los puntos mientras cargaba
+    pintarMapaRuta(a.res);
+    const p = a.peor, u = utiles(a.tz), hl = a.llegada.toTimeString().slice(0, 5), hd = a.llegada.getHours() + a.llegada.getMinutes() / 60, noche = hd >= 18 || hd < 5.5;
+    const avisos = [...a.zonas.map(z => [z.t, z.d]), ...(a.tz.bajos ? [['Arrecifes o bajos', 'La ruta pasa por zona de arrecife o poco fondo. Baja la velocidad y mira la carta náutica.']] : []), ...(noche ? [['Llegarías de noche', 'Con esta hora llegas sin luz. Sal más temprano si puedes.']] : [])];
+    const lejano = u.comb.length ? null : RUTAS.SITIOS.filter(s => s.comb).map(s => ({ s, ...RUTAS.junto(s, a.tz.pts) })).sort((x, y) => x.d - y.d)[0];
+    const litros = gasto ? Math.ceil(gasto * a.horas) : 0;
     R.innerHTML = `<div class="cd" style="border:2px solid ${VCOL[a.estado]}"><p class="k" style="margin:0;color:${VCOL[a.estado]}">${a.estado}</p>
-    <p style="margin:6px 0 0;font-size:15px">${esc(ro.n)} → ${esc(rd.n)}</p><p class="mut" style="margin:2px 0 0;font-size:13px">${Math.round(a.dist * 10) / 10} millas náuticas · unas ${hh ? hh + ' h ' : ''}${mm} min a ${+f.v || 20} nudos</p>
-    ${p ? `<div class="row" style="margin-top:12px"><span class="dgn" style="background:${DGCOL[p.dg]};color:${p.dg >= 7 ? '#fff' : '#10303d'}">${p.dg}</span><span><span class="k mut" style="font-weight:400">Lo más fuerte del trayecto</span><strong style="display:block;font-size:18px">${DG[p.dg][0]}</strong><span style="font-size:13px">${DG[p.dg][1]} ${p.nombre}, ${p.hora}.</span></span></div>` : '<p class="mut">No hay pronóstico para esa fecha y hora.</p>'}
-    <div style="margin-top:12px">${a.res.map(r => `<div class="rp"><span class="dgs" style="background:${r.dg == null ? '#c9c0b4' : DGCOL[r.dg]};color:${r.dg >= 7 ? '#fff' : '#10303d'}">${r.dg == null ? '–' : r.dg}</span><span style="flex:1"><strong>${r.nombre}</strong> <span class="mut">${r.hora}</span><span class="mut" style="display:block;font-size:12px">${r.dg == null ? 'Sin datos' : DG[r.dg][0] + (r.est ? ' (estimada por viento)' : '')}</span></span><span style="text-align:right;font-size:13px">${r.ola == null ? '' : r.ola + ' m · '}${r.v == null ? '--' : Math.round(r.v)} kn<span class="mut" style="display:block;font-size:12px">ráf. ${r.g == null ? '--' : Math.round(r.g)}</span></span></div>`).join('')}</div>
+    <p style="margin:6px 0 0;font-size:15px">Sales ${f.h} · llegas ${hl}</p>
+    ${p ? `<div class="row" style="margin-top:12px"><span class="dgn" style="background:${DGCOL[p.dg]};color:${p.dg >= 7 ? '#fff' : '#10303d'}">${p.dg}</span><span><span class="k mut" style="font-weight:400">Lo más fuerte del trayecto</span><strong style="display:block;font-size:18px">${DG[p.dg][0]}</strong><span style="font-size:13px"><span>${DG[p.dg][1]}</span> <span>${p.nombre}</span>, ${p.hora}.</span></span></div>` : '<p class="mut">No hay pronóstico para esa fecha y hora.</p>'}
+    ${a.mejor ? `<div style="background:var(--sea);border-radius:14px;padding:12px 14px;margin-top:14px"><div class="row" style="justify-content:space-between"><span><span class="mut" style="display:block;font-size:13px">${a.mejor.estado === 'No recomendado' ? 'Hora menos fuerte ese día' : 'Mejor hora para salir ese día'}</span><strong style="font-size:18px">${a.mejor.hora}</strong></span><button type="button" class="btn aq" id="rHora" style="min-height:44px;padding:0 16px;font-size:12px">Usar esta hora</button></div><p style="margin:6px 0 0;font-size:13px">Mar ${DG[a.mejor.peor.dg][0].toLowerCase()} (Douglas ${a.mejor.peor.dg}), ráfagas de ${Math.round(a.mejor.rafMax)} nudos</p></div>` : ''}
+    <details class="det" style="margin-top:8px"><summary>El mar tramo a tramo</summary>${a.res.map(r => `<div class="rp"><span class="dgs" style="background:${r.dg == null ? '#c9c0b4' : DGCOL[r.dg]};color:${r.dg >= 7 ? '#fff' : '#10303d'}">${r.dg == null ? '–' : r.dg}</span><span style="flex:1"><strong>${r.nombre}</strong> <span class="mut">${r.hora}</span><span class="mut" style="display:block;font-size:12px">${r.dg == null ? 'Sin datos' : r.prot ? 'Río o bahía' : DG[r.dg][0] + (r.est ? ' (estimada por viento)' : '')}</span></span><span style="text-align:right;font-size:13px">${r.ola == null ? '' : r.ola + ' m · '}${r.v == null ? '--' : Math.round(r.v)} kn<span class="mut" style="display:block;font-size:12px">ráf. ${r.g == null ? '--' : Math.round(r.g)}</span></span></div>`).join('')}</details></div>
+    ${avisos.length ? `<div class="alert" style="margin-top:12px">${ic('shield','var(--coral)')}<div style="flex:1">${avisos.map((x, i) => `<p style="margin:${i ? 10 : 0}px 0 0;font-size:14px;line-height:1.4"><strong style="display:block">${x[0]}</strong><span>${x[1]}</span></p>`).join('')}</div></div>` : ''}
+    <div class="cd" style="margin-top:12px"><p class="k" style="margin:0 0 6px;color:var(--gold)">Dónde tanquear</p>
+    ${litros ? `<div class="trio" style="margin:8px 0"><div><span>Ida</span><strong>${litros} L</strong></div><div><span>Ida y vuelta</span><strong>${litros * 2} L</strong></div><div><span>Con reserva</span><strong>${litros * 3} L</strong></div></div><p class="mut" style="font-size:13px;margin:0 0 6px">Regla de los tercios: uno para ir, uno para volver y uno de reserva.</p>` : '<p class="mut" style="font-size:13px;margin:0 0 6px">Escribe arriba cuántos litros por hora gasta tu bote y te digo cuánto combustible llevar.</p>'}
+    ${u.comb.slice(0, 5).map(x => filaSitio(x, a.dist)).join('')}
+    ${lejano ? `<p style="font-size:14px;line-height:1.45;margin:8px 0 0">No tenemos muelles con combustible cerca de esta ruta. Sal con el tanque lleno.</p><p class="mut" style="font-size:13px;margin:4px 0 0">El más cercano: ${esc(lejano.s.n)}, a ${Math.round(lejano.d)} mn de la ruta.</p>` : ''}
+    <p class="mut" style="font-size:12px;margin:8px 0 0">Horarios y disponibilidad cambian. Llama antes de contar con ese combustible.</p></div>
+    ${u.refug.length ? `<div class="cd" style="margin-top:12px;padding-top:4px;padding-bottom:4px"><details class="det"><summary><span>Marinas y Guardacostas en la ruta</span></summary>${u.refug.slice(0, 8).map(x => filaSitio(x, a.dist)).join('')}<p style="font-size:14px;margin:8px 0">En una emergencia llama al <a href="tel:146">146</a> o usa el VHF canal 16.</p></details></div>` : ''}
     <button class="btn aq w" id="rCap" style="margin-top:14px">Pedir consejo al Capitán Monkey</button>
-    <p class="mut" style="font-size:12px;margin:10px 0 0">Pronóstico de Open-Meteo en línea recta entre los dos puntos, solo orientativo. Confirma con el boletín de la DIMAR antes de zarpar.</p></div>`;
+    <div class="row" style="margin-top:10px"><button class="btn sec" id="rAvisa" style="flex:1;padding:0 10px;font-size:12px">${ic('wa','var(--sand)',18)}<span>Avisar mi plan</span></button><button class="btn sec" id="rGpx" style="flex:1;padding:0 10px;font-size:12px">${ic('route','var(--sand)',18)}<span>Llevar al GPS</span></button></div>
+    <p class="mut" style="font-size:12px;line-height:1.45;margin:12px 0 0">Ruta sugerida solo como guía: no mira la profundidad ni reemplaza la carta náutica. Pronóstico de Open-Meteo. Confirma con el boletín de la DIMAR antes de zarpar.</p>`;
+    const rh = $('#rHora'); if (rh) rh.onclick = () => { $('#fruta').h.value = a.mejor.hora; $('#fruta').requestSubmit(); };
+    $('#rAvisa').onclick = () => { track('ruta-avisar'); const en = window.WA_LANG === 'en', q = [en ? 'My boating plan (Water App)' : 'Mi plan de navegación (Water App)', `${ro.n} → ${rd.n}`, en ? `Leaving ${f.f} at ${f.h}. Arriving around ${hl}.` : `Salgo el ${f.f} a las ${f.h}. Llego hacia las ${hl}.`, en ? `${una(a.dist)} nautical miles at ${vel} knots.` : `${una(a.dist)} millas náuticas a ${vel} nudos.`, (en ? 'From: ' : 'Salida: ') + `https://maps.google.com/?q=${ro.lat},${ro.lon}`, (en ? 'To: ' : 'Destino: ') + `https://maps.google.com/?q=${rd.lat},${rd.lon}`, en ? 'If you do not hear from me, call the Coast Guard: 146.' : 'Si no sabes de mí, llama a Guardacostas: 146.']; window.open('https://wa.me/?text=' + encodeURIComponent(q.join('\n')), '_blank', 'noopener'); };
+    $('#rGpx').onclick = async () => { track('ruta-gps'); const arch = new File([RUTAS.gpx(ro, rd, a.tz.pts)], 'ruta-water-app.gpx', { type: 'application/gpx+xml' });
+      try { if (navigator.canShare && navigator.canShare({ files: [arch] })) return await navigator.share({ files: [arch] }); } catch (err) { if (err && err.name === 'AbortError') return; }
+      const l = document.createElement('a'); l.href = URL.createObjectURL(arch); l.download = arch.name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 6e4); toast('Archivo GPX listo para tu GPS o tu app de navegación.'); };
     $('#rCap').onclick = () => {
-      const txt = `Quiero zarpar el ${f.f} a las ${f.h} desde ${ro.n} hacia ${rd.n} (${Math.round(a.dist)} millas, a ${+f.v || 20} nudos). Según el pronóstico, en la ruta el mar llega a Douglas ${p ? p.dg + ' (' + DG[p.dg][0] + ')' : 'sin datos'} y ráfagas de hasta ${Math.round(a.rafMax)} nudos. Estado: ${a.estado}. ¿Qué me recomiendas: hora de salida y regreso, ruta, combustible, qué revisar antes del zarpe y precauciones?`;
-      S.rutaCap = { txt, q: { o: ro, d: rd, fecha: f.f, hora: f.h, velocidad: +f.v || 20 } };
+      const txt = `Quiero zarpar el ${f.f} a las ${f.h} desde ${ro.n} hacia ${rd.n} (${Math.round(a.dist)} millas por el agua, a ${vel} nudos${gasto ? ', gasto ' + gasto + ' litros por hora' : ''}). Según el pronóstico, en la ruta el mar llega a Douglas ${p ? p.dg + ' (' + DG[p.dg][0] + ')' : 'sin datos'} y ráfagas de hasta ${Math.round(a.rafMax)} nudos. Estado: ${a.estado}. ¿Qué me recomiendas: hora de salida y regreso, ruta, combustible, qué revisar antes del zarpe y precauciones?`;
+      S.rutaCap = { txt, q: { o: ro, d: rd, fecha: f.f, hora: f.h, velocidad: vel } };
       S.chat.push({ role: 'user', content: txt }); ls.set('wa_chat', S.chat); location.hash = '#/chat'; };
   };
 };
@@ -1028,6 +1157,7 @@ const ALIAS = [['bocagrande',0],['cartagena',0],['rosario',1],['playa blanca',2]
 async function resolverLugar(txt) {
   const t = sinTilde(txt).trim(); if (!t) return null;
   if (/^(aqui|mi ubicacion|donde estoy|aca)/.test(t)) return lugarActual();
+  const si = RUTAS.exacto(txt); if (si) return si;
   const a = ALIAS.find(x => t.includes(x[0])); if (a) return LUGARES[a[1]];
   const g = async extra => { const j = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(txt.trim())}&count=1&language=es${extra}`).then(r => r.json()).catch(() => null); const x = j && j.results && j.results[0]; return x ? { n: x.name + (x.admin1 ? ', ' + x.admin1 : ''), lat: +x.latitude.toFixed(4), lon: +x.longitude.toFixed(4) } : null; };
   return await g('&countryCode=CO') || await g('');
@@ -1058,9 +1188,9 @@ async function consultaMar(q) {
   if (d) {
     const a = await analizarRuta(o, d, fecha, hora, +q.velocidad || 20);
     const [mo] = await mar([o, d], 'hourly=wave_height,sea_level_height_msl&forecast_days=8');
-    return `RUTA ${o.n} → ${d.n}, salida ${fecha} a las ${hora}, ${Math.round(a.dist * 10) / 10} millas náuticas, unas ${Math.round(a.horas * 10) / 10} h a ${+q.velocidad || 20} nudos.\n` +
+    return `RUTA ${o.n} → ${d.n}, salida ${fecha} a las ${hora}, ${Math.round(a.dist * 10) / 10} millas náuticas ${a.tz.agua ? 'por el agua, rodeando la costa' : 'en línea recta'}, unas ${Math.round(a.horas * 10) / 10} h a ${+q.velocidad || 20} nudos.\n` +
       a.res.map(r => `- ${r.nombre} (${r.hora}): ${dgTxt(r.dg, r.est)}, ola ${r.ola == null ? '--' : r.ola + ' m'}, viento ${r.v == null ? '--' : Math.round(r.v)} kn, ráfagas ${r.g == null ? '--' : Math.round(r.g)} kn`).join('\n') +
-      `\nLo más fuerte: ${a.peor ? dgTxt(a.peor.dg) + ' en ' + a.peor.nombre + ' hacia las ' + a.peor.hora : 'sin datos'}; ráfagas máximas ${Math.round(a.rafMax)} kn. Veredicto para lanchas recreativas: ${a.estado}.\n${mareaTxt(mo, fecha)}\n${pie}`;
+      `\nLo más fuerte: ${a.peor ? dgTxt(a.peor.dg) + ' en ' + a.peor.nombre + ' hacia las ' + a.peor.hora : 'sin datos'}; ráfagas máximas ${Math.round(a.rafMax)} kn. Veredicto para lanchas recreativas: ${a.estado}.${a.mejor ? ` Hora más tranquila ese día: ${a.mejor.hora} (${dgTxt(a.mejor.peor.dg)}, ráfagas ${Math.round(a.mejor.rafMax)} kn).` : ''}\n${a.zonas.map(z => 'Cuidado en ' + z.t + ': ' + z.d).join('\n')}\nCombustible cerca de la ruta (que llame antes para confirmar): ${RUTAS.cerca(a.tz.pts, s => s.comb, 5).map(x => x.s.n + ' (milla ' + Math.round(x.en) + ', ' + x.s.d + ')').join('; ') || 'ninguno registrado'}.\n${mareaTxt(mo, fecha)}\n${pie}`;
   }
   const [fs, ms] = await Promise.all([viento([o], 'hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&forecast_days=8'), mar([o], 'hourly=wave_height,wave_period,sea_level_height_msl,sea_surface_temperature&forecast_days=8')]);
   const f = fs[0], m = ms[0]; if (!f || !f.hourly) return 'No pude consultar el pronóstico ahora. Dile al afiliado que revise el boletín de la DIMAR.';
@@ -1075,7 +1205,12 @@ async function contextoMar(msg) {
   const enc = ALIAS.map(a => [t.indexOf(a[0]), a[1]]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]).map(x => x[1]).filter((v, i, s) => s.indexOf(v) === i);
   const c = cuando(msg); let q = { fecha: c.fecha, hora: c.hora };
   const rx = t.match(/(?:desde|salgo de|saliendo de|salir de|de)\s+([a-z0-9 .]+?)\s+(?:a|al|hasta|hacia|para|rumbo a)\s+([a-z0-9 .]+?)(?=\s+(?:hoy|manana|pasado|el|la|a las|por|en|este|esta|con)\b|[?.!,;]|$)/);
-  if (enc.length >= 2) { q.origen = LUGARES[enc[0]].n; q.destino = LUGARES[enc[1]].n; }
+  /* Clubes, marinas e islas nombrados en el mensaje mandan sobre la ciudad ("Club de Pesca de Barranquilla" no es Barranquilla) */
+  const sit = RUTAS.menciones(msg);
+  if (sit.length >= 2) { q.o = sit[0].s; q.d = sit[1].s; }
+  else if (sit.length === 1 && rx) { const es = x => RUTAS.menciones(x).some(y => y.s === sit[0].s); q.origen = rx[1]; q.destino = rx[2]; if (es(rx[1])) q.o = sit[0].s; else if (es(rx[2])) q.d = sit[0].s; }
+  else if (sit.length === 1 && enc.length < 2) { if (/\b(hasta|hacia|rumbo|ir a|ir al|llegar|voy|vamos|navegar a|cruzar)/.test(t)) q.d = sit[0].s; else q.o = sit[0].s; }
+  else if (enc.length >= 2) { q.origen = LUGARES[enc[0]].n; q.destino = LUGARES[enc[1]].n; }
   else if (rx && !/^(hoy|manana|la|el)$/.test(rx[1].trim())) { q.origen = rx[1]; q.destino = rx[2]; }
   else if (enc.length === 1 && /\b(hasta|hacia|rumbo|ir a|ir al|llegar|voy|vamos|navegar a|cruzar)/.test(t)) { q.destino = LUGARES[enc[0]].n; }
   else if (enc.length === 1) { q.origen = LUGARES[enc[0]].n; }
