@@ -170,7 +170,8 @@ function api_(e) {
     appSugerir: appSugerir, appSugerencias: appSugerencias, appPushVisto: appPushVisto, appPushLecturas: appPushLecturas,
     appGente: appGente, appGenteInvitar: appGenteInvitar, appGenteResponder: appGenteResponder, appGenteQuitar: appGenteQuitar,
     appViajeIniciar: appViajeIniciar, appViajeAvisar: appViajeAvisar, appViajePunto: appViajePunto, appViajeTerminar: appViajeTerminar, appViajeVer: appViajeVer, appReferidosCapitanes: appReferidosCapitanes,
-    appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible };
+    appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible,
+    appPuntos: appPuntos, appPuntoGuardar: appPuntoGuardar, appPuntoReportar: appPuntoReportar, appPuntoQuitar: appPuntoQuitar, appPuntoOk: appPuntoOk };
   let out;
   try {
     const b = JSON.parse(e.postData.contents || '{}');

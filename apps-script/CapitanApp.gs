@@ -7,6 +7,7 @@
  *   - los proveedores activos (certificados o en proceso) con categoría, ciudad, servicios y contacto,
  *   - los capitanes (los "Ocupado" salen sin contacto: no se roban capitanes),
  *   - los productos de la Tienda si ya hay.
+ *   - los riesgos, zonas prohibidas y normas para navegar, con su fuente (ZonasCapitan.gs).
  * Lo usan chatCapitan (Código.gs) en cada mensaje y appLlamada (Voz.gs), que pone al día el prompt
  * del agente de voz de ElevenLabs cuando cambian los datos.
  * Se guarda 5 minutos en caché; un proveedor nuevo aparece en el Capitán en máximo 5 minutos.
@@ -20,7 +21,7 @@ const GUIA_APP_CAPITAN = `CÓMO FUNCIONA WATER APP (lo que existe HOY; no invent
 - INICIO: arriba dos botones grandes, "Proveedores certificados" (abre el Directorio) y "Necesito un capitán" (abre Capitanes); luego el clima del día con la escala Douglas, una fila con Revisar ruta, Checklist, Bitácora y Seguridad, y la tarjeta de socio fundador para invitar a la tripulación y compartir en historias. Arriba hay una línea "Prelanzamiento: ¿qué te hace falta?" que abre el buzón de sugerencias.
 - DIRECTORIO: arriba dos cajas, Proveedores y Capitanes. Tiene un buscador ("Busca proveedor, servicio o ciudad") y filtros por categoría. Los Water Pro Certified salen primero. Al tocar un proveedor se abre su perfil con botones de WhatsApp, Llamar, Correo, Web e Instagram, y se puede calificar con anclas (de 1 a 5). Abajo está "Inscribir mi empresa" para quien tenga un negocio náutico (puede inscribir varias).
 - CAPITANES (botón "Necesito un capitán" en Inicio, o Directorio > Capitanes): se elige la ciudad y se ve cada capitán con foto, experiencia, zona y botón "Contratar por WhatsApp". Un capitán "Ocupado" aparece pero sin contacto. Si la persona es capitán, se inscribe en waterpro.com.co/capitan.
-- HERRAMIENTAS: Reporte del tiempo (viento, oleaje y pronóstico por horas), Revisar mi ruta (se elige salida y destino escribiendo el club, marina, playa o isla, o marcando el punto en el mapa; muestra el mapa con la ruta sugerida por el agua, distancia, rumbo, tiempo, mejor hora para salir, el mar por tramos con la escala Douglas, dónde tanquear y cuánto combustible llevar; también se puede avisar el plan por WhatsApp o llevar la ruta al GPS; y con "Voy a zarpar" se elige a quién avisar, entre los contactos de emergencia y "Mi gente" (personas con Water App que aceptaron la invitación), y ellos ven en vivo hacia dónde va y por dónde va hasta que toque "Ya llegué"; también se puede mandar el enlace por WhatsApp, y si activa el SOS durante el viaje les avisa a los elegidos y a los contactos de emergencia; la posición solo se actualiza con la app abierta y la pantalla encendida), Dónde estoy (el mapa con tu ubicación en vivo, velocidad, rumbo y coordenadas), Checklist antes de zarpar, Bitácora del bote (zarpes, mantenimientos, arreglos y horas de motor; avisa cuando se acerca el cambio de aceite y recomienda talleres) y Seguridad con el botón de pánico SOS. En Seguridad o Mi perfil > "Mis contactos de emergencia" cada quien registra hasta 5 personas: si activa el SOS, les llega un correo con su ubicación. El SOS no le avisa solo a Guardacostas: siempre hay que llamar al 146 o usar el VHF 16.
+- HERRAMIENTAS: Reporte del tiempo (viento, oleaje y pronóstico por horas), Revisar mi ruta (se elige salida y destino escribiendo el club, marina, playa o isla, o marcando el punto en el mapa; muestra el mapa con la ruta sugerida por el agua, distancia, rumbo, tiempo, mejor hora para salir, el mar por tramos con la escala Douglas, dónde tanquear y cuánto combustible llevar; también se puede avisar el plan por WhatsApp o llevar la ruta al GPS; y con "Voy a zarpar" se elige a quién avisar, entre los contactos de emergencia y "Mi gente" (personas con Water App que aceptaron la invitación), y ellos ven en vivo hacia dónde va y por dónde va hasta que toque "Ya llegué"; también se puede mandar el enlace por WhatsApp, y si activa el SOS durante el viaje les avisa a los elegidos y a los contactos de emergencia; la posición solo se actualiza con la app abierta y la pantalla encendida), Dónde estoy (el mapa con tu ubicación en vivo, velocidad, rumbo y coordenadas; con "Registrar punto" cualquiera marca un peligro, fondeadero, muelle, sitio de pesca u otro y lo ven todos; esos puntos los ponen los afiliados y nadie los ha verificado, y tú no los puedes ver), Checklist antes de zarpar, Bitácora del bote (zarpes, mantenimientos, arreglos y horas de motor; avisa cuando se acerca el cambio de aceite y recomienda talleres) y Seguridad con el botón de pánico SOS. En Seguridad o Mi perfil > "Mis contactos de emergencia" cada quien registra hasta 5 personas: si activa el SOS, les llega un correo con su ubicación. El SOS no le avisa solo a Guardacostas: siempre hay que llamar al 146 o usar el VHF 16.
 - RESERVAS: hoteles, marinas, beach clubs y capitanes que aceptan reserva.
 - TIENDA: productos de seguridad, repuestos y artículos Water Pro (si no hay productos en la lista de abajo, di que la Tienda abre muy pronto).
 - MI PERFIL: número de socio fundador, código para invitar amigos, activar avisos, instalar la app, "Mi perfil de capitán" y "Mis empresas", y "Mi gente en Water App" para invitar por celular o correo a quienes quiere avisarles cuando zarpe.
@@ -38,7 +39,7 @@ function contextoCapitan_() {
   const cache = CacheService.getScriptCache(), c = cache.get('cap_ctx');
   if (c) return c;
   let txt;
-  try { txt = armarContextoCapitan_(); } catch (e) { console.error(e); txt = GUIA_APP_CAPITAN; }
+  try { txt = armarContextoCapitan_(); } catch (e) { console.error(e); txt = GUIA_APP_CAPITAN + '\n\n' + zonasCapitan_(''); }
   try { cache.put('cap_ctx', txt, 300); } catch (e) {}
   return txt;
 }
@@ -73,6 +74,7 @@ function armarContextoCapitan_() {
   const hoy = Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd');
   return [
     GUIA_APP_CAPITAN, '', REGLAS_APP_CAPITAN, '',
+    zonasCapitan_(hoy), '',   // riesgos, zonas prohibidas y normas (ZonasCapitan.gs)
     `PROVEEDORES EN EL DIRECTORIO HOY (${hoy}, ${provs.length}):`, provs.length ? provs.map(p => p.t).join('\n') : '- Todavía no hay proveedores aprobados.', '',
     `CAPITANES EN WATER APP (${caps.length}):`, caps.length ? caps.join('\n') : '- Todavía no hay capitanes inscritos.', '',
     `PRODUCTOS EN LA TIENDA (${productos.length}):`, productos.length ? productos.join('\n') : '- La Tienda todavía no tiene productos: abre muy pronto.'
