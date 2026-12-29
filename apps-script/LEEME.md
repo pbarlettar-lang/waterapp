@@ -257,3 +257,10 @@ Las pestañas "Pesca reportes" y "Pesca fish id" se crean solas. A las 24 horas 
 - Fish ID está apagado hasta poner la propiedad del script `PEZ_IA` = `Admin` (prueba) o `Sí` (todos). `PEZ_MODELO` = modelo de IA (vacío: el del chat). `PEZ_MES` = máximo de fotos al mes entre todos (vacío: 500). `prenderFishID` (se corre una vez en el editor) pone las tres como las aprobó Paolo.
 - Vedas y tallas: están en `app/pesca.js` (`VEDAS`, `ESP`), cada una con su norma. Nada entra sin fuente oficial. Al revisarlas, cambiar `REVISADO` y `CADUCA`: un año después de la última revisión la app deja de decir si hay veda y pide confirmar.
 - Al borrar la cuenta de alguien, borrar también sus filas en las dos pestañas y sus fotos (RP-…).
+
+## Licencias de capitanes e incentivo por referido (29 de diciembre de 2026)
+
+1. Archivo nuevo `Licencias.gs`. Cambian `Referidos.gs` (pestaña `Promotores` y montos), `Proveedores.gs` (`guardarExtrasPostulacion_`, `correoLicenciaCapitan_`, `extrasProveedores_`), `CapitanApp.gs` (una línea) y `WhatsApp.gs` (`appPostular`, `appRevisarPostulacion`, `appPostulaciones`, `appDatos`, `REVISOR_BLOQUEADAS_` y `permitidas`).
+2. Publicar el script y enseguida la app: con la app vieja no se puede aprobar a un capitán, porque falta la casilla de la licencia.
+3. Avisos de vencimiento: apagados. `probarAvisoLicencia` le manda los dos correos solo a Paolo. Con su OK, ejecutar una vez `prenderAvisosLicencia`.
+4. Con la licencia vencida nadie ve el contacto del capitán hasta aprobar la nueva (decisión de Paolo). Se apaga con la propiedad `LICENCIA_PAUSA` = `No`.

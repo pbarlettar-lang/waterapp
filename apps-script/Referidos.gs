@@ -66,15 +66,21 @@ function referidosPost_() {
 
 /** Un renglón por capitán: { claves (código, correo y celular), nombre, ciudad, f, aprobado, estado, ref }. La usan este archivo y Juego.gs. */
 function capitanesReferidos_() {
-  const refs = referidosPost_(), caps = [];
+  const refs = referidosPost_(), lics = licenciasPost_(), caps = [];
   filasPost_().map(postObj_).forEach((p, i) => {
     if (!p.nombre || !/^Licencia:/m.test(String(p.mensaje))) return;   // solo el formulario de capitanes, no empresas
     const claves = [p.codigo, norm_(p.correo), dig_(p.celular)].filter(String);
     let c = caps.find(x => x.claves.some(k => claves.indexOf(k) >= 0));
-    if (!c) { c = { claves: [], nombre: p.nombre, ciudad: p.ciudad, f: p.f, aprobado: '', estado: p.estado, ref: null }; caps.push(c); }
+    if (!c) { c = { claves: [], nombre: p.nombre, ciudad: p.ciudad, f: p.f, aprobado: '', estado: p.estado, ref: null, ve: false, licOk: false }; caps.push(c); }
     c.claves = c.claves.concat(claves);
     if (!c.ref && refs[i]) c.ref = refs[i];
-    if (/aprob/i.test(p.estado)) { if (!c.aprobado) c.aprobado = p.fRev || p.f; c.estado = 'Aprobado'; }
+    const l = lics[i] || {};
+    if (l.ve) c.ve = true;
+    if (/aprob/i.test(p.estado)) {
+      if (!c.aprobado) c.aprobado = p.fRev || p.f;
+      c.estado = 'Aprobado';
+      if (l.vence && l.vence >= String(p.fRev || p.f).slice(0, 10)) c.licOk = true;   // vigente el día que se aprobó: el incentivo ya ganado no se pierde
+    }
     else if (!c.aprobado) c.estado = p.estado;
   });
   return caps;
@@ -89,6 +95,13 @@ function appReferidosCapitanes(token) {
     const caps = capitanesReferidos_();
     const mios = caps.filter(c => c.ref && c.ref.codigo && c.ref.codigo === u.codigo);
     const out = { ok: true, inscritos: mios.length, aprobados: mios.filter(c => c.aprobado).length };
+    const proms = promotores_(), pr = proms[u.codigo];
+    if (pr) {   // solo quien está en la pestaña Promotores ve montos y la lista
+      out.promotor = Object.assign(promCuenta_(pr, mios), {
+        capitanes: mios.map(c => ({ nombre: c.ve || c.aprobado ? nomCorto_(c.nombre) : 'Capitán', f: String(c.f).slice(0, 10), aprobado: c.aprobado ? String(c.aprobado).slice(0, 10) : '' })).reverse(),
+        cuentas: filas_().filter(r => String(r[13]).trim().toUpperCase() === u.codigo && !caps.some(c => c.claves.some(k => k === r[2] || k === norm_(r[6]) || k === dig_(r[5])))).length
+      });
+    }
     if (esAdmin_(u)) {
       const nombres = {}; filas_().forEach(r => { nombres[r[2]] = nomAf_(r); });
       const g = {};
@@ -97,9 +110,25 @@ function appReferidosCapitanes(token) {
         g[k] = g[k] || { codigo: c.ref.codigo, nombre: nombres[c.ref.codigo] || c.ref.nombre, capitanes: [] };
         g[k].capitanes.push({ nombre: c.nombre, ciudad: c.ciudad, f: c.f, aprobado: c.aprobado, estado: c.estado });
       });
+      Object.keys(g).forEach(k => { const p = proms[g[k].codigo]; if (p) g[k].pago = promCuenta_(p, caps.filter(c => c.ref && c.ref.codigo === g[k].codigo)); });
       out.lista = Object.keys(g).map(k => g[k]).sort((a, b) => b.capitanes.length - a.capitanes.length);
       out.sinReferido = caps.filter(c => !c.ref).length;
     }
     return out;
   });
 }
+
+/* ---------- Promotores: a quién se le paga por capitán ----------
+ * Pestaña "Promotores". Decisión de Paolo (29 dic 2026): Jhon Fred gana $5.000 COP por cada capitán que quede aprobado
+ * con la licencia vigente. Para sumar a otra persona, agregar una fila. En "Pagado" se escribe a mano el total que ya se le pagó.
+ */
+const PROM_COLS = ['Código', 'Nombre', 'Incentivo por capitán (COP)', 'Pagado (COP)'];
+function promotores_() {
+  const sh = hoja_('Promotores', PROM_COLS);
+  if (sh.getLastRow() < 2) sh.appendRow(['WA-FD5LV', 'Jhon Fred Silva', 5000, 0]);
+  const o = {};
+  sh.getRange(2, 1, sh.getLastRow() - 1, PROM_COLS.length).getValues().forEach(r => { const c = String(r[0]).trim().toUpperCase(); if (c && Number(r[2]) > 0) o[c] = { valor: Number(r[2]), pagado: Number(r[3]) || 0 }; });
+  return o;
+}
+const promCuenta_ = (p, caps) => { const n = caps.filter(c => c.aprobado && c.licOk).length; return { valor: p.valor, ganan: n, total: n * p.valor, pagado: p.pagado }; };
+const nomCorto_ = n => { const p = String(n).trim().split(/\s+/), a = p.length > 3 ? p[2] : p[1]; return p[0] + (a ? ' ' + a.charAt(0).toUpperCase() + '.' : ''); };

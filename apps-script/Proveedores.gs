@@ -88,7 +88,10 @@ const lineaDe_ = (txt, k) => { const m = String(txt || '').match(new RegExp('^' 
 /** appPostular la llama después de guardar la fila: guarda el logo en la columna O
  *  y, si es un capitán, le manda al administrador las fotos de la licencia. */
 function guardarExtrasPostulacion_(d) {
-  if (d && d.licencia) { try { correoLicenciaCapitan_(d); } catch (err) { console.error(err); } delete d.licencia; }
+  const conLic = !!(d && (d.capitan || licEsCapitan_(d.mensaje)));
+  let fotoOk = false;
+  if (d && d.licencia) { try { fotoOk = correoLicenciaCapitan_(d); } catch (err) { console.error(err); } delete d.licencia; }
+  if (conLic) { try { guardarLicencia_(d, fotoOk); } catch (err) { console.error(err); } }
   if (d && d.capitan) { try { guardarReferidoCapitan_(d); } catch (err) { console.error(err); } }
   if (!d || !LOGO_OK_(d.logo)) return;
   const sh = H('postulaciones'); const n = sh.getLastRow();
@@ -112,8 +115,8 @@ function correoLicenciaCapitan_(d) {
   });
   const e = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ficha = String(d.mensaje || '');
-  const asunto = 'Licencia del capitán ' + nombre + ' (por verificar)';
-  const texto = 'Nueva inscripción de capitán en Water App.\n\n' + nombre + '\nCelular: ' + (d.celular || '') + '\nCorreo: ' + (d.correo || '') + '\nCiudad: ' + (d.ciudad || '') + '\n\n' + ficha +
+  const asunto = 'Licencia del capitán ' + nombre + (d.renovacion ? ' (renovación, por verificar)' : ' (por verificar)');
+  const texto = (d.renovacion ? 'Un capitán subió su licencia renovada en Water App.' : 'Nueva inscripción de capitán en Water App.') + '\n\n' + nombre + '\nCelular: ' + (d.celular || '') + '\nCorreo: ' + (d.correo || '') + '\nCiudad: ' + (d.ciudad || '') + '\n\n' + ficha +
     '\n\nAdjuntamos la foto de la licencia. Verifícala antes de aprobarlo en Registro de proveedores: https://www.waterpro.com.co/app/#/solicitudes';
   const html = '<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px"><h2 style="margin:0 0 8px">Capitán por verificar: ' + e(nombre) + '</h2>' +
     '<p>Celular: ' + e(d.celular || '') + '<br>Correo: ' + e(d.correo || '') + '<br>Ciudad: ' + e(d.ciudad || '') + '</p>' +
@@ -163,6 +166,7 @@ function extrasProveedores_() {
       out[String(r[0])] = { web: urlOk_(r[cols]), redes: redes, correo: String(r[cols + 2] || ''), ocupado: ocupado_(r[cols + 3]) };
     });
   }
+  try { const L = licPorProveedor_(); Object.keys(L).forEach(id => { if (out[id]) out[id].lic = L[id]; }); } catch (e) { console.error(e); }
   try { cache.put('prov_extras', JSON.stringify(out), 600); } catch (e) {}
   return out;
 }
