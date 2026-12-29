@@ -210,3 +210,10 @@ Seguir (`CrewSeguir.gs`) vive en la hoja. Los mensajes (`CrewChat.gs`) viven en 
 5. Con el visto bueno de Paolo: ejecutar `prenderSeguirCrew` UNA vez (guarda quiénes arrancan siguiéndose) y poner `CREW_MENSAJES` = `Sí`.
 
 Para apagar: borrar `CREW_MENSAJES` o `CREW_SEGUIR`. Al eliminar una cuenta: `CREW_BORRAR` = código WA- y ejecutar `borrarSocialDePropiedad` ANTES de borrar la fila de "Afiliados".
+
+## Licencias de capitanes e incentivo por referido (29 de diciembre de 2026)
+
+1. Archivo nuevo `Licencias.gs`. Cambian `Referidos.gs` (pestaña `Promotores` y montos), `Proveedores.gs` (`guardarExtrasPostulacion_`, `correoLicenciaCapitan_`, `extrasProveedores_`), `CapitanApp.gs` (una línea) y `WhatsApp.gs` (`appPostular`, `appRevisarPostulacion`, `appPostulaciones`, `appDatos`, `REVISOR_BLOQUEADAS_` y `permitidas`).
+2. Publicar el script y enseguida la app: con la app vieja no se puede aprobar a un capitán, porque falta la casilla de la licencia.
+3. Avisos de vencimiento: apagados. `probarAvisoLicencia` le manda los dos correos solo a Paolo. Con su OK, ejecutar una vez `prenderAvisosLicencia`.
+4. Propiedad `LICENCIA_PAUSA` = `Sí`: con la licencia vencida nadie ve el contacto del capitán hasta aprobar la nueva. Sin ella, no cambia nada.

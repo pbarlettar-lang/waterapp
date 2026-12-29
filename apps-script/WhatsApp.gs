@@ -165,7 +165,7 @@ function api_(e) {
     appPedirCodigo: appPedirCodigo, appVerificar: appVerificar, appDatos: appDatos, appCalificar: appCalificar,
     appBote: appBote, appBitacora: appBitacora, appReservar: appReservar, appPedido: appPedido, appSOS: appSOS, appSOSChat: appSOSChat,
     appGuardarContactos: appGuardarContactos, appContactoInvitar: appContactoInvitar, appContactoResponder: appContactoResponder, appContactoQuitar: appContactoQuitar, appContactosEstado: appContactosEstado, appLista: appLista, appListaPermiso: appListaPermiso, appAvisarSOS: appAvisarSOS, appProbarSOS: appProbarSOS,
-    appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appLeerLicencia: appLeerLicencia, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
+    appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMiLicencia: appMiLicencia, appRenovarLicencia: appRenovarLicencia, appLicenciaRevisar: appLicenciaRevisar, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appLeerLicencia: appLeerLicencia, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
     appPushClave: appPushClave, appPushGuardar: appPushGuardar, appPushQuitar: appPushQuitar, appPushUltimo: appPushUltimo, appPushEstado: appPushEstado, appPushEnviar: appPushEnviar, appPushCertificado: appPushCertificado,
     appSugerir: appSugerir, appSugerencias: appSugerencias, appPushVisto: appPushVisto, appPushLecturas: appPushLecturas,
     appInvitarEnlace: appInvitarEnlace, appInvitacion: appInvitacion, appInvitacionAceptar: appInvitacionAceptar,
@@ -230,7 +230,7 @@ function instalarApp() { Object.keys(T).forEach(H); }
    Se activa con las propiedades REVISOR_CORREO y REVISOR_CODIGO (borrarlas la apaga).
    Esa cuenta no puede avisar ni escribir a personas reales. */
 const REVISOR_BLOQUEADAS_ = ['appSOS', 'appAvisarSOS', 'appProbarSOS', 'appSOSChat', 'appGenteInvitar', 'appContactoInvitar', 'appGuardarContactos',
-  'appReservar', 'appPedido', 'appPostular', 'appViajeIniciar', 'appViajeAvisar', 'appViajeDemora', 'appInvitarEnlace', 'appListaPermiso',
+  'appReservar', 'appPedido', 'appPostular', 'appRenovarLicencia', 'appViajeIniciar', 'appViajeAvisar', 'appViajeDemora', 'appInvitarEnlace', 'appListaPermiso',
   'appPuntoGuardar', 'appPuntoCalificar', 'appPuntoFoto', 'appCalificar', 'appPushEnviar', 'appCrewVideoSubir', 'appCrewPublicar', 'appCrewComentar', 'appCrewEtiquetar', 'appCrewSeguir', 'appChatAbrir'];
 function esSesionRevisor_(args) {
   const correo = String(PropertiesService.getScriptProperties().getProperty('REVISOR_CORREO') || '').trim().toLowerCase();
@@ -318,9 +318,9 @@ function appDatos(token) {
     const EXP = extrasProveedores_();
     const proveedores = filasDe_('proveedores').filter(r => r[0] && si_(r[12])).map(r => {
       const p = prom[String(r[0])] || [];
-      const ex = EXP[String(r[0])] || {}, ocup = !!ex.ocupado;   // capitán ocupado: no se entrega su contacto
+      const ex = EXP[String(r[0])] || {}, licVencida = licPausado_(ex.lic), ocup = !!ex.ocupado || licVencida;   // capitán ocupado o con la licencia vencida: no se entrega su contacto
       return {
-        id: String(r[0]), tipo: r[1], nombre: r[2], desc: r[3], ciudad: r[4], wa: ocup ? '' : String(r[5]).replace(/\D/g, ''), ocupado: ocup,
+        id: String(r[0]), tipo: r[1], nombre: r[2], desc: r[3], ciudad: r[4], wa: ocup ? '' : String(r[5]).replace(/\D/g, ''), ocupado: ocup, licVencida: licVencida,
         cert: si_(r[6]), vigencia: r[7] ? String(r[7]) : '', servicios: String(r[8] || '').split(',').map(s => s.trim()).filter(String),
         foto: r[9], desde: r[10], reservable: !ocup && si_(r[11]), web: ocup ? '' : ex.web || '', redes: ocup ? [] : ex.redes || [], correo: ocup ? '' : ex.correo || '',
         estrellas: p.length ? Math.round(p.reduce((a, b) => a + b, 0) / p.length * 10) / 10 : null, votos: p.length,
@@ -334,7 +334,7 @@ function appDatos(token) {
     const bote = b ? { nombre: b[1], tipo: b[2], eslora: b[3], motores: b[4], horas: Number(b[5]) || 0, intervalo: Number(b[6]) || 100, ultimoAceite: Number(b[7]) || 0, contacto: b[8], contactoCel: String(b[9]) } : null;
     const mias = {};
     cal.filter(r => r[1] === u.codigo).forEach(r => { mias[String(r[3])] = Number(r[4]); });
-    return { ok: true, usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u) }, proveedores, productos, pauta, bitacora: bit, bote, misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), llegada: llegadaConfig_(), contactosApp: (() => { try { return contactosApp_(u.codigo); } catch (e) { console.error(e); return null; } })(), enLista: (() => { try { return listaPermiso_(u.codigo); } catch (e) { console.error(e); return false; } })(), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
+    return { ok: true, usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u) }, miLicencia: licDe_(EXP, u), proveedores, productos, pauta, bitacora: bit, bote, misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), llegada: llegadaConfig_(), contactosApp: (() => { try { return contactosApp_(u.codigo); } catch (e) { console.error(e); return null; } })(), enLista: (() => { try { return listaPermiso_(u.codigo); } catch (e) { console.error(e); return false; } })(), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
   });
 }
 
@@ -485,6 +485,7 @@ function appChat(token, mensajes) {
 function appPostular(d, token) {
   d = d || {};
   if (!d.nombre || !d.celular) return { ok: false, error: 'Falta nombre o celular.' };
+  if (d.capitan || licEsCapitan_(d.mensaje)) { const mal = licErrorInscripcion_(d); if (mal) return { ok: false, error: mal }; }   // Licencias.gs
   H('postulaciones').appendRow([hoy_(), limpio_(d.nombre, 60), limpio_(d.empresa, 80), limpio_(d.tipo, 40), limpio_(d.ciudad, 60), "'" + String(d.celular).slice(0, 20), limpio_(d.correo, 120), limpio_(d.mensaje, 1200), 'En verificación', (function(){ try { if (!token) return ''; const r = conSesion_(token, u => ({ ok: true, c: u.codigo })); return (r && r.c) || ''; } catch (e) { return ''; } })()]);
   guardarExtrasPostulacion_(d);
   avisar_('Nueva postulación de proveedor', JSON.stringify(Object.assign({}, d, { logo: d.logo ? '(logo adjunto)' : '' }), null, 1));
@@ -554,8 +555,8 @@ function appPostulaciones(token) {
   return conSesion_(token, u => {
     if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden aprobar proveedores.' };
     // Incluye el logo o foto (columna O) para revisar la solicitud antes de aprobarla.
-    const sh = H('postulaciones'), n = sh.getLastRow(), logos = n < 2 || sh.getMaxColumns() < 15 ? [] : sh.getRange(2, 15, n - 1, 1).getValues(), refs = referidosPost_();
-    return { ok: true, lista: filasPost_().map((r, i) => Object.assign(postObj_(r, i), { logo: String((logos[i] || [])[0] || ''), ref: refs[i] || null })).filter(p => p.nombre).reverse() };
+    const sh = H('postulaciones'), n = sh.getLastRow(), logos = n < 2 || sh.getMaxColumns() < 15 ? [] : sh.getRange(2, 15, n - 1, 1).getValues(), refs = referidosPost_(), lics = licenciasPost_();
+    return { ok: true, lista: filasPost_().map((r, i) => Object.assign(postObj_(r, i), { logo: String((logos[i] || [])[0] || ''), ref: refs[i] || null, lic: lics[i] ? { vence: lics[i].vence, foto: lics[i].foto, nueva: lics[i].nueva } : null })).filter(p => p.nombre).reverse() };
   });
 }
 
@@ -583,6 +584,7 @@ function appRevisarPostulacion(token, fila, accion, opt) {
       if (accion === 'rechazar' && /rechaz/i.test(String(r[8]))) return { ok: false, error: 'Ya fue rechazada por ' + r[10] + '.' };
       let idProv = '';
       if (accion === 'aprobar') {
+        const mal = licAprobar_(sh, fila, r[7], opt); if (mal) return { ok: false, error: mal };   // capitanes: licencia vista y vigente
         const m = String(r[7]).match(/^Servicios:\s*(.*)$/m);
         const servicios = limpio_(opt.servicios || (m ? m[1] : r[3]), 300);
         const desc = limpio_(opt.descripcion || String(r[7]).replace(/^Servicios:.*\n?/m, '').trim() || servicios, 400);

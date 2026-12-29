@@ -51,7 +51,7 @@ function armarContextoCapitan_() {
   const filas = filasDe_('proveedores').filter(r => r[0] && si_(r[12]));
   const provs = [], caps = [];
   filas.forEach(r => {
-    const id = String(r[0]), ex = EXP[id] || {}, ocup = !!ex.ocupado;
+    const id = String(r[0]), ex = EXP[id] || {}, ocup = !!ex.ocupado || licPausado_(ex.lic);
     const desc = String(r[3] || '');
     const esCap = /^(Licencia|Disponible en):/m.test(desc);
     const servicios = String(r[8] || '').split(',').map(s => s.trim()).filter(s => s && !/^otro$/i.test(s));

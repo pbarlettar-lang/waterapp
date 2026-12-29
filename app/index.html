@@ -741,7 +741,7 @@ ${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
 ${buscarBotones()}
 <div id="wx" style="margin-top:20px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 <div id="top3">${APRENDE.top3()}</div>
-${aviso}
+${licAviso()}${aviso}
 ${PUSH.tarjeta()}
 ${u.admin ? `<a class="cd lnk" href="#/solicitudes" style="margin-top:14px;align-items:center;border:1px solid var(--aqua)"><span class="ico">${ic('cert','var(--lime)')}</span><span style="flex:1"><strong style="display:block">Registro de proveedores</strong><span class="mut" style="font-size:14px" id="solTxt">Aprobar o rechazar · solo administradores</span></span><span id="solN" style="display:none;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--lime);color:var(--ink);font-weight:700;align-items:center;justify-content:center"></span></a>` : ''}
 <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px">${tools.map(t => `<a class="tool" href="#/${t[2]}" style="padding:12px 4px;font-size:12px">${ic(t[1],'var(--aqua)',24)}<span>${t[0]}</span></a>`).join('')}</div>
@@ -886,6 +886,7 @@ const CAP_OPC = {
 };
 const capChecks = (name, l, cols) => `<div style="display:grid;grid-template-columns:repeat(${cols || 2},minmax(0,1fr));gap:8px;margin-top:6px">${l.map(x => `<label class="row cd" style="padding:10px;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" name="${name}" value="${esc(x)}" style="width:20px;height:20px;flex-shrink:0">${esc(x)}</label>`).join('')}</div>`;
 const capFotoBox = (id, titulo, sub, redonda) => `<label id="${id}Box" style="margin-top:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:120px;border:2px dashed var(--aqua);border-radius:16px;background:var(--ink2);cursor:pointer;padding:12px;text-align:center;position:relative"><input type="file" name="${id}" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"><span id="${id}Txt" style="display:flex;flex-direction:column;align-items:center;gap:6px">${ic('plus','var(--aqua)',30)}<strong style="color:var(--aqua)">${titulo}</strong><span class="mut" style="font-size:13px">${sub}</span></span><img id="${id}Img" alt="" class="hide" style="${redonda ? 'width:120px;height:120px;border-radius:50%;object-fit:cover' : 'max-width:100%;max-height:180px;border-radius:10px'}"></label>`;
+const fechaCorta = v => String(v || '').slice(0, 10).split('-').reverse().join('/');
 // quién invitó al capitán: llega en el enlace waterpro.com.co/capitan/?ref=CÓDIGO y se recuerda 90 días
 const refCap = () => { const g = ls.get('wa_ref', null); return g && g.c && Date.now() - g.t < 7776e6 && g.c !== (S.datos && S.datos.usuario.codigo) ? g.c : ''; };
 function capFormulario() {
@@ -905,7 +906,8 @@ function capFormulario() {
 <p id="licLee" class="hide" role="status" style="margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:14px;background:var(--ink2)"></p>
 <p style="margin:14px 0 0;font-size:14px;font-weight:600">Reverso de la licencia (si tiene)</p>${capFotoBox('lic2', 'Tomar o subir foto del reverso', 'Opcional · cámara o galería')}
 <label class="f">Tipo de licencia *<select class="in" name="lic" required><option value="">Elige</option>${CAP_OPC.lic.map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
-<div class="grid2" style="gap:8px"><label class="f">Número de licencia *<input class="in" name="licN" required></label><label class="f">Vigente hasta *<input class="in" name="licV" type="date" required></label></div>
+<div class="grid2" style="gap:8px"><label class="f">Número de licencia *<input class="in" name="licN" required></label><label class="f">Vigente hasta *<input class="in" name="licV" type="date" min="${hoyISO()}" required></label></div>
+<p id="licMal" class="hide" role="alert" style="margin:8px 0 0;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.4;background:rgba(227,182,74,.12);color:#f2cf63"></p>
 <label class="f">Autoridad que la expidió<input class="in" name="licA" value="DIMAR (Colombia)"></label>
 <p class="k mut" style="margin:20px 0 0;font-weight:400">Cómo navegas</p>
 <fieldset style="border:none;padding:0;margin:10px 0 0"><legend style="font-size:14px;font-weight:600">Embarcaciones que manejas *</legend>${capChecks('botes', CAP_OPC.botes)}</fieldset>
@@ -921,9 +923,11 @@ function capFormulario() {
 <label class="f">Instagram u otra red social *<input class="in" name="ig" required autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@tucuenta"></label>
 <label class="f">Cuéntanos de ti<textarea class="in" name="bio" maxlength="300" placeholder="Tu historia en el mar, rutas que conoces, lo que te diferencia"></textarea></label>
 ${refCap() ? '' : '<label class="f">¿Quién te invitó? (opcional)<input class="in" name="ref" maxlength="80" autocomplete="off" placeholder="Nombre y apellido, o su código WA-…"></label>'}
-<label class="row cd" style="margin-top:14px;padding:12px;gap:10px;cursor:pointer;font-size:14px;line-height:1.4;align-items:flex-start"><input type="checkbox" name="ok" required style="width:22px;height:22px;flex-shrink:0">Confirmo que mis datos y mi licencia son reales y autorizo a Water Pro a verificarlos y a publicar mi perfil de capitán en el Directorio. La foto de mi licencia se lee automáticamente para llenar mis datos.</label>
+<label class="row cd" style="margin-top:14px;padding:12px;gap:10px;cursor:pointer;font-size:14px;line-height:1.4;align-items:flex-start"><input type="checkbox" name="ok" required style="width:22px;height:22px;flex-shrink:0">Confirmo que mis datos y mi licencia son reales y autorizo a Water Pro a verificarlos y a publicar mi perfil de capitán en el Directorio. Quien me invitó puede ver mi nombre, la inicial de mi apellido y si ya me aprobaron. La foto de mi licencia se lee automáticamente para llenar mis datos.</label>
 <button class="btn aq w" style="margin-top:14px">Enviar mi inscripción</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
     const fotos = { cara: '', lic1: '', lic2: '' };
+    const licRevisa = () => { const v = m.querySelector('[name=licV]').value, t = m.querySelector('#licMal'), mal = v && v < hoyISO(); t.classList.toggle('hide', !mal); if (mal) t.textContent = `Esta licencia venció el ${fechaCorta(v)}. Para inscribirte necesitas una vigente. Si la fecha está mal, corrígela.`; return !mal; };
+    m.querySelector('[name=licV]').onchange = licRevisa;
     // lee la licencia con IA y llena los datos; el capitán los revisa
     const leerLic = async img => {
       const st = m.querySelector('#licLee'), f = m.querySelector('#fcap');
@@ -932,7 +936,7 @@ ${refCap() ? '' : '<label class="f">¿Quién te invitó? (opcional)<input class=
         const r = await api('appLeerLicencia', S.token, img); if (!r || !r.ok) throw new Error(r && r.error || '');
         const d = r.datos, puso = [];
         const pon = (n, v, siVacio) => { const el = f.elements[n]; if (!el || !v || (siVacio && el.value.trim())) return; el.value = v; el.style.outline = '2px solid var(--lime)'; puso.push(n); };
-        pon('nombre', d.nombre, true); pon('lic', d.tipo); pon('licN', d.numero); pon('licV', d.vence); pon('licA', d.autoridad);
+        pon('nombre', d.nombre, true); pon('lic', d.tipo); pon('licN', d.numero); pon('licV', d.vence); pon('licA', d.autoridad); licRevisa();
         if (!puso.length) throw new Error('');
         st.style.color = 'var(--lime)'; st.textContent = '✓ Llenamos los datos de tu licencia (marcados en verde). Revisa que estén bien y corrige si hace falta.';
       } catch (err) { st.style.color = 'var(--muted)'; st.textContent = 'No pudimos leer la foto automáticamente. Escribe los datos de tu licencia abajo.'; }
@@ -950,6 +954,7 @@ ${refCap() ? '' : '<label class="f">¿Quién te invitó? (opcional)<input class=
       const falta = (k, t) => { m.querySelector(`#${k}Box`).scrollIntoView({ behavior: 'smooth', block: 'center' }); toast(t); };
       if (!fotos.cara) return falta('cara', 'Sube una foto de tu cara.');
       if (!fotos.lic1) return falta('lic1', 'Sube la foto de tu licencia.');
+      if (!licRevisa()) { m.querySelector('[name=licV]').scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('Tu licencia está vencida.'); }
       const paises = all('paises'); if (g('paisOtro')) paises.push(g('paisOtro'));
       if (!paises.length) return toast('Marca al menos un país donde estés disponible.');
       if (!all('botes').length) return toast('Marca las embarcaciones que manejas.');
@@ -977,7 +982,7 @@ ${refCap() ? '' : '<label class="f">¿Quién te invitó? (opcional)<input class=
         g('bio')
       ].filter(Boolean);
       const f = { nombre: g('nombre'), empresa: '', ciudad: g('ciudad') + ', ' + g('pais'), celular: g('celular'), correo: g('correo'), tipo: 'Capitán', logo: fotos.cara,
-        mensaje: lineas.join('\n'), capitan: true, ref: refCap() || g('ref'), licencia: [fotos.lic1, fotos.lic2].filter(Boolean) };
+        mensaje: lineas.join('\n'), capitan: true, vence: g('licV'), veNombre: true, ref: refCap() || g('ref'), licencia: [fotos.lic1, fotos.lic2].filter(Boolean) };
       const b = e.target.querySelector('button.aq'); b.disabled = true; b.textContent = 'Enviando…';
       try { const r = await api('appPostular', f, S.token); if (!r.ok) throw new Error(r.error); m.remove(); MIS = null; ls.set('wa_ref', null);
         modal(`<div style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:2px solid var(--lime)"><h2 class="t" style="font-size:22px;margin-top:12px">¡Bienvenido a bordo, capitán!</h2><p class="mut" style="line-height:1.5">Recibimos tu inscripción. El equipo Water Pro verifica tu licencia y te escribe al correo y al WhatsApp. Cuando quedes aprobado, tu perfil aparece en el Directorio de capitanes.</p><button class="btn aq w" data-close style="margin-top:8px">¡Buena mar!</button></div>`);
@@ -1012,7 +1017,7 @@ ${lista.length ? `<p class="mut" style="margin:12px 0 0;font-size:13px">${lista.
 </div>`;
 };
 V.capitanes.mount = arg => { const cs = $('#capCiudad'); if (cs) cs.onchange = () => { capCiudad = cs.value; render(); }; document.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => { capVer = b.dataset.cv; render(); }); const b = $('#capUnete2'); if (b) b.onclick = capFormulario; if (arg === 'unirme') capFormulario(); };
-const dispChip = p => p.ocupado ? `<span style="font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:rgba(201,192,180,.15);color:var(--muted)">🔒 Con contrato · no disponible</span>` : `<span style="font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:rgba(189,230,130,.15);color:var(--lime)">● Disponible</span>`;
+const dispChip = p => p.licVencida ? `<span style="font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:rgba(201,192,180,.15);color:var(--muted)">Licencia por renovar</span>` : p.ocupado ? `<span style="font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:rgba(201,192,180,.15);color:var(--muted)">🔒 Con contrato · no disponible</span>` : `<span style="font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:rgba(189,230,130,.15);color:var(--lime)">● Disponible</span>`;
 const capTarjeta = p => { const { f } = capFicha(p.desc); return `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}" style="align-items:center">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:62px;height:62px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${p.cert ? '#e3b64a' : 'var(--aqua)'}">` : `<span class="ico" style="width:62px;height:62px;border-radius:50%">${ic('anchor','var(--aqua)',26)}</span>`}<span style="flex:1;min-width:0"><span class="row" style="gap:8px;flex-wrap:wrap"><span class="k" style="color:${p.cert ? '#f2cf63' : 'var(--lime)'}">${p.cert ? 'Capitán certificado' : 'Capitán'}</span>${dispChip(p)}</span><strong style="display:block;font-size:16px;margin-top:2px">${esc(p.nombre)}</strong><span class="mut" style="font-size:13px;display:block">${esc([f['Experiencia'] && f['Experiencia'] + ' de experiencia', f['Licencia']].filter(Boolean).join(' · ') || p.ciudad)}</span><span class="mut" style="font-size:13px;display:block">${ic('pin','var(--muted)',13)} ${esc(capCiudades(p)[0] || p.ciudad)}${f['Disponible en'] ? ' · viaja a ' + esc(f['Disponible en']) : ''}</span><span style="display:block;margin-top:4px">${rating(p)}</span></span></a>`; };
 // perfil del capitán (lo usa V.prov cuando el proveedor es capitán)
 const capPerfil = (p, mia) => {
@@ -1026,7 +1031,7 @@ const capPerfil = (p, mia) => {
 ${p.cert ? `<a class="row" href="certificado.html?id=${encodeURIComponent(p.id)}" style="margin-top:12px;background:var(--sea);border:1px solid #e3b64a;border-radius:14px;padding:10px 12px;gap:12px;text-decoration:none;color:inherit"><img src="sello.webp" alt="" style="width:50px;height:auto;flex:none"><span style="flex:1"><strong style="display:block;color:#f2cf63">Water Pro Certified</strong><span class="mut" style="font-size:13px">Licencia verificada · Ver certificado</span></span></a>` : `<div class="row" style="margin-top:12px;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;gap:8px">${ic('cert','var(--muted)',18)}<span class="mut">Licencia en verificación por Water Pro</span></div>`}
 ${S.datos.usuario.admin && !p.cert ? `<button class="btn w" id="certificar" style="margin-top:10px;background:#e3b64a;color:var(--ink)">Certificar con el sello Water Pro</button>` : ''}
 ${S.datos.usuario.admin && p.cert ? `<button class="btn sec w" id="avisoCert" style="margin-top:10px;border-color:#e3b64a">${ic('bell','#f2cf63',18)}Avisar a todos de este certificado</button>` : ''}
-${p.ocupado ? `<div class="cd" style="margin-top:14px;border:1.5px solid #555;text-align:center"><p style="margin:0;font-size:28px">🔒</p><strong style="display:block;margin-top:4px">Capitán con contrato · no disponible</strong><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.45">Está trabajando con otro propietario, así que por ahora no recibe contactos. Cuando vuelva a estar disponible, aquí aparecerá su WhatsApp.</p></div>` : ''}${p.wa && !p.ocupado ? `<a class="btn aq w" style="margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(p.wa))}?text=${encodeURIComponent('Hola capitán ' + nom + ', te encontré en Water App by Water Pro. Quiero contratarte para ')}">${ic('wa')}Contratar por WhatsApp</a>` : ''}
+${p.licVencida ? `<div class="cd" style="margin-top:14px;border:1.5px solid #555;text-align:center"><strong style="display:block">Licencia por renovar · no disponible</strong><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.45">Cuando el equipo Water Pro apruebe su licencia nueva, aquí volverá a aparecer su contacto.</p></div>` : p.ocupado ? `<div class="cd" style="margin-top:14px;border:1.5px solid #555;text-align:center"><p style="margin:0;font-size:28px">🔒</p><strong style="display:block;margin-top:4px">Capitán con contrato · no disponible</strong><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.45">Está trabajando con otro propietario, así que por ahora no recibe contactos. Cuando vuelva a estar disponible, aquí aparecerá su WhatsApp.</p></div>` : ''}${p.wa && !p.ocupado ? `<a class="btn aq w" style="margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(p.wa))}?text=${encodeURIComponent('Hola capitán ' + nom + ', te encontré en Water App by Water Pro. Quiero contratarte para ')}">${ic('wa')}Contratar por WhatsApp</a>` : ''}
 ${filas.length ? `<div class="cd" style="margin-top:14px;padding:6px 14px">${filas.map(([k, i]) => `<div class="row" style="gap:12px;padding:10px 0;border-bottom:1px solid #4a4a4a;align-items:flex-start"><span style="flex:none;margin-top:2px">${ic(i, 'var(--aqua)', 18)}</span><span style="flex:1"><span class="k mut" style="display:block;font-weight:400">${esc(k)}</span><span style="font-size:15px">${esc(f[k])}</span></span></div>`).join('')}</div>` : ''}
 ${bio ? `<p style="line-height:1.5;margin-top:14px">${esc(bio)}</p>` : ''}
 ${p.servicios.filter(s => !/capit/i.test(s)).length ? `<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${p.servicios.filter(s => !/capit/i.test(s)).map(s => `<span class="ch" style="cursor:default">${esc(s)}</span>`).join('')}</div>` : ''}
@@ -2074,9 +2079,13 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 V.admin = () => `${cab('Analítica','inicio')}<div class="empty">Cargando…</div>`;
 
 /* solicitudes de proveedores (solo administradores): aprobar las agrega al Directorio */
+const solNueva = p => !!(p.lic && p.lic.nueva && /aprob/i.test(p.estado));
+const solCuenta = () => SOL.filter(p => solPend(p) || solNueva(p)).length;
+const licChip = v => { const d = licDias(v), [t, c] = !v ? ['Sin fecha de vencimiento', '#f2cf63'] : d < 0 ? ['Vencida desde el ' + fechaCorta(v), '#ff8f8f'] : d <= 30 ? ['Vence pronto: ' + fechaCorta(v), '#f2cf63'] : ['Vigente hasta ' + fechaCorta(v), 'var(--lime)']; return `<span style="font-weight:700;color:${c}">${t}</span>`; };
+const solLic = p => solCap(p) && p.lic && /^Licencia:/m.test(String(p.mensaje || '')) ? `<p style="margin:8px 0 0;font-size:14px"><span class="mut">Licencia</span> ${licChip(p.lic.vence)}${/^No/.test(p.lic.foto) ? '<br><span style="color:#f2cf63">La foto no llegó al correo. Pídesela antes de aprobar.</span>' : ''}</p>` : '';
 let SOL = null, solVer = 'pend', SOLN = 0;
 /* globito con el número de solicitudes pendientes (campana de Inicio y Mi perfil) */
-async function cargarSol() { try { const r = await api('appPostulaciones', S.token); if (r.ok) { SOL = r.lista || []; SOLN = SOL.filter(solPend).length; } } catch (e) {} marcarSol(); return SOLN; }
+async function cargarSol() { try { const r = await api('appPostulaciones', S.token); if (r.ok) { SOL = r.lista || []; SOLN = solCuenta(); } } catch (e) {} marcarSol(); return SOLN; }
 function marcarSol() { document.querySelectorAll('.solBadge').forEach(el => { el.textContent = SOLN; el.style.display = SOLN ? 'inline-flex' : 'none'; }); }
 const linea = (t, k) => { const m = String(t || '').match(new RegExp('^' + k + ':\\s*(.*)$', 'm')); return m ? m[1].trim() : ''; };
 const solRef = p => p.ref ? `<p style="margin:8px 0 0;font-size:14px"><span class="mut">Referido por</span> <strong>${esc(p.ref.nombre || p.ref.codigo)}</strong>${p.ref.codigo ? ` <span class="mut">${esc(p.ref.codigo)}</span>` : ' <span style="color:#f2cf63">· sin identificar</span>'}</p>` : '';
@@ -2099,10 +2108,11 @@ const solVista = p => {
 <h2 class="disp" style="margin:6px 0 0;font-size:24px">${esc(v.nombre)}</h2><p class="mut row" style="margin:6px 0 0;gap:6px">${ic('pin','var(--muted)',16)}${esc(v.ciudad)}</p>
 <p style="line-height:1.5">${esc(v.desc)}</p>${servEmpresa(v).length ? `<div class="row" style="flex-wrap:wrap;gap:8px">${servEmpresa(v).map(x => `<span class="ch" style="cursor:default">${esc(x)}</span>`).join('')}</div>` : ''}${contactos(v)}`;
 };
+const licGmail = p => 'https://mail.google.com/mail/u/0/#search/' + encodeURIComponent('"Licencia del capitán ' + p.nombre + '"');
 function solDetalle(p) {
   const cap = solCap(p), falta = [!p.logo && (cap ? 'foto de su cara' : 'logo'), !linea(p.mensaje, 'Redes') && 'redes sociales'].filter(Boolean);
-  const lic = cap ? `<div class="cd" style="margin-top:12px;padding:12px;border:1px solid #e3b64a"><strong style="color:#f2cf63">Fotos de la licencia</strong><p class="mut" style="margin:4px 0 0;font-size:13px;line-height:1.45">No se guardan en la app: llegan al correo del administrador principal con el asunto «Licencia del capitán ${esc(p.nombre)} (por verificar)».</p><a class="ch" style="margin-top:8px" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/0/#search/${encodeURIComponent('"Licencia del capitán ' + p.nombre + '"')}">${ic('send','currentColor',16)}&nbsp;Buscarla en Gmail</a></div>` : '';
-  modal(`<h2 class="t" style="font-size:22px">${esc(p.empresa || p.nombre)}</h2><p class="mut" style="margin:4px 0 0;font-size:14px">${esc(p.tipo)} · llegó el ${esc(p.f)}</p>${solRef(p)}
+  const lic = cap ? `<div class="cd" style="margin-top:12px;padding:12px;border:1px solid #e3b64a"><strong style="color:#f2cf63">Fotos de la licencia</strong><p class="mut" style="margin:4px 0 0;font-size:13px;line-height:1.45">No se guardan en la app: llegan al correo del administrador principal con el asunto «Licencia del capitán ${esc(p.nombre)} (por verificar)».</p><a class="ch" style="margin-top:8px" target="_blank" rel="noopener" href="${licGmail(p)}">${ic('send','currentColor',16)}&nbsp;Buscarla en Gmail</a></div>` : '';
+  modal(`<h2 class="t" style="font-size:22px">${esc(p.empresa || p.nombre)}</h2><p class="mut" style="margin:4px 0 0;font-size:14px">${esc(p.tipo)} · llegó el ${esc(p.f)}</p>${solRef(p)}${solLic(p)}
 ${falta.length ? `<p style="margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(227,182,74,.12);color:#f2cf63;font-size:14px">Le falta: ${falta.join(' y ')}.</p>` : ''}
 <p class="k mut" style="margin:16px 0 8px;font-weight:400">${cap ? 'Foto que subió' : 'Logo que subió'}</p>
 <div style="text-align:center">${p.logo ? (cap ? `<img src="${esc(p.logo)}" alt="" style="width:220px;max-width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid var(--aqua)">` : `<div style="background:#fff;border-radius:18px;padding:16px"><img src="${esc(p.logo)}" alt="" style="max-width:100%;max-height:220px;object-fit:contain"></div>`) : `<p class="mut">No subió ${cap ? 'foto' : 'logo'}.</p>`}</div>
@@ -2131,23 +2141,23 @@ const solRedes = p => {
 V.solicitudes = () => {
   if (!S.datos.usuario.admin) return `${cab('Solicitudes','perfil')}<div class="empty">Solo los administradores pueden ver las solicitudes de proveedores.</div>`;
   if (!SOL) return `${cab('Registro de proveedores','perfil')}<div class="empty">Cargando las solicitudes…</div>`;
-  const pend = SOL.filter(solPend), esp = SOL.filter(solEsp), rev = SOL.filter(p => /aprob/i.test(p.estado)), lista = solVer === 'pend' ? pend : solVer === 'esp' ? esp : rev;
+  const pend = SOL.filter(solPend), esp = SOL.filter(solEsp), rev = SOL.filter(p => /aprob/i.test(p.estado)), nuevas = SOL.filter(solNueva), lista = solVer === 'pend' ? pend : solVer === 'esp' ? esp : rev;
   const tarjeta = p => `<div class="cd" style="padding:14px">
 <div class="row" style="justify-content:space-between;align-items:flex-start"><span class="k" style="color:var(--lime)">${esc(p.tipo)}</span><span class="mut" style="font-size:12px">${esc(p.f)}</span></div>
-<button type="button" data-det="${p.fila}" class="row" style="margin-top:8px;gap:12px;width:100%;background:none;border:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer">${solFoto(p, 64)}<span style="flex:1;min-width:0"><strong style="display:block;font-size:17px">${esc(p.empresa || p.nombre)}</strong><span class="mut" style="display:block;margin-top:2px;font-size:14px">${esc(p.nombre)}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}</span><span style="display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--aqua)">Ver todo y cómo queda su perfil ›</span></span></button>${solRef(p)}
+<button type="button" data-det="${p.fila}" class="row" style="margin-top:8px;gap:12px;width:100%;background:none;border:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer">${solFoto(p, 64)}<span style="flex:1;min-width:0"><strong style="display:block;font-size:17px">${esc(p.empresa || p.nombre)}</strong><span class="mut" style="display:block;margin-top:2px;font-size:14px">${esc(p.nombre)}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}</span><span style="display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--aqua)">Ver todo y cómo queda su perfil ›</span></span></button>${solRef(p)}${solLic(p)}
 <p style="margin:8px 0 0;font-size:14px;line-height:1.45;white-space:pre-wrap">${esc(p.mensaje)}</p>
 <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px">${p.celular ? `<a href="https://wa.me/57${esc(String(p.celular).replace(/\D/g,'').slice(-10))}" target="_blank" rel="noopener" class="row" style="gap:4px">${ic('wa','var(--aqua)',16)}${esc(p.celular)}</a>` : ''}${p.correo ? `<a href="mailto:${esc(p.correo)}">${esc(p.correo)}</a>` : ''}</div>
 ${solRedes(p)}
 ${solEsp(p) ? `<div class="cd" style="margin-top:12px;padding:10px 12px;background:var(--ink2);border:1px solid ${/espera/i.test(p.estado) ? '#e3b64a' : 'var(--muted)'}"><strong style="font-size:13px;color:${/espera/i.test(p.estado) ? '#f2cf63' : 'var(--muted)'}">${/espera/i.test(p.estado) ? 'En espera' : 'Rechazada'}</strong><span class="mut" style="font-size:13px">${p.por ? ' · ' + esc(p.por) : ''}${p.fRev ? ' · ' + esc(p.fRev) : ''}</span>${p.nota ? `<p style="margin:4px 0 0;font-size:13px;line-height:1.4;white-space:pre-wrap">${esc(p.nota)}</p>` : ''}</div>` : ''}
 ${!/aprob/i.test(p.estado) ? `<button class="btn sec w" data-pedir="${p.fila}" style="margin-top:12px;border-color:var(--lime);color:var(--lime)">${/espera/i.test(p.estado) ? 'Volver a pedir información' : 'Pedir información'}</button><div class="grid2" style="margin-top:8px;gap:8px">${/rechaz/i.test(p.estado) ? '<span></span>' : `<button class="btn sec" data-rech="${p.fila}">Rechazar</button>`}<button class="btn aq" data-apr="${p.fila}">Aprobar</button></div>`
  : `<p style="margin:10px 0 0;font-size:13px;color:${/aprob/i.test(p.estado) ? 'var(--lime)' : 'var(--muted)'}">${esc(p.estado)}${p.por ? ' por ' + esc(p.por) : ''}${p.fRev ? ' · ' + esc(p.fRev) : ''}${p.nota ? '<br>Nota: ' + esc(p.nota) : ''}</p>`}</div>`;
-  return `${cab('Registro de proveedores','perfil')}<div class="chips"><button class="ch ${solVer === 'pend' ? 'on' : ''}" data-ver="pend">Pendientes (${pend.length})</button><button class="ch ${solVer === 'esp' ? 'on' : ''}" data-ver="esp">En espera (${esp.length})</button><button class="ch ${solVer === 'rev' ? 'on' : ''}" data-ver="rev">Aprobadas (${rev.length})</button></div>
-<div class="pad">${lista.length ? `<div class="list">${lista.map(tarjeta).join('')}</div>` : `<div class="empty">${solVer === 'pend' ? 'No hay solicitudes pendientes.' : solVer === 'esp' ? 'No hay solicitudes en espera.' : 'Todavía no se ha aprobado ninguna.'}</div>`}
+  return `${cab('Registro de proveedores','perfil')}<div class="chips"><button class="ch ${solVer === 'pend' ? 'on' : ''}" data-ver="pend">Pendientes (${pend.length + nuevas.length})</button><button class="ch ${solVer === 'esp' ? 'on' : ''}" data-ver="esp">En espera (${esp.length})</button><button class="ch ${solVer === 'rev' ? 'on' : ''}" data-ver="rev">Aprobadas (${rev.length})</button></div>
+<div class="pad">${solVer === 'pend' ? nuevas.map(p => `<div class="cd" style="padding:14px;margin-bottom:12px;border:1px solid #e3b64a"><span class="k" style="color:#f2cf63">Licencia renovada</span><strong style="display:block;font-size:17px;margin-top:6px">${esc(p.nombre)}</strong><p style="margin:6px 0 0;font-size:14px;line-height:1.5"><span class="mut">Anterior:</span> ${licChip(p.lic.vence)}</p><label class="f">La nueva vence el<input class="in" type="date" data-licf="${p.fila}" value="${esc(p.lic.nueva)}"></label><a class="ch" style="margin-top:10px" target="_blank" rel="noopener" href="${licGmail(p)}">${ic('send','currentColor',16)}&nbsp;Ver la foto en Gmail</a><div class="grid2" style="margin-top:12px;gap:8px"><button class="btn sec" data-licno="${p.fila}">No sirve</button><button class="btn aq" data-licsi="${p.fila}">Aprobar</button></div></div>`).join('') : ''}${!lista.length && solVer === 'pend' && nuevas.length ? '' : lista.length ? `<div class="list">${lista.map(tarjeta).join('')}</div>` : `<div class="empty">${solVer === 'pend' ? 'No hay solicitudes pendientes.' : solVer === 'esp' ? 'No hay solicitudes en espera.' : 'Todavía no se ha aprobado ninguna.'}</div>`}
 <p class="mut" style="font-size:12px;line-height:1.5;margin-top:14px">Llegan del botón «Postularme» del Directorio. Cualquiera de los administradores puede aprobar o rechazar. Al pedir información o rechazar, la solicitud pasa a «En espera», y desde ahí se puede aprobar cuando esté lista. Al aprobar, el proveedor aparece en el Directorio.</p></div>`;
 };
 V.solicitudes.mount = async () => {
   if (!S.datos.usuario.admin) return;
-  if (!SOL) { try { const r = await api('appPostulaciones', S.token); if (!r.ok) throw new Error(r.error); SOL = r.lista || []; SOLN = SOL.filter(solPend).length; } catch (e) { toast(e.message); SOL = []; } if (/^#\/solicitudes/.test(location.hash)) render(); return; }
+  if (!SOL) { try { const r = await api('appPostulaciones', S.token); if (!r.ok) throw new Error(r.error); SOL = r.lista || []; SOLN = solCuenta(); } catch (e) { toast(e.message); SOL = []; } if (/^#\/solicitudes/.test(location.hash)) render(); return; }
   document.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { solVer = b.dataset.ver; render(); });
   const revisar = async (fila, accion, opt, m) => {
     const b = m.querySelector('[data-ok]'); b.disabled = true; b.textContent = 'Guardando…';
@@ -2168,9 +2178,15 @@ ${solRedes(p)}
 <label class="f">Página web<input class="in" name="web" value="${esc(linea(p.mensaje, 'Web'))}" placeholder="https://"></label><label class="f">Redes sociales * (separadas por coma)<input class="in" name="redes" required value="${esc(linea(p.mensaje, 'Redes'))}" placeholder="@empresa, https://facebook.com/empresa"></label>${linea(p.mensaje, 'Redes') ? '' : '<p class="mut" style="font-size:13px;margin:6px 0 0;color:var(--lime)">No dejó redes. Sin redes no se puede aprobar: usa «Pedir información» o escríbelas aquí si ya las tienes.</p>'}
 <p class="mut" style="font-size:13px;margin:12px 0 0;line-height:1.45">Entra al Directorio como "En proceso de certificación". Cuando complete su perfil, certifícalo desde su perfil con el sello Water Pro.</p>
 ${p.correo ? `<label class="row cd" style="margin-top:8px;padding:12px;gap:10px;cursor:pointer"><input type="checkbox" name="correo" checked style="width:22px;height:22px">Enviarle el correo de bienvenida: inicia su certificación y le pedimos logo, fotos, brochure y web</label>` : '<p class="mut" style="font-size:13px;margin:8px 0 0">No dejó correo: escríbele por WhatsApp para pedirle fotos, logo y brochure.</p>'}
-<button class="btn aq w" data-ok style="margin-top:14px">Aprobar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
-      m.querySelector('#fapr').onsubmit = e => { e.preventDefault(); const f = e.target; revisar(p.fila, 'aprobar', { servicios: f.servicios.value, descripcion: f.descripcion.value, certificado: false, web: f.web.value, redes: f.redes.value, correo: f.correo ? f.correo.checked : false }, m); };
+${/^Licencia:/m.test(String(p.mensaje || '')) ? `<div class="cd" style="margin-top:12px;padding:12px;border:1px solid #e3b64a"><strong style="color:#f2cf63">Licencia del capitán</strong><label class="f">Vigente hasta *<input class="in" type="date" name="vence" required min="${hoyISO()}" value="${esc((p.lic || {}).vence || '')}"></label><label class="row" style="margin-top:12px;gap:10px;cursor:pointer;font-size:14px;line-height:1.4"><input type="checkbox" name="licVista" required style="width:22px;height:22px;flex:none">Vi la foto de la licencia y está vigente en esa fecha</label><a class="ch" style="margin-top:10px" target="_blank" rel="noopener" href="${licGmail(p)}">${ic('send','currentColor',16)}&nbsp;Ver la foto en Gmail</a></div>` : ''}<button class="btn aq w" data-ok style="margin-top:14px">Aprobar</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
+      m.querySelector('#fapr').onsubmit = e => { e.preventDefault(); const f = e.target; revisar(p.fila, 'aprobar', { servicios: f.servicios.value, descripcion: f.descripcion.value, certificado: false, web: f.web.value, redes: f.redes.value, correo: f.correo ? f.correo.checked : false, ...(f.vence ? { vence: f.vence.value, licVista: f.licVista.checked } : {}) }, m); };
     });
+  });
+  document.querySelectorAll('[data-licsi],[data-licno]').forEach(b => b.onclick = async () => {
+    const si = 'licsi' in b.dataset, fila = +(b.dataset.licsi || b.dataset.licno), v = document.querySelector(`[data-licf="${fila}"]`).value;
+    if (si && !v) return toast('Escribe la fecha de vencimiento.');
+    b.disabled = true;
+    try { const r = await api('appLicenciaRevisar', S.token, fila, si, v); if (!r.ok) throw new Error(r.error); toast(si ? 'Licencia al día.' : 'Listo. Escríbele para que suba otra foto.'); SOL = null; await cargarSol(); render(); } catch (e) { toast(e.message); b.disabled = false; }
   });
   document.querySelectorAll('[data-det]').forEach(b => b.onclick = () => { const p = SOL.find(x => x.fila === +b.dataset.det); if (p) solDetalle(p); });
   document.querySelectorAll('[data-pedir]').forEach(b => b.onclick = () => {
@@ -2311,7 +2327,7 @@ function misEmpresas() {
   const ps = S.datos.proveedores, enDir = nom => ps.find(p => String(p.nombre).trim().toLowerCase() === String(nom).trim().toLowerCase());
   const cap = MIS.find(x => /capit/i.test(x.tipo)), emps = MIS.filter(x => !/capit/i.test(x.tipo));
   const capP = cap && /aprob/i.test(cap.estado) ? ps.find(p => esCapitan(p) && String(p.nombre).trim().toLowerCase() === String(cap.empresa).trim().toLowerCase()) : null;
-  const capToggle = capP ? `<div class="cd" style="margin-top:10px;display:flex;align-items:center;gap:12px"><span style="flex:1"><strong style="display:block">${capP.ocupado ? 'Ocupado o con contrato fijo' : 'Disponible para que me contraten'}</strong><span class="mut" style="font-size:13px">${capP.ocupado ? 'Sigues en el registro, pero nadie ve tu WhatsApp.' : 'Tu WhatsApp se ve en tu perfil de capitán.'}</span></span><button id="dispTog" role="switch" aria-checked="${!capP.ocupado}" aria-label="Disponible" style="flex:none;width:58px;height:34px;border-radius:99px;border:none;cursor:pointer;position:relative;background:${capP.ocupado ? '#555' : 'var(--lime)'}"><span style="position:absolute;top:4px;${capP.ocupado ? 'left:4px' : 'right:4px'};width:26px;height:26px;border-radius:50%;background:#fff"></span></button></div>` : '';
+  const capToggle = capP ? licFila() + (capP.licVencida ? '' : `<div class="cd" style="margin-top:10px;display:flex;align-items:center;gap:12px"><span style="flex:1"><strong style="display:block">${capP.ocupado ? 'Ocupado o con contrato fijo' : 'Disponible para que me contraten'}</strong><span class="mut" style="font-size:13px">${capP.ocupado ? 'Sigues en el registro, pero nadie ve tu WhatsApp.' : 'Tu WhatsApp se ve en tu perfil de capitán.'}</span></span><button id="dispTog" role="switch" aria-checked="${!capP.ocupado}" aria-label="Disponible" style="flex:none;width:58px;height:34px;border-radius:99px;border:none;cursor:pointer;position:relative;background:${capP.ocupado ? '#555' : 'var(--lime)'}"><span style="position:absolute;top:4px;${capP.ocupado ? 'left:4px' : 'right:4px'};width:26px;height:26px;border-radius:50%;background:#fff"></span></button></div>`) : '';
   const capCard = cap
     ? `<${capP ? `a href="#/p/${encodeURIComponent(capP.id)}"` : 'div'} class="cd lnk" style="align-items:center;border:1.5px solid #e3b64a">${capP && capP.foto ? `<img src="${esc(capP.foto)}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none">` : `<span class="ico" style="background:#e3b64a;flex:none">${ic('anchor','#10303d')}</span>`}<span style="flex:1;min-width:0"><strong style="display:block">Capitán ${esc(cap.empresa)}</strong><span class="mut" style="font-size:13px">${capP ? 'Ver mi perfil de capitán' : /rechaz/i.test(cap.estado) ? (cap.nota ? esc(cap.nota) : 'Escríbenos si quieres revisarlo') : 'Estamos verificando tu licencia'}</span></span>${estadoChip(cap.estado)}</${capP ? 'a' : 'div'}>`
     : `<button class="lnk" id="capUneteP" style="width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;border:1.5px dashed #e3b64a;background:transparent;color:var(--sand);border-radius:16px;padding:14px;font:inherit"><span class="ico" style="background:#e3b64a;flex:none">${ic('anchor','#10303d')}</span><span style="flex:1"><strong style="display:block">¿Eres capitán?</strong><span class="mut" style="font-size:13px">Crea tu perfil de capitán para que te contraten</span></span>${ic('plus','#f2cf63',22)}</button>`;
@@ -2337,8 +2353,84 @@ async function montarInvCap() {
     if (navigator.share) { try { await navigator.share({ title: 'Capitanes Water Pro', text: t, url: link }); } catch (e) {} return; }
     try { await navigator.clipboard.writeText(link); toast('Enlace copiado'); } catch (e) { toast(link); }
   };
-  try { const r = await api('appReferidosCapitanes', S.token), n = $('#invCapN'); if (r && r.ok && r.inscritos && n) n.textContent = `Trajiste ${r.inscritos} · aprobados ${r.aprobados}`; } catch (e) {}
+  try {
+    const r = await api('appReferidosCapitanes', S.token), n = $('#invCapN'); if (!r || !r.ok || !n) return;
+    if (r.promotor) { PROM = r; n.innerHTML = `Llevas <b style="color:var(--lime)">${pesos(r.promotor.total)}</b> · ver mis capitanes`; b.onclick = () => { location.hash = '#/miscapitanes'; }; }
+    else if (r.inscritos) n.textContent = `Trajiste ${r.inscritos} · aprobados ${r.aprobados}`;
+  } catch (e) {}
 }
+// pantalla de quien gana por cada capitán aprobado (pestaña Promotores): solo esa persona recibe estos datos
+let PROM = null;
+const pesos = n => '$' + Number(n || 0).toLocaleString('es-CO');
+const PROM_TEXTO = () => `¡Hola, capi! Te invito a la flota de capitanes de Water Pro.\n\nCreas tu perfil en Water App y los dueños de botes te contratan directo por WhatsApp. Es gratis.\n\nTen a la mano tu licencia vigente, porque te piden una foto. Entra por aquí:\nhttps://www.waterpro.com.co/capitan/?ref=${S.datos.usuario.codigo}`;
+V.miscapitanes = () => {
+  if (!PROM) return `${cab('Mis capitanes','perfil')}<div class="empty">Cargando…</div>`;
+  const p = PROM.promotor;
+  if (!p) return `${cab('Mis capitanes','perfil')}<div class="empty">Aquí no hay nada por mostrar.</div>`;
+  const falta = p.capitanes.filter(c => !c.aprobado).length;
+  return `${cab('Mis capitanes','perfil')}<div class="pad">
+<div class="cd" style="text-align:center;padding:22px 16px"><span class="mut">Has ganado</span><p class="disp" style="margin:4px 0 0;font-size:44px;line-height:1.1;color:var(--lime)">${pesos(p.total)}</p><p class="mut" style="margin:8px 0 0;font-size:14px;line-height:1.45">${pesos(p.valor)} COP por cada capitán aprobado con su licencia vigente</p>${p.pagado ? `<p style="margin:12px 0 0;font-size:15px">Ya te pagamos ${pesos(p.pagado)}. <strong>Te debemos ${pesos(Math.max(0, p.total - p.pagado))}</strong></p>` : ''}</div>
+<div class="grid2" style="gap:10px;margin-top:10px"><div class="cd" style="text-align:center"><strong class="disp" style="font-size:26px">${p.ganan}</strong><span class="mut" style="display:block;font-size:14px">aprobados</span></div><div class="cd" style="text-align:center"><strong class="disp" style="font-size:26px">${falta}</strong><span class="mut" style="display:block;font-size:14px">sin aprobar</span></div></div>
+<button class="btn aq w" id="promMandar" style="margin-top:14px">${ic('send','#10303d',20)}&nbsp;Invitar a un capitán</button>
+<h2 class="t" style="font-size:18px;margin:24px 0 0">Quiénes se registraron</h2>
+${p.capitanes.length ? `<div class="cd" style="margin-top:10px;padding:4px 14px">${p.capitanes.map((c, i) => `<div class="row" style="justify-content:space-between;gap:12px;padding:12px 0;${i ? 'border-top:1px solid #4a4a4a' : ''}"><span><strong style="display:block">${esc(c.nombre)}</strong><span class="mut" style="font-size:13px">Se registró el ${fechaCorta(c.f)}</span></span>${c.aprobado ? `<strong style="color:var(--lime);text-align:right">Aprobado</strong>` : '<span class="mut" style="text-align:right">Sin aprobar</span>'}</div>`).join('')}</div>` : '<p class="mut" style="line-height:1.5;margin:8px 0 0">Todavía nadie. Manda tu invitación y aquí los vas viendo.</p>'}
+${p.cuentas ? `<p class="mut" style="font-size:14px;line-height:1.5;margin:12px 0 0">Además, ${p.cuentas === 1 ? 'una persona creó' : p.cuentas + ' personas crearon'} su cuenta contigo y no ${p.cuentas === 1 ? 'ha' : 'han'} llenado la inscripción de capitán.</p>` : ''}</div>`;
+};
+V.miscapitanes.mount = async () => {
+  const b = $('#promMandar');
+  if (b) b.onclick = async () => {
+    const t = PROM_TEXTO(); track('invitar-capitan');
+    if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(t); toast('Mensaje copiado. Pégalo en WhatsApp.'); } catch (e) { location.href = 'https://wa.me/?text=' + encodeURIComponent(t); }
+  };
+  if (V.miscapitanes.al) { V.miscapitanes.al = 0; return; }
+  try { const r = await api('appReferidosCapitanes', S.token); if (!r.ok) throw new Error(r.error); PROM = r; } catch (e) { toast(e.message); if (PROM) return; PROM = {}; }
+  if (/^#\/miscapitanes/.test(location.hash)) { V.miscapitanes.al = 1; render(); }
+};
+
+/* ---------- licencia del capitán: hasta cuándo está vigente y subir la nueva ---------- */
+const licDias = v => v ? Math.round((Date.parse(v) - Date.parse(hoyISO())) / 864e5) : null;
+const licCuando = v => { const d = licDias(v); return d < 0 ? 'venció el ' + fechaCorta(v) : d === 0 ? 'vence hoy' : d === 1 ? 'vence mañana' : `vence en ${d} días`; };
+const licFila = () => {
+  const l = S.datos.miLicencia; if (!l) return '';
+  const urge = !l.nueva && (!l.vence || licDias(l.vence) <= 30);
+  return `<a class="cd lnk" href="#/licencia" style="margin-top:10px;align-items:center;${urge ? 'border:1px solid #e3b64a' : ''}">${ic('cert', urge ? '#f2cf63' : 'var(--lime)')}<span style="flex:1"><strong style="display:block">Mi licencia</strong><span class="mut" style="font-size:13px">${l.nueva ? 'Estamos revisando la nueva' : l.vence ? (urge ? 'Tu licencia ' + licCuando(l.vence) + '. Sube la nueva' : 'Vigente hasta ' + fechaCorta(l.vence)) : 'Falta la fecha de vencimiento'}</span></span></a>`;
+};
+// en Inicio, solo desde 30 días antes de vencer
+const licAviso = () => {
+  const l = S.datos.miLicencia; if (!l || l.nueva || !l.vence || licDias(l.vence) > 30) return '';
+  return `<a class="alert" href="#/licencia" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:#e3b64a">${ic('cert','#10303d')}</span><span><strong style="display:block">Tu licencia ${licCuando(l.vence)}</strong><span class="mut" style="font-size:14px">${l.pausa ? 'Nadie ve tu contacto hasta que subas la nueva.' : 'Sube la foto de la nueva.'}</span></span></a>`;
+};
+let LIC = null;
+V.licencia = () => {
+  const c = cab('Mi licencia','perfil');
+  if (!LIC) return `${c}<div class="empty">Cargando…</div>`;
+  if (!LIC.capitan) return `${c}<div class="empty">Aquí ves tu licencia cuando tu perfil de capitán esté publicado.</div>`;
+  const d = licDias(LIC.vence);
+  return `${c}<div class="pad"><div class="cd" style="text-align:center;padding:20px 16px"><span class="mut">${d !== null && d < 0 ? 'Tu licencia venció el' : 'Vigente hasta'}</span><p class="disp" style="margin:4px 0 0;font-size:30px;color:${d === null || d <= 30 ? '#f2cf63' : 'var(--lime)'}">${LIC.vence ? fechaCorta(LIC.vence) : 'Sin fecha'}</p></div>
+${LIC.nueva ? `<div class="cd" style="margin-top:12px;border:1px solid var(--aqua)"><strong>Estamos revisando tu licencia nueva</strong><p class="mut" style="margin:6px 0 0;line-height:1.45;font-size:14px">Vence el ${fechaCorta(LIC.nueva)}. Cuando la aprobemos, la fecha se actualiza aquí.</p></div>` : `<h2 class="t" style="font-size:18px;margin:24px 0 0">Sube tu licencia nueva</h2><p class="mut" style="margin:6px 0 0;font-size:14px;line-height:1.45">Solo la ve el equipo Water Pro. No se publica.</p>
+<form id="flic">${capFotoBox('lic1', 'Foto del frente *', 'Cámara o galería')}<p id="licLee2" class="hide" role="status" style="margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:14px;background:var(--ink2)"></p>${capFotoBox('lic2', 'Foto del reverso', 'Opcional')}
+<label class="f">Vigente hasta *<input class="in" type="date" name="vence" required min="${hoyISO()}"></label><button class="btn aq w" style="margin-top:14px">Enviar mi licencia</button></form>`}</div>`;
+};
+V.licencia.mount = async () => {
+  if (!LIC) { try { const r = await api('appMiLicencia', S.token); if (!r.ok) throw new Error(r.error); LIC = r; } catch (e) { toast(e.message); LIC = null; return; } if (/^#\/licencia/.test(location.hash)) render(); return; }
+  const f = $('#flic'); if (!f) { LIC = null; return; }
+  const fotos = {}, st = $('#licLee2');
+  ['lic1', 'lic2'].forEach(k => f.elements[k].onchange = async ev => {
+    fotos[k] = ''; const fl = ev.target.files[0], im = $(`#${k}Img`), tx = $(`#${k}Txt`); im.classList.add('hide'); tx.classList.remove('hide'); if (!fl) return;
+    try { fotos[k] = await fotoDoc(fl); } catch (e) { ev.target.value = ''; return toast('No pudimos leer esa imagen. Prueba con otra.'); }
+    im.src = fotos[k]; im.classList.remove('hide'); tx.classList.add('hide');
+    if (k !== 'lic1') return;
+    st.classList.remove('hide'); st.textContent = 'Leyendo tu licencia…';
+    try { const r = await api('appLeerLicencia', S.token, fotos.lic1), v = r && r.ok && r.datos && r.datos.vence; if (!v) throw 0; f.vence.value = v; st.textContent = 'Leímos la fecha de vencimiento. Revisa que esté bien.'; } catch (e) { st.textContent = 'No pudimos leer la fecha. Escríbela abajo.'; }
+  });
+  f.onsubmit = async e => {
+    e.preventDefault(); if (!fotos.lic1) return toast('Sube la foto de tu licencia.');
+    const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Enviando…';
+    try { const r = await api('appRenovarLicencia', S.token, { licencia: [fotos.lic1, fotos.lic2].filter(Boolean), vence: f.vence.value }); if (!r.ok) throw new Error(r.error); LIC.nueva = r.nueva; if (S.datos.miLicencia) S.datos.miLicencia.nueva = r.nueva; toast('¡Listo! La revisamos y te actualizamos la fecha.'); render(); }
+    catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Enviar mi licencia'; }
+  };
+};
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
 <a class="cd lnk" href="#/aprende" style="margin-top:12px;align-items:center">${APRENDE.estrella(22, true)}<strong style="flex:1">Mis estrellas</strong><strong style="font-size:18px">${APRENDE.total()}</strong></a>
 <button type="button" class="cd lnk" id="crewPerfil" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('foto','var(--gold)')}<strong>Mi foto y apodo en Crew</strong></button>
@@ -2379,7 +2471,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { licencia: '', miscapitanes: '', admin: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2718,7 +2810,7 @@ const HIST = [location.hash || '#/'];
 window.addEventListener('hashchange', () => { const h = location.hash || '#/'; if (HIST.length > 1 && HIST[HIST.length - 2] === h) HIST.pop(); else if (HIST[HIST.length - 1] !== h) HIST.push(h); render(); window.scrollTo(0, 0); });
 document.addEventListener('click', e => { const a = e.target.closest('a.back'); if (a && HIST.length > 1) { e.preventDefault(); history.back(); } });
 render();
-const sa = document.createElement('script'); sa.src = 'admin.js?v=5'; sa.onload = () => { if (/^#\/admin/.test(location.hash)) render(); }; document.body.appendChild(sa);
+const sa = document.createElement('script'); sa.src = 'admin.js?v=6'; sa.onload = () => { if (/^#\/admin/.test(location.hash)) render(); }; document.body.appendChild(sa);
 /* Versión nueva publicada: se instala sola y la app se recarga en cuanto no haya un formulario abierto. */
 if ('serviceWorker' in navigator) {
   let recargar = false;
