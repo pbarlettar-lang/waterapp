@@ -709,6 +709,7 @@ V.inicio = () => {
 ${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
 ${buscarBotones()}
 <div id="wx" style="margin-top:20px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
+<div id="top3">${APRENDE.top3()}</div>
 ${aviso}
 ${PUSH.tarjeta()}
 ${u.admin ? `<a class="cd lnk" href="#/solicitudes" style="margin-top:14px;align-items:center;border:1px solid var(--aqua)"><span class="ico">${ic('cert','var(--lime)')}</span><span style="flex:1"><strong style="display:block">Registro de proveedores</strong><span class="mut" style="font-size:14px" id="solTxt">Aprobar o rechazar · solo administradores</span></span><span id="solN" style="display:none;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--lime);color:var(--ink);font-weight:700;align-items:center;justify-content:center"></span></a>` : ''}
@@ -722,6 +723,7 @@ V.inicio.mount = async () => {
   $('#compartir').onclick = async () => { const u = S.datos.usuario; const t = '¡Súmate a Water App by Water Pro! Afíliate gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } };
   $('#historia').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); };
   PUSH.montarTarjeta();
+  APRENDE.montarTop3();
   $('#campana').onclick = () => PUSH.ajustes();
   if (S.datos.usuario.admin) cargarSol().then(n => { const b = $('#solN'), t = $('#solTxt'); if (b && n) { b.textContent = n; b.style.display = 'inline-flex'; } if (t) t.textContent = n ? `${n} pendiente${n > 1 ? 's' : ''} por revisar` : 'No hay solicitudes pendientes'; });
   const pinta = w => { const el = $('#wx'); if (el) { el.innerHTML = wxCard(w, true); montarCambio(pinta); } };
@@ -1101,7 +1103,7 @@ ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima'
 ${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde tanquear','ruta')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
 ${t('book','Bitácora del bote','Zarpes, mantenimientos, arreglos y horas de motor','bitacora')}
-${t('star','Aprende','Cursos cortos: haz el examen y gana estrellas','aprende','var(--gold)')}
+${t('star','Escuela Water Pro','Cursos cortos: haz el examen y gana estrellas','aprende','var(--gold)')}
 ${t('shield','Seguridad y botón de pánico','Recomendaciones y SOS a Guardacostas','seguridad','var(--coral)')}
 ${ad('checklist')}</div>`;
 };

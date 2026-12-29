@@ -2022,4 +2022,9 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "No ha confirmado su llegada. Si has visto a esta persona o su bote, llama al 146 o avisa por el canal 16 de VHF. No salgas a buscar si el mar no está para eso.":"They haven't confirmed their arrival. If you've seen this person or their boat, call 146 or report it on VHF channel 16. Don't go out searching if the sea isn't safe for it.",
 "¿Has visto a {0}?":"Have you seen {0}?",
 "{0} ya respondió. Gracias por estar pendiente.":"{0} has answered. Thanks for looking out.",
-"Este aviso sobre {0} ya se cerró. Si sabes algo de esta persona, llama al 146.":"This alert about {0} is closed. If you know anything about this person, call 146."};
+"Este aviso sobre {0} ya se cerró. Si sabes algo de esta persona, llama al 146.":"This alert about {0} is closed. If you know anything about this person, call 146.",
+"Escuela Water Pro":"Water Pro School",
+"Top de capitanes":"Top captains",
+"¿Tú?":"You?",
+"Haz un curso y gana estrellas":"Take a course and earn stars",
+"Estrena el top: haz un curso":"Be the first: take a course"};
