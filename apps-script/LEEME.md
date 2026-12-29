@@ -169,6 +169,11 @@ Cambian `Puntos.gs` (cinco funciones `appPuntoFoto…`), `WhatsApp.gs` (`permiti
 La pestaña "Puntos fotos" se crea sola. Las imágenes van en los mismos archivos "Water App – Crew fotos N". Topes: 8 por punto, 3 por persona en cada punto y 20 al día.
 Si alguien pide borrar su cuenta, borrar primero sus fotos con `crewFotoBorrar_` (o la fila de cada PF-… en esos archivos) y después sus filas de "Puntos fotos".
 
+## Crew: buscar personas
+
+`CrewBuscar.gs` es un archivo nuevo, y cambia la línea `permitidas` de `WhatsApp.gs` (`appCrewPersonas`). Primero el servidor (versión nueva) y después la app.
+Salen todos los que aceptaron las reglas de Crew, aunque no hayan publicado; nunca los bloqueados, los suspendidos ni la cuenta del revisor.
+
 ## Crew: el reto de la semana
 
 `CrewReto.gs` es un archivo nuevo; cambian también `Crew.gs` (tres puntos) y `WhatsApp.gs` (`appCrewRetoTema` en `permitidas`). Primero el servidor y después la app.
