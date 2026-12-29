@@ -176,3 +176,7 @@ Al borrar la cuenta de alguien, borrar también sus renglones en "Crew reto foto
 
 Desde el 29 de diciembre de 2026 (pedido de Paolo) las fotos, historias y anécdotas ya no quedan "En revisión". La IA rechaza al momento lo grave y no se guarda; lo demás sale.
 Con el primer reporte la IA mira otra vez y, si es grave, se esconde. Con tres reportes se esconde sola. "Por revisar" queda como opción, no como paso obligatorio.
+
+## Crew: varias fotos en una publicación
+
+Solo cambia `Crew.gs`: hasta 5 fotos. La primera se guarda con el ID de la publicación y las demás con `~2`, `~3`…; la columna 16 de "Crew" ("Más fotos") dice en qué archivo quedó cada una. Una nota para toda la publicación. Primero el servidor y después la app.

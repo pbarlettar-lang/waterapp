@@ -21,14 +21,14 @@
  * appCrewReportar, appCrewBloquear, appCrewBloqueados, appCrewRevision, appCrewResolver, appCrewPerfil, appCrewPerfilGuardar,
  * appCrewGente, appCrewEtiquetar, appCrewEtiqueta, appCrewAjustes. Los avisos de publicaciones nuevas se prenden con prenderAvisosCrew.
  */
-const CREW_COLS = ['ID', 'Fecha', 'Código', 'Nombre', 'Tipo', 'Texto', 'Lugar', 'Archivo de la foto', 'Proporción', 'Con nota (Sí/No)', 'Instagram (Sí/No)', 'Estado', 'Motivo', 'Revisado por', 'Milisegundos'];
+const CREW_COLS = ['ID', 'Fecha', 'Código', 'Nombre', 'Tipo', 'Texto', 'Lugar', 'Archivo de la foto', 'Proporción', 'Con nota (Sí/No)', 'Instagram (Sí/No)', 'Estado', 'Motivo', 'Revisado por', 'Milisegundos', 'Más fotos'];
 const CREWV_COLS = ['Publicación', 'Código', 'Nota', 'Milisegundos', 'Con nombre (Sí/No)'];   // Con nombre: dio Cool sabiendo que quien publicó verá quién fue
 const CREWC_COLS = ['ID', 'Fecha', 'Publicación', 'Código', 'Nombre', 'Texto', 'Estado', 'Revisado por', 'Milisegundos'];
 const CREWR_COLS = ['ID', 'Fecha', 'Tipo (post/com/persona)', 'Reportado', 'Código', 'Nombre', 'Motivo', 'Estado', 'Código reportado'];
 const CREWB_COLS = ['Código', 'Bloqueado', 'ID', 'Fecha'];   // Código "*" = suspendido por un administrador: no puede publicar ni comentar
 const CREWA_COLS = ['Código', 'Nombre', 'Fecha', 'Texto que aceptó'];
 const CREW_TEXTO = 'Tengo 18 años o más, lo que publico es mío o tengo permiso, y acepto las reglas de Crew. Otros afiliados verán mi nombre y la inicial de mi apellido, o mi apodo, y lo que publique. (Versión 2)';
-const CREW_LUGARES = 60, CREW_MIN = 1, CREW_BAJA = 6, CREW_ESCONDE = 3, CREW_PAGINA = 12, CREW_DIA = 10, CREW_COM_DIA = 60, CREW_FOTO_MAX = 260000, CREW_POR_ARCHIVO = 300;
+const CREW_LUGARES = 60, CREW_MIN = 1, CREW_BAJA = 6, CREW_ESCONDE = 3, CREW_PAGINA = 12, CREW_DIA = 10, CREW_COM_DIA = 60, CREW_FOTO_MAX = 260000, CREW_POR_ARCHIVO = 300, CREW_FOTOS = 5;
 const CREW_MOTIVOS = ['Es ofensivo o acosa a alguien', 'Tiene desnudos o violencia', 'Sale un menor o alguien sin permiso', 'Maltrata animales o el mar', 'Es publicidad o engaño', 'Otra cosa'];
 
 const CREWE_COLS = ['Publicación', 'Código', 'Estado', 'Etiquetó', 'Milisegundos'];   // Estado: Sí · Pendiente (falta su permiso) · Quitada (se la quitó la persona) · Sacada (la sacó el autor)
@@ -43,7 +43,9 @@ const crewPerfFilas_ = sh => { const n = sh.getLastRow(); return n < 2 ? [] : sh
 const crewPerfiles_ = () => { const o = {}; crewPerfFilas_(crewPerfHoja_()).forEach(r => { o[String(r[0])] = { apodo: puntoLee_(r[2]), av: r[3] ? r[1] + '.' + r[3] : '' }; }); return o; };
 const crewF_ = sh => { const n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues(); };
 const crewLock_ = fn => { const l = LockService.getScriptLock(); l.waitLock(15000); try { return fn(); } finally { SpreadsheetApp.flush(); l.releaseLock(); } };
-const crewPost_ = r => ({ id: String(r[0]), cod: String(r[2]), q: puntoLee_(r[3]), tipo: String(r[4]), t: puntoLee_(r[5]), lu: puntoLee_(r[6]), arch: r[7], p: Number(r[8]) || 1, nota: r[9] === 'Sí', est: String(r[11]), mot: puntoLee_(r[12]), f: Number(r[14]) });
+const crewPost_ = r => ({ id: String(r[0]), cod: String(r[2]), q: puntoLee_(r[3]), tipo: String(r[4]), t: puntoLee_(r[5]), lu: puntoLee_(r[6]), arch: r[7], p: Number(r[8]) || 1, nota: r[9] === 'Sí', est: String(r[11]), mot: puntoLee_(r[12]), f: Number(r[14]), x: String(r[15] || '').split(',').filter(Boolean).map(a => Number(a.slice(1))) });
+/** Todas las fotos de una publicación: la primera con el ID de la publicación y las demás con ~2, ~3… "Más fotos" guarda en qué archivo quedó cada una (a0,a0). */
+const crewFotosDe_ = p => [{ id: p.id, arch: p.arch }].concat((p.x || []).map((a, i) => ({ id: p.id + '~' + (i + 2), arch: a })));
 const crewViva_ = p => p.tipo !== 'historia' || p.f > Date.now() - 864e5;   // las historias duran 24 horas
 const crewCom_ = r => ({ id: String(r[0]), post: String(r[2]), cod: String(r[3]), q: puntoLee_(r[4]), t: puntoLee_(r[5]), est: String(r[6]), f: Number(r[8]) });
 const crewId_ = (id, pre) => new RegExp('^' + pre + '-[a-z0-9]{8,40}$').test(String(id || ''));
@@ -77,6 +79,7 @@ function appCrew(token, antes, una) {
     const sale = p => {
       const x = V[p.id] || { n: 0, s: 0, mio: 0 }, mio = p.cod === yo;
       const w = ver(p.cod, p.q), o = { id: p.id, q: w.q, av: w.av, u: w.u, cap: !!caps[p.cod], est: estrella[p.cod] || 0, tipo: p.tipo, t: p.t, lu: p.lu, p: p.p, nota: p.nota, f: p.f, mio: mio, n: x.n, v: x.mio, cs: (C[p.id] || []).slice(-40), nc: (C[p.id] || []).length };
+      if (p.x.length) o.x = p.x.length;
       if (VI[p.id]) Object.assign(o, VI[p.id]);
       if (p.nota && (mio || x.mio)) o.prom = publica(x);
       const et = E[p.id]; if (et) { o.et = et.filter(e => e.est === 'Sí' || mio).map(e => mio ? { q: e.q, u: e.u, id: e.id, pend: e.est !== 'Sí' } : { q: e.q, u: e.u }); const m = et.find(e => e.cod === yo); if (m) o.yoEt = m.est; }
@@ -143,7 +146,7 @@ function appCrewFotos(token, ids) {
     if (crewCerrada_()) return CREW_ERR.cer;
     ids = (Array.isArray(ids) ? ids : []).map(String); const caras = ids.filter(x => x.indexOf('CF-') === 0).slice(0, 12); ids = ids.filter(x => x.indexOf('CF-') !== 0).slice(0, 3); const adm = esAdmin_(u), fotos = {}, oc = crewOcultos_(crewF_(crewH_('b')), String(u.codigo));
     if (caras.length) { const sp = crewPerfHoja_(); crewPerfFilas_(sp).forEach((r, i) => { const k = r[1] + '.' + r[3]; if (r[3] && caras.indexOf(k) >= 0 && !oc[String(r[0])]) fotos[k] = String(sp.getRange(i + 2, 6).getValue()).slice(1); }); }
-    if (ids.length) crewF_(crewH_('p')).map(crewPost_).forEach(p => { if (ids.indexOf(p.id) >= 0 && (p.tipo === 'foto' || p.tipo === 'historia') && (adm || (crewViva_(p) && (p.cod === String(u.codigo) || (p.est === 'Publicado' && !oc[p.cod]))))) fotos[p.id] = crewFotoLeer_(p); });
+    if (ids.length) crewF_(crewH_('p')).map(crewPost_).forEach(p => { if (ids.some(x => x.split('~')[0] === p.id) && (p.tipo === 'foto' || p.tipo === 'historia') && (adm || (crewViva_(p) && (p.cod === String(u.codigo) || (p.est === 'Publicado' && !oc[p.cod]))))) crewFotosDe_(p).forEach(x => { if (ids.indexOf(x.id) >= 0) fotos[x.id] = crewFotoLeer_(x); }); });
     return { ok: true, fotos: fotos };
   });
 }
@@ -200,13 +203,13 @@ function appCrewPublicar(token, d) {
     const F = crewF_(crewH_('p')), ya = F.find(r => String(r[0]) === id);
     if (ya) return String(ya[2]) === yo ? { ok: true, estado: String(ya[11]) } : { ok: false, error: 'No pudimos publicar. Intenta de nuevo.' };
     if (crewCuenta_(F, 2, 14, yo) >= CREW_DIA) return { ok: false, error: 'Ya publicaste ' + CREW_DIA + ' veces hoy. Sigue mañana.' };
-    let foto = null;
-    if (tipo !== 'texto') { const m = /^data:(image\/(?:jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(d.foto || '')); if (!m || m[2].length > CREW_FOTO_MAX) return { ok: false, error: 'No pudimos leer esa foto. Prueba con otra.' }; foto = { tipo: m[1], b64: m[2] }; }
+    const fotos = tipo === 'texto' ? [] : [d.foto].concat(tipo === 'foto' && d.reto !== true && Array.isArray(d.mas) ? d.mas.slice(0, CREW_FOTOS - 1) : []).map(x => { const m = /^data:(image\/(?:jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(x || '')); return m && m[2].length <= CREW_FOTO_MAX ? { tipo: m[1], b64: m[2] } : null; });
+    if (fotos.some(x => !x)) return { ok: false, error: 'No pudimos leer esa foto. Prueba con otra.' };
     if (!crewAceptar_(u, d.acepta)) return { ok: false, reglas: true, error: 'Acepta las reglas para publicar.' };
-    const ia = crewFiltro_(txt, foto); if (!ia.ok) return ia;
+    const ia = crewFiltro_(txt + (fotos.length > 1 ? '\n(Son varias fotos de una misma publicación.)' : ''), fotos.length ? fotos : null); if (!ia.ok) return ia;
     const est = 'Publicado', nota = tipo === 'foto' && d.gente !== true && !ia.personas;
-    const arch = foto ? crewFotoGuardar_(id, foto.tipo, foto.b64) : '', prop = Math.min(1.4, Math.max(0.5, Number(d.p) || 1)), nombre = crewNombre_(u);
-    crewLock_(() => { const sh = crewH_('p'); if (!crewF_(sh).some(r => String(r[0]) === id)) sh.appendRow([id, hoy_(), yo, puntoTexto_(nombre, 60), tipo, puntoTexto_(txt, 800), puntoTexto_(d.lu, CREW_LUGARES), arch, Math.round(prop * 100) / 100, nota ? 'Sí' : 'No', d.ig === true && tipo === 'foto' ? 'Sí' : 'No', est, '', '', Date.now()]); });
+    const archs = fotos.map((x, i) => crewFotoGuardar_(id + (i ? '~' + (i + 1) : ''), x.tipo, x.b64)), arch = fotos.length ? archs[0] : '', prop = Math.min(1.4, Math.max(0.5, Number(d.p) || 1)), nombre = crewNombre_(u);
+    crewLock_(() => { const sh = crewH_('p'); if (!crewF_(sh).some(r => String(r[0]) === id)) sh.appendRow([id, hoy_(), yo, puntoTexto_(nombre, 60), tipo, puntoTexto_(txt, 800), puntoTexto_(d.lu, CREW_LUGARES), arch, Math.round(prop * 100) / 100, nota ? 'Sí' : 'No', d.ig === true && tipo === 'foto' ? 'Sí' : 'No', est, '', '', Date.now(), archs.slice(1).map(a => 'a' + a).join(',')]); });
     try { if (hist) crewHistLimpiar_(); else if (Array.isArray(d.et) && d.et.length) crewEtPoner_({ id: id, cod: yo, est: est }, d.et); if (!hist) crewAvisar_(); } catch (e) { console.error(e); }
     let reto; if (d.reto === true && tipo === 'foto') try { reto = nota && crewRetoEntra_(id, yo); } catch (e) { console.error(e); reto = false; }
     return { ok: true, estado: est, nota: nota, reto: reto };
@@ -260,7 +263,7 @@ function appCrewBorrar(token, tipo, id) {
       if (String(F[i][com ? 3 : 2]) !== yo) return { ok: false, error: 'Solo puedes borrar lo tuyo.' };
       sh.getRange(i + 2, 6).setValue(''); sh.getRange(i + 2, com ? 7 : 12).setValue('Borrado'); if (!com) p = crewPost_(F[i]); return { ok: true };
     });
-    if (p && (p.tipo === 'foto' || p.tipo === 'historia')) crewFotoBorrar_(p);
+    if (p && (p.tipo === 'foto' || p.tipo === 'historia')) crewFotosDe_(p).forEach(crewFotoBorrar_);
     if (p && p.tipo === 'video') crewVideoBorrar_(p.id);
     return r;
   });
@@ -274,7 +277,7 @@ function crewAutor_(tipo, id) { const com = tipo === 'com', r = crewF_(crewH_(co
 function crewReMira_(tipo, id) {
   const com = tipo === 'com', r = crewF_(crewH_(com ? 'c' : 'p')).find(x => String(x[0]) === String(id)); if (!r) return false;
   const p = com ? null : crewPost_(r); if (p && p.tipo === 'video') return false;
-  const m = p && p.tipo !== 'texto' ? /^data:([^;]+);base64,(.+)$/.exec(crewFotoLeer_(p)) : null, ia = crewRevisaIA_(com ? puntoLee_(r[5]) : p.t, m ? { tipo: m[1], b64: m[2] } : null);
+  const fotos = p && p.tipo !== 'texto' ? crewFotosDe_(p).map(x => /^data:([^;]+);base64,(.+)$/.exec(crewFotoLeer_(x))).filter(Boolean).map(m => ({ tipo: m[1], b64: m[2] })) : [], ia = crewRevisaIA_(com ? puntoLee_(r[5]) : p.t, fotos.length ? fotos : null);
   return !!ia && !ia.ok;
 }
 
@@ -478,7 +481,7 @@ function appCrewRevision(token) {
   return conSesion_(token, u => {
     if (!esAdmin_(u)) return { ok: false, error: 'Solo los administradores pueden revisar.' };
     const R = crewF_(crewH_('r')).filter(r => r[7] === 'Pendiente'), rep = {}; R.forEach(r => { (rep[String(r[3])] = rep[String(r[3])] || []).push({ n: puntoLee_(r[5]), t: String(r[6]) }); });
-    const P0 = crewPerfiles_(), arma = (x, tipo) => ({ id: x.id, tipo: tipo, foto: x.tipo === 'foto' || x.tipo === 'historia', hist: x.tipo === 'historia', p: x.p, q: P0[x.cod] && P0[x.cod].apodo ? P0[x.cod].apodo + ' (' + x.q + ')' : x.q, t: x.t, est: x.est, mot: x.mot || '', rep: rep[x.id] || [], f: x.f });
+    const P0 = crewPerfiles_(), arma = (x, tipo) => ({ id: x.id, tipo: tipo, foto: x.tipo === 'foto' || x.tipo === 'historia', hist: x.tipo === 'historia', p: x.p, x: (x.x || []).length, q: P0[x.cod] && P0[x.cod].apodo ? P0[x.cod].apodo + ' (' + x.q + ')' : x.q, t: x.t, est: x.est, mot: x.mot || '', rep: rep[x.id] || [], f: x.f });
     const P = crewF_(crewH_('p')).map(crewPost_).filter(p => p.est !== 'Borrado' && p.est !== 'Quitado' && (p.est === 'En revisión' || rep[p.id])).map(p => Object.assign(arma(p, 'post'), crewVideoRevision_(p))).filter(x => !x.fallo);
     const C = crewF_(crewH_('c')).map(crewCom_).filter(c => c.est !== 'Borrado' && c.est !== 'Quitado' && rep[c.id]).map(c => arma(c, 'com'));
     return { ok: true, lista: P.concat(C).sort((a, b) => b.rep.length - a.rep.length || b.f - a.f) };
