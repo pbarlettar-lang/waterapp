@@ -208,3 +208,18 @@ Seguir (`CrewSeguir.gs`) vive en la hoja. Los mensajes (`CrewChat.gs`) viven en 
 5. Con el visto bueno de Paolo: ejecutar `prenderSeguirCrew` UNA vez (guarda quiénes arrancan siguiéndose) y poner `CREW_MENSAJES` = `Sí`.
 
 Para apagar: borrar `CREW_MENSAJES` o `CREW_SEGUIR`. Al eliminar una cuenta: `CREW_BORRAR` = código WA- y ejecutar `borrarSocialDePropiedad` ANTES de borrar la fila de "Afiliados".
+
+## Base de datos, etapa 1: Crew y puntaje
+
+La hoja sigue siendo la principal. `Base.gs` (nuevo) copia cada cambio a Cloudflare, en `servidor-datos/`: Worker `waterapp-datos` + base D1 `waterapp-datos`, aparte de `waterapp-chat`. La app lee de allá con `app/base.js`; si algo falla, vuelve sola a la hoja. No toca el ingreso ni el SOS.
+
+**Antes de copiar datos reales hace falta el visto bueno de Paolo y el plan de US$5 al mes activado por Paolo.**
+
+1. Cloudflare: crear la base D1 `waterapp-datos` y correr `esquema.sql`; crear el Worker con `worker.js` y unirle la base como `DB`. No conectar waterpro.com.co.
+2. Publicar la política de privacidad nueva (va en esta misma versión de la app).
+3. Apps Script: archivo nuevo `Base.gs`; cambian dos líneas de `WhatsApp.gs` (`appBasePase` en `permitidas` y la llamada a `baseDespues_`). Versión nueva.
+4. Propiedad `BASE_URL` (la del Worker, sin / al final). Ejecutar `prepararBase` UNA vez: crea la clave, copia los datos, crea el activador `baseReloj` (cada 10 minutos) y deja `BASE_CREW` = `Admin`.
+5. Probar con un administrador, comparar cuántas filas hay en cada lado y medir. Con el visto bueno de Paolo: `BASE_CREW` = `Sí`.
+
+Para apagarla: ejecutar `apagarBase`. Si se cierra Crew con `CREW_CERRADA`, ejecutar también `baseReloj` para no esperar los 10 minutos.
+Si se cambia `appCrew`, `appCrewPersonas`, `appCrewSeguidores` o `appJuego`, hay que cambiar lo mismo en `worker.js`. Lo dice la prueba: `node --experimental-sqlite servidor-datos/prueba.mjs`.
