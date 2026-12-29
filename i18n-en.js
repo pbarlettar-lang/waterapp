@@ -2087,4 +2087,9 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Esa persona prefirió no ser tu contacto. Escoge a otra.":"That person chose not to be your contact. Pick someone else.",
 "Quiero que otros afiliados me encuentren por mi nombre, inicial del apellido y ciudad, para cuidarnos en el mar. No ven mi celular ni mi correo sin mi permiso.":"I want other members to find me by first name, last initial and city, so we can look out for each other at sea. They can't see my phone or email without my permission.",
 "Tus contactos de emergencia":"Your emergency contacts",
+"Satélite":"Satellite",
+"El satélite no está disponible ahora. Te dejamos el mapa.":"Satellite is not available right now. Showing the map instead.",
+"Mapa":"Map",
+"Ver el mapa dibujado":"Show the drawn map",
+"Ver la imagen de satélite":"Show satellite imagery"
 };
