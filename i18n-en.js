@@ -2323,6 +2323,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "cool":"cool",
 "mejor nota":"best score",
 "Editar perfil":"Edit profile",
+"Subir historia":"Add story",
 "Aquí van a salir tus fotos y anécdotas.":"Your photos and stories will show here.",
 "Todavía no ha publicado.":"No posts yet.",
 "No encontramos a esa persona en Crew.":"We couldn't find that person on Crew.",
