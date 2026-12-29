@@ -211,7 +211,7 @@ ${fin ? `<details class="det" style="margin-top:12px"><summary>Fuentes</summary>
 <div aria-live="polite">${r == null ? '' : `<p style="margin:18px 0 0;font-size:17px;line-height:1.45"><strong style="display:block;color:${q.ops[r] === q.ok ? 'var(--lime)' : 'var(--coral)'}">${q.ops[r] === q.ok ? '¡Correcto!' : 'No era esa.'}</strong><span>${q.por}</span></p>`}</div>
 ${r == null ? '' : `<button class="btn w" id="apSig" style="margin-top:18px;min-height:54px;font-size:15px">${x.i === N_EXAMEN - 1 ? 'Ver mis estrellas' : 'Siguiente'}</button>`}</div>`; };
 
-  const resultado = () => { const n = estrellasPor(E.ex.ok); return `<div class="pad" style="text-align:center;padding-top:calc(56px + env(safe-area-inset-top))"><div>${fila(n, 78, 'apPop')}</div>
+  const resultado = () => { const n = estrellasPor(E.ex.ok); return `<div class="pad" style="text-align:center;padding-top:calc(56px + var(--st))"><div>${fila(n, 78, 'apPop')}</div>
 <h1 class="t" style="margin:26px 0 8px;font-size:30px">${['¡Casi!', '¡Buen comienzo!', '¡Muy bien!', '¡Perfecto!'][n]}</h1><p style="margin:0;font-size:18px">${E.ex.ok} de ${N_EXAMEN} correctas</p>
 <p class="mut" style="margin:10px 0 26px;font-size:16px;line-height:1.45">${n === 3 ? 'Ganaste todas las estrellas de este curso.' : n ? 'Repite el examen cuando quieras: cuenta tu mejor resultado.' : 'Con 3 correctas ganas tu primera estrella.'}</p>
 <div class="list">${n < 3 ? `<button class="btn w" id="apOtra" style="min-height:54px;font-size:15px">Repetir el examen</button>` : ''}<a class="btn w ${n < 3 ? 'sec' : ''}" href="#/aprende/top" style="min-height:54px;font-size:15px">Ver el top</a><a href="#/aprende" style="padding:12px;color:var(--sand)">Volver a los cursos</a></div></div>`; };

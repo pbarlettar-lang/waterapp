@@ -21,8 +21,22 @@
 <script src="/app/crew.js"></script><script src="/app/crew-video.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* En algunos iPhone la app instalada ya empieza debajo de la barra de la hora y aun así el teléfono reporta ese margen:
+   quedaba un espacio vacío arriba. Si a la pantalla le falta justo ese alto, el margen no se suma otra vez. */
+(() => {
+  const mide = () => {
+    const r = document.documentElement; if (!document.body) return;
+    const s = document.createElement('div'); s.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; r.appendChild(s); const alto = s.offsetHeight; s.remove();
+    const falta = screen.height - innerHeight, a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    if (navigator.standalone && alto > 0 && innerHeight > innerWidth && Math.abs(falta - alto) <= 3) r.style.setProperty('--st', '0px'); else r.style.removeProperty('--st');
+  };
+  ['DOMContentLoaded', 'load', 'resize', 'orientationchange', 'pageshow'].forEach(e => addEventListener(e, mide)); addEventListener('load', () => setTimeout(mide, 1200));
+})();
+</script>
 <style>
-:root{--ink:#2e2e2e;--ink2:#262626;--card:#3a3a3a;--sea:#24404a;--sand:#ebe3d8;--muted:#c9c0b4;--aqua:#22b5e3;--coral:#f5797c;--lime:#bde682;--red:#e5484d;--gold:#f5c451}
+:root{--st:env(safe-area-inset-top);--ink:#2e2e2e;--ink2:#262626;--card:#3a3a3a;--sea:#24404a;--sand:#ebe3d8;--muted:#c9c0b4;--aqua:#22b5e3;--coral:#f5797c;--lime:#bde682;--red:#e5484d;--gold:#f5c451}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--ink);color:var(--sand);font-family:Barlow,system-ui,sans-serif;font-size:16px}
 body{min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -36,7 +50,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .row{display:flex;gap:10px;align-items:center}
 .pad{padding:0 18px}
 h1.t{margin:0;font-family:'Bowlby One',sans-serif;font-weight:400;font-size:26px;line-height:1.1}
-.top{display:flex;align-items:center;gap:8px;padding:calc(16px + env(safe-area-inset-top)) 18px 12px}
+.top{display:flex;align-items:center;gap:8px;padding:calc(16px + var(--st)) 18px 12px}
 .ib{width:44px;height:44px;border-radius:50%;border:none;background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--sand);cursor:pointer;flex-shrink:0;text-decoration:none}
 .back{background:transparent;margin-left:-10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:none;background:var(--aqua);color:#10303d;font-family:'Bowlby One',sans-serif;font-size:13px;letter-spacing:.03em;cursor:pointer;text-decoration:none}
@@ -131,9 +145,9 @@ body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .mk{display:flex;align-items:center;justify-content:center;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);font:800 13px/1 Barlow,sans-serif;color:#10303d}
 .pto{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;border:2.5px solid;background:#10303d;box-shadow:0 0 0 1.5px #fff,0 2px 8px rgba(0,0,0,.6)}.pto.malo{border-style:dashed;opacity:.75}
 .ptoQ{display:none;position:absolute;top:35px;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;background:rgba(16,48,61,.9);color:#fff;border-radius:99px;padding:2px 8px;font:700 12px/1.3 Barlow,sans-serif}.ptoCerca .ptoQ{display:block}
-.navM{border-radius:0;height:max(230px,calc(100vh - 262px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));height:max(230px,calc(100dvh - 262px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}.navM.conV{height:max(190px,calc(100vh - 402px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));height:max(190px,calc(100dvh - 402px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+.navM{border-radius:0;height:max(230px,calc(100vh - 262px - var(--st) - env(safe-area-inset-bottom)));height:max(230px,calc(100dvh - 262px - var(--st) - env(safe-area-inset-bottom)))}.navM.conV{height:max(190px,calc(100vh - 402px - var(--st) - env(safe-area-inset-bottom)));height:max(190px,calc(100dvh - 402px - var(--st) - env(safe-area-inset-bottom)))}
 .navC{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:10px;padding:0 14px;border:0;border-radius:12px;background:var(--ink2);color:var(--sand);font-family:Barlow,sans-serif;text-align:left;cursor:pointer}.navC strong{flex:1;min-width:0;font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}.navC span{font-size:13px;font-weight:700;color:var(--aqua)}.navC:disabled{cursor:default}.navC:disabled strong{font-size:15px;font-weight:600}.navC:disabled span{display:none}
-#vjLlegue[hidden]{display:none}#vjLlegue[hidden]+.sos{justify-content:center;text-align:center}.navM.conV.preg{height:max(130px,calc(100dvh - 470px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}.navM.preg+.pad .duo{display:none}#vjBar.preg{background:var(--gold);color:#10303d}#vjBar.preg strong{color:#10303d}#vjBar.preg i{background:#c8323a}
+#vjLlegue[hidden]{display:none}#vjLlegue[hidden]+.sos{justify-content:center;text-align:center}.navM.conV.preg{height:max(130px,calc(100dvh - 470px - var(--st) - env(safe-area-inset-bottom)))}.navM.preg+.pad .duo{display:none}#vjBar.preg{background:var(--gold);color:#10303d}#vjBar.preg strong{color:#10303d}#vjBar.preg i{background:#c8323a}
 .navB{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:8px;margin-top:12px}.navB .btn{padding:0 10px;font-size:12px;min-height:52px}.navB .sos{min-height:52px;padding:0 18px}
 .navT{display:flex;align-items:center;gap:10px;padding:0 18px 10px}.navT .vjEst{flex:1;min-width:0;flex-wrap:wrap;gap:0 10px;padding:8px 14px}.navT .vjEst span{flex:1;min-width:0}.navT .vjEst small{flex-basis:100%;padding-left:20px}.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.duo>div{background:var(--ink2);border-radius:12px;padding:8px 12px;min-width:0}.duo span{display:block;font-size:12px;color:var(--muted)}.duo strong{display:block;font-size:20px;line-height:1.15;margin-top:2px}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.trio>div{background:var(--ink2);border-radius:12px;padding:10px;min-width:0}.trio span{display:block;font-size:12px;color:var(--muted)}.trio strong{display:block;font-size:18px;line-height:1.15;margin-top:2px}
@@ -161,7 +175,7 @@ body.inst-mini:not(.sin-inst){padding-bottom:calc(140px + env(safe-area-inset-bo
 .instmini span{background:var(--aqua);color:#10303d;border-radius:99px;padding:4px 10px;font-size:12px}
 .solBadge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--lime);color:var(--ink);font:700 12px/1 Barlow,sans-serif;align-items:center;justify-content:center}
 html,body{overscroll-behavior-y:contain}
-#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) - 52px);width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#10303d;border:1.5px solid var(--aqua);box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:45;pointer-events:none;opacity:0;will-change:transform}
+#ptr{position:fixed;left:50%;top:calc(var(--st) - 52px);width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#10303d;border:1.5px solid var(--aqua);box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:45;pointer-events:none;opacity:0;will-change:transform}
 #ptr svg{transition:transform .15s}#ptr.listo svg{transform:rotate(180deg)}
 #ptr.anim{transition:transform .25s ease,opacity .25s ease}
 #ptr.carga svg{animation:ptrGira .8s linear infinite}
@@ -626,7 +640,7 @@ const V = {};
 
 const PRONTO = (compacto) => `<div role="note" style="display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--ink2);border:1.5px solid var(--lime);border-radius:16px;padding:12px 14px;margin:${compacto?'0 0 14px':'18px 0 0'}"><span aria-hidden="true" style="font-size:20px;line-height:1">🚧</span><span><span class="k" style="display:block;color:var(--lime);font-size:12px">Próximamente gran lanzamiento</span><span style="font-size:14px;line-height:1.45;color:var(--sand)">Pero como tú eres de la familia Water Pro, ¡por eso ya estás aquí! Algunas partes aún las estamos terminando.${compacto ? ' <a href="#/buzon" style="color:var(--lime);font-weight:700">Cuéntanos qué te hace falta →</a>' : ''}</span></span></div>`;
 V.login = () => `
-<div class="pad" style="padding-top:calc(40px + env(safe-area-inset-top));text-align:center;position:relative"><div style="position:absolute;top:calc(12px + env(safe-area-inset-top));right:18px">${WA_LANG_BTN()}</div>
+<div class="pad" style="padding-top:calc(40px + var(--st));text-align:center;position:relative"><div style="position:absolute;top:calc(12px + var(--st));right:18px">${WA_LANG_BTN()}</div>
 <img src="${LOGO}" alt="Water App by Water Pro" style="height:86px;width:auto">
 <img src="${CAP}" alt="" style="display:block;width:130px;height:130px;border-radius:50%;object-fit:cover;margin:22px auto 0;border:4px solid var(--aqua)">
 <h1 class="t" style="margin-top:18px">¡Buena mar, marinero!</h1>
@@ -2679,10 +2693,16 @@ const sa = document.createElement('script'); sa.src = 'admin.js?v=5'; sa.onload 
 /* Versión nueva publicada: se instala sola y la app se recarga en cuanto no haya un formulario abierto. */
 if ('serviceWorker' in navigator) {
   let recargar = false;
-  const intentar = () => { if (recargar && !ANCLAJE.v && !document.querySelector('.modal')) location.reload(); };
+  /* Nunca recarga en medio de un SOS, un viaje, el mapa, el chat, un examen, una historia o algo a medio escribir: espera a que salga de ahí. */
+  const ocupada = () => ANCLAJE.v || document.querySelector('.modal,.crVz') || /^#\/(sos|viaje|mapa|ruta|chat|ripa|ancla|aprende)/.test(location.hash) || [...document.querySelectorAll('textarea,input')].some(x => !/^(checkbox|radio|file|hidden)$/.test(x.type) && x.value !== x.defaultValue);
+  const intentar = () => { if (recargar && !ocupada()) location.reload(); };
   if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { recargar = true; intentar(); });
   new MutationObserver(intentar).observe(document.body, { childList: true });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { intentar(); navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); } });
+  let ult = Date.now();
+  const buscar = () => { if (document.hidden) return; ult = Date.now(); navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { intentar(); buscar(); } });
+  /* Con la app abierta y a la vista también se busca la versión nueva: al cambiar de pantalla, máximo una vez por minuto. */
+  addEventListener('hashchange', () => { setTimeout(intentar, 300); if (Date.now() - ult > 60000) buscar(); });
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => setTimeout(() => PUSH.sincronizar().then(() => { if (/^#\/perfil/.test(location.hash)) render(); }), 2500)).catch(() => {});
 </script>
