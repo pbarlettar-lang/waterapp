@@ -2327,4 +2327,13 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Todavía no ha publicado.":"No posts yet.",
 "No encontramos a esa persona en Crew.":"We couldn't find that person on Crew.",
 "Quitada":"Removed",
+"Tu historia":"Your story",
+"Historias":"Stories",
+"Historia":"Story",
+"Nueva historia":"New story",
+"Dura 24 horas y se borra sola.":"It lasts 24 hours, then deletes itself.",
+"Se va para todos":"Removed for everyone",
+"Historia borrada.":"Story deleted.",
+"¡Listo! Tu historia ya se ve.":"Done! Your story is live.",
+"Tu historia ya salió en Crew":"Your story is live on Crew",
 };
