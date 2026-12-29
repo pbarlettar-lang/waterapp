@@ -23,9 +23,9 @@
 <script src="/app/riesgos.js"></script>
 <script src="/app/rutas.js"></script><script src="/app/mapas.js"></script>
 <script src="/app/cursos.js"></script>
-<script src="/app/ripa.js"></script>
+<script src="/app/ripa.js"></script><script src="/app/senales.js"></script>
 <script src="/app/anclaje.js"></script>
-<script src="/app/puntos.js"></script><script src="/app/botes.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script>
+<script src="/app/puntos.js"></script><script src="/app/botes.js"></script><script src="/app/perfil-prov.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script>
 <script src="/app/mar.js"></script>
 <script src="/app/crew.js"></script><script src="/app/crew-chat.js"></script><script src="/app/zarpes.js"></script><script src="/app/crew-video.js"></script><script src="/app/compartir.js"></script><script src="/app/crew-grupos.js"></script><script src="/app/crew-noticias.js"></script>
 <style>/* Letras de la marca guardadas en la app: no se esperan de otro servidor. Barlow y Bowlby One, licencia SIL OFL 1.1. */
@@ -86,6 +86,9 @@ textarea.in{min-height:90px;resize:vertical}
 .ico{width:44px;height:44px;border-radius:14px;background:var(--sea);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .list{display:flex;flex-direction:column;gap:12px}
 .lnk{color:var(--sand);text-decoration:none;display:flex;gap:12px}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dt{background:var(--card);border-radius:20px;padding:8px 8px 12px;color:var(--sand);text-decoration:none;text-align:center}.dt .art{display:block;border-radius:14px;padding:12px 8px 26px;margin-bottom:10px}.dt svg{display:block;width:100%;height:84px}.dt img{display:block;margin:-36px auto 6px;position:relative;border-radius:50%;border:4px solid var(--card);background:#fff;box-sizing:content-box}.dt strong{display:block;font-size:17px}.dt .mut{font-size:13px}.dt:active,.tw:active{transform:scale(.97)}
+.tw{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 14px;border-radius:16px;background:var(--card);color:var(--sand);text-decoration:none;font-size:15px}.tw.on{background:var(--lime);color:#1f3510}
 .star{color:var(--gold)}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--aqua)}
 .empty{text-align:center;padding:26px 18px;color:var(--muted);line-height:1.5}
@@ -238,6 +241,14 @@ const capitaniaCerca = (lat, lon) => {
   if (lat == null || lon == null) return null;
   const c = CAPITANIAS.map(x => ({ n: x[0], cel: x[3], km: 111.2 * Math.hypot(x[1] - lat, (x[2] - lon) * Math.cos(lat * Math.PI / 180)) })).sort((a, b) => a.km - b.km)[0];
   return c.km <= 200 && c.cel ? c : null;
+};
+/* Estaciones de Control de Tráfico y Vigilancia Marítima de la DIMAR (nombre oficial): celulares de la lista "Contactos torres de control - DIMAR" que entregó Paolo Barletta el 29 dic 2026.
+   No están en las páginas de la DIMAR que revisamos. Ubicación aproximada de cada ciudad. */
+const ESTACIONES = [['Barranquilla',10.99,-74.79,'573104760683'],['Santa Marta',11.24,-74.21,'573223517341'],['Cartagena',10.42,-75.55,'573104764078'],['Coveñas',9.40,-75.68,'573213926092'],['Turbo',8.09,-76.73,'573223517343'],['San Andrés',12.58,-81.70,'573502645573'],['Buenaventura',3.88,-77.07,'573223517342'],['Tumaco',1.81,-78.76,'573104764888']];
+const estacionCerca = (lat, lon) => {
+  if (lat == null || lon == null) return null;
+  const e = ESTACIONES.map(x => ({ n: x[0], wa: x[3], km: 111.2 * Math.hypot(x[1] - lat, (x[2] - lon) * Math.cos(lat * Math.PI / 180)) })).sort((a, b) => a.km - b.km)[0];
+  return e.km <= 200 && e.wa ? e : null;
 };
 const horarioCap = n => n === 'Barranquilla' ? 'Lunes a viernes, 7:30 a 12 y 1 a 4:30' : 'Lunes a viernes, 8 a 12 y 2 a 6';
 const CAP = '/capitan.jpg';
@@ -1115,7 +1126,7 @@ V.prov = id => {
   if (!p) return `${cab('Proveedor','directorio')}<div class="empty">No encontramos este proveedor.</div>`;
   const mia = S.datos.misCalificaciones[p.id] || 0;
   return `${cab(esCapitan(p) ? 'Capitán' : 'Proveedor', esCapitan(p) ? 'capitanes' : 'directorio')}<div class="pad">
-${esCapitan(p) ? capPerfil(p) : `${p.foto ? (/^data:image/.test(p.foto) ? `<div style="background:#fff;border-radius:20px;height:150px;display:flex;align-items:center;justify-content:center;padding:16px"><img src="${esc(p.foto)}" alt="Logo de ${esc(p.nombre)}" style="max-width:100%;max-height:118px;object-fit:contain"></div>` : `<img src="${esc(p.foto)}" alt="" style="width:100%;height:170px;object-fit:cover;border-radius:20px">`) : ''}
+${PERFILPROV.boton(p)}${esCapitan(p) ? capPerfil(p) : `${p.foto ? (/^data:image/.test(p.foto) ? `<div style="background:#fff;border-radius:20px;height:150px;display:flex;align-items:center;justify-content:center;padding:16px"><img src="${esc(p.foto)}" alt="Logo de ${esc(p.nombre)}" style="max-width:100%;max-height:118px;object-fit:contain"></div>` : `<img src="${esc(p.foto)}" alt="" style="width:100%;height:170px;object-fit:cover;border-radius:20px">`) : ''}
 <div class="row" style="justify-content:space-between;margin-top:14px"><span class="k" style="color:var(--lime)">${esc(tipoEmpresa(p))}</span>${rating(p)}</div>
 <h2 class="disp" style="margin:6px 0 0;font-size:24px">${esc(p.nombre)}</h2>
 <p class="mut row" style="margin:6px 0 0;gap:6px">${ic('pin','var(--muted)',16)}${esc(p.ciudad)}</p>
@@ -1141,7 +1152,7 @@ const probarAvisoCert = async (b, p) => {
 };
 V.prov.mount = id => {
   const p = S.datos.proveedores.find(x => x.id === id); if (!p) return;
-  PUNTOS.lista($('#capPtos'), { cp: p.id });
+  PUNTOS.lista($('#capPtos'), { cp: p.id }); PERFILPROV.montar(p);
   const av = $('#avisoCert');
   if (av) av.onclick = () => modal(`<h2 class="t" style="font-size:22px">Avisar a todos</h2><p class="mut" style="margin:6px 0 0;line-height:1.45">Les llega a todos los que tienen activadas las notificaciones. Al tocarla abre este perfil.</p>
 <div class="cd" style="margin-top:14px;padding:12px"><strong style="display:block">Nuevo ${esCapitan(p) ? 'capitán' : 'proveedor'} Water Pro Certified</strong><span class="mut" style="font-size:14px">${esCapitan(p) ? 'El capitán ' : ''}${esc(p.nombre)} ya tiene el sello Water Pro Certified. Toca para ver su perfil.</span></div>
@@ -1183,6 +1194,8 @@ V.herramientas = () => {
   return `${cab('Tools')}<div class="pad list">
 ${t('mira','Map','Mapa en vivo, brújula, velocidad y alarma de ancla','mapa','var(--lime)')}
 ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
+${dimarFila()}
+${t('radio','Señales','Boyas, qué decir por el radio y alfabeto','senales','var(--gold)')}
 ${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde tanquear','ruta')}
 ${t('pez','Fishing','Qué está picando, cómo está el mar, Fish ID y vedas','pesca')}
 ${t('pin','Rutas de la gente','Crea la tuya, compártela y navega las de los demás','rutas','var(--lime)')}
@@ -1208,10 +1221,19 @@ V.pesca.mount = async a => {
 };
 V.hoy = () => MAR.vista();
 V.hoy.mount = () => MAR.montar();
-V.clima = () => `${cab('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="sol"></div><a class="cd lnk" href="#/hoy" style="margin-top:14px;align-items:center">${ic('bell','var(--aqua)')}<span style="flex:1"><strong style="display:block">El mar de hoy</strong><span class="mut" style="font-size:14px">El resumen de tu zona, cada mañana</span></span></a><div id="horas" style="margin-top:14px"></div>
+/* Botón al mapa oficial de viento de la DIMAR (SIPSEM), centrado en el punto. Solo cubre los mares de Colombia: fuera de ahí no sale. */
+const dimarMapa = (lat, lon) => {
+  if (lat == null || lon == null) return ''; lat = Number(lat); lon = Number(lon); if (!(lat > -5 && lat < 17 && lon > -85 && lon < -66)) return '';
+  const p = lat.toFixed(4) + ',' + lon.toFixed(4); return `https://meteorologia.dimar.mil.co/sipsem-web/?capa=viento&amp;z=8&amp;c=${p}&amp;sonda=${p}`;
+};
+const dimarBoton = (lat, lon, fuerte) => {
+  const u = dimarMapa(lat, lon); if (!u) return '';
+  return `<a class="cd lnk" data-dimar href="${u}" target="_blank" rel="noopener" style="margin-top:14px;align-items:center${fuerte ? ';border:1.5px solid var(--gold)' : ''}"><img src="/app/dimar.png" alt="" width="44" height="44" style="border-radius:12px;flex-shrink:0"><span style="flex:1"><strong style="display:block">Pronóstico oficial de la DIMAR</strong><span class="mut" style="font-size:14px">${fuerte ? 'Condiciones fuertes: míralo antes de salir' : 'Abre su mapa de viento en esta zona'}</span></span></a>`;
+};
+V.clima = () => `${cab('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="dimar"></div><div id="sol"></div><a class="cd lnk" href="#/hoy" style="margin-top:14px;align-items:center">${ic('bell','var(--aqua)')}<span style="flex:1"><strong style="display:block">El mar de hoy</strong><span class="mut" style="font-size:14px">El resumen de tu zona, cada mañana</span></span></a><div id="horas" style="margin-top:14px"></div>
 <div class="cd" style="margin-top:14px"><p class="k" style="margin:0 0 8px;color:var(--lime)">Escala Douglas</p>${DG.slice(0, 8).map((x, i) => `<div class="rp" style="padding:6px 0"><span class="dgs" style="background:${DGCOL[i]};color:${i >= 7 ? '#fff' : '#10303d'}">${i}</span><span class="mini">${olaSVG(i)}</span><span><strong>${x[0]}</strong> <span class="mut" style="font-size:13px">· ${['0 m','hasta 0,1 m','0,1 a 0,5 m','0,5 a 1,25 m','1,25 a 2,5 m','2,5 a 4 m','4 a 6 m','6 a 9 m'][i]}</span><span class="mut" style="display:block;font-size:12px">${x[1]}</span></span></div>`).join('')}<p class="mut" style="font-size:13px;margin:8px 0 0">8 y 9: mar montañosa y enorme (más de 9 m).</p></div></div>`;
 V.clima.mount = async () => {
-  const pinta = w => { if (!$('#wx2')) return; $('#wx2').innerHTML = wxCard(w, true); montarCambio(pinta); $('#sol').innerHTML = w.sol ? `<div class="cd row" style="margin-top:14px">${ic('sun','var(--lime)')}<span style="flex:1"><span class="mut" style="display:block;font-size:13px">Sale el sol</span><strong>${w.sol[0]}</strong></span><span style="flex:1"><span class="mut" style="display:block;font-size:13px">Se oculta el sol</span><strong>${w.sol[1]}</strong></span></div>` : ''; $('#horas').innerHTML = w.horas.length ? `<div class="cd"><p class="k" style="margin:0 0 6px;color:var(--lime)">Próximas horas</p>${w.horas.map(h => `<div class="rp"><span class="dgs" style="background:${h.d == null ? '#c9c0b4' : DGCOL[h.d]};color:${h.d >= 7 ? '#fff' : '#10303d'}">${h.d == null ? '–' : h.d}</span><strong style="width:48px">${h.h}</strong><span style="flex:1">${ic('wind','var(--aqua)',16)} ${Math.round(h.v)} kn <span class="mut">(ráf. ${Math.round(h.g)})</span></span><span>${ic('wave','var(--aqua)',16)} ${h.o == null ? '--' : h.o + ' m'}</span></div>`).join('')}</div>` : ''; };
+  const pinta = w => { if (!$('#wx2')) return; $('#wx2').innerHTML = wxCard(w, true); montarCambio(pinta); $('#dimar').innerHTML = w.lat == null ? '' : dimarBoton(w.lat, w.lon); $('#sol').innerHTML = w.sol ? `<div class="cd row" style="margin-top:14px">${ic('sun','var(--lime)')}<span style="flex:1"><span class="mut" style="display:block;font-size:13px">Sale el sol</span><strong>${w.sol[0]}</strong></span><span style="flex:1"><span class="mut" style="display:block;font-size:13px">Se oculta el sol</span><strong>${w.sol[1]}</strong></span></div>` : ''; $('#horas').innerHTML = w.horas.length ? `<div class="cd"><p class="k" style="margin:0 0 6px;color:var(--lime)">Próximas horas</p>${w.horas.map(h => `<div class="rp"><span class="dgs" style="background:${h.d == null ? '#c9c0b4' : DGCOL[h.d]};color:${h.d >= 7 ? '#fff' : '#10303d'}">${h.d == null ? '–' : h.d}</span><strong style="width:48px">${h.h}</strong><span style="flex:1">${ic('wind','var(--aqua)',16)} ${Math.round(h.v)} kn <span class="mut">(ráf. ${Math.round(h.g)})</span></span><span>${ic('wave','var(--aqua)',16)} ${h.o == null ? '--' : h.o + ' m'}</span></div>`).join('')}</div>` : ''; };
   try { pinta(await clima()); } catch (e) { toast('No pudimos cargar el clima.'); }
 };
 
@@ -1738,6 +1760,47 @@ V.checklist.mount = () => {
   $('#reset').onclick = () => { const on = ls.get('wa_check', {}); Object.keys(on).filter(k => k.startsWith(tabCheck + ':')).forEach(k => delete on[k]); ls.set('wa_check', on); render(); };
 };
 
+/* DIMAR: todo lo de la autoridad marítima en una sola pantalla. Son enlaces a sus canales: Water App no es la DIMAR. */
+const dimarFila = (est = '') => `<a class="cd lnk" href="#/dimar" style="${est}align-items:center"><img src="/app/dimar.png" alt="" width="48" height="48" style="border-radius:14px;flex-shrink:0"><span style="flex:1"><strong style="display:block">DIMAR</strong><span class="mut" style="font-size:14px">Estaciones de control, zarpe y pronóstico oficial</span></span></a>`;
+/* dibujos de los botones grandes: se leen sin texto */
+const DIMAR_ART = {
+  zarpe: '<svg viewBox="0 0 160 84" aria-hidden="true"><circle cx="126" cy="24" r="13" fill="#f5c451"/><path d="M78 8v46H42z" fill="#fff"/><path d="M84 18v36h26z" fill="#ebe3d8"/><path d="M34 59h88l-12 15H48z" fill="#f5797c"/><path d="M0 76q13-8 26 0t26 0 26 0 26 0 26 0 30 0v8H0z" fill="#22b5e3"/></svg>',
+  mar: '<svg viewBox="0 0 160 84" fill="none" stroke-linecap="round" stroke-width="6" aria-hidden="true"><path d="M14 26h74a12 12 0 1 0-12-12" stroke="#fff"/><path d="M34 42h92a13 13 0 1 1-13 13" stroke="#f5c451"/><path d="M8 58h62" stroke="#bde682"/><path d="M4 76q13-9 26 0t26 0 26 0 26 0 26 0 22 0" stroke="#22b5e3"/></svg>',
+  barcos: '<svg viewBox="0 0 160 84" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"><circle cx="80" cy="42" r="14"/><circle cx="80" cy="42" r="28"/><circle cx="80" cy="42" r="42"/></g><path d="M80 42 108 11A42 42 0 0 1 121 36z" fill="#bde682" opacity=".45"/><path d="m0-10 7 18-7-4-7 4z" fill="#bde682" transform="translate(52 28) rotate(40)"/><path d="m0-10 7 18-7-4-7 4z" fill="#f5797c" transform="translate(102 58) rotate(-60)"/><path d="m0-10 7 18-7-4-7 4z" fill="#f5c451" transform="translate(134 26) rotate(120)"/><path d="m0-10 7 18-7-4-7 4z" fill="#22b5e3" transform="translate(24 60) rotate(80)"/><circle cx="80" cy="42" r="4" fill="#fff"/></svg>',
+  cap: '<svg viewBox="0 0 160 84" aria-hidden="true"><path d="M80 22 22 6v26zM80 22l58-16v26z" fill="#f5c451" opacity=".5"/><path d="M70 30h20l7 44H63z" fill="#fff"/><path d="M68 44h24l2 12H66z" fill="#f5797c"/><path d="M70 16h20v14H70z" fill="#f5c451"/><path d="m80 4 14 12H66z" fill="#f5797c"/><path d="M36 74h88v10H36z" fill="#24404a"/></svg>'
+};
+/* mensaje a la torre: lleva la ubicación solo si es de este momento; si no hay GPS, abre igual y sin ella */
+const torreWa = (n, p) => { const u = (S.datos && S.datos.usuario) || {}; return `https://wa.me/${n}?text=` + encodeURIComponent(`Hola, soy ${u.nombre || 'navegante'}.${p ? `\nMi ubicación ahora: ${coordTxt(p)}\nhttps://maps.google.com/?q=${p.lat.toFixed(5)},${p.lon.toFixed(5)}\n\n` : ' '}Quiero reportar una novedad: `); };
+V.dimar = () => {
+  const w = S.wx || {}, u = (S.datos && S.datos.usuario) || {}, g = S.pos && Date.now() - (S.posT || 0) < 600e3 ? S.pos : w, km = e => Math.hypot(e[1] - g.lat, e[2] - g.lon), ubi = g.lat != null;
+  const torres = ubi ? ESTACIONES.slice().sort((a, b) => km(a) - km(b)) : ESTACIONES;   // primero la más cercana a la persona o al lugar del clima
+  const tile = (id, href, art, t, sub, fondo, logo) => `<a class="dt" id="${id}" href="${href}"${href[0] === '#' ? '' : ' target="_blank" rel="noopener"'}><span class="art" style="background:${fondo}">${DIMAR_ART[art]}</span><img src="/app/${logo}.png" alt="" width="52" height="52"><strong>${t}</strong><span class="mut">${sub}</span></a>`;
+  return `${cab('DIMAR','herramientas')}<div class="pad">
+<div style="text-align:center"><img src="/app/dimar.png" alt="Logo de la DIMAR" width="92" height="92" style="border-radius:24px"><p class="mut" style="margin:8px 0 0;font-size:13px">Water App no es parte de la DIMAR</p></div>
+<a class="btn w" href="tel:146" style="margin-top:14px;background:var(--red);color:#fff;font-size:16px;min-height:56px">${ic('phone','#fff')}<span>Emergencia 146</span></a>
+<div class="dg" style="margin-top:14px">
+${tile('sitmar', 'https://sitmar.dimar.mil.co/core/', 'zarpe', 'Zarpe', 'Sitmar', 'linear-gradient(160deg,#1d5f86,#123a52)', 'sitmar')}
+${tile('sipsem', dimarMapa(g.lat, g.lon) || 'https://meteorologia.dimar.mil.co/sipsem-web/', 'mar', 'Viento y olas', 'DIMAR', 'linear-gradient(160deg,#35508f,#1c2b55)', 'dimar')}
+${tile('ais', `https://www.marinetraffic.com/en/ais/home/centerx:${(ubi ? Number(g.lon) : -74.789).toFixed(3)}/centery:${(ubi ? Number(g.lat) : 10.964).toFixed(3)}/zoom:${ubi ? 11 : 13}`, 'barcos', 'Barcos en vivo', 'MarineTraffic', 'linear-gradient(160deg,#14606b,#0d3440)', 'marinetraffic')}
+${tile('vercaps', '#/dimar', 'cap', 'Capitanías', 'Teléfonos', 'linear-gradient(160deg,#5b4a86,#33284f)', 'dimar')}
+</div>
+<div id="caps" hidden class="cd" style="margin-top:12px"><p class="mut" style="font-size:14px;margin:0 0 6px">Horario de oficina</p>
+${CAPITANIAS.filter(c => c[3]).map(c => `<a class="row" href="tel:+57${c[3]}" style="color:var(--sand);text-decoration:none;padding:9px 0">${ic('phone','var(--aqua)')}<span style="flex:1"><strong style="display:block">${c[0]}</strong><span class="mut" style="font-size:13px">${horarioCap(c[0])}</span></span><span class="mut" style="font-size:14px">${c[3].replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}</span></a>`).join('')}
+<p class="mut" style="font-size:12px;margin:8px 0 0">Fuente: directorio de la DIMAR, revisado el 28 de diciembre de 2026.</p></div>
+<h2 style="font-size:18px;line-height:1.25;margin:24px 0 4px">Estaciones de Control de Tráfico y Vigilancia Marítima</h2><p class="mut" style="font-size:14px;margin:0 0 10px">Escríbeles por WhatsApp</p>
+<div class="dg" id="torres" style="gap:10px">${torres.map((e, i) => `<a class="tw ${ubi && !i ? 'on' : ''}" target="_blank" rel="noopener" data-wa="${e[3]}" href="${torreWa(e[3])}">${ic('wa', ubi && !i ? '#1f3510' : 'var(--lime)', 24)}<strong>${e[0]}</strong></a>`).join('')}</div></div>`;
+};
+V.dimar.mount = () => {
+  const caja = $('#torres'), ts = [...caja.querySelectorAll('[data-wa]')]; let fix = null, pidiendo = null;
+  const fresca = () => fix && Date.now() - fix.t < 60e3;
+  const pide = () => pidiendo || (pidiendo = new Promise(ok => {
+    if (!navigator.geolocation) return ok();
+    navigator.geolocation.getCurrentPosition(p => { fix = { lat: p.coords.latitude, lon: p.coords.longitude, t: Date.now() }; S.pos = { lat: +fix.lat.toFixed(5), lon: +fix.lon.toFixed(5) }; S.posT = fix.t; S.posNo = false; ts.forEach(a => a.href = torreWa(a.dataset.wa, fix)); ok(); }, () => ok(), { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 });
+    setTimeout(ok, 20000);   // si nadie contesta el permiso, se sigue sin ubicación
+  }).then(() => { pidiendo = null; }));
+  if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(p => { if (p.state !== 'granted') return; pide(); const r = setInterval(() => { if (!caja.isConnected) return clearInterval(r); if (!document.hidden) pide(); }, 45000); }).catch(() => {});
+  ts.forEach(a => a.onclick = async e => { if (fresca()) return; e.preventDefault(); if (a.dataset.va) return; a.dataset.va = '1'; const b = a.querySelector('strong'), t = b.textContent; b.textContent = 'Buscando tu ubicación…'; await pide(); b.textContent = t; delete a.dataset.va; if (!caja.isConnected) return; location.href = torreWa(a.dataset.wa, fresca() ? fix : null); });
+  $('#vercaps').onclick = e => { e.preventDefault(); const c = $('#caps'); c.hidden = !c.hidden; if (!c.hidden) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }; };
 V.seguridad = () => {
   const tips = [['Revisa el pronóstico','Consulta el boletín meteomarino oficial de la DIMAR y las condiciones de viento y oleaje. Si el mar no está para salir, no se sale.'],['Avisa tu plan','Cuéntale a alguien en tierra tu ruta, cuántos van a bordo y a qué hora regresas.'],['Chaleco para todos','Uno de la talla correcta por persona, a la mano. Los niños, siempre puesto.'],['Regla de los tercios','Un tercio del combustible para ir, uno para volver y uno de reserva.'],['Equipo de seguridad','Radio VHF, luces, bengalas, botiquín, ancla con suficiente cabo, agua y linterna.'],['Respeta a los demás','Baja la velocidad cerca de bañistas, kayaks y zonas de buceo. Nada de alcohol para quien lleva el timón.'],['Ancla con cuidado','Nunca sobre coral ni pastos marinos.'],['Deja el mar mejor','Lleva bolsa para tu basura y recoge lo que encuentres flotando.']];
   return `${cab('Seguridad','herramientas')}<div class="pad">
@@ -1749,10 +1812,7 @@ V.seguridad = () => {
 <div class="row" style="padding:8px 0">${ic('radio','var(--aqua)')}<span><strong>VHF canal 16</strong> · llamada de socorro "MAYDAY"</span></div>
 <a class="row" href="tel:112" style="color:var(--sand);text-decoration:none;padding:8px 0">${ic('phone','var(--muted)')}<span><strong>112</strong> · Policía Nacional</span></a>
 <a class="row" href="tel:123" style="color:var(--sand);text-decoration:none;padding:8px 0">${ic('phone','var(--muted)')}<span><strong>123</strong> · Línea de emergencias</span></a></div>
-<div class="cd" style="margin-top:12px;padding-top:4px;padding-bottom:4px"><details class="det" id="caps"><summary><span>Capitanías de Puerto por ciudad</span></summary>
-<p class="mut" style="font-size:14px;line-height:1.45;margin:0 0 6px">Para trámites y consultas en horario de oficina. En una emergencia, llama al 146.</p>
-${CAPITANIAS.filter(c => c[3]).map(c => `<a class="row" href="tel:+57${c[3]}" style="color:var(--sand);text-decoration:none;padding:9px 0">${ic('phone','var(--aqua)')}<span style="flex:1"><strong style="display:block">${c[0]}</strong><span class="mut" style="font-size:13px">${horarioCap(c[0])}</span></span><span class="mut" style="font-size:14px">${c[3].replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}</span></a>`).join('')}
-<p class="mut" style="font-size:12px;margin:8px 0">Fuente: directorio de la DIMAR, revisado el 28 de diciembre de 2026.</p></details></div>
+${dimarFila('margin-top:12px;')}
 <h2 class="k mut" style="margin:20px 0 10px;font-weight:400">Antes y durante la navegación</h2>
 <div class="list" style="gap:8px">${tips.map((t, i) => `<div class="cd" style="padding:14px"><strong>${i + 1}. ${t[0]}</strong><p class="mut" style="margin:4px 0 0;font-size:14px;line-height:1.45">${t[1]}</p></div>`).join('')}</div></div>`;
 };
@@ -1947,7 +2007,9 @@ async function llamarCapitan() {
   } catch (err) { cerrar(err.message); }
 }
 
-V.ripa = arg => `${cab('RIPA', 'seguridad')}<div id="ripa">${RIPA.html(arg)}</div>`;
+V.senales = a => SENALES.vista(a);
+V.senales.mount = a => SENALES.montar(a);
+V.ripa = arg => `${cab('RIPA', arg === 'luces' ? 'senales' : 'seguridad')}<div id="ripa">${RIPA.html(arg)}</div>`;
 V.ripa.mount = () => RIPA.montar();
 
 /* SOS */
@@ -1964,6 +2026,7 @@ V.sos = () => {
 ${aQuienSOS().length ? `<a class="cd row" href="#/contactos" style="padding:12px 14px;color:inherit;text-decoration:none">${ic('user','var(--lime)')}<span style="font-size:14px"><strong>Les avisamos a tus contactos</strong> con tu ubicación: <span translate="no">${esc(aQuienSOS().map(c => c.nombre.split(' ')[0]).join(', '))}</span></span></a>`
  : `<a class="cd row" href="#/contactos" style="padding:12px 14px;color:inherit;text-decoration:none;border:1.5px solid var(--lime)">${ic('plus','var(--lime)')}<span style="font-size:14px"><strong>Registra a tus contactos de emergencia</strong> para que les llegue tu ubicación</span></a>`}</div>
 <div class="row cd" style="margin-top:14px;background:var(--sea);text-align:left">${ic('radio','var(--aqua)',26)}<span style="font-size:14px">¿Sin señal? Usa el <strong>radio VHF, canal 16</strong>: di "MAYDAY" tres veces y tu posición.</span></div>
+<a href="#/senales/radio" style="display:block;margin-top:14px;font-weight:700">Qué decir por el radio</a>
 <a href="#/ripa" style="display:block;margin-top:14px;font-weight:700">Ver las señales de auxilio del RIPA</a></div>`;
 };
 V.sos.mount = () => {
@@ -2089,6 +2152,7 @@ V.sosActivo.info = () => {
 <p class="mut" style="font-size:13px;line-height:1.4;margin:6px 0 0">${s.gc ? 'Le enviamos la alerta a Guardacostas. Llama igual para confirmar.' : 'Guardacostas no recibe avisos de la app: tienes que llamar o usar el VHF 16.'}</p>
 <div id="sosAv" style="margin-top:10px">${V.sosActivo.aviso()}</div>
 <a class="btn sec w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${GC_WA}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','currentColor',18)}WhatsApp a Guardacostas</a>
+${(e => e ? `<a class="btn sec w" id="sosEst" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${e.wa}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','currentColor',18)}<span>WhatsApp a la Estación de Control</span></a>` : '')(estacionCerca(s.lat, s.lon))}
 ${(c => c ? `<a class="btn sec w" id="sosCap" style="margin-top:8px" href="tel:+57${c.cel}">${ic('phone','currentColor',18)}<span>Capitanía de ${c.n}</span></a><p class="mut" style="font-size:12px;line-height:1.4;margin:6px 0 0">Es la oficina de la DIMAR más cercana, no una línea de emergencia. <span>${horarioCap(c.n)}.</span></p>` : '')(capitaniaCerca(s.lat, s.lon))}
 <p class="mut" style="font-size:12px;margin:8px 0 0">${s.lat ? 'Ubicación: ' + s.lat + ', ' + s.lon : 'Buscando tu ubicación…'} · Registro <span id="sosReg">${esc(/^SIN-RED/.test(s.id) ? 'sin señal, reintentando. Llama al 146' : s.id || '…')}</span></p>`;
 };
@@ -2434,14 +2498,14 @@ let MIS = null;
 const estadoChip = e => { const ap = /aprob/i.test(e), re = /rechaz/i.test(e); return `<span style="flex:none;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;background:${ap ? 'rgba(189,230,130,.15)' : re ? 'rgba(229,72,77,.15)' : 'rgba(34,181,227,.15)'};color:${ap ? 'var(--lime)' : re ? 'var(--coral)' : 'var(--aqua)'}">${ap ? 'Publicada' : re ? 'No aprobada' : 'En verificación'}</span>`; };
 function misEmpresas() {
   if (!MIS) return `<p class="k mut" style="margin:22px 0 10px;font-weight:400">Mi perfil de capitán</p><div class="cd mut" style="font-size:14px">Cargando…</div><p class="k mut" style="margin:22px 0 10px;font-weight:400">Mis empresas</p><div class="cd mut" style="font-size:14px">Cargando…</div>`;
-  const ps = S.datos.proveedores, enDir = nom => ps.find(p => String(p.nombre).trim().toLowerCase() === String(nom).trim().toLowerCase());
+  const ps = S.datos.proveedores, enDir = x => ps.find(p => x.idProv ? p.id === x.idProv : String(p.nombre).trim().toLowerCase() === String(x.empresa).trim().toLowerCase());
   const cap = MIS.find(x => /capit/i.test(x.tipo)), emps = MIS.filter(x => !/capit/i.test(x.tipo));
-  const capP = cap && /aprob/i.test(cap.estado) ? ps.find(p => esCapitan(p) && String(p.nombre).trim().toLowerCase() === String(cap.empresa).trim().toLowerCase()) : null;
+  const capP = cap && /aprob/i.test(cap.estado) ? enDir(cap) : null;
   const capToggle = capP ? licFila() + (capP.licVencida ? '' : `<div class="cd" style="margin-top:10px;display:flex;align-items:center;gap:12px"><span style="flex:1"><strong style="display:block">${capP.ocupado ? 'Ocupado o con contrato fijo' : 'Disponible para que me contraten'}</strong><span class="mut" style="font-size:13px">${capP.ocupado ? 'Sigues en el registro, pero nadie ve tu WhatsApp.' : 'Tu WhatsApp se ve en tu perfil de capitán.'}</span></span><button id="dispTog" role="switch" aria-checked="${!capP.ocupado}" aria-label="Disponible" style="flex:none;width:58px;height:34px;border-radius:99px;border:none;cursor:pointer;position:relative;background:${capP.ocupado ? '#555' : 'var(--lime)'}"><span style="position:absolute;top:4px;${capP.ocupado ? 'left:4px' : 'right:4px'};width:26px;height:26px;border-radius:50%;background:#fff"></span></button></div>`) : '';
   const capCard = cap
-    ? `<${capP ? `a href="#/p/${encodeURIComponent(capP.id)}"` : 'div'} class="cd lnk" style="align-items:center;border:1.5px solid #e3b64a">${capP && capP.foto ? `<img src="${esc(capP.foto)}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none">` : `<span class="ico" style="background:#e3b64a;flex:none">${ic('anchor','#10303d')}</span>`}<span style="flex:1;min-width:0"><strong style="display:block">Capitán ${esc(cap.empresa)}</strong><span class="mut" style="font-size:13px">${capP ? 'Ver mi perfil de capitán' : /rechaz/i.test(cap.estado) ? (cap.nota ? esc(cap.nota) : 'Escríbenos si quieres revisarlo') : 'Estamos verificando tu licencia'}</span></span>${estadoChip(cap.estado)}</${capP ? 'a' : 'div'}>`
+    ? `<${capP ? `a href="#/p/${encodeURIComponent(capP.id)}"` : 'div'} class="cd lnk" style="align-items:center;border:1.5px solid #e3b64a">${capP && capP.foto ? `<img src="${esc(capP.foto)}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none">` : `<span class="ico" style="background:#e3b64a;flex:none">${ic('anchor','#10303d')}</span>`}<span style="flex:1;min-width:0"><strong style="display:block">Capitán ${esc(cap.empresa)}</strong><span class="mut" style="font-size:13px">${capP ? 'Ver o editar mi perfil' : /rechaz/i.test(cap.estado) ? (cap.nota ? esc(cap.nota) : 'Escríbenos si quieres revisarlo') : 'Estamos verificando tu licencia'}</span></span>${estadoChip(cap.estado)}</${capP ? 'a' : 'div'}>`
     : `<button class="lnk" id="capUneteP" style="width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;border:1.5px dashed #e3b64a;background:transparent;color:var(--sand);border-radius:16px;padding:14px;font:inherit"><span class="ico" style="background:#e3b64a;flex:none">${ic('anchor','#10303d')}</span><span style="flex:1"><strong style="display:block">¿Eres capitán?</strong><span class="mut" style="font-size:13px">Crea tu perfil de capitán para que te contraten</span></span>${ic('plus','#f2cf63',22)}</button>`;
-  const empCard = x => { const d = /aprob/i.test(x.estado) ? enDir(x.empresa) : null; return `<${d ? `a href="#/p/${encodeURIComponent(d.id)}"` : 'div'} class="cd lnk" style="align-items:center">${d && d.foto ? `<img src="${esc(d.foto)}" alt="" style="width:52px;height:52px;border-radius:14px;object-fit:contain;background:#fff;padding:3px;flex:none">` : `<span class="ico" style="flex:none">${ic('wrench','var(--aqua)')}</span>`}<span style="flex:1;min-width:0"><strong style="display:block">${esc(x.empresa)}</strong><span class="mut" style="font-size:13px">${esc(x.tipo)}${d ? ' · Ver en el Directorio' : ''}${/rechaz/i.test(x.estado) && x.nota ? ' · ' + esc(x.nota) : ''}</span></span>${estadoChip(x.estado)}</${d ? 'a' : 'div'}>`; };
+  const empCard = x => { const d = /aprob/i.test(x.estado) ? enDir(x) : null; return `<${d ? `a href="#/p/${encodeURIComponent(d.id)}"` : 'div'} class="cd lnk" style="align-items:center">${d && d.foto ? `<img src="${esc(d.foto)}" alt="" style="width:52px;height:52px;border-radius:14px;object-fit:contain;background:#fff;padding:3px;flex:none">` : `<span class="ico" style="flex:none">${ic('wrench','var(--aqua)')}</span>`}<span style="flex:1;min-width:0"><strong style="display:block">${esc(d ? d.nombre : x.empresa)}</strong><span class="mut" style="font-size:13px">${d ? 'Ver o editar mi perfil' : esc(x.tipo)}${/rechaz/i.test(x.estado) && x.nota ? ' · ' + esc(x.nota) : ''}</span></span>${estadoChip(x.estado)}</${d ? 'a' : 'div'}>`; };
   return `<p class="k mut" style="margin:22px 0 10px;font-weight:400">Mi perfil de capitán</p>${capCard}${capToggle}
 <p class="k mut" style="margin:22px 0 4px;font-weight:400">Mis empresas</p><p class="mut" style="margin:0 0 10px;font-size:13px">Cada empresa que manejas tiene su propia ficha en el Directorio. Puedes inscribir varias.</p>
 ${emps.length ? `<div class="list">${emps.map(empCard).join('')}</div>` : ''}
@@ -2581,7 +2645,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Home', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Tools', 'tools'], ['reservas', 'Bookings', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', dimar: 'herramientas', hoy: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', senales: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2602,7 +2666,7 @@ document.addEventListener('visibilitychange', () => {
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
   document.body.classList.remove('en-codigo');
-  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos\b|chat\b|ripa\b|ancla\b|mapa\b|viaje\b|rutas\/.|aprende\/.)/.test(location.hash));
+  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos\b|chat\b|ripa\b|senales\b|ancla\b|mapa\b|viaje\b|rutas\/.|aprende\/.)/.test(location.hash));
   if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = BOTES.aplica(c);
@@ -2619,7 +2683,7 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') { PERMISO.preguntar(); PUSH.pantalla(); }
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'tabla', 'anio'].includes(view) && !(view === 'rutas' && arg) && !(view === 'aprende' && APRENDE.abierto(arg)));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'senales', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'tabla', 'anio'].includes(view) && !(view === 'rutas' && arg) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
@@ -2800,7 +2864,7 @@ ${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:
     setTimeout(async () => {
       const mar = await muestra;
       if (!enInicio() || document.querySelector('.modal') || PERMISO.falta()) { pantallaVista = false; return; }
-      if (!S.token || S.sos || (VIAJE.v && /^#\/(viaje|mapa)\b/.test(location.hash)) || /^#\/(sos|ripa)\b/.test(location.hash) || $('#pushFull')) return;
+      if (!S.token || S.sos || (VIAJE.v && /^#\/(viaje|mapa)\b/.test(location.hash)) || /^#\/(sos|ripa|senales)\b/.test(location.hash) || $('#pushFull')) return;
       // bloqueadas: la explicación sale como mucho una vez por semana, para no insistir en cada apertura
       if (estado() === 'denied') { if (Date.now() - ls.get('wa_push_bloq', 0) > 7 * 864e5) ayuda('bloq'); return; }
       if (estado() !== 'default') return;
@@ -2929,7 +2993,7 @@ const sa = document.createElement('script'); sa.src = 'admin.js?v=6'; sa.onload 
 if ('serviceWorker' in navigator) {
   let recargar = false;
   /* Nunca recarga en medio de un SOS, un viaje, el mapa, el chat, un examen, una historia o algo a medio escribir: espera a que salga de ahí. */
-  const ocupada = () => ANCLAJE.v || document.querySelector('.modal,.crVz') || /^#\/(sos|viaje|mapa|ruta|chat|ripa|ancla|aprende)/.test(location.hash) || [...document.querySelectorAll('textarea,input')].some(x => !/^(checkbox|radio|file|hidden)$/.test(x.type) && x.value !== x.defaultValue);
+  const ocupada = () => ANCLAJE.v || document.querySelector('.modal,.crVz') || /^#\/(sos|viaje|mapa|ruta|chat|ripa|senales|ancla|aprende)/.test(location.hash) || [...document.querySelectorAll('textarea,input')].some(x => !/^(checkbox|radio|file|hidden)$/.test(x.type) && x.value !== x.defaultValue);
   const intentar = () => { if (recargar && !ocupada()) location.reload(); };
   if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { recargar = true; intentar(); });
   new MutationObserver(intentar).observe(document.body, { childList: true });

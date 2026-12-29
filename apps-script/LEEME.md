@@ -265,6 +265,11 @@ Las pestañas "Pesca reportes" y "Pesca fish id" se crean solas. A las 24 horas 
 3. Avisos de vencimiento: apagados. `probarAvisoLicencia` le manda los dos correos solo a Paolo. Con su OK, ejecutar una vez `prenderAvisosLicencia`.
 4. Con la licencia vencida nadie ve el contacto del capitán hasta aprobar la nueva (decisión de Paolo). Se apaga con la propiedad `LICENCIA_PAUSA` = `No`.
 
+## Cada proveedor edita su perfil
+
+`PerfilProveedor.gs` es un archivo nuevo; cambian `Proveedores.gs` (una línea en `extrasProveedores_`), `WhatsApp.gs` (`appDatos`, `appMisPostulaciones`, dos funciones en `permitidas` y una en las bloqueadas al revisor) y la guía de `CapitanApp.gs`. Primero el servidor (versión nueva) y después la app (`app/perfil-prov.js`).
+La pestaña "Perfiles cambios" se crea sola: guarda cada dato antes y después. Para devolver un cambio, copiar el valor de "Antes" a la pestaña Proveedores.
+
 ## Crew: News y publicar como Water Pro
 
 `CrewNoticias.gs` es un archivo nuevo; cambian también `Crew.gs` y `CrewGrupos.gs`. En la app: `crew-noticias.js`. No hay funciones nuevas en `permitidas`. La pestaña "Crew noticias" se crea sola.
