@@ -108,7 +108,8 @@ function appCrew(token, antes, una) {
     const gana = mejores(lunes - 6048e5, lunes)[0];
     out.ganadora = gana ? conNota(gana) : null;
     try { out.reto = crewReto_({ todos: todos, V: V, sale: sale, yo: yo, adm: adm, lunes: lunes }); } catch (e) { console.error(e); }
-    if (adm) { const q = {}; R.forEach(r => { if (r[7] === 'Pendiente') q[r[2] + r[3]] = 1; }); todos.concat(historias).forEach(p => { if (p.est === 'En revisión') q['post' + p.id] = 1; }); out.revisar = Object.keys(q).length; }
+    /* el aviso amarillo sale solo si algo ya se escondió o si alguien dice que lo publicaron sin permiso: eso no lo puede decidir la IA */
+    if (adm) { const q = {}, esc = {}; todos.concat(historias).forEach(p => { if (p.est === 'Escondido') esc[p.id] = 1; }); crewF_(crewH_('c')).forEach(r => { if (r[6] === 'Escondido') esc[String(r[0])] = 1; }); R.forEach(r => { if (r[7] === 'Pendiente' && (/sin permiso/.test(r[6]) || esc[String(r[3])])) q[r[2] + r[3]] = 1; }); todos.concat(historias).forEach(p => { if (p.est === 'En revisión') q['post' + p.id] = 1; }); out.revisar = Object.keys(q).length; }
     return out;
   });
 }
@@ -293,6 +294,7 @@ function appCrewReportar(token, tipo, id, motivo, persona) {
       return false;
     });
     if (escondida) pushAdmins_('Crew: se escondió algo por reportes', mot + '. Ya no se ve. Si quieres, míralo.', '/app/#/crew/revisar');
+    else if (/sin permiso/.test(mot) && a.est === 'Publicado') pushAdmins_('Crew: alguien pide quitar una publicación', mot + '. Toca para verla.', '/app/#/crew/revisar');
     return { ok: true };
   });
 }
