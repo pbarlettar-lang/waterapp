@@ -68,6 +68,7 @@ La app funciona también sin estos pasos: la llamada del SOS sale con el saludo 
 
 ## Mi gente y a quién avisar al zarpar (28 de diciembre de 2026)
 
+- Nuevo `Invitar.gs` (pestaña "Invitaciones"): enlaces personales de 7 días para "Mi gente" y contactos de emergencia. En `WhatsApp.gs` se agregan a `permitidas` `appInvitarEnlace`, `appInvitacion` y `appInvitacionAceptar`; en `CapitanApp.gs` cambia la línea de MI PERFIL. Primero Apps Script, después la página.
 - Nuevo `Gente.gs` (pestaña "Mi gente"). Cambian `Viaje.gs` (`appViajeAvisar`, personas elegidas), `ContactosSOS.gs` (el SOS también avisa a las
   personas elegidas; la lista queda fija en "SOS – Avisos" con tipo `lista`), `WhatsApp.gs` (`permitidas` y `gente` en `appDatos`) y `CapitanApp.gs`.
 - El correo "zarpó" sale por Resend con tope de 30 al día en total, para no gastar el cupo de los códigos de ingreso.
