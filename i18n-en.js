@@ -1969,4 +1969,6 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Ver ancla":"See anchor",
 "Te faltan":"To go",
 "Llegas":"You arrive",
-"Enviar dónde estoy":"Send where I am"};
+"Enviar dónde estoy":"Send where I am",
+"Copiar":"Copy",
+"Coordenadas copiadas.":"Coordinates copied."};
