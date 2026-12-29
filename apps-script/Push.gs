@@ -74,8 +74,25 @@ function appPushUltimo(endpoint) {
     return { ok: true, aviso: String(r[5]) === 'Todos' ? aviso(r) : { id: String(r[1]), titulo: 'Water App', texto: 'Tienes una novedad en Water App. Toca para verla.', url: '/app/' } };
   }
   const f = filas_().find(x => String(x[2]) === String(sub[1])), admin = !!f && esAdmin_({ correo: f[6] });
-  const r = filas.find(x => { const t = String(x[5]); return t === 'Todos' || t === 'Persona ' + sub[1] || (admin && (t === 'Administradores' || (t === 'Prueba' && String(x[8]) === String(sub[2])))); });
-  return { ok: true, aviso: r ? aviso(r) : null };
+  const para = filas.map(x => {
+    const t = String(x[5]); if (t === 'Mar') return () => marAviso_(String(x[1]), sub[1]);
+    return t === 'Todos' || t === 'Persona ' + sub[1] || (admin && (t === 'Administradores' || (t === 'Prueba' && String(x[8]) === String(sub[2])))) ? () => aviso(x) : null;
+  });
+  for (let i = 0; i < para.length; i++) {
+    const a = para[i] && para[i](); if (!a) continue;
+    if (a.tag === 'wa-mar') { const p = pushPendiente_(filas, sub); if (p) return { ok: true, aviso: aviso(p) }; }   // un SOS sin entregar va antes que el mar
+    return { ok: true, aviso: a };
+  }
+  return { ok: true, aviso: null };
+}
+
+/** Un aviso personal (SOS, trayecto) de las últimas 24 horas que este celular todavía no ha recibido. */
+function pushPendiente_(filas, sub) {
+  const desde = 'AV-' + Utilities.formatDate(new Date(Date.now() - 864e5), ZONA, 'yyyyMMddHHmmss');
+  const mios = filas.filter(x => String(x[5]) === 'Persona ' + sub[1] && String(x[1]) >= desde); if (!mios.length) return null;
+  const sh = lectHoja_(), n = sh.getLastRow(), k = Math.min(2000, n - 1), ya = {};
+  if (n > 1) sh.getRange(n - k + 1, 2, k, 6).getValues().forEach(r => { if (String(r[5]) === String(sub[3])) ya[String(r[0])] = 1; });
+  return mios.find(x => !ya[String(x[1])]) || null;
 }
 
 /** Panel del administrador: cuántos están suscritos y los últimos avisos. */
@@ -171,7 +188,8 @@ function probarPush() {
 
 /* ---------- Envío ---------- */
 
-function enviarPush_(endpoints, urgente) {   // urgente: el SOS despierta el celular aunque esté en ahorro de batería
+/** urgente: el SOS despierta el celular aunque esté en ahorro de batería. tema 'mar': vence a las 4 horas y no reemplaza a otro aviso en espera. */
+function enviarPush_(endpoints, urgente, tema) {
   const k = clavesPush_(), jwts = {};
   const out = [];
   for (let i = 0; i < endpoints.length; i += 50) {
@@ -179,8 +197,8 @@ function enviarPush_(endpoints, urgente) {   // urgente: el SOS despierta el cel
     const reqs = lote.map(ep => {
       const aud = ep.match(/^https:\/\/[^\/]+/)[0];
       jwts[aud] = jwts[aud] || jwtVapid_(aud, k);
-      const headers = { Authorization: 'vapid t=' + jwts[aud] + ', k=' + k.publica, TTL: '86400', Urgency: urgente ? 'high' : 'normal' };
-      if (!/push\.apple\.com/i.test(aud)) headers.Topic = 'aviso';   // Apple rechaza el Topic (400 BadWebPushTopic): sin esto no les llegaba nada a los iPhone
+      const headers = { Authorization: 'vapid t=' + jwts[aud] + ', k=' + k.publica, TTL: tema === 'mar' ? '14400' : '86400', Urgency: urgente ? 'high' : 'normal' };
+      if (!/push\.apple\.com/i.test(aud)) headers.Topic = tema || 'aviso';   // Apple rechaza el Topic (400 BadWebPushTopic): sin esto no les llegaba nada a los iPhone
       return { url: ep, method: 'post', muteHttpExceptions: true, followRedirects: false, headers: headers };
     });
     let resp;

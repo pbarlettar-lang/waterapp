@@ -105,3 +105,15 @@ Orden para publicarlo: 1) pegar en el editor `Llegada.gs`, `Viaje.gs`, `Contacto
 Mientras el activador no corra, la app no muestra ni promete el aviso. Los tiempos se cambian en Propiedades del script:
 `LLEGADA_RECUERDA_MIN` (30) y `LLEGADA_ALERTA_MIN` (60). Lo enviado queda en la pestaña "Llegadas – Avisos".
 - Lista de afiliados (nadie aparece sin decir que sí): cambian `Gente.gs` (pestaña "Lista de afiliados", `appListaPermiso`, `appLista`), `ContactosSOS.gs` (columnas ID, Código del contacto y Estado; el contacto escogido de la lista cuenta desde que acepta), `Invitar.gs`, `Código.gs` e `Index.html` (casilla opcional al afiliarse) y `WhatsApp.gs` (`permitidas` y `appDatos`). Primero Apps Script, después la app.
+
+## El mar de hoy (28 de diciembre de 2026)
+
+`Mar.gs` es un archivo nuevo: cada mañana, cerca de las 6, manda una notificación con las olas y el viento de la zona de cada persona.
+
+1. En el editor: crear "Mar", y pegar `Push.gs`, `CapitanApp.gs` (guía) y la línea `permitidas` de `WhatsApp.gs` (`appMar`).
+2. Ejecutar `probarMar`: no envía nada y muestra el texto de cada zona. Open-Meteo limita por dirección y Google comparte las suyas:
+   si sale "SIN PRONÓSTICO" o error 429, no instalar el aviso todavía.
+3. Ejecutar `probarMarEnMiCelular`: solo le llega al administrador.
+4. Publicar versión nueva, después la app, y al final `crearAvisoMar` una vez. Para parar: `quitarAvisoMar`.
+
+`Push.gs`: el aviso del mar vence a las 4 horas, usa su propio espacio en la pantalla (`wa-mar`) y nunca va antes que un SOS sin entregar.
