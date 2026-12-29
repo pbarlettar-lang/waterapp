@@ -197,7 +197,7 @@ function mensajeSOS_(tipo, s, prueba, paraGC) {
         (x[0] === 'Celular' && tel ? '<a href="tel:' + tel + '" style="color:#0b7fa5">' + tel + '</a>' : esc(x[1])) + '</td></tr>').join('') + '</table></td></tr>' +
       (hay ? '<tr><td align="center" style="padding:14px 24px"><a href="' + esc(mapa) + '" style="display:block;background:#22b5e3;color:#10303d;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 20px;border-radius:999px">Ver dónde está en el mapa</a></td></tr>' : '') +
       (pasos.length ? '<tr><td style="padding:8px 24px;font-size:16px;line-height:1.5"><b>Qué hacer ahora</b><ol style="margin:6px 0 0;padding-left:22px">' + pasos.map(x => '<li style="margin:6px 0">' + esc(x) + '</li>').join('') + '</ol></td></tr>' +
-        '<tr><td align="center" style="padding:10px 24px"><a href="tel:146" style="display:block;background:' + color + ';color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 20px;border-radius:999px">Llamar al 146</a></td></tr>' : '') +
+        '<tr><td align="center" style="padding:10px 24px"><a' + (prueba ? '' : ' href="tel:146"') + ' style="display:block;background:' + color + ';color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 20px;border-radius:999px">' + (prueba ? 'Llamar al 146 (apagado en la prueba)' : 'Llamar al 146') + '</a></td></tr>' : '') +
       '<tr><td style="padding:10px 24px 20px;font-size:14px;line-height:1.5;color:#51666e">' + esc(nota) + '</td></tr>') +
     '<tr><td style="background:#f5f8f9;padding:14px 24px;font-size:12px;line-height:1.5;color:#6b7f87">' + esc(pie) + '<br>Water App by Water Pro</td></tr>' +
     '</table></td></tr></table></body></html>';
