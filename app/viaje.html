@@ -23,6 +23,7 @@ h1{font:400 21px/1.15 'Bowlby One',Impact,sans-serif;margin:0}
 .a{margin:5px 0 0;color:var(--mut);font-size:15px;line-height:1.35}.a strong{color:var(--sand)}
 #est{display:flex;align-items:center;gap:10px;margin:12px 0 0;background:var(--card);border-radius:14px;padding:11px 14px;font-size:16px;font-weight:700}
 #est i{width:11px;height:11px;border-radius:50%;background:var(--gold);flex:none}#est.ok i{background:var(--lime)}
+#sos{margin:10px 0 0;background:#c8323a;color:#fff;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.4;font-weight:700}#sos a{color:#fff}
 #mapa{flex:1;min-height:44vh;background:#aad3df}
 footer{padding:14px 18px calc(16px + env(safe-area-inset-bottom))}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.trio div{background:var(--card);border-radius:14px;padding:10px 11px;min-width:0}.trio span{display:block;color:var(--mut);font-size:13px}.trio strong{display:block;font-size:18px;margin-top:2px}
@@ -35,12 +36,12 @@ a{color:var(--aqua)}.btn{display:block;text-align:center;border:1.5px solid var(
 </style>
 </head>
 <body>
-<header id="cab" hidden><h1 id="quien"></h1><p class="a"><span>Hacia</span> <strong id="dest"></strong><span id="bote"></span></p><div id="est" role="status"><i></i><span id="estT"></span></div></header>
+<header id="cab" hidden><h1 id="quien"></h1><p class="a"><span>Hacia</span> <strong id="dest"></strong><span id="bote"></span></p><div id="est" role="status"><i></i><span id="estT"></span></div><p id="sos" role="alert" hidden></p></header>
 <div id="mapa" hidden></div>
 <footer id="pie" hidden><div class="trio"><div><span>Le faltan</span><strong id="falta">--</strong></div><div><span>Velocidad</span><strong id="vel">--</strong></div><div><span>Llegada prevista</span><strong id="llega">--</strong></div></div>
 <p class="nota" id="nota"></p><a class="btn" id="gmaps" target="_blank" rel="noopener noreferrer" hidden>Abrir la última posición en Google Maps</a></footer>
 <div class="fin" id="fin"><p id="finT">Buscando el trayecto…</p></div>
-<script src="/app/vendor/leaflet/leaflet.js"></script><script src="/app/rutas.js"></script>
+<script src="/app/vendor/leaflet/leaflet.js"></script><script src="/app/riesgos.js"></script><script src="/app/rutas.js"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
 /* La clave va después del #: así no viaja al servidor de la página ni a los mapas. */
@@ -63,6 +64,7 @@ function pinta() {
   if (!D || D.estado !== 'activo') return;
   const d = D.d, u = D.puntos[D.puntos.length - 1], ahora = Date.now() + desfase, ed = u ? ahora - u[2] : 0, vivo = u && ed < 150000, tarde = d.llega && ahora - d.llega > 36e5;
   $('#est').className = vivo ? 'ok' : ''; $('#estT').textContent = !u ? 'Aún no llega su primera posición' : vivo ? 'En vivo' : 'Última posición: ' + hace(ed);
+  const x = $('#sos'); x.hidden = !d.sos; if (d.sos && !x.firstChild) x.innerHTML = '<span>Activó el SOS. Llama primero. Si no contesta, llama a Guardacostas:</span> <a href="tel:146">146</a>';
   $('#llega').textContent = d.llega ? hora(d.llega) : '--';
   let falta = null; if (u) { const p = { lat: u[0], lon: u[1] }, pts = d.ruta.map(x => ({ lat: x[0], lon: x[1] })), j = pts.length > 1 ? RUTAS.junto(p, pts) : null; falta = j && j.d < 5 ? RUTAS.largo(pts) - j.en + j.d : RUTAS.dist(p, d.destino); }
   $('#falta').textContent = falta == null ? '--' : una(falta) + ' mn'; $('#vel').textContent = vivo && u[3] != null ? una(u[3]) + ' kn' : '--';
