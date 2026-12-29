@@ -20,10 +20,12 @@ const ANIO = (() => {
   /* la fecha del zarpe la escribe la persona; de la hoja puede volver como 2026-12-20 o como "Sun Dec 20 2026 …" */
   const anioDe = f => +((/^(\d{4})-/.exec(f) || /\b(20\d\d)\b/.exec(f) || [])[1] || 0);
   const salidas = () => (S.datos.bitacora || []).filter(r => /zarpe/i.test(r.tipo) && anioDe(String(r.fecha)) === cual()).length;
+  /* con qué se pide su perfil de Crew: casi siempre ya está guardado, y así se ahorra una ida al servidor */
+  const miU = async c => { const g = ls.get('wa_crew', null), y = g && g.c === c && g.d && g.d.yo; if (y && y.u) return y.u; const r = await api('appCrew', S.token, 0); if (!r.ok) throw 0; return r.yo && r.yo.u; };
   async function traer() {
     const c = cod(), o = { fotos: [], n: 0, puntos: 0, cool: 0, nivel: '', falta: false };
     const [cr, pu, ju] = await Promise.allSettled([
-      api('appCrew', S.token, 0).then(r => { if (!r.ok) throw 0; return r.yo && r.yo.u ? api('appCrew', S.token, 0, r.yo.u) : null; }),
+      miU(c).then(u => u ? api('appCrew', S.token, 0, u) : null),
       api('appPuntos', S.token), api('appJuego', S.token)]);
     if (c !== cod()) return null;
     const P = cr.value && cr.value.ok ? cr.value : null;
@@ -60,33 +62,33 @@ const ANIO = (() => {
   const cabe = (x, txt, f, max, t) => { do x.font = f(t); while (x.measureText(txt).width > max && (t -= 2) > 20); return t; };
   const cubre = (x, im, a, b, w, h) => { const W = im.naturalWidth, H = im.naturalHeight, e = Math.max(w / W, h / H), sw = w / e, sh = h / e; x.drawImage(im, (W - sw) / 2, (H - sh) * .45, sw, sh, a, b, w, h); };
   const trazo = (x, d, vb, a, b, e, col) => { x.save(); x.translate(a, b); x.scale(e, e); x.translate(-vb[0], -vb[1]); x.fillStyle = col; x.fill(new Path2D(d)); x.restore(); };
-  /* con tres, la de abajo va a lo ancho: el título le tapa solo una esquina */
+  /* el título va debajo de las fotos, casi todo sobre el agua: en una selfie, las caras quedan justo abajo a la izquierda */
   const cuadros = (n, W, H) => { const g = 10, m = (W - g) / 2, h = Math.round(H * .56); return n < 2 ? [[0, 0, W, H]] : n === 2 ? [[0, 0, m, H], [m + g, 0, m, H]] : [[0, 0, m, h], [m + g, 0, m, h], [0, h + g, W, H - h - g]]; };
   /* hasta tres datos, y solo los que no están en cero */
   const cifras = d => [[salidas(), 'salida', 'salidas'], [d.n, 'foto en Crew', 'fotos en Crew'], [d.puntos, 'punto en el mapa', 'puntos en el mapa'], [d.cool, 'Cool recibido', 'Cool recibidos'], [APRENDE.total(), 'estrella', 'estrellas']].filter(c => c[0] > 0).slice(0, 3).map(c => [c[0], T(c[0] === 1 ? c[1] : c[2])]);
   async function dibujar(d, H) {
     await letras(); piezas = piezas || await Promise.all([imagen('/historia/logo.png'), imagen('/portada-mar.webp')]).catch(() => null); if (!piezas) throw new Error('No pudimos armar la imagen. Revisa tu señal e intenta de nuevo.');
-    const W = 1080, c = document.createElement('canvas'), x = c.getContext('2d'), u = S.datos.usuario, his = H > 1500, F = his ? 1130 : 750; c.width = W; c.height = H;
+    const W = 1080, c = document.createElement('canvas'), x = c.getContext('2d'), u = S.datos.usuario, his = H > 1500, F = his ? 900 : 560, B0 = his ? 1130 : 750; c.width = W; c.height = H;
     const si = fotos.filter(f => f.si).slice(0, MAX), l = si.length ? si.map(f => f.im) : [piezas[1]];
     x.fillStyle = C.arena; x.fillRect(0, 0, W, H); cuadros(l.length, W, F).forEach((q, i) => cubre(x, l[i], ...q));
     /* el agua corta la foto, como en los banners del libro de marca */
     const eo = W / 900; trazo(x, OLA, [-669.4, 8], 0, F - 96, eo, C.claro); trazo(x, OLA, [-669.4, 8], 0, F - 70, eo, C.azul); x.fillStyle = C.azul; x.fillRect(0, F + 20, W, H - F - 20);
     /* título en un bloque plano con costura */
     x.textBaseline = 'alphabetic'; x.textAlign = 'left';
-    const t1 = T('My year').toUpperCase(), t2 = T('en el mar').toUpperCase(), bw = his ? 640 : 520, tt = Math.min(cabe(x, t1, TI, bw - 90, 92), cabe(x, t2, TI, bw - 90, 92)), bh = tt * 2.25 + 128, bx = 60, by = F - (his ? 120 : 96) - bh;
+    const t1 = T('My year').toUpperCase(), t2 = T('en el mar').toUpperCase(), bw = his ? 640 : 520, tt = Math.min(cabe(x, t1, TI, bw - 90, 92), cabe(x, t2, TI, bw - 90, 92)), bh = tt * 2.25 + 128, bx = 60, by = F - 34;
     x.fillStyle = C.gris; x.fillRect(bx, by, bw, bh); x.strokeStyle = C.arena; x.lineWidth = 3; x.setLineDash([14, 10]); x.strokeRect(bx + 14, by + 14, bw - 28, bh - 28); x.setLineDash([]);
     x.font = TI(44); x.fillStyle = C.claro; x.fillText(String(cual()), bx + 45, by + 82);
     x.font = TI(tt); x.fillStyle = C.arena; x.fillText(t1, bx + 45, by + 82 + tt * 1.12); x.fillText(t2, bx + 45, by + 82 + tt * 2.2);
-    trazo(x, ALETA, [686, 376], bx + bw - 150, by - 64, .34, C.coral);
+    trazo(x, ALETA, [686, 376], bx + bw - 135, by - 52, .3, C.coral);
     /* nombre y nivel */
-    const nombre = String(u.nombre || '').trim().split(/\s+/)[0].toUpperCase(), y0 = F + (his ? 130 : 105); x.fillStyle = C.arena; const tn = cabe(x, nombre, TI, W - 120, his ? 70 : 58); x.fillText(nombre, 60, y0 + tn * .3);
+    const nombre = String(u.nombre || '').trim().split(/\s+/)[0].toUpperCase(), y0 = B0 + (his ? 150 : 105); x.fillStyle = C.arena; const tn = cabe(x, nombre, TI, W - 120, his ? 70 : 58); x.fillText(nombre, 60, y0 + tn * .3);
     const fun = u.numero ? `${T('Fundador')} N° ${String(u.numero).replace(/^#/, '')}` : '', N = cifras(d); x.font = TX(36, 800); x.fillStyle = C.gris; x.fillText([d.nivel && N.length ? T(d.nivel) : '', fun].filter(Boolean).join(' · '), 60, y0 + tn * .3 + 56);
     /* cifras, o la frase de quien apenas se sube */
     const y1 = y0 + tn * .3 + (his ? 108 : 86), hc = his ? 210 : 172;
     if (N.length) { const w = (W - 120) / N.length, z = Math.min(...N.map(c => cabe(x, c[1], q => TX(q, 800), w - 50, 36))); N.forEach(([n, q], i) => { const a = 60 + w * i; if (i) { x.strokeStyle = C.arena; x.lineWidth = 3; x.setLineDash([12, 9]); x.beginPath(); x.moveTo(a, y1 + 10); x.lineTo(a, y1 + hc - 14); x.stroke(); x.setLineDash([]); } const p = a + (i ? 34 : 0), t = String(n); cabe(x, t, TI, w - 60, his ? 120 : 98); x.fillStyle = C.arena; x.fillText(t, p, y1 + (his ? 122 : 100)); x.font = TX(z, 800); x.fillText(q, p, y1 + (his ? 180 : 150)); }); }
     else { const a = T('This year').toUpperCase(), b = T('me subí a bordo').toUpperCase(), k = Math.min(cabe(x, a, TI, W - 120, his ? 82 : 66), cabe(x, b, TI, W - 120, his ? 82 : 66)); x.font = TI(k); x.fillStyle = C.arena; x.fillText(a, 60, y1 + k); x.fillText(b, 60, y1 + k * 2.12); }
     /* la invitación */
-    const y2 = y1 + hc + (his ? 28 : 14), h2 = his ? 170 : 140, lh = h2 - 50, lw = lh * piezas[0].width / piezas[0].height;
+    const y2 = y1 + hc + (his ? 20 : 14), h2 = his ? 170 : 140, lh = h2 - 50, lw = lh * piezas[0].width / piezas[0].height;
     x.fillStyle = C.gris; x.fillRect(60, y2, W - 120, h2); x.drawImage(piezas[0], 88, y2 + 25, lw, lh); const p = 88 + lw + 36, m = W - 60 - p - 30;
     x.fillStyle = C.arena; const g = T('Join us: baja la app gratis'); cabe(x, g, z => TX(z, 600), m, 34); x.fillText(g, p, y2 + h2 / 2 - 14); x.fillStyle = C.verde; cabe(x, WEB, z => TX(z, 800), m, 54); x.fillText(WEB, p, y2 + h2 / 2 + 40);
     const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .93)); if (!b) throw new Error('No pudimos armar la imagen. Intenta de nuevo.');

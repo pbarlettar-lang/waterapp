@@ -10,6 +10,8 @@ en el editor, copiar aquí el archivo cambiado en el mismo cambio.
 Copia rápida de todo el proyecto: Google Drive exporta el proyecto con el tipo
 `application/vnd.google-apps.script+json` (todos los archivos en un JSON).
 
+Copia automática diaria: `respaldo/Respaldo.gs`, en un proyecto de Apps Script aparte (instrucciones en el archivo).
+
 Las claves (Anthropic, ElevenLabs, Resend, push) viven en *Propiedades del script*, nunca en el código.
 
 ## Revisión del 19 de diciembre de 2026, 9:45 p. m.
@@ -115,6 +117,8 @@ Mientras el activador no corra, la app no muestra ni promete el aviso. Los tiemp
 - La pestaña "Crew videos" se crea sola. Quitar o borrar un video también lo borra de Mux.
 - Nadie aprueba los videos: la IA mira un cuadro cada 2 segundos y lo que se dice. Limpio sale solo; con algo prohibido (`CREWVI_PIDE`) se bloquea, se borra y su autor ve el motivo.
   Si la IA no contesta, se reintenta por unas 4 horas y después queda en "Por revisar", sin aviso a los administradores. `crewVideoReloj` es un activador que se pone y se quita solo mientras hay videos por revisar.
+- Freno del gasto: ejecutar una vez `prenderFrenoVideos`. Cada hora mide los minutos vistos en Mux (31 días) y guarda el resultado en `CREW_GASTO`. Con 50 % y 80 % de
+  `CREWVI_TOPE` avisa a los administradores; desde 80 % no entran videos nuevos; con 100 % se quitan las direcciones públicas en Mux y vuelven solas al bajar de 70 %.
 - `crewVideoPonerAlDia`: a mano, una vez, para los videos que quedaron esperando con las reglas de antes.
 - Si alguien pide borrar su cuenta, borrar sus videos desde la app o con `crewVideoBorrar_('CR-…')`.
 
@@ -214,3 +218,20 @@ Para apagar: borrar `CREW_MENSAJES` o `CREW_SEGUIR`. Al eliminar una cuenta: `CR
 `Zarpes.gs` es un archivo nuevo; cambian también `Crew.gs` (`appCrew` devuelve `zarpes`, `crewAutor_` entiende `zarpe`) y `WhatsApp.gs` (cinco funciones `appZarpe…` en `permitidas` y dos en las bloqueadas al revisor). Va después de seguir gente y mensajes (PR 118). Primero el servidor y después la app.
 La pestaña "Zarpes" se crea sola y cada fila se borra al terminar el día. No necesita activador. No toca `Viaje.gs` ni `Llegada.gs`.
 Si alguien pide borrar su cuenta, borrar sus filas de "Zarpes" y su código en las columnas "Buena mar" y "Reportes".
+
+## Autorización única
+
+`Autorizaciones.gs` es un archivo nuevo; cambian `Código.gs` (`registrar`), `Gente.gs` (`listaPoner_`), `Crew.gs` (`crewAceptar_`) y `WhatsApp.gs` (`appDatos` y tres funciones en `permitidas`). Primero el servidor y después la app.
+La pestaña "Autorizaciones" se crea sola y es la prueba ante la SIC: no editar ni borrar renglones. El texto vive en `/autoriza.js` y en `Autorizaciones.gs`, palabra por palabra igual; si cambia, subir la versión en los dos y la app le pregunta otra vez a todos.
+Al borrar una cuenta, conservar o borrar sus renglones según lo que diga el abogado.
+
+## Crew: quién vio tu story y guardar
+
+`CrewVistas.gs` y `CrewGuardar.gs` son archivos nuevos; cambian también `Crew.gs`, `CrewReto.gs` (textos), `CapitanApp.gs` (nombres del menú) y `WhatsApp.gs` (`appCrewVio`, `appCrewVistas` y `appCrewGuardar` en `permitidas`). Primero el servidor y después la app.
+
+### Crew: Groups por deporte
+
+Archivo nuevo `CrewGrupos.gs` (pestaña "Crew grupos", se crea sola); cambian `Crew.gs` (columna 17 "Grupo"), `CrewVideo.gs` y `WhatsApp.gs` (`appCrewGrupos` y `appCrewGrupo` en `permitidas`). En la app: `crew-grupos.js`. Primero el servidor y después la app.
+
+## Listo para el lanzamiento (hilo "Dejar la app lista para el lanzamiento")
+Pegar ANTES de unir el PR: `CorreoCodigo.gs` completo y, en `WhatsApp.gs`, solo la función `appPedirCodigo`. Guardar y nueva versión. Como toca el correo de los códigos, después se pide UN código real para comprobar.

@@ -164,7 +164,7 @@ function api_(e) {
   const permitidas = { contar: contar, contarProveedores: contarProveedores, registrar: registrar, ingresar: ingresar, chatCapitan: chatCapitan,
     appPedirCodigo: appPedirCodigo, appVerificar: appVerificar, appDatos: appDatos, appCalificar: appCalificar,
     appBote: appBote, appBitacora: appBitacora, appReservar: appReservar, appPedido: appPedido, appSOS: appSOS, appSOSChat: appSOSChat,
-    appGuardarContactos: appGuardarContactos, appContactoInvitar: appContactoInvitar, appContactoResponder: appContactoResponder, appContactoQuitar: appContactoQuitar, appContactosEstado: appContactosEstado, appLista: appLista, appListaPermiso: appListaPermiso, appAvisarSOS: appAvisarSOS, appProbarSOS: appProbarSOS,
+    appGuardarContactos: appGuardarContactos, appContactoInvitar: appContactoInvitar, appContactoResponder: appContactoResponder, appContactoQuitar: appContactoQuitar, appContactosEstado: appContactosEstado, appLista: appLista, appListaPermiso: appListaPermiso, appAutorizar: appAutorizar, appAutorizaciones: appAutorizaciones, appAutorizaRetirar: appAutorizaRetirar, appAvisarSOS: appAvisarSOS, appProbarSOS: appProbarSOS,
     appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appLeerLicencia: appLeerLicencia, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
     appPushClave: appPushClave, appPushGuardar: appPushGuardar, appPushQuitar: appPushQuitar, appPushUltimo: appPushUltimo, appPushEstado: appPushEstado, appPushEnviar: appPushEnviar, appPushCertificado: appPushCertificado,
     appSugerir: appSugerir, appSugerencias: appSugerencias, appPushVisto: appPushVisto, appPushLecturas: appPushLecturas,
@@ -175,6 +175,7 @@ function api_(e) {
     appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible,
     appPuntos: appPuntos, appPuntoGuardar: appPuntoGuardar, appPuntoReportar: appPuntoReportar, appPuntoQuitar: appPuntoQuitar, appPuntoOk: appPuntoOk, appPuntoCalificar: appPuntoCalificar, appMar: appMar,
     appPuntoFoto: appPuntoFoto, appPuntoFotos: appPuntoFotos, appPuntoFotoBorrar: appPuntoFotoBorrar, appPuntoFotoReportar: appPuntoFotoReportar, appPuntoFotoOk: appPuntoFotoOk,
+    appCrewVio: appCrewVio, appCrewVistas: appCrewVistas, appCrewGuardar: appCrewGuardar, appCrewGrupos: appCrewGrupos, appCrewGrupo: appCrewGrupo,
     appCrew: appCrew, appCrewFotos: appCrewFotos, appCrewPublicar: appCrewPublicar, appCrewVotar: appCrewVotar, appCrewComentar: appCrewComentar, appCrewBorrar: appCrewBorrar, appCrewReportar: appCrewReportar, appCrewBloquear: appCrewBloquear, appCrewBloqueados: appCrewBloqueados, appCrewRevision: appCrewRevision, appCrewResolver: appCrewResolver, appCrewVideoSubir: appCrewVideoSubir, appCrewVideoListo: appCrewVideoListo, appCrewPerfil: appCrewPerfil, appCrewPerfilGuardar: appCrewPerfilGuardar, appCrewGente: appCrewGente, appCrewEtiquetar: appCrewEtiquetar, appCrewEtiqueta: appCrewEtiqueta, appCrewAjustes: appCrewAjustes, appCrewPersonas: appCrewPersonas, appCrewComCool: appCrewComCool, appCrewRetoTema: appCrewRetoTema, appCrewEditar: appCrewEditar, appZarpePublicar: appZarpePublicar, appZarpeQuitar: appZarpeQuitar, appZarpeBuenaMar: appZarpeBuenaMar, appZarpeReportar: appZarpeReportar, appZarpeOk: appZarpeOk, appCrewEntrar: appCrewEntrar, appCrewSeguir: appCrewSeguir, appCrewSeguidores: appCrewSeguidores,
     appChatPase: appChatPase, appChatAbrir: appChatAbrir, appChatBloquear: appChatBloquear, appChatReportar: appChatReportar, appChatReportes: appChatReportes, appChatResolver: appChatResolver, chatAviso: chatAviso };
   let out;
@@ -231,7 +232,7 @@ function instalarApp() { Object.keys(T).forEach(H); }
    Esa cuenta no puede avisar ni escribir a personas reales. */
 const REVISOR_BLOQUEADAS_ = ['appSOS', 'appAvisarSOS', 'appProbarSOS', 'appSOSChat', 'appGenteInvitar', 'appContactoInvitar', 'appGuardarContactos',
   'appReservar', 'appPedido', 'appPostular', 'appViajeIniciar', 'appViajeAvisar', 'appViajeDemora', 'appInvitarEnlace', 'appListaPermiso',
-  'appPuntoGuardar', 'appPuntoCalificar', 'appPuntoFoto', 'appCalificar', 'appPushEnviar', 'appCrewVideoSubir', 'appCrewPublicar', 'appCrewComentar', 'appZarpePublicar', 'appZarpeBuenaMar', 'appCrewEtiquetar', 'appCrewSeguir', 'appChatAbrir'];
+  'appPuntoGuardar', 'appPuntoCalificar', 'appPuntoFoto', 'appCalificar', 'appPushEnviar', 'appCrewVideoSubir', 'appCrewPublicar', 'appCrewComentar', 'appCrewEtiquetar', 'appZarpePublicar', 'appZarpeBuenaMar', 'appCrewSeguir', 'appChatAbrir', 'appCrewVio'];
 function esSesionRevisor_(args) {
   const correo = String(PropertiesService.getScriptProperties().getProperty('REVISOR_CORREO') || '').trim().toLowerCase();
   if (!correo) return false;
@@ -257,7 +258,11 @@ function appPedirCodigo(id) {
   cache.put('otp_' + u.codigo, otp, 600);
   cache.put('otpn_' + u.codigo, String(intentos + 1), 600);
   cache.remove('otpf_' + u.codigo); // código nuevo = intentos nuevos
-  correoCodigo_(u, otp);
+  try { correoCodigo_(u, otp); }
+  catch (e) {
+    console.error(e); cache.put('otpn_' + u.codigo, String(intentos), 600);   // no salió: ese intento no cuenta
+    return { ok: false, error: 'Hoy entró muchísima gente y no pudimos enviar tu código. Tu cuenta está guardada: intenta más tarde.' };
+  }
   const c = String(u.correo), at = c.indexOf('@');
   return { ok: true, correo: c.slice(0, 2) + '•••' + c.slice(at) };
 }
@@ -334,7 +339,7 @@ function appDatos(token) {
     const bote = b ? { nombre: b[1], tipo: b[2], eslora: b[3], motores: b[4], horas: Number(b[5]) || 0, intervalo: Number(b[6]) || 100, ultimoAceite: Number(b[7]) || 0, contacto: b[8], contactoCel: String(b[9]) } : null;
     const mias = {};
     cal.filter(r => r[1] === u.codigo).forEach(r => { mias[String(r[3])] = Number(r[4]); });
-    return { ok: true, usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u) }, proveedores, productos, pauta, bitacora: bit, bote, misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), llegada: llegadaConfig_(), contactosApp: (() => { try { return contactosApp_(u.codigo); } catch (e) { console.error(e); return null; } })(), enLista: (() => { try { return listaPermiso_(u.codigo); } catch (e) { console.error(e); return false; } })(), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
+    return { ok: true, autoriza: (() => { try { return autorizaVersion_(u.codigo); } catch (e) { console.error(e); return undefined; } })(), usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u) }, proveedores, productos, pauta, bitacora: bit, bote, misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), llegada: llegadaConfig_(), contactosApp: (() => { try { return contactosApp_(u.codigo); } catch (e) { console.error(e); return null; } })(), enLista: (() => { try { return listaPermiso_(u.codigo); } catch (e) { console.error(e); return false; } })(), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
   });
 }
 
