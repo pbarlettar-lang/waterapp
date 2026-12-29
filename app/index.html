@@ -355,7 +355,7 @@ const EVQ = [];
 function track(sec, det) {
   if (!S.token) return;
   const mob = /Mobi|Android|iPhone/i.test(navigator.userAgent), app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  EVQ.push({ s: sec, d: det || '', t: Date.now(), dev: (mob ? 'celular' : 'computador') + (app ? '-app' : ''), lat: S.pos && S.pos.lat, lon: S.pos && S.pos.lon });
+  EVQ.push({ s: sec, d: det || '', t: Date.now(), dev: (mob ? 'celular' : 'computador') + (app ? '-app' : '') });   // sin ubicación: en Google Play se declara solo para funciones de la app
   if (EVQ.length >= 10) flushEv();
 }
 function flushEv() { if (!EVQ.length || !S.token) return; const lote = EVQ.splice(0, 30); api('appEvento', S.token, lote).catch(() => {}); }
