@@ -86,6 +86,9 @@ textarea.in{min-height:90px;resize:vertical}
 .ico{width:44px;height:44px;border-radius:14px;background:var(--sea);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .list{display:flex;flex-direction:column;gap:12px}
 .lnk{color:var(--sand);text-decoration:none;display:flex;gap:12px}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dt{background:var(--card);border-radius:20px;padding:8px 8px 12px;color:var(--sand);text-decoration:none;text-align:center}.dt .art{display:block;border-radius:14px;padding:12px 8px 26px;margin-bottom:10px}.dt svg{display:block;width:100%;height:84px}.dt img{display:block;margin:-36px auto 6px;position:relative;border-radius:50%;border:4px solid var(--card);background:#fff;box-sizing:content-box}.dt strong{display:block;font-size:17px}.dt .mut{font-size:13px}.dt:active,.tw:active{transform:scale(.97)}
+.tw{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 14px;border-radius:16px;background:var(--card);color:var(--sand);text-decoration:none;font-size:15px}.tw.on{background:var(--lime);color:#1f3510}
 .star{color:var(--gold)}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--aqua)}
 .empty{text-align:center;padding:26px 18px;color:var(--muted);line-height:1.5}
@@ -1758,24 +1761,45 @@ V.checklist.mount = () => {
 
 /* DIMAR: todo lo de la autoridad marítima en una sola pantalla. Son enlaces a sus canales: Water App no es la DIMAR. */
 const dimarFila = (est = '') => `<a class="cd lnk" href="#/dimar" style="${est}align-items:center"><img src="/app/dimar.png" alt="" width="48" height="48" style="border-radius:14px;flex-shrink:0"><span style="flex:1"><strong style="display:block">DIMAR</strong><span class="mut" style="font-size:14px">Torres de control, zarpe y pronóstico oficial</span></span></a>`;
-V.dimar = () => {
-  const w = S.wx || {}, u = (S.datos && S.datos.usuario) || {}, km = e => Math.hypot(e[1] - w.lat, e[2] - w.lon);
-  const torres = w.lat == null ? ESTACIONES : ESTACIONES.slice().sort((a, b) => km(a) - km(b));   // primero la más cercana al lugar del clima
-  const txt = encodeURIComponent(`Hola, soy ${u.nombre || 'navegante'}. Quiero reportar una novedad: `);
-  return `${cab('DIMAR','herramientas')}<div class="pad">
-<div class="row"><img src="/app/dimar.png" alt="Logo de la DIMAR" width="64" height="64" style="border-radius:16px;flex-shrink:0"><p style="margin:0;flex:1;line-height:1.4"><strong style="display:block">Dirección General Marítima</strong><span class="mut" style="font-size:14px">Aquí van directo a sus canales. Water App no es parte de la DIMAR.</span></p></div>
-<a class="cd row" href="tel:146" style="margin-top:14px;color:var(--sand);text-decoration:none;padding:14px 16px">${ic('phone','var(--coral)')}<span>¿Emergencia? Llama primero al <strong>146</strong></span></a>
-<div class="cd" id="torres" style="margin-top:12px"><p class="k" style="margin:0 0 6px;color:var(--lime)">Torres de control</p>
-<p class="mut" style="font-size:14px;line-height:1.45;margin:0 0 6px">Reporta cualquier novedad por WhatsApp.</p>
-${torres.map(e => `<a class="row" target="_blank" rel="noopener" href="https://wa.me/${e[3]}?text=${txt}" style="color:var(--sand);text-decoration:none;padding:10px 0">${ic('wa','var(--lime)')}<strong style="flex:1">${e[0]}</strong><span class="mut" style="font-size:14px">${e[3].replace(/^57(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}</span></a>`).join('')}</div>
-<a class="cd lnk" id="sitmar" href="https://sitmar.dimar.mil.co/core/" target="_blank" rel="noopener" style="margin-top:12px;align-items:center"><span class="ico">${ic('anchor','var(--aqua)',24)}</span><span style="flex:1"><strong style="display:block">Pedir el zarpe en Sitmar</strong><span class="mut" style="font-size:14px">La plataforma oficial de la DIMAR</span></span></a>
-<a class="cd lnk" id="sipsem" href="${dimarMapa(w.lat, w.lon) || 'https://meteorologia.dimar.mil.co/sipsem-web/'}" target="_blank" rel="noopener" style="margin-top:12px;align-items:center"><span class="ico">${ic('wind','var(--aqua)',24)}</span><span style="flex:1"><strong style="display:block">Pronóstico oficial del mar</strong><span class="mut" style="font-size:14px">Mapa de viento, olas y corrientes</span></span></a>
-<a class="cd lnk" id="ais" href="https://www.marinetraffic.com/en/ais/home/centerx:${(w.lon == null ? -74.789 : Number(w.lon)).toFixed(3)}/centery:${(w.lat == null ? 10.964 : Number(w.lat)).toFixed(3)}/zoom:${w.lat == null ? 13 : 11}" target="_blank" rel="noopener" style="margin-top:12px;align-items:center"><span class="ico">${ic('mira','var(--aqua)',24)}</span><span style="flex:1"><strong style="display:block">Barcos en vivo</strong><span class="mut" style="font-size:14px">Mapa de MarineTraffic, no es de la DIMAR</span></span></a>
-<div class="cd" style="margin-top:12px;padding-top:4px;padding-bottom:4px"><details class="det" id="caps"><summary><span>Capitanías de Puerto por ciudad</span></summary>
-<p class="mut" style="font-size:14px;line-height:1.45;margin:0 0 6px">Para trámites y consultas en horario de oficina. En una emergencia, llama al 146.</p>
-${CAPITANIAS.filter(c => c[3]).map(c => `<a class="row" href="tel:+57${c[3]}" style="color:var(--sand);text-decoration:none;padding:9px 0">${ic('phone','var(--aqua)')}<span style="flex:1"><strong style="display:block">${c[0]}</strong><span class="mut" style="font-size:13px">${horarioCap(c[0])}</span></span><span class="mut" style="font-size:14px">${c[3].replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}</span></a>`).join('')}
-<p class="mut" style="font-size:12px;margin:8px 0">Fuente: directorio de la DIMAR, revisado el 28 de diciembre de 2026.</p></details></div></div>`;
+/* dibujos de los botones grandes: se leen sin texto */
+const DIMAR_ART = {
+  zarpe: '<svg viewBox="0 0 160 84" aria-hidden="true"><circle cx="126" cy="24" r="13" fill="#f5c451"/><path d="M78 8v46H42z" fill="#fff"/><path d="M84 18v36h26z" fill="#ebe3d8"/><path d="M34 59h88l-12 15H48z" fill="#f5797c"/><path d="M0 76q13-8 26 0t26 0 26 0 26 0 26 0 30 0v8H0z" fill="#22b5e3"/></svg>',
+  mar: '<svg viewBox="0 0 160 84" fill="none" stroke-linecap="round" stroke-width="6" aria-hidden="true"><path d="M14 26h74a12 12 0 1 0-12-12" stroke="#fff"/><path d="M34 42h92a13 13 0 1 1-13 13" stroke="#f5c451"/><path d="M8 58h62" stroke="#bde682"/><path d="M4 76q13-9 26 0t26 0 26 0 26 0 26 0 22 0" stroke="#22b5e3"/></svg>',
+  barcos: '<svg viewBox="0 0 160 84" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"><circle cx="80" cy="42" r="14"/><circle cx="80" cy="42" r="28"/><circle cx="80" cy="42" r="42"/></g><path d="M80 42 108 11A42 42 0 0 1 121 36z" fill="#bde682" opacity=".45"/><path d="m0-10 7 18-7-4-7 4z" fill="#bde682" transform="translate(52 28) rotate(40)"/><path d="m0-10 7 18-7-4-7 4z" fill="#f5797c" transform="translate(102 58) rotate(-60)"/><path d="m0-10 7 18-7-4-7 4z" fill="#f5c451" transform="translate(134 26) rotate(120)"/><path d="m0-10 7 18-7-4-7 4z" fill="#22b5e3" transform="translate(24 60) rotate(80)"/><circle cx="80" cy="42" r="4" fill="#fff"/></svg>',
+  cap: '<svg viewBox="0 0 160 84" aria-hidden="true"><path d="M80 22 22 6v26zM80 22l58-16v26z" fill="#f5c451" opacity=".5"/><path d="M70 30h20l7 44H63z" fill="#fff"/><path d="M68 44h24l2 12H66z" fill="#f5797c"/><path d="M70 16h20v14H70z" fill="#f5c451"/><path d="m80 4 14 12H66z" fill="#f5797c"/><path d="M36 74h88v10H36z" fill="#24404a"/></svg>'
 };
+/* mensaje a la torre: lleva la ubicación solo si es de este momento; si no hay GPS, abre igual y sin ella */
+const torreWa = (n, p) => { const u = (S.datos && S.datos.usuario) || {}; return `https://wa.me/${n}?text=` + encodeURIComponent(`Hola, soy ${u.nombre || 'navegante'}.${p ? `\nMi ubicación ahora: ${coordTxt(p)}\nhttps://maps.google.com/?q=${p.lat.toFixed(5)},${p.lon.toFixed(5)}\n\n` : ' '}Quiero reportar una novedad: `); };
+V.dimar = () => {
+  const w = S.wx || {}, u = (S.datos && S.datos.usuario) || {}, g = S.pos && Date.now() - (S.posT || 0) < 600e3 ? S.pos : w, km = e => Math.hypot(e[1] - g.lat, e[2] - g.lon), ubi = g.lat != null;
+  const torres = ubi ? ESTACIONES.slice().sort((a, b) => km(a) - km(b)) : ESTACIONES;   // primero la más cercana a la persona o al lugar del clima
+  const tile = (id, href, art, t, sub, fondo, logo) => `<a class="dt" id="${id}" href="${href}"${href[0] === '#' ? '' : ' target="_blank" rel="noopener"'}><span class="art" style="background:${fondo}">${DIMAR_ART[art]}</span><img src="/app/${logo}.png" alt="" width="52" height="52"><strong>${t}</strong><span class="mut">${sub}</span></a>`;
+  return `${cab('DIMAR','herramientas')}<div class="pad">
+<div style="text-align:center"><img src="/app/dimar.png" alt="Logo de la DIMAR" width="92" height="92" style="border-radius:24px"><p class="mut" style="margin:8px 0 0;font-size:13px">Water App no es parte de la DIMAR</p></div>
+<a class="btn w" href="tel:146" style="margin-top:14px;background:var(--red);color:#fff;font-size:16px;min-height:56px">${ic('phone','#fff')}<span>Emergencia 146</span></a>
+<div class="dg" style="margin-top:14px">
+${tile('sitmar', 'https://sitmar.dimar.mil.co/core/', 'zarpe', 'Zarpe', 'Sitmar', 'linear-gradient(160deg,#1d5f86,#123a52)', 'sitmar')}
+${tile('sipsem', dimarMapa(g.lat, g.lon) || 'https://meteorologia.dimar.mil.co/sipsem-web/', 'mar', 'Viento y olas', 'DIMAR', 'linear-gradient(160deg,#35508f,#1c2b55)', 'dimar')}
+${tile('ais', `https://www.marinetraffic.com/en/ais/home/centerx:${(ubi ? Number(g.lon) : -74.789).toFixed(3)}/centery:${(ubi ? Number(g.lat) : 10.964).toFixed(3)}/zoom:${ubi ? 11 : 13}`, 'barcos', 'Barcos en vivo', 'MarineTraffic', 'linear-gradient(160deg,#14606b,#0d3440)', 'marinetraffic')}
+${tile('vercaps', '#/dimar', 'cap', 'Capitanías', 'Teléfonos', 'linear-gradient(160deg,#5b4a86,#33284f)', 'dimar')}
+</div>
+<div id="caps" hidden class="cd" style="margin-top:12px"><p class="mut" style="font-size:14px;margin:0 0 6px">Horario de oficina</p>
+${CAPITANIAS.filter(c => c[3]).map(c => `<a class="row" href="tel:+57${c[3]}" style="color:var(--sand);text-decoration:none;padding:9px 0">${ic('phone','var(--aqua)')}<span style="flex:1"><strong style="display:block">${c[0]}</strong><span class="mut" style="font-size:13px">${horarioCap(c[0])}</span></span><span class="mut" style="font-size:14px">${c[3].replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}</span></a>`).join('')}
+<p class="mut" style="font-size:12px;margin:8px 0 0">Fuente: directorio de la DIMAR, revisado el 28 de diciembre de 2026.</p></div>
+<h2 style="font-size:18px;margin:24px 0 2px">Torres de control</h2><p class="mut" style="font-size:14px;margin:0 0 10px">Escríbeles por WhatsApp</p>
+<div class="dg" id="torres" style="gap:10px">${torres.map((e, i) => `<a class="tw ${ubi && !i ? 'on' : ''}" target="_blank" rel="noopener" data-wa="${e[3]}" href="${torreWa(e[3])}">${ic('wa', ubi && !i ? '#1f3510' : 'var(--lime)', 24)}<strong>${e[0]}</strong></a>`).join('')}</div></div>`;
+};
+V.dimar.mount = () => {
+  const caja = $('#torres'), ts = [...caja.querySelectorAll('[data-wa]')]; let fix = null, pidiendo = null;
+  const fresca = () => fix && Date.now() - fix.t < 60e3;
+  const pide = () => pidiendo || (pidiendo = new Promise(ok => {
+    if (!navigator.geolocation) return ok();
+    navigator.geolocation.getCurrentPosition(p => { fix = { lat: p.coords.latitude, lon: p.coords.longitude, t: Date.now() }; S.pos = { lat: +fix.lat.toFixed(5), lon: +fix.lon.toFixed(5) }; S.posT = fix.t; S.posNo = false; ts.forEach(a => a.href = torreWa(a.dataset.wa, fix)); ok(); }, () => ok(), { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 });
+    setTimeout(ok, 20000);   // si nadie contesta el permiso, se sigue sin ubicación
+  }).then(() => { pidiendo = null; }));
+  if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(p => { if (p.state !== 'granted') return; pide(); const r = setInterval(() => { if (!caja.isConnected) return clearInterval(r); if (!document.hidden) pide(); }, 45000); }).catch(() => {});
+  ts.forEach(a => a.onclick = async e => { if (fresca()) return; e.preventDefault(); if (a.dataset.va) return; a.dataset.va = '1'; const b = a.querySelector('strong'), t = b.textContent; b.textContent = 'Buscando tu ubicación…'; await pide(); b.textContent = t; delete a.dataset.va; if (!caja.isConnected) return; location.href = torreWa(a.dataset.wa, fresca() ? fix : null); });
+  $('#vercaps').onclick = e => { e.preventDefault(); const c = $('#caps'); c.hidden = !c.hidden; if (!c.hidden) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }; };
 V.seguridad = () => {
   const tips = [['Revisa el pronóstico','Consulta el boletín meteomarino oficial de la DIMAR y las condiciones de viento y oleaje. Si el mar no está para salir, no se sale.'],['Avisa tu plan','Cuéntale a alguien en tierra tu ruta, cuántos van a bordo y a qué hora regresas.'],['Chaleco para todos','Uno de la talla correcta por persona, a la mano. Los niños, siempre puesto.'],['Regla de los tercios','Un tercio del combustible para ir, uno para volver y uno de reserva.'],['Equipo de seguridad','Radio VHF, luces, bengalas, botiquín, ancla con suficiente cabo, agua y linterna.'],['Respeta a los demás','Baja la velocidad cerca de bañistas, kayaks y zonas de buceo. Nada de alcohol para quien lleva el timón.'],['Ancla con cuidado','Nunca sobre coral ni pastos marinos.'],['Deja el mar mejor','Lleva bolsa para tu basura y recoge lo que encuentres flotando.']];
   return `${cab('Seguridad','herramientas')}<div class="pad">
