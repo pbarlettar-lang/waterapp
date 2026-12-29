@@ -128,3 +128,9 @@ Tope: 3 avisos al día, mínimo 3 horas entre uno y otro, de 7 a. m. a 9 p. m. (
 
 Solo cambia `Crew.gs`: `appCrew(token, antes, 'CU-…')` devuelve el perfil de una persona (apodo, foto y publicaciones; nunca su código, celular, correo ni apellido).
 Pegar `Crew.gs`, versión nueva de la implementación y después publicar la app.
+
+## Puntos del mapa: quién lo puso, puntaje y calificación
+
+Cambian `Puntos.gs` (función nueva `appPuntoCalificar`) y `WhatsApp.gs` (esa función en `permitidas` y en las bloqueadas al revisor).
+Primero el servidor y después la app; la app anterior sigue funcionando. La pestaña "Puntos votos" se crea sola.
+Si alguien pide borrar su cuenta, borrar también sus filas de "Puntos votos".
