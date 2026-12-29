@@ -158,7 +158,6 @@ body.fab-on{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 <button type="button" id="capFab" hidden aria-label="Hablar con el Capitán Monkey"><img src="/capitan.jpg" alt=""><span class="on"></span><span class="tip">¿Te ayudo, marinero?</span></button>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
-const GC_WA = '573175765798'; // SIN CONFIRMAR: el 28 dic 2026 no aparece en las páginas oficiales de la DIMAR (solo publican 146 y VHF 16). Confirmar con la Armada.
 const CAP = '/capitan.jpg';
 const LOGO = '/app/logo.svg';
 const $ = s => document.querySelector(s);
@@ -1458,7 +1457,6 @@ setInterval(() => { if (S.sos && S.sos.avisoEn && !S.sos.aviso) { const f = S.so
 setInterval(() => { avisarContactos(); seguirUbicacion(); mandarCierres(); }, 20000);
 window.addEventListener('online', () => { avisarContactos(); mandarCierres(); });
 window.addEventListener('online', reintentarSOS);
-const mensajeGC = () => { const s = S.sos, u = S.datos.usuario, b = S.datos.bote || {}; return `🚨 EMERGENCIA EN EL MAR – reportada desde Water App\nNombre: ${u.nombre}\nBote: ${s.bote || 'sin dato'}${b.eslora ? ' (' + b.eslora + ')' : ''}\nPersonas a bordo: ${s.personas || 'sin dato'}\nUbicación: ${s.lat ? 'https://maps.google.com/?q=' + s.lat + ',' + s.lon : 'sin GPS'}\nHora: ${new Date().toLocaleString('es-CO')}`; };
 V.sosActivo = () => `<header class="top" style="background:var(--red);color:#fff;margin-bottom:12px"><h1 class="t" style="flex:1;font-size:22px">SOS activo</h1><button class="btn" id="fin" style="background:#fff;color:var(--red);min-height:40px">Estoy a salvo</button></header>
 <div class="pad" id="sosInfo">${V.sosActivo.info()}</div>
 <div class="msgs" id="msgs" style="margin-top:12px;padding-bottom:140px">${burbujas(S.sos.chat)}</div>
@@ -1468,7 +1466,6 @@ V.sosActivo.info = () => {
   return `<a class="btn w" href="tel:146" style="background:#fff;color:var(--ink);min-height:56px;font-size:18px">${ic('phone','var(--ink)',20)}Llamar al 146</a>
 <p class="mut" style="font-size:13px;line-height:1.4;margin:6px 0 0">${s.gc ? 'Le enviamos la alerta a Guardacostas. Llama igual para confirmar.' : 'Guardacostas no recibe avisos de la app: tienes que llamar o usar el VHF 16.'}</p>
 <div id="sosAv" style="margin-top:10px">${V.sosActivo.aviso()}</div>
-<a class="btn sec w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${GC_WA}?text=${encodeURIComponent(mensajeGC())}">${ic('wa','currentColor',18)}WhatsApp a Guardacostas</a>
 <p class="mut" style="font-size:12px;margin:8px 0 0">${s.lat ? 'Ubicación: ' + s.lat + ', ' + s.lon : 'Buscando tu ubicación…'} · Registro <span id="sosReg">${esc(/^SIN-RED/.test(s.id) ? 'sin señal, reintentando. Llama al 146' : s.id || '…')}</span></p>`;
 };
 /* Bloque de contactos: dice solo lo que de verdad pasó con cada aviso. */
