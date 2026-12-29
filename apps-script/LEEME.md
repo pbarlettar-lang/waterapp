@@ -105,3 +105,12 @@ Orden para publicarlo: 1) pegar en el editor `Llegada.gs`, `Viaje.gs`, `Contacto
 Mientras el activador no corra, la app no muestra ni promete el aviso. Los tiempos se cambian en Propiedades del script:
 `LLEGADA_RECUERDA_MIN` (30) y `LLEGADA_ALERTA_MIN` (60). Lo enviado queda en la pestaña "Llegadas – Avisos".
 - Lista de afiliados (nadie aparece sin decir que sí): cambian `Gente.gs` (pestaña "Lista de afiliados", `appListaPermiso`, `appLista`), `ContactosSOS.gs` (columnas ID, Código del contacto y Estado; el contacto escogido de la lista cuenta desde que acepta), `Invitar.gs`, `Código.gs` e `Index.html` (casilla opcional al afiliarse) y `WhatsApp.gs` (`permitidas` y `appDatos`). Primero Apps Script, después la app.
+
+## Videos cortos en Crew (CrewVideo.gs)
+
+`CrewVideo.gs` es un archivo nuevo; cambian también `Crew.gs` y `WhatsApp.gs`. Orden: 1) Propiedades del script `MUX_TOKEN_ID` y `MUX_TOKEN_SECRET`
+(llave de Mux con permiso "Mux Video", leer y escribir) y `CREW_VIDEOS` = `Admin`; 2) pegar los tres archivos y publicar una versión nueva;
+3) publicar la app. Sin esas propiedades los videos quedan apagados y Crew sigue igual.
+- `CREW_VIDEOS`: `Admin` = solo administradores (prueba), `Sí` = todos, vacío = apagado. `CREW_VIDEOS_MAX`: tope de videos guardados (10 si está vacío).
+- La pestaña "Crew videos" se crea sola. Todo video espera a un administrador; quitarlo o borrarlo también lo borra de Mux.
+- Si alguien pide borrar su cuenta, borrar sus videos desde la app o con `crewVideoBorrar_('CR-…')`.
