@@ -10,6 +10,8 @@ en el editor, copiar aquí el archivo cambiado en el mismo cambio.
 Copia rápida de todo el proyecto: Google Drive exporta el proyecto con el tipo
 `application/vnd.google-apps.script+json` (todos los archivos en un JSON).
 
+Copia automática diaria: `respaldo/Respaldo.gs`, en un proyecto de Apps Script aparte (instrucciones en el archivo).
+
 Las claves (Anthropic, ElevenLabs, Resend, push) viven en *Propiedades del script*, nunca en el código.
 
 ## Revisión del 19 de diciembre de 2026, 9:45 p. m.
