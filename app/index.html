@@ -1176,6 +1176,7 @@ V.herramientas = () => {
 ${t('mira','Map','Mapa en vivo, brújula, velocidad y alarma de ancla','mapa','var(--lime)')}
 ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
 ${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde tanquear','ruta')}
+${t('pez','Fishing','Qué está picando, cómo está el mar, Fish ID y vedas','pesca')}
 ${t('pin','Rutas de la gente','Crea la tuya, compártela y navega las de los demás','rutas','var(--lime)')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
 ${t('book','Bitácora del bote','Zarpes, mantenimientos, arreglos y horas de motor','bitacora')}
@@ -1188,6 +1189,15 @@ ${ad('checklist')}</div>`;
 V.aprende = a => `<div id="aprende">${APRENDE.vista(a)}</div>`;   // al cambiar de lección solo se repinta este bloque, no el aviso de SOS activo
 V.aprende.mount = a => APRENDE.montar(a);
 
+/* pesca.js se carga solo al entrar, para que la app abra rápido */
+let pescaCarga = null;
+const conPesca = () => window.PESCA ? Promise.resolve() : pescaCarga = pescaCarga || new Promise((ok, mal) => { const s = document.createElement('script'); s.src = '/app/pesca.js'; s.onload = ok; s.onerror = () => { pescaCarga = null; s.remove(); mal(new Error('red')); }; document.head.appendChild(s); });
+V.pesca = a => `<div id="pesca">${window.PESCA ? PESCA.vista(a) : `${cab('Fishing','herramientas')}<div class="empty">Cargando…</div>`}</div>`;
+V.pesca.mount = async a => {
+  const el = $('#pesca'), ya = !!window.PESCA;
+  try { await conPesca(); } catch (e) { if (el.isConnected) el.querySelector('.empty').textContent = 'No pudimos abrir esta pantalla. Revisa tu señal.'; return; }
+  if (!el.isConnected) return; if (!ya) el.innerHTML = PESCA.vista(a); PESCA.montar(a);
+};
 V.hoy = () => MAR.vista();
 V.hoy.mount = () => MAR.montar();
 V.clima = () => `${cab('Reporte del tiempo','herramientas')}<div class="pad"><div id="wx2"><div class="wx"><p class="k" style="margin:0">Cargando…</p></div></div><div id="sol"></div><a class="cd lnk" href="#/hoy" style="margin-top:14px;align-items:center">${ic('bell','var(--aqua)')}<span style="flex:1"><strong style="display:block">El mar de hoy</strong><span class="mut" style="font-size:14px">El resumen de tu zona, cada mañana</span></span></a><div id="horas" style="margin-top:14px"></div>
@@ -2477,7 +2487,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Home', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Tools', 'tools'], ['reservas', 'Bookings', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
