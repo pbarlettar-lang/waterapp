@@ -151,3 +151,9 @@ Si alguien pide borrar su cuenta, borrar también sus filas de "Puntos votos".
 4. Publicar versión nueva, después la app, y al final `crearAvisoMar` una vez. Para parar: `quitarAvisoMar`.
 
 `Push.gs`: el aviso del mar vence a las 4 horas, no reemplaza a otro en espera y nunca va antes que un SOS sin entregar.
+
+## Crew: el reto de la semana
+
+`CrewReto.gs` es un archivo nuevo; cambian también `Crew.gs` (tres puntos) y `WhatsApp.gs` (`appCrewRetoTema` en `permitidas`). Primero el servidor y después la app.
+Las pestañas "Crew retos" y "Crew reto fotos" se crean solas. No necesita activador nuevo: `avisoCrewCadaHora` escoge la foto ganadora cada lunes después de las 7 a. m. y le avisa solo a quien ganó.
+Al borrar la cuenta de alguien, borrar también sus renglones en "Crew reto fotos".

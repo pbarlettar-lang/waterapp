@@ -107,6 +107,7 @@ function appCrew(token, antes, una) {
     out.cuento = cuento ? sale(cuento) : null;
     const gana = mejores(lunes - 6048e5, lunes)[0];
     out.ganadora = gana ? conNota(gana) : null;
+    try { out.reto = crewReto_({ todos: todos, V: V, sale: sale, yo: yo, adm: adm, lunes: lunes }); } catch (e) { console.error(e); }
     if (adm) { const q = {}; R.forEach(r => { if (r[7] === 'Pendiente') q[r[2] + r[3]] = 1; }); todos.concat(historias).forEach(p => { if (p.est === 'En revisión') q['post' + p.id] = 1; }); out.revisar = Object.keys(q).length; }
     return out;
   });
@@ -195,8 +196,9 @@ function appCrewPublicar(token, d) {
     const arch = foto ? crewFotoGuardar_(id, foto.tipo, foto.b64) : '', prop = Math.min(1.4, Math.max(0.5, Number(d.p) || 1)), nombre = crewNombre_(u);
     crewLock_(() => { const sh = crewH_('p'); if (!crewF_(sh).some(r => String(r[0]) === id)) sh.appendRow([id, hoy_(), yo, puntoTexto_(nombre, 60), tipo, puntoTexto_(txt, 800), puntoTexto_(d.lu, CREW_LUGARES), arch, Math.round(prop * 100) / 100, nota ? 'Sí' : 'No', d.ig === true && tipo === 'foto' ? 'Sí' : 'No', est, est === 'Publicado' ? '' : puntoTexto_(ia ? ia.motivo : 'La revisión automática no contestó.', 120), '', Date.now()]); });
     try { if (hist) crewHistLimpiar_(); else if (Array.isArray(d.et) && d.et.length) crewEtPoner_({ id: id, cod: yo, est: est }, d.et); if (est === 'Publicado' && !hist) crewAvisar_(); } catch (e) { console.error(e); }
+    let reto; if (d.reto === true && tipo === 'foto') try { reto = nota && crewRetoEntra_(id, yo); } catch (e) { console.error(e); reto = false; }
     if (est !== 'Publicado') pushAdmins_('Crew: una publicación espera', 'Revísala para que salga o quítala.', '/app/#/crew/revisar');
-    return { ok: true, estado: est, nota: nota };
+    return { ok: true, estado: est, nota: nota, reto: reto };
   });
 }
 
@@ -429,7 +431,7 @@ function crewAvisar_() {
   const texto = una ? (u.t ? u.t.replace(/\s+/g, ' ').slice(0, 110) : u.nota ? 'Toca para verla y ponerle nota.' : 'Toca para verla.') : uno ? 'Toca para verlas.' : 'De ' + autores.slice(0, 2).map(nom).join(autores.length > 2 ? ', ' : ' y ') + (autores.length > 2 ? ' y otros' : '') + '. Toca para verlas.';
   try { return enviarAviso_({ codigo: '', nombre: 'Crew' }, titulo, texto, '/app/#/crew' + (una ? '/' + u.id : ''), false, '', false, { muro: true, codigos: para }).enviados || 0; } catch (e) { console.error(e); return 0; }
 }
-function avisoCrewCadaHora() { crewAvisar_(); crewHistLimpiar_(); }
+function avisoCrewCadaHora() { crewAvisar_(); crewHistLimpiar_(); crewRetoCerrar_(); }
 /** Borra de verdad las historias que ya cumplieron 24 horas: el texto y la foto. Las reportadas o por revisar esperan al administrador, máximo 7 días. */
 function crewHistLimpiar_() {
   const L = crewLock_(() => {
