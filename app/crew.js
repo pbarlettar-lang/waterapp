@@ -124,7 +124,7 @@ const CREW = (() => {
   }
   async function votar(p, n, a) {
     if (n) marea(a, n, !p.nota); a.querySelectorAll('.crN button,[data-buena]').forEach(x => x.disabled = true); const m = a.querySelector(`[data-voto="${n}"]`); if (m) { a.querySelectorAll('.crN .si').forEach(x => x.classList.remove('si')); m.classList.add('si'); }
-    try { const r = await api('appCrewVotar', S.token, p.id, n); if (!r.ok) throw Object.assign(new Error(r.error), { ido: r.falta }); iguales(p.id, x => { x.v = r.v; x.n = r.n; x.prom = r.prom; }); guarda(); track('crew-votar', p.tipo); }
+    try { const r = await api('appCrewVotar', S.token, p.id, n, true); if (!r.ok) throw Object.assign(new Error(r.error), { ido: r.falta }); iguales(p.id, x => { x.v = r.v; x.n = r.n; x.prom = r.prom; }); guarda(); track('crew-votar', p.tipo); if (n) { if (!p.nota) JUEGO.avisaCool(); JUEGO.gano('Gracias por calificar'); } }
     catch (e) { toast(e.message); if (e.ido) quitarLocal(p.id); }
     repinta(p.id);
   }
@@ -196,7 +196,7 @@ const CREW = (() => {
         try {
           const r = tipo === 'video' ? await CREWVID.subir(d, video, n => { b.textContent = `Subiendo ${n} %`; }) : await api('appCrewPublicar', S.token, d); if (!r.ok) throw new Error(r.error);
           track('crew-publicar', d.tipo); m.remove(); if (tipo === 'foto') mem.set(nuevo, foto.d); if (video) video.soltar();
-          toast(r.estado === 'Publicado' ? hi ? '¡Listo! Tu historia ya se ve.' : '¡Listo! Ya está en Crew.' : 'La recibimos. La revisamos y te avisamos cuando salga.');
+          toast(r.estado === 'Publicado' ? hi ? '¡Listo! Tu historia ya se ve.' : '¡Listo! Ya está en Crew.' : 'La recibimos. La revisamos y te avisamos cuando salga.'); if (r.estado === 'Publicado' && !hi) JUEGO.gano('Gracias por publicar');
           await traer(true).catch(() => {}); if (/^#\/crew$/.test(location.hash)) { V.crew.mount(''); window.scrollTo(0, 0); } else location.hash = '#/crew';
         } catch (x) { toast(x.message); b.disabled = false; b.textContent = 'Publicar'; }
       };
@@ -261,7 +261,7 @@ const CREW = (() => {
       f.onsubmit = async e => {
         e.preventDefault(); const t = f.t.value.trim(); if (!t) return toast('Escribe tu comentario.'); if (f.acepta && !f.acepta.checked) return toast('Acepta las reglas para comentar.');
         b.disabled = true; b.textContent = 'Enviando…';
-        try { const r = await api('appCrewComentar', S.token, { id: nuevo, post: p.id, t, acepta: !!f.acepta || !!(D && D.acepto) }); if (!r.ok) throw new Error(r.error); D.acepto = true; const k = f.querySelector('.crK'); if (k) k.remove(); poner([...p.cs, { id: nuevo, q: r.q, av: r.av, u: D.yo && D.yo.u, t, f: Date.now(), mio: true }]); nuevo = id('CC'); f.t.value = ''; track('crew-comentar'); }
+        try { const r = await api('appCrewComentar', S.token, { id: nuevo, post: p.id, t, acepta: !!f.acepta || !!(D && D.acepto) }); if (!r.ok) throw new Error(r.error); D.acepto = true; const k = f.querySelector('.crK'); if (k) k.remove(); poner([...p.cs, { id: nuevo, q: r.q, av: r.av, u: D.yo && D.yo.u, t, f: Date.now(), mio: true }]); nuevo = id('CC'); f.t.value = ''; track('crew-comentar'); JUEGO.gano('Gracias por comentar'); }
         catch (er) { toast(er.message); } b.disabled = false; b.textContent = 'Comentar';
       };
     });
@@ -316,7 +316,7 @@ const CREW = (() => {
     const mover = d => { if (d > 0) { if (k + 1 < G[g].l.length) k++; else if (g + 1 < G.length) { g++; k = primera(G[g]); } else return cerrar(); } else { if (k) k--; else if (g) { g--; k = G[g].l.length - 1; } } pinta(); };
     const tecla = e => { if (document.querySelector('.modal')) return; if (e.key === 'Escape') cerrar(); else if (e.key === 'ArrowRight') mover(1); else if (e.key === 'ArrowLeft') mover(-1); }; document.addEventListener('keydown', tecla);
     const dale = async p => { const n = p.v ? 0 : 1; if (n) { marea(Z, 1, true); va = Math.min(va, 3500); } p.v = n; const b = Z.querySelector('[data-co]'); if (b) { b.classList.toggle('on', !!n); b.setAttribute('aria-pressed', !!n); }
-      try { const r = await api('appCrewVotar', S.token, p.id, n); if (!r.ok) throw new Error(r.error); iguales(p.id, x => { x.v = r.v; x.n = r.n; }); guarda(); track('crew-votar', 'historia'); } catch (e) { p.v = n ? 0 : 1; if (b && b.isConnected) b.classList.toggle('on', !!p.v); toast(e.message); } };
+      try { const r = await api('appCrewVotar', S.token, p.id, n, true); if (!r.ok) throw new Error(r.error); iguales(p.id, x => { x.v = r.v; x.n = r.n; }); guarda(); track('crew-votar', 'historia'); if (n) JUEGO.avisaCool(); } catch (e) { p.v = n ? 0 : 1; if (b && b.isConnected) b.classList.toggle('on', !!p.v); toast(e.message); } };
     let x0 = 0, y0 = 0, t0 = 0;
     Z.onpointerdown = e => { if (e.target.closest('button,a')) { t0 = 0; return; } quieto = true; x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); };
     Z.onpointercancel = () => { quieto = false; t0 = 0; };
@@ -420,5 +420,5 @@ const CREW = (() => {
   let abrir = '';
   const montarTarjeta = async () => { const pinta = () => { const E = $('#crewIni'); if (!E) return; const h = tarjeta(); if (E.dataset.h !== h) { E.dataset.h = h; E.innerHTML = h; fotos(E); E.onclick = e => { const b = e.target.closest('[data-ab]'); if (b) { abrir = b.dataset.ab; location.hash = '#/crew'; } }; } globo(); }; pinta(); try { await traer(); pinta(); } catch (e) {} };
   const salir = () => { D = null; PER.clear(); t = 0; mem.clear(); cola.clear(); try { localStorage.removeItem('wa_crew'); localStorage.removeItem('wa_crew_vista'); caches.delete(CACHE); } catch (e) {} };
-  return { vista, globo, perfil, avisos, tarjeta: () => { try { return tarjeta(); } catch (e) { console.warn(e); return ''; } }, montarTarjeta, salir };
+  return { vista, globo, perfil, avisos, tarjeta: () => { try { return tarjeta(); } catch (e) { console.warn(e); return ''; } }, montarTarjeta, salir, cara, fotos };
 })();

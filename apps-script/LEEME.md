@@ -139,3 +139,11 @@ No necesita activador: al abrir Crew, y máximo cada 30 minutos, `crewHistLimpia
 Cambian `Puntos.gs` (función nueva `appPuntoCalificar`) y `WhatsApp.gs` (esa función en `permitidas` y en las bloqueadas al revisor).
 Primero el servidor y después la app; la app anterior sigue funcionando. La pestaña "Puntos votos" se crea sola.
 Si alguien pide borrar su cuenta, borrar también sus filas de "Puntos votos".
+
+## El juego: un solo total de puntos, niveles y actividad
+
+1. Archivo nuevo `Juego.gs`; cambian `Referidos.gs` (`capitanesReferidos_`), `Crew.gs` (`appCrewVotar` guarda "Con nombre"), `Puntos.gs` (`pj` es el total) y `WhatsApp.gs` (`appJuego` en `permitidas`).
+2. En la pestaña "Crew votos", escribir `Con nombre (Sí/No)` en la celda E1. Los votos anteriores quedan sin esa marca y siguen anónimos.
+3. Versión nueva de la implementación, publicar la app (subir la versión de `sw.js`) y al final ejecutar una vez `prenderAvisosJuego` (mediodía y 6 p. m.).
+
+El total no se guarda: se calcula de las hojas, así que borrar algo le resta sus puntos. Para apagar los avisos, borrar la propiedad `JUEGO_AVISO`.

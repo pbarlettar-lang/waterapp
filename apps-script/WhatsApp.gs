@@ -171,6 +171,7 @@ function api_(e) {
     appInvitarEnlace: appInvitarEnlace, appInvitacion: appInvitacion, appInvitacionAceptar: appInvitacionAceptar,
     appGente: appGente, appGenteInvitar: appGenteInvitar, appGenteResponder: appGenteResponder, appGenteQuitar: appGenteQuitar,
     appViajeIniciar: appViajeIniciar, appViajeAvisar: appViajeAvisar, appViajePunto: appViajePunto, appViajeTerminar: appViajeTerminar, appViajeVer: appViajeVer, appViajeDemora: appViajeDemora, appAyudaPedir: appAyudaPedir, appAyudaVer: appAyudaVer, appAyudaParar: appAyudaParar, appReferidosCapitanes: appReferidosCapitanes,
+    appJuego: appJuego,
     appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible,
     appPuntos: appPuntos, appPuntoGuardar: appPuntoGuardar, appPuntoReportar: appPuntoReportar, appPuntoQuitar: appPuntoQuitar, appPuntoOk: appPuntoOk, appPuntoCalificar: appPuntoCalificar,
     appCrew: appCrew, appCrewFotos: appCrewFotos, appCrewPublicar: appCrewPublicar, appCrewVotar: appCrewVotar, appCrewComentar: appCrewComentar, appCrewBorrar: appCrewBorrar, appCrewReportar: appCrewReportar, appCrewBloquear: appCrewBloquear, appCrewBloqueados: appCrewBloqueados, appCrewRevision: appCrewRevision, appCrewResolver: appCrewResolver, appCrewVideoSubir: appCrewVideoSubir, appCrewVideoListo: appCrewVideoListo, appCrewPerfil: appCrewPerfil, appCrewPerfilGuardar: appCrewPerfilGuardar, appCrewGente: appCrewGente, appCrewEtiquetar: appCrewEtiquetar, appCrewEtiqueta: appCrewEtiqueta, appCrewAjustes: appCrewAjustes };

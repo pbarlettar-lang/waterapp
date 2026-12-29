@@ -64,23 +64,29 @@ function referidosPost_() {
   });
 }
 
+/** Un renglón por capitán: { claves (código, correo y celular), nombre, ciudad, f, aprobado, estado, ref }. La usan este archivo y Juego.gs. */
+function capitanesReferidos_() {
+  const refs = referidosPost_(), caps = [];
+  filasPost_().map(postObj_).forEach((p, i) => {
+    if (!p.nombre || !/^Licencia:/m.test(String(p.mensaje))) return;   // solo el formulario de capitanes, no empresas
+    const claves = [p.codigo, norm_(p.correo), dig_(p.celular)].filter(String);
+    let c = caps.find(x => x.claves.some(k => claves.indexOf(k) >= 0));
+    if (!c) { c = { claves: [], nombre: p.nombre, ciudad: p.ciudad, f: p.f, aprobado: '', estado: p.estado, ref: null }; caps.push(c); }
+    c.claves = c.claves.concat(claves);
+    if (!c.ref && refs[i]) c.ref = refs[i];
+    if (/aprob/i.test(p.estado)) { if (!c.aprobado) c.aprobado = p.fRev || p.f; c.estado = 'Aprobado'; }
+    else if (!c.aprobado) c.estado = p.estado;
+  });
+  return caps;
+}
+
 /**
  * Para todos: cuántos capitanes trajo la persona. Para administradores: además la lista por persona.
  * Un capitán que envió el formulario varias veces cuenta una sola vez, para quien lo trajo primero.
  */
 function appReferidosCapitanes(token) {
   return conSesion_(token, u => {
-    const refs = referidosPost_(), caps = [];
-    filasPost_().map(postObj_).forEach((p, i) => {
-      if (!p.nombre || !/^Licencia:/m.test(String(p.mensaje))) return;   // solo el formulario de capitanes, no empresas
-      const claves = [p.codigo, norm_(p.correo), dig_(p.celular)].filter(String);
-      let c = caps.find(x => x.claves.some(k => claves.indexOf(k) >= 0));
-      if (!c) { c = { claves: [], nombre: p.nombre, ciudad: p.ciudad, f: p.f, aprobado: '', estado: p.estado, ref: null }; caps.push(c); }
-      c.claves = c.claves.concat(claves);
-      if (!c.ref && refs[i]) c.ref = refs[i];
-      if (/aprob/i.test(p.estado)) { if (!c.aprobado) c.aprobado = p.fRev || p.f; c.estado = 'Aprobado'; }
-      else if (!c.aprobado) c.estado = p.estado;
-    });
+    const caps = capitanesReferidos_();
     const mios = caps.filter(c => c.ref && c.ref.codigo && c.ref.codigo === u.codigo);
     const out = { ok: true, inscritos: mios.length, aprobados: mios.filter(c => c.aprobado).length };
     if (esAdmin_(u)) {

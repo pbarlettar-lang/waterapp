@@ -242,10 +242,10 @@ ${r == null ? '' : `<button class="btn w" id="apSig" style="margin-top:18px;min-
     const s = $('#apSig'); if (s) s.onclick = () => {
       if (!E.ex) { if (E.paso < c.lecciones.length - 1) E.paso++; else E.ex = nuevoExamen(c); return pintar(); }
       E.ex.i++; E.ex.elegida = null;
-      if (E.ex.i === N_EXAMEN) { const m = mias(); if (E.ex.ok > (m[c.id] || 0)) { m[c.id] = E.ex.ok; ls.set(clave(), m); } track('examen', c.id + ' ' + E.ex.ok + '/' + N_EXAMEN); sincronizar(); }
+      if (E.ex.i === N_EXAMEN) { const m = mias(); if (E.ex.ok > (m[c.id] || 0)) { m[c.id] = E.ex.ok; ls.set(clave(), m); } track('examen', c.id + ' ' + E.ex.ok + '/' + N_EXAMEN); sincronizar().then(() => JUEGO.gano('Gracias por aprender')); }
       pintar();
     };
     const o = $('#apOtra'); if (o) o.onclick = () => { E.ex = nuevoExamen(c); pintar(); };
   };
-  return { top3, montarTop3, vista, montar, abierto, total, estrella };
+  return { top3, montarTop3, vista, montar, abierto, total, estrella, titulo: id => (CURSOS.find(c => c.id === id) || { titulo: '' }).titulo };
 })();
