@@ -87,8 +87,12 @@ function instalarImagenCapitan() {
   Logger.log(guardarImagenCapitan('https://export-download.canva.com/tk0mk/DAHd8Gtk0mk/-1/0/0001-2570954988620204126.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUH7IWBH45X%2F20261216%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261216T164723Z&X-Amz-Expires=33185&X-Amz-Signature=4415b7f76df8046a5bb2caef03ba73742d41166dd2f05f1b24af49c1d728020b&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Thu%2C%2017%20Dec%202026%2002%3A00%3A28%20GMT'));
 }
 
+/* Abrir la hoja de Google tarda. En cada consulta se abre una sola vez y cada pestaña se busca una sola vez.
+   Solo se recuerda dónde está la pestaña, nunca sus datos: esos siempre se leen frescos. */
+let LIBRO_ = null; const PESTANAS_ = {};
 function hoja_(nombre, encabezados) {
-  const ss = SpreadsheetApp.openById(HOJA_ID);
+  if (PESTANAS_[nombre]) return PESTANAS_[nombre];
+  const ss = LIBRO_ = LIBRO_ || SpreadsheetApp.openById(HOJA_ID);
   let sh = ss.getSheetByName(nombre);
   if (!sh) {
     sh = ss.insertSheet(nombre);
@@ -96,7 +100,7 @@ function hoja_(nombre, encabezados) {
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, encabezados.length).setFontWeight('bold');
   }
-  return sh;
+  return PESTANAS_[nombre] = sh;
 }
 const afiliados_ = () => hoja_('Afiliados', COLS);
 const chats_ = () => hoja_('Chats', ['Fecha', 'Código', 'Nombre', 'Mensaje del afiliado', 'Respuesta del Capitán']);
@@ -132,6 +136,8 @@ function contar() {
 
 function registrar(d) {
   if (!d || !d.nombre || !d.correo || dig_(d.celular).length < 7) return { ok: false, error: 'Datos incompletos' };
+  if (d.aut && d.aut.base !== true) return { ok: false, error: 'Falta la autorización de datos' };
+  let nuevo = null;
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -149,17 +155,20 @@ function registrar(d) {
       Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd HH:mm'), numero, codigo,
       limpio_(d.nombre, 60), limpio_(d.apellido, 60), "'" + String(d.celular).slice(0, 25), limpio_(d.correo, 120),
       limpio_(d.pais, 40), limpio_(d.ciudad, 60), limpio_(d.perfiles, 300), limpio_(d.embarcacion, 40),
-      limpio_(d.tipoEmb, 100), limpio_(d.fuente, 40), ref, 'Sí', d.okNoticias ? 'Sí' : 'No', d.okVoluntario ? 'Sí' : 'No'
+      limpio_(d.tipoEmb, 100), limpio_(d.fuente, 40), ref, 'Sí', (d.aut ? d.aut.nov === true : d.okNoticias) ? 'Sí' : 'No', d.okVoluntario ? 'Sí' : 'No'
     ]);
     SpreadsheetApp.flush();
     if (d.okLista === true) try { listaPoner_(codigo, true); } catch (e) { console.error(e); }   // nunca daña el registro
-    return {
+    nuevo = {
       ok: true, numero: numero, codigo: codigo, nombre: String(d.nombre).slice(0, 60), correo: d.correo,
       link: 'https://www.waterpro.com.co/?ref=' + codigo, referidos: 0
     };
   } finally {
     lock.releaseLock();
   }
+  // fuera del candado, y solo para cuentas nuevas: si el correo ya existía, nadie acepta a nombre de otra persona
+  if (d.aut) try { const e = autorizaGuardar_(nuevo, Object.assign({}, d.aut, { de: 'registro' })); if (e) console.error(e); } catch (e) { console.error(e); }   // si falla, la app le pregunta al entrar
+  return nuevo;
 }
 
 /** Pública (página web): sin celular ni correo, porque el código de socio viaja en los enlaces de invitación. */

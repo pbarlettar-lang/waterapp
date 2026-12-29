@@ -58,7 +58,7 @@ const JUEGO = (() => {
 
   const caja = x => `<span class="jgAv" aria-hidden="true">${x}</span>`;
   /* varios del mismo día sobre lo mismo van en un renglón. g: los aportes juntos, el más reciente primero */
-  const juntar = l => { const o = []; l.forEach(e => { if (!COMO[e.k]) return; const c = e.k === 'punto' || e.k === 'crew' ? e.k : e.k + '|' + (e.id || e.t || ''), g = o.find(x => x.d === e.d && x.c === c); if (g) g.g.push(e); else o.push({ d: e.d, c, g: [e] }); }); return o; };
+  const juntar = l => { const o = []; l.forEach(e => { if (!COMO[e.k]) return; const c = e.k === 'punto' || e.k === 'ruta' || e.k === 'crew' ? e.k : e.k + '|' + (e.id || e.t || ''), g = o.find(x => x.d === e.d && x.c === c); if (g) g.g.push(e); else o.push({ d: e.d, c, g: [e] }); }); return o; };
   const lista = a => a.length < 2 ? String(a[0]) : `<span translate="no">${a.slice(0, -1).join(', ')}</span> <span>y</span> <span translate="no">${a[a.length - 1]}</span>`;
   /* quiénes: con nombre los que se pueden ver, los demás solo se cuentan */
   const gente = g => { const v = new Map(); let otros = 0; g.forEach(e => { if (e.q) v.set(e.u, e); else otros++; }); return { v: [...v.values()], n: v.size + otros }; };
@@ -78,6 +78,8 @@ const JUEGO = (() => {
     anclas: (e, g) => [caja(ANCLA(22, 'var(--gold)')), `<span>${g.length > 1 ? `${g.length} personas calificaron tu punto` : 'Calificaron tu punto'}</span> ${sitio(e)}<span>:</span> <b>${g.map(x => x.a).join(', ')}</b> <span>${g.length === 1 && e.a === 1 ? 'ancla' : 'anclas'}</span>`, '#/mapa/' + e.id, pin(e)],
     punto: (e, g) => [pin(e), g.length > 1 ? `<span>${`Marcaste ${g.length} puntos en el mapa`}</span>` : `<span>Marcaste un punto:</span> ${sitio(e)}`, g.length > 1 ? '#/perfil' : '#/mapa/' + e.id, ''],
     foto: (e, g) => [pin(e), `<span>${g.length > 1 ? `Subiste ${g.length} fotos a un punto:` : 'Subiste una foto a un punto:'}</span> ${sitio(e)}`, '#/mapa/' + e.id, ''],
+    ruta: (e, g) => [caja(ic('route', 'var(--lime)')), g.length > 1 ? `<span>${`Compartiste ${g.length} rutas`}</span>` : `<span>Compartiste una ruta:</span> <b translate="no">${esc(e.t)}</b>`, g.length > 1 ? '#/rutas' : '#/rutas/' + e.id, ''],
+    anclasR: (e, g) => [caja(ANCLA(22, 'var(--gold)')), `<span>${g.length > 1 ? `${g.length} personas calificaron tu ruta` : 'Calificaron tu ruta'}</span> <b translate="no">${esc(e.t)}</b><span>:</span> <b>${g.map(x => x.a).join(', ')}</b> <span>${g.length === 1 && e.a === 1 ? 'ancla' : 'anclas'}</span>`, '#/rutas/' + e.id, caja(ic('route', 'var(--lime)'))],
     crew: (e, g) => [caja(ic('foto', 'var(--aqua)')), `<span>${g.length > 1 ? `Publicaste ${g.length} veces en Crew` : { foto: 'Publicaste una foto', video: 'Publicaste un video' }[e.ti] || 'Contaste una anécdota'}</span>`, aPost(e), g.length > 1 ? '' : mini(e)],
     hacer: () => [caja(ic('chat', 'var(--sand)')), '<span>Comentaste o calificaste</span>', '#/crew', ''],
     escuela: e => [caja(APRENDE.estrella(22, true)), `<span>${e.a === 1 ? 'Ganaste 1 estrella en' : `Ganaste ${e.a} estrellas en`}</span> <b>${APRENDE.titulo(e.id)}</b>`, '#/aprende', ''],
@@ -139,8 +141,8 @@ const JUEGO = (() => {
   const montarPasando = () => { clearInterval(gira); const pon = () => { const E = $('#jgPasa'); if (!E) return clearInterval(gira); E.innerHTML = pasando(); }; pon(); traerT().then(pon).catch(() => {}); gira = setInterval(() => { if (document.hidden) return; turno++; pon(); }, 6000); };
 
   const ganar = () => `${cab('Cómo ganar', 'juego')}<div class="pad">${[
-    [ic('user', 'var(--lime)'), 'Traer a un capitán aprobado', 50, '#/perfil'], [ic('user', 'var(--aqua)'), 'Invitar a alguien que entra', 20, '#/'], [ic('pin', 'var(--lime)'), 'Marcar un punto en el mapa', 10, '#/mapa'], [APRENDE.estrella(22, true), 'Cada estrella de la Escuela', 10, '#/aprende'],
-    [ic('foto', 'var(--aqua)'), 'Publicar en Crew', 5, '#/crew'], [ANCLA(22, 'var(--gold)'), 'Que tu punto reciba 4 o 5 anclas', 2, '#/mapa'], [ic('foto', 'var(--lime)'), 'Subir una foto a un punto del mapa', 2, '#/mapa'], [ic('wave', 'var(--aqua)'), 'Recibir un Cool o una nota de 8 a 10', 1, '#/crew'], [ic('chat', 'var(--sand)'), 'Comentar o calificar', 1, '#/crew']
+    [ic('user', 'var(--lime)'), 'Traer a un capitán aprobado', 50, '#/perfil'], [ic('user', 'var(--aqua)'), 'Invitar a alguien que entra', 20, '#/'], [ic('pin', 'var(--lime)'), 'Marcar un punto en el mapa', 10, '#/mapa'], [ic('route', 'var(--lime)'), 'Compartir una ruta hecha por ti', 10, '#/rutas'], [APRENDE.estrella(22, true), 'Cada estrella de la Escuela', 10, '#/aprende'],
+    [ic('foto', 'var(--aqua)'), 'Publicar en Crew', 5, '#/crew'], [ANCLA(22, 'var(--gold)'), 'Que tu punto o tu ruta reciba 4 o 5 anclas', 2, '#/mapa'], [ic('foto', 'var(--lime)'), 'Subir una foto a un punto del mapa', 2, '#/mapa'], [ic('wave', 'var(--aqua)'), 'Recibir un Cool o una nota de 8 a 10', 1, '#/crew'], [ic('chat', 'var(--sand)'), 'Comentar o calificar', 1, '#/crew']
   ].map(([i, x, n, h]) => `<a class="jgI" href="${h}">${caja(i)}<span><strong>${x}</strong></span><b>${n}</b></a>`).join('')}
   <p class="mut" style="font-size:14px;line-height:1.45;margin:18px 0 0">Hay un máximo por día. Si algo se borra, sus puntos se restan.</p></div>`;
 
