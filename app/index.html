@@ -2700,7 +2700,7 @@ if ('serviceWorker' in navigator) {
   const buscar = () => { if (document.hidden) return; ult = Date.now(); navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { intentar(); buscar(); } });
   /* Con la app abierta y a la vista también se busca la versión nueva: al cambiar de pantalla, máximo una vez por minuto. */
-  addEventListener('hashchange', () => { if (Date.now() - ult > 60000) buscar(); });
+  addEventListener('hashchange', () => { setTimeout(intentar, 300); if (Date.now() - ult > 60000) buscar(); });
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => setTimeout(() => PUSH.sincronizar().then(() => { if (/^#\/perfil/.test(location.hash)) render(); }), 2500)).catch(() => {});
 </script>
