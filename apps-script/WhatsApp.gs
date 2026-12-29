@@ -172,12 +172,17 @@ function api_(e) {
     appGente: appGente, appGenteInvitar: appGenteInvitar, appGenteResponder: appGenteResponder, appGenteQuitar: appGenteQuitar,
     appViajeIniciar: appViajeIniciar, appViajeAvisar: appViajeAvisar, appViajePunto: appViajePunto, appViajeTerminar: appViajeTerminar, appViajeVer: appViajeVer, appViajeDemora: appViajeDemora, appAyudaPedir: appAyudaPedir, appAyudaVer: appAyudaVer, appAyudaParar: appAyudaParar, appReferidosCapitanes: appReferidosCapitanes,
     appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible,
-    appPuntos: appPuntos, appPuntoGuardar: appPuntoGuardar, appPuntoReportar: appPuntoReportar, appPuntoQuitar: appPuntoQuitar, appPuntoOk: appPuntoOk, appMar: appMar };
+    appPuntos: appPuntos, appPuntoGuardar: appPuntoGuardar, appPuntoReportar: appPuntoReportar, appPuntoQuitar: appPuntoQuitar, appPuntoOk: appPuntoOk, appPuntoCalificar: appPuntoCalificar, appMar: appMar,
+    appCrew: appCrew, appCrewFotos: appCrewFotos, appCrewPublicar: appCrewPublicar, appCrewVotar: appCrewVotar, appCrewComentar: appCrewComentar, appCrewBorrar: appCrewBorrar, appCrewReportar: appCrewReportar, appCrewBloquear: appCrewBloquear, appCrewBloqueados: appCrewBloqueados, appCrewRevision: appCrewRevision, appCrewResolver: appCrewResolver, appCrewVideoSubir: appCrewVideoSubir, appCrewVideoListo: appCrewVideoListo, appCrewPerfil: appCrewPerfil, appCrewPerfilGuardar: appCrewPerfilGuardar, appCrewGente: appCrewGente, appCrewEtiquetar: appCrewEtiquetar, appCrewEtiqueta: appCrewEtiqueta, appCrewAjustes: appCrewAjustes };
   let out;
   try {
     const b = JSON.parse(e.postData.contents || '{}');
     const f = permitidas[b.fn];
-    out = f ? { r: f.apply(null, b.args || []) } : { error: 'Función no permitida' };
+    if (f && REVISOR_BLOQUEADAS_.indexOf(b.fn) >= 0 && esSesionRevisor_(b.args || [])) {
+      out = { r: { ok: false, error: 'Cuenta de demostración: esta acción avisa a personas reales y está desactivada para revisores.' } };
+    } else {
+      out = f ? { r: f.apply(null, b.args || []) } : { error: 'Función no permitida' };
+    }
   } catch (err) {
     console.error(err);
     out = { error: 'Error del servidor' };
@@ -218,6 +223,24 @@ const avisar_ = (asunto, cuerpo) => { try { MailApp.sendEmail(ADMIN_CORREO, '[Wa
 /** Instala las pestañas (ejecutar una vez desde el editor). */
 function instalarApp() { Object.keys(T).forEach(H); }
 
+/* ---------- Cuenta de demostración para revisores de las tiendas ----------
+   Se activa con las propiedades REVISOR_CORREO y REVISOR_CODIGO (borrarlas la apaga).
+   Esa cuenta no puede avisar ni escribir a personas reales. */
+const REVISOR_BLOQUEADAS_ = ['appSOS', 'appAvisarSOS', 'appProbarSOS', 'appSOSChat', 'appGenteInvitar', 'appContactoInvitar', 'appGuardarContactos',
+  'appReservar', 'appPedido', 'appPostular', 'appViajeIniciar', 'appViajeAvisar', 'appViajeDemora', 'appInvitarEnlace', 'appListaPermiso',
+  'appPuntoGuardar', 'appPuntoCalificar', 'appCalificar', 'appPushEnviar', 'appCrewVideoSubir', 'appCrewPublicar', 'appCrewComentar', 'appCrewEtiquetar'];
+function esSesionRevisor_(args) {
+  const correo = String(PropertiesService.getScriptProperties().getProperty('REVISOR_CORREO') || '').trim().toLowerCase();
+  if (!correo) return false;
+  const u = buscar_(correo);
+  if (!u) return false;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (typeof a === 'string' && a.length >= 30) { try { if (sesion_(a).codigo === u.codigo) return true; } catch (e) {} }
+  }
+  return false;
+}
+
 /* ---------- Ingreso con código por correo ---------- */
 function appPedirCodigo(id) {
   const u = buscar_(id);
@@ -243,7 +266,10 @@ function appVerificar(id, otp) {
   const fallos = Number(cache.get('otpf_' + u.codigo) || 0);
   if (fallos >= 5) return { ok: false, error: 'Demasiados intentos. Pide un código nuevo en 10 minutos.' };
   const dado = String(otp).replace(/\D/g, '');
-  if (!dado || (dado !== cache.get('otp_' + u.codigo) && dado !== cache.get('otpp_' + u.codigo))) {
+  /* Cuenta de prueba para los revisores de Google Play y App Store: solo ese correo, con el código fijo de las propiedades REVISOR_CORREO y REVISOR_CODIGO. Sin esas propiedades no hace nada. */
+  const pr = PropertiesService.getScriptProperties(), revCorreo = String(pr.getProperty('REVISOR_CORREO') || '').trim().toLowerCase(), revCodigo = String(pr.getProperty('REVISOR_CODIGO') || '').replace(/\D/g, '');
+  const esRevisor = revCorreo && revCodigo.length >= 6 && String(u.correo).trim().toLowerCase() === revCorreo && dado === revCodigo;
+  if (!dado || (!esRevisor && dado !== cache.get('otp_' + u.codigo) && dado !== cache.get('otpp_' + u.codigo))) {
     cache.put('otpf_' + u.codigo, String(fallos + 1), 600);
     return { ok: false, error: 'Código incorrecto.' };
   }

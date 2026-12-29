@@ -74,25 +74,15 @@ function appPushUltimo(endpoint) {
     return { ok: true, aviso: String(r[5]) === 'Todos' ? aviso(r) : { id: String(r[1]), titulo: 'Water App', texto: 'Tienes una novedad en Water App. Toca para verla.', url: '/app/' } };
   }
   const f = filas_().find(x => String(x[2]) === String(sub[1])), admin = !!f && esAdmin_({ correo: f[6] });
-  const para = filas.map(x => {
-    const t = String(x[5]); if (t === 'Mar') return () => marAviso_(String(x[1]), sub[1]);
-    return t === 'Todos' || t === 'Persona ' + sub[1] || (admin && (t === 'Administradores' || (t === 'Prueba' && String(x[8]) === String(sub[2])))) ? () => aviso(x) : null;
-  });
-  for (let i = 0; i < para.length; i++) {
-    const a = para[i] && para[i](); if (!a) continue;
-    if (a.tag === 'wa-mar') { const p = pushPendiente_(filas, sub); if (p) return { ok: true, aviso: aviso(p) }; }   // un SOS sin entregar va antes que el mar
-    return { ok: true, aviso: a };
+  const mio = x => { const t = String(x[5]); return t === 'Todos' || t === 'Persona ' + sub[1] || (admin && (t === 'Administradores' || (t === 'Prueba' && String(x[8]) === String(sub[2])))); };
+  let mar = null;   // El mar de hoy (Mar.gs): el texto de la zona de esta persona
+  let r = filas.find(x => mio(x) || crewEsPara_(x[5], sub[1]) || (String(x[5]) === 'Mar' && (mar = marAviso_(String(x[1]), sub[1]))));
+  if (r && /^(Crew|Mar$)/.test(r[5])) {   // un aviso de Crew o del mar nunca le tapa a nadie un SOS o un trayecto que su celular todavía no ha recibido
+    const desde = 'AV-' + Utilities.formatDate(new Date(Date.now() - 864e5), ZONA, 'yyyyMMddHHmmss');
+    const u = filas.find(x => mio(x) && ['SOS', 'Trayecto', 'Water App'].indexOf(String(x[8])) >= 0 && String(x[1]) >= desde);
+    if (u) { const sl = lectHoja_(), k = sl.getLastRow(), L = k < 2 ? [] : sl.getRange(Math.max(2, k - 1999), 2, Math.min(2000, k - 1), 6).getValues(); if (!L.some(l => String(l[0]) === String(u[1]) && String(l[5]) === String(endpoint))) r = u; }
   }
-  return { ok: true, aviso: null };
-}
-
-/** Un aviso personal (SOS, trayecto) de las últimas 24 horas que este celular todavía no ha recibido. */
-function pushPendiente_(filas, sub) {
-  const desde = 'AV-' + Utilities.formatDate(new Date(Date.now() - 864e5), ZONA, 'yyyyMMddHHmmss');
-  const mios = filas.filter(x => String(x[5]) === 'Persona ' + sub[1] && String(x[1]) >= desde); if (!mios.length) return null;
-  const sh = lectHoja_(), n = sh.getLastRow(), k = Math.min(2000, n - 1), ya = {};
-  if (n > 1) sh.getRange(n - k + 1, 2, k, 6).getValues().forEach(r => { if (String(r[5]) === String(sub[3])) ya[String(r[0])] = 1; });
-  return mios.find(x => !ya[String(x[1])]) || null;
+  return { ok: true, aviso: r ? (String(r[5]) === 'Mar' ? mar : aviso(r)) : null };
 }
 
 /** Panel del administrador: cuántos están suscritos y los últimos avisos. */
@@ -128,20 +118,22 @@ function appPushEnviar(token, d) {
 }
 
 /** Manda un aviso a todos los suscritos (con prueba, solo a los celulares de quien lo envía; con para, solo a los de ese código). */
-function enviarAviso_(u, titulo, texto, url, prueba, para, urgente) {
+/** crew: lista de códigos. El aviso es de Crew y solo va a ellos. Si trae { muro: true, codigos }, queda como novedad del muro. */
+function enviarAviso_(u, titulo, texto, url, prueba, para, urgente, crew) {
+  const solo = crew ? (crew.codigos || crew).map(String) : null;
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
     const subs = pushFilas_().map((r, i) => ({ fila: i + 2, codigo: r[1], ep: String(r[3]), activo: si_(r[7]) }))
-      .filter(s => s.activo && (prueba ? s.codigo === u.codigo : !para || s.codigo === para));
+      .filter(s => s.activo && (solo ? solo.indexOf(String(s.codigo)) >= 0 : prueba ? s.codigo === u.codigo : !para || s.codigo === para));
     if (!subs.length) return { ok: false, error: prueba ? 'Activa primero las notificaciones en este celular para recibir la prueba.' : para ? 'Esa persona no tiene las notificaciones activadas.' : 'Todavía no hay nadie suscrito a las notificaciones.' };
 
     const id = 'AV-' + Utilities.formatDate(new Date(), ZONA, 'yyyyMMddHHmmss');
     const sh = avisosHoja_();
-    sh.appendRow([hoy_(), id, limpio_(titulo, 60), limpio_(texto, 200), url, prueba ? 'Prueba' : para ? 'Persona ' + para : 'Todos', '', '', u.nombre]);
+    sh.appendRow([hoy_(), id, limpio_(titulo, 60), limpio_(texto, 200), url, solo ? (crew.muro ? 'Crew' : 'Crew ' + solo.join(' ')) : prueba ? 'Prueba' : para ? 'Persona ' + para : 'Todos', '', '', u.nombre]);
     const filaAviso = sh.getLastRow();
     SpreadsheetApp.flush();   // el celular lee el aviso apenas recibe el toque
 
-    const res = enviarPush_(subs.map(s => s.ep), urgente);
+    const res = enviarPush_(subs.map(s => s.ep), urgente, solo ? 'crew' : '');
     const ph = pushHoja_();
     res.forEach((r, i) => {
       if (r.ok) return;
@@ -188,8 +180,7 @@ function probarPush() {
 
 /* ---------- Envío ---------- */
 
-/** urgente: el SOS despierta el celular aunque esté en ahorro de batería. tema 'mar': vence a las 4 horas y no reemplaza a otro aviso en espera. */
-function enviarPush_(endpoints, urgente, tema) {
+function enviarPush_(endpoints, urgente, tema) {   // urgente: el SOS despierta el celular aunque esté en ahorro de batería
   const k = clavesPush_(), jwts = {};
   const out = [];
   for (let i = 0; i < endpoints.length; i += 50) {

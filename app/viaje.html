@@ -49,7 +49,7 @@ dialog button{width:100%;min-height:50px;border-radius:999px;border:0;font:700 1
 <label class="c4">Últimos 4 números de tu celular<input name="cel4" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
 <p id="pE" role="alert"></p><button id="pS">Pedir ayuda</button><button type="button" class="no" id="pN">Volver</button></form></dialog>
 <div class="fin" id="fin"><p id="finT">Buscando el trayecto…</p></div>
-<script src="/app/vendor/leaflet/leaflet.js"></script><script src="/app/riesgos.js"></script><script src="/app/rutas.js"></script>
+<script src="/app/vendor/leaflet/leaflet.js"></script><script src="/app/riesgos.js"></script><script src="/app/rutas.js"></script><script src="/app/mapas.js"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
 /* La clave va después del #: así no viaja al servidor de la página ni a los mapas. */
@@ -61,10 +61,10 @@ const hora = t => new Date(t).toLocaleTimeString(window.WA_LANG === 'en' ? 'en-U
 function fin(t) { ['#cab', '#mapa', '#pie'].forEach(s => $(s).hidden = true); $('#fin').hidden = false; $('#finT').textContent = t; }
 function mapa() {
   const d = D.d; m = L.map('mapa', { zoomControl: false, zoomSnap: .5 }); m.attributionControl.setPrefix(false); L.control.zoom({ position: 'bottomleft' }).addTo(m);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(m);
-  L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { minZoom: 9, maxZoom: 18, attribution: '© <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a>' }).addTo(m);
+  MAPAS.fondo(m, true);
   const fin = [d.destino.lat, d.destino.lon], todo = [...d.ruta, ...D.puntos.map(p => [p[0], p[1]]), fin];
-  m.fitBounds(L.latLngBounds(todo), { padding: [36, 36], maxZoom: 14, animate: false });
+  m.fitBounds(L.latLngBounds(todo), { paddingTopLeft: [92, 36], paddingBottomRight: [36, 36], maxZoom: 14, animate: false });
+  if (d.ruta.length > 1) L.polyline(d.ruta, { color: '#fff', weight: 8, opacity: .7, interactive: false }).addTo(m);
   if (d.ruta.length > 1) L.polyline(d.ruta, { color: '#0b6fa4', weight: 4, opacity: .75, dashArray: '2 9' }).addTo(m);
   camino = L.polyline([], { color: '#1a73e8', weight: 5 }).addTo(m);
   L.marker(fin, { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: '<div class="mk">B</div>' }), interactive: false }).addTo(m);

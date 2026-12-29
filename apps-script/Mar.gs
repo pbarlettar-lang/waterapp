@@ -164,7 +164,7 @@ function marAviso_(id, codigo) {
   let h; try { h = JSON.parse(PropertiesService.getScriptProperties().getProperty('MAR_HOY') || 'null'); } catch (e) { return null; }
   if (!h || h.id !== id) return null;
   const e = marEstados_()[String(codigo)], t = e && e.on && h.z[e.zona];
-  return t ? { id: id, titulo: t[0], texto: t[1], url: MAR_URL, tag: 'wa-mar' } : null;
+  return t ? { id: id, titulo: t[0], texto: t[1], url: MAR_URL } : null;
 }
 
 /* ---------- Instalar, parar y probar (desde el editor) ---------- */

@@ -106,6 +106,40 @@ Mientras el activador no corra, la app no muestra ni promete el aviso. Los tiemp
 `LLEGADA_RECUERDA_MIN` (30) y `LLEGADA_ALERTA_MIN` (60). Lo enviado queda en la pestaña "Llegadas – Avisos".
 - Lista de afiliados (nadie aparece sin decir que sí): cambian `Gente.gs` (pestaña "Lista de afiliados", `appListaPermiso`, `appLista`), `ContactosSOS.gs` (columnas ID, Código del contacto y Estado; el contacto escogido de la lista cuenta desde que acepta), `Invitar.gs`, `Código.gs` e `Index.html` (casilla opcional al afiliarse) y `WhatsApp.gs` (`permitidas` y `appDatos`). Primero Apps Script, después la app.
 
+## Videos cortos en Crew (CrewVideo.gs)
+
+`CrewVideo.gs` es un archivo nuevo; cambian también `Crew.gs` y `WhatsApp.gs`. Orden: 1) Propiedades del script `MUX_TOKEN_ID` y `MUX_TOKEN_SECRET`
+(llave de Mux con permiso "Mux Video", leer y escribir) y `CREW_VIDEOS` = `Admin`; 2) pegar los tres archivos y publicar una versión nueva;
+3) publicar la app. Sin esas propiedades los videos quedan apagados y Crew sigue igual.
+- `CREW_VIDEOS`: `Admin` = solo administradores (prueba), `Sí` = todos, vacío = apagado. `CREW_VIDEOS_MAX`: tope de videos guardados (10 si está vacío).
+- La pestaña "Crew videos" se crea sola. Todo video espera a un administrador; quitarlo o borrarlo también lo borra de Mux.
+- Si alguien pide borrar su cuenta, borrar sus videos desde la app o con `crewVideoBorrar_('CR-…')`.
+
+## Crew: avisos de publicaciones nuevas y etiquetas
+
+1. Pegar `Crew.gs`, `Push.gs` y `WhatsApp.gs` (4 funciones nuevas en `permitidas` y `appCrewEtiquetar` en las bloqueadas al revisor). El `Push.gs`
+   del editor puede tener el mismo código en otro orden: compararlo antes de reemplazarlo.
+2. Versión nueva de la implementación activa y después unir el PR.
+
+Los avisos de publicaciones nuevas quedan **apagados** hasta ejecutar una vez `prenderAvisosCrew` (Paolo quiere ver antes uno en su iPhone).
+Tope: 3 avisos al día, mínimo 3 horas entre uno y otro, de 7 a. m. a 9 p. m. (`CREW_AV_DIA`, `CREW_AV_CADA`).
+
+## Crew: muro y perfil de cada persona
+
+Solo cambia `Crew.gs`: `appCrew(token, antes, 'CU-…')` devuelve el perfil de una persona (apodo, foto y publicaciones; nunca su código, celular, correo ni apellido).
+Pegar `Crew.gs`, versión nueva de la implementación y después publicar la app.
+
+## Crew: historias de 24 horas
+
+Solo cambia `Crew.gs`: tipo `historia` en la pestaña "Crew" (no sale en el muro, los perfiles ni los avisos). Pegar `Crew.gs`, versión nueva y después publicar la app.
+No necesita activador: al abrir Crew, y máximo cada 30 minutos, `crewHistLimpiar_` borra el texto y la foto de las que ya cumplieron 24 horas. Las reportadas o por revisar esperan al administrador, máximo 7 días.
+
+## Puntos del mapa: quién lo puso, puntaje y calificación
+
+Cambian `Puntos.gs` (función nueva `appPuntoCalificar`) y `WhatsApp.gs` (esa función en `permitidas` y en las bloqueadas al revisor).
+Primero el servidor y después la app; la app anterior sigue funcionando. La pestaña "Puntos votos" se crea sola.
+Si alguien pide borrar su cuenta, borrar también sus filas de "Puntos votos".
+
 ## El mar de hoy (28 de diciembre de 2026)
 
 `Mar.gs` es un archivo nuevo: cada mañana, cerca de las 6, manda una notificación con las olas y el viento de la zona de cada persona.
@@ -116,4 +150,4 @@ Mientras el activador no corra, la app no muestra ni promete el aviso. Los tiemp
 3. Ejecutar `probarMarEnMiCelular`: solo le llega al administrador.
 4. Publicar versión nueva, después la app, y al final `crearAvisoMar` una vez. Para parar: `quitarAvisoMar`.
 
-`Push.gs`: el aviso del mar vence a las 4 horas, usa su propio espacio en la pantalla (`wa-mar`) y nunca va antes que un SOS sin entregar.
+`Push.gs`: el aviso del mar vence a las 4 horas, no reemplaza a otro en espera y nunca va antes que un SOS sin entregar.
