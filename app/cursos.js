@@ -106,7 +106,7 @@ const APRENDE = (() => {
       ['aletas', 'Mira sin tocar', 'No lo toques, no lo pises y no te lleves pedazos. Cuidado con las aletas: la arena que levantan también lo ahoga.'],
       ['boya', 'Usa la boya', 'Amarra la lancha a una boya. Si no hay, ancla solo en arena, lejos del coral y de los pastos marinos.'],
       ['sol', 'Cúbrete del sol', 'Usa camiseta de manga larga y gorra: así necesitas menos bloqueador. Elige uno sin oxibenzona, con óxido de zinc o de titanio.'],
-      ['basura', 'Nada al agua', 'Todo lo que llevas vuelve contigo, también las colillas. Si ves basura en la playa, recógela.'],
+      ['basura', 'No botes nada', 'Todo lo que llevas vuelve contigo, también las colillas. Si ves basura en la playa, recógela.'],
       ['blanco', 'Si lo ves blanco', 'Cuando el mar se calienta mucho, el coral pierde su color y se debilita. Todavía puede recuperarse. No lo toques y avísale a la autoridad ambiental.']
     ],
     preguntas: [

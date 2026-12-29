@@ -52,6 +52,12 @@ Solo `Voz.gs` sigue distinto en el editor (más viejo). Cambios publicados:
 pequeños de `WhatsApp.gs` (`permitidas` y `appPostulaciones`) y `Proveedores.gs` (`guardarExtrasPostulacion_`).
 Guarda en Postulaciones las columnas P (código) y Q (nombre) de quien trajo al capitán.
 
+## Compartir el trayecto en vivo (28 de diciembre de 2026)
+
+`Viaje.gs` es un archivo nuevo. Para publicarlo: crear el archivo "Viaje" en el editor y agregar las cuatro funciones
+`appViaje…` a `permitidas` en `WhatsApp.gs`. Primero el servidor y después la app. La pestaña "Viajes en vivo" se crea sola;
+las posiciones se borran cuando la persona llega, deja de compartir o el enlace vence.
+
 ## RIPA y voz en el SOS (28 de diciembre de 2026)
 
 1. `WhatsApp.gs`: `SENALES_RIPA` nuevo, `PROMPT_SOS` lo incluye, y `probarRespuestasSOS()` para probar en el editor sin registrar ni avisar a nadie.
