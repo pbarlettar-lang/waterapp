@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trayecto en vivo · Water App</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin">
+<meta property="og:title" content="Trayecto en vivo · Water App">
+<meta property="og:description" content="Mira en el mapa por dónde va y hacia dónde.">
+<meta property="og:image" content="https://www.waterpro.com.co/icon-192.png">
+<link rel="icon" href="/icon-192.png">
+<script src="/i18n-en.js"></script><script src="/i18n.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/vendor/leaflet/leaflet.css">
+<style>
+:root{--ink:#202020;--card:#262626;--sand:#ebe3d8;--mut:#c9c0b4;--aqua:#22b5e3;--lime:#bde682;--gold:#f5c451}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#2d2d2d;color:var(--sand);font-family:Barlow,system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+header{padding:calc(14px + env(safe-area-inset-top)) 18px 12px}
+h1{font:400 21px/1.15 'Bowlby One',Impact,sans-serif;margin:0}
+.a{margin:5px 0 0;color:var(--mut);font-size:15px;line-height:1.35}.a strong{color:var(--sand)}
+#est{display:flex;align-items:center;gap:10px;margin:12px 0 0;background:var(--card);border-radius:14px;padding:11px 14px;font-size:16px;font-weight:700}
+#est i{width:11px;height:11px;border-radius:50%;background:var(--gold);flex:none}#est.ok i{background:var(--lime)}
+#mapa{flex:1;min-height:44vh;background:#aad3df}
+footer{padding:14px 18px calc(16px + env(safe-area-inset-bottom))}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.trio div{background:var(--card);border-radius:14px;padding:10px 11px;min-width:0}.trio span{display:block;color:var(--mut);font-size:13px}.trio strong{display:block;font-size:18px;margin-top:2px}
+.nota{font-size:14px;line-height:1.45;margin:12px 0 0;color:var(--mut)}.nota.w{color:var(--sand);background:#3a3219;border-left:4px solid var(--gold);padding:10px 12px;border-radius:10px}
+a{color:var(--aqua)}.btn{display:block;text-align:center;border:1.5px solid var(--sand);border-radius:999px;padding:13px;margin-top:12px;color:var(--sand);text-decoration:none;font-weight:700}
+.fin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:12px}.fin p{margin:0;font-size:17px;line-height:1.45;max-width:34ch}
+.mk{border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font:700 13px Barlow,sans-serif;width:30px;height:30px;background:#bde682;color:#10303d}
+.yo{position:relative;width:24px;height:24px}.yo i{position:absolute;inset:0;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5)}.yo::before{content:"";position:absolute;inset:0;border-radius:50%;background:#1a73e8;animation:yo 2s ease-out infinite}.yo.viejo i{background:#8a8a8a}.yo.viejo::before{display:none}
+@keyframes yo{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(3)}}@media (prefers-reduced-motion:reduce){.yo::before{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<header id="cab" hidden><h1 id="quien"></h1><p class="a"><span>Hacia</span> <strong id="dest"></strong><span id="bote"></span></p><div id="est" role="status"><i></i><span id="estT"></span></div></header>
+<div id="mapa" hidden></div>
+<footer id="pie" hidden><div class="trio"><div><span>Le faltan</span><strong id="falta">--</strong></div><div><span>Velocidad</span><strong id="vel">--</strong></div><div><span>Llegada prevista</span><strong id="llega">--</strong></div></div>
+<p class="nota" id="nota"></p><a class="btn" id="gmaps" target="_blank" rel="noopener noreferrer" hidden>Abrir la última posición en Google Maps</a></footer>
+<div class="fin" id="fin"><p id="finT">Buscando el trayecto…</p></div>
+<script src="/app/vendor/leaflet/leaflet.js"></script><script src="/app/rutas.js"></script>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
+/* La clave va después del #: así no viaja al servidor de la página ni a los mapas. */
+const $ = s => document.querySelector(s), clave = location.hash.slice(1), una = x => Math.round(x * 10) / 10;
+let D = null, desfase = 0, m = null, yo = null, camino = null, turno = 0, reloj = null;
+const hace = ms => { const n = Math.floor(ms / 6e4); return n < 1 ? 'hace menos de 1 min' : n < 60 ? `hace ${n} min` : `hace ${Math.floor(n / 60)} h ${n % 60} min`; };
+const hora = t => new Date(t).toLocaleTimeString(window.WA_LANG === 'en' ? 'en-US' : 'es-CO', { hour: 'numeric', minute: '2-digit' });
+function fin(t) { ['#cab', '#mapa', '#pie'].forEach(s => $(s).hidden = true); $('#fin').hidden = false; $('#finT').textContent = t; }
+function mapa() {
+  const d = D.d; m = L.map('mapa', { zoomControl: false, zoomSnap: .5 }); m.attributionControl.setPrefix(false); L.control.zoom({ position: 'bottomleft' }).addTo(m);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(m);
+  L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { minZoom: 9, maxZoom: 18, attribution: '© <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a>' }).addTo(m);
+  const fin = [d.destino.lat, d.destino.lon], todo = [...d.ruta, ...D.puntos.map(p => [p[0], p[1]]), fin];
+  m.fitBounds(L.latLngBounds(todo), { padding: [36, 36], maxZoom: 14, animate: false });
+  if (d.ruta.length > 1) L.polyline(d.ruta, { color: '#0b6fa4', weight: 4, opacity: .75, dashArray: '2 9' }).addTo(m);
+  camino = L.polyline([], { color: '#1a73e8', weight: 5 }).addTo(m);
+  L.marker(fin, { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: '<div class="mk">B</div>' }), interactive: false }).addTo(m);
+}
+function pinta() {
+  if (!D || D.estado !== 'activo') return;
+  const d = D.d, u = D.puntos[D.puntos.length - 1], ahora = Date.now() + desfase, ed = u ? ahora - u[2] : 0, vivo = u && ed < 150000, tarde = d.llega && ahora - d.llega > 36e5;
+  $('#est').className = vivo ? 'ok' : ''; $('#estT').textContent = !u ? 'Aún no llega su primera posición' : vivo ? 'En vivo' : 'Última posición: ' + hace(ed);
+  $('#llega').textContent = d.llega ? hora(d.llega) : '--';
+  let falta = null; if (u) { const p = { lat: u[0], lon: u[1] }, pts = d.ruta.map(x => ({ lat: x[0], lon: x[1] })), j = pts.length > 1 ? RUTAS.junto(p, pts) : null; falta = j && j.d < 5 ? RUTAS.largo(pts) - j.en + j.d : RUTAS.dist(p, d.destino); }
+  $('#falta').textContent = falta == null ? '--' : una(falta) + ' mn'; $('#vel').textContent = vivo && u[3] != null ? una(u[3]) + ' kn' : '--';
+  const n = $('#nota'); n.className = 'nota' + (tarde ? ' w' : '');
+  n.textContent = tarde ? 'Ya pasó más de una hora de la llegada prevista. Llama o escribe primero. Si no contesta y te preocupa, llama a Guardacostas: 146.' : !u || vivo ? 'El mapa se actualiza solo. La línea azul es por donde ha pasado y los puntos son la ruta que planeó.' : 'Puede estar sin señal o con la pantalla apagada: es normal mar adentro. Cuando vuelva la señal, el mapa se actualiza solo.';
+  if (yo) yo.getElement().firstChild.classList.toggle('viejo', !vivo);
+  const g = $('#gmaps'); g.hidden = !u; if (u) g.href = `https://maps.google.com/?q=${u[0]},${u[1]}`;
+}
+async function traer() {
+  const t = ++turno; clearTimeout(reloj); let sigue = true;
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'appViajeVer', args: [clave] }) }).then(x => x.json()), v = r.r;
+    if (t !== turno) return;
+    if (!v) throw new Error();
+    if (!v.ok) { fin('No encontramos este trayecto. Revisa que el enlace esté completo.'); return; }
+    D = v; desfase = v.ahora - Date.now();
+    if (v.estado !== 'activo') { sigue = false; const q = v.d.nombre || 'Esta persona'; fin(v.estado === 'llegó' ? `${q} ya llegó a ${v.d.destino.n}.` : v.estado === 'venció' ? 'Este enlace venció. Si no sabes de esta persona y te preocupa, llama a Guardacostas: 146.' : `${q} dejó de compartir su ubicación.`); return; }
+    $('#fin').hidden = true; ['#cab', '#mapa', '#pie'].forEach(s => $(s).hidden = false);
+    $('#quien').textContent = `Trayecto de ${v.d.nombre}`; $('#dest').textContent = v.d.destino.n; $('#bote').textContent = v.d.bote ? ' · ' + v.d.bote : '';
+    pinta(); if (!m) mapa();
+    camino.setLatLngs(v.puntos.map(p => [p[0], p[1]]));
+    const u = v.puntos[v.puntos.length - 1]; if (u) { const ll = [u[0], u[1]]; if (!yo) yo = L.marker(ll, { icon: L.divIcon({ className: '', iconSize: [24, 24], iconAnchor: [12, 12], html: '<div class="yo"><i></i></div>' }), zIndexOffset: 1000, interactive: false }).addTo(m); yo.setLatLng(ll); if (!m.getBounds().contains(ll)) m.panTo(ll); }
+    pinta();
+  } catch (e) { if (t === turno && !D) $('#finT').textContent = 'No pudimos conectarnos. Lo intentamos otra vez en unos segundos…'; }
+  finally { if (t === turno && sigue && !document.hidden) reloj = setTimeout(traer, D ? 30000 : 8000); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (!D || D.estado === 'activo')) traer(); });
+setInterval(pinta, 10000);
+if (/^[0-9a-f]{32}$/.test(clave)) traer(); else fin('No encontramos este trayecto. Revisa que el enlace esté completo.');
+</script>
+</body>
+</html>
