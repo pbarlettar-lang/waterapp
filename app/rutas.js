@@ -210,6 +210,26 @@ const RUTAS = (() => {
   const PASO_BG = { lat: 10.3895, lon: -75.5714 };
   /* Riesgos y zonas (riesgos.js) que quedan cerca de la ruta: primero lo prohibido, luego los peligros y las normas, en el orden del viaje */
   const zonas = pts => R_.vigentes(new Date().toLocaleDateString('sv')).filter(z => z.p).map(z => { const j = junto(z.p, pts); return { ...z, t: z.n, lejos: j.d, en: j.en }; }).filter(z => z.lejos <= z.r).sort((a, b) => R_.ORDEN[a.tipo] - R_.ORDEN[b.tipo] || a.en - b.en);
+  /* Para las rutas hechas a mano: por dónde pasa cada tramo. Devuelve { mal: tramos que cruzan tierra o una zona que se debe rodear, tierra, bajos, zonas: nombres, fuera: hay partes sin mapa de la costa }.
+     El mapa va en cuadros de 275 m: un toque corto a tierra, o junto a la salida y la llegada (muelles, playas), no cuenta. */
+  async function revisar(pts) {
+    const r = { mal: new Set(), tierra: false, bajos: false, zonas: [], fuera: false }; if (pts.length < 2) return r;
+    const hay = await cargar(), L = largo(pts), paso = Math.max(0.05, L / 20000), a = pts[0], b = pts[pts.length - 1], Z = R_.vigentes(new Date().toLocaleDateString('sv')).filter(z => z.evita && z.p);
+    const enZona = (z, p) => Array.isArray(z.evita) ? p.lat >= z.evita[0] && p.lat <= z.evita[1] && p.lon >= z.evita[2] && p.lon <= z.evita[3] : dist(p, z.p) <= z.evita;
+    let seco = 0, tramos = new Set(), bajo = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const s = dist(pts[i - 1], pts[i]), n = Math.max(1, Math.ceil(s / paso));
+      for (let q = 0; q < n; q++) {
+        const p = { lat: pts[i - 1].lat + (pts[i].lat - pts[i - 1].lat) * q / n, lon: pts[i - 1].lon + (pts[i].lon - pts[i - 1].lon) * q / n }, c = col(p.lon), f = fil(p.lat);
+        Z.forEach(z => { if (enZona(z, p)) { r.mal.add(i - 1); if (!r.zonas.includes(z.n)) r.zonas.push(z.n); } });
+        if (!hay || !dentro(c, f)) { r.fuera = true; seco = 0; tramos.clear(); continue; }
+        const v = M[f * G.w + c];
+        if (!v && dist(p, a) > 0.4 && dist(p, b) > 0.4) { seco += s / n; tramos.add(i - 1); if (seco > 0.3) { r.tierra = true; tramos.forEach(t => r.mal.add(t)); } } else { seco = 0; tramos.clear(); }
+        if (v === 2 && dist(p, PASO_BG) > 0.6) { bajo += s / n; if (bajo > 0.15) r.bajos = true; } else bajo = 0;
+      }
+    }
+    return r;
+  }
   /* Río y bahías: ahí la ola de mar abierto no aplica */
   const protegida = p => (p.lat > 9.9 && p.lat < 11.085 && p.lon > -74.846 && p.lon < -74.70) || (p.lat > 10.27 && p.lat < 10.43 && p.lon > -75.565 && p.lon < -75.49) || (p.lat > 10.72 && p.lat < 10.99 && p.lon > -74.56 && p.lon < -74.27);
 
@@ -217,6 +237,6 @@ const RUTAS = (() => {
     const e = s => String(s).replace(/[<>&"']/g, '');
     return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Water App" xmlns="http://www.topografix.com/GPX/1/1"><rte><name>${e(o.n)} - ${e(d.n)}</name>` + pts.map((p, i) => `<rtept lat="${p.lat}" lon="${p.lon}"><name>${i === 0 ? e(o.n) : i === pts.length - 1 ? e(d.n) : 'WP' + i}</name></rtept>`).join('') + '</rte></gpx>';
   }
-  return { SITIOS, TIPO, norm, buscar, exacto, menciones, cargar, trazar, dist, rumboG, largo, muestras, junto, cerca, zonas, protegida, gpx };
+  return { SITIOS, TIPO, norm, buscar, exacto, menciones, cargar, trazar, revisar, dist, rumboG, largo, muestras, junto, cerca, zonas, protegida, gpx };
 })();
 if (typeof module !== 'undefined') module.exports = RUTAS;

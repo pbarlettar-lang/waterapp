@@ -17,7 +17,7 @@
 <script src="/app/cursos.js"></script>
 <script src="/app/ripa.js"></script>
 <script src="/app/anclaje.js"></script>
-<script src="/app/puntos.js"></script><script src="/app/juego.js"></script>
+<script src="/app/puntos.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script>
 <script src="/app/mar.js"></script>
 <script src="/app/crew.js"></script><script src="/app/crew-video.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -516,12 +516,13 @@ const cargarMapa = () => window.L ? Promise.resolve() : mapaListo || (mapaListo 
   const j = document.createElement('script'); j.src = '/app/vendor/leaflet/leaflet.js'; j.onload = si; j.onerror = () => { mapaListo = null; c.remove(); no(new Error('mapa')); };
   document.head.append(c, j);
 }));
-function crearMapa(el, libre) {
+/* sinPuntos: los puntos se ven pero no se abren al tocarlos (al trazar una ruta, el toque es del mapa) */
+function crearMapa(el, libre, sinPuntos) {
   const m = L.map(el, { zoomControl: false, attributionControl: true, dragging: libre, touchZoom: libre, scrollWheelZoom: libre, doubleClickZoom: libre, boxZoom: libre, keyboard: libre, zoomSnap: 0.5 });
   m.attributionControl.setPrefix(false);
   if (libre) L.control.zoom({ position: 'bottomleft', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(m);
   MAPAS.fondo(m, libre);
-  PUNTOS.capa(m, libre);
+  PUNTOS.capa(m, libre && !sinPuntos);
   return m;
 }
 const marca = (txt, fondo, t, color) => L.divIcon({ className: '', iconSize: [t, t], iconAnchor: [t / 2, t / 2], html: `<div class="mk" style="width:${t}px;height:${t}px;background:${fondo};color:${color || '#10303d'}">${txt}</div>` });
@@ -611,8 +612,11 @@ function montarCambio(pinta) {
   if (u) u.onclick = async () => { const s = u.querySelector('span'); u.disabled = true; s.textContent = 'Buscando…'; const p = await ubicar(); if (p) return poner({ gps: true }); u.disabled = false; s.textContent = 'Usar mi ubicación'; sinPermiso(); };
 }
 /* Ruta: va por el agua (RUTAS.trazar) y revisa viento, ola y Douglas a lo largo del trayecto */
+/* RT.m: ruta hecha a mano que la persona escogió seguir (trazos.js). Vale mientras no cambie la salida ni el destino. */
+const manoDe = (o, d) => RT.m && RT.m.o === o && RT.m.d === d ? RT.m : null;
+const trazarRuta = async (o, d) => { const m = manoDe(o, d); return m ? m.tz : RUTAS.trazar(o, d); };
 async function analizarRuta(o, d, fecha, hora, vel) {
-  const tz = await RUTAS.trazar(o, d), dist = RUTAS.largo(tz.pts), horas = dist / Math.max(vel, 1), N = Math.min(10, Math.max(3, Math.ceil(dist / 8) + 1));
+  const tz = await trazarRuta(o, d), dist = RUTAS.largo(tz.pts), horas = dist / Math.max(vel, 1), N = Math.min(10, Math.max(3, Math.ceil(dist / 8) + 1));
   const pts = RUTAS.muestras(tz.pts, N);
   const [fs, ms] = await Promise.all([viento(pts, 'hourly=wind_speed_10m,wind_gusts_10m&forecast_days=8'), mar(pts, 'hourly=wave_height&forecast_days=8')]);
   const horasDe = h => h && h.time ? h.time.map(x => new Date(x).getTime()) : [], TF = fs.map(f => horasDe(f && f.hourly)), TM = ms.map(m => horasDe(m && m.hourly));
@@ -1133,6 +1137,7 @@ V.herramientas = () => {
 ${t('mira','Navegar','Mapa en vivo, brújula, velocidad y alarma de ancla','mapa','var(--lime)')}
 ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
 ${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde tanquear','ruta')}
+${t('pin','Rutas de la gente','Crea la tuya, compártela y navega las de los demás','rutas','var(--lime)')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
 ${t('book','Bitácora del bote','Zarpes, mantenimientos, arreglos y horas de motor','bitacora')}
 ${t('star','Escuela Water Pro','Cursos cortos: haz el examen y gana estrellas','aprende','var(--gold)')}
@@ -1160,7 +1165,7 @@ const horaTxt = t => new Date(t).toTimeString().slice(0, 5), proxSalida = () => 
    #/mapa y #/viaje abren lo mismo. Sin viaje: mapa, brújula, velocidad, ancla y SOS. Con viaje se suman el destino, cuánto falta y quién te ve. */
 const navBotones = medio => `<div class="navB"><a class="btn sec" href="#/ancla">${ic('anchor','var(--sand)',18)}<span>${ANCLAJE.v ? 'Ver ancla' : 'Anclé'}</span></a>${medio}<a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a></div>`;
 const navCoord = `<button type="button" class="navC" id="yCo" disabled><strong id="yC" aria-live="off">Buscando tu ubicación…</strong><span>Copiar</span></button>`;
-const navMapa = con => `<div class="mapa navM${con ? ' conV' : ''}"><div></div><button type="button" class="amp" id="yPto" style="background:var(--lime);color:var(--ink)">+ <span>Marcar punto</span></button></div>`;
+const navMapa = con => `<div class="mapa navM${con ? ' conV' : ''}"><div></div><button type="button" class="amp" id="yPto" style="background:var(--lime);color:var(--ink)">+ <span>Marcar punto</span></button><a class="amp" href="#/rutas" style="top:60px;display:flex;align-items:center;gap:6px;min-height:44px;text-decoration:none">${ic('route','#fff',16)}<span>Rutas</span></a></div>`;
 V.mapa = () => {
   const v = VIAJE.v; if (v) return navViaje(v);
   return `${cab('Navegar','inicio')}${navMapa(false)}<div class="pad">
@@ -1209,7 +1214,7 @@ V.viaje.mount = V.mapa.mount;
 
 /* alarma de ancla: todo está en /app/anclaje.js */
 V.ancla = () => ANCLAJE.vista(); V.ancla.mount = () => ANCLAJE.montar();
-V.puntos = PUNTOS.vista;
+V.puntos = PUNTOS.vista; V.rutas = TRAZOS.vista;
 V.juego = JUEGO.total; V.actividad = JUEGO.actividad; V.ganar = JUEGO.ganar;
 V.crew = CREW.vista;
 
@@ -1508,15 +1513,17 @@ const utiles = tz => { const c = RUTAS.cerca(tz.pts, s => s.comb, 5), r = RUTAS.
 let turnoMapa = 0;
 async function pintarMapaRuta(res) {
   const M = $('#rmapa'), o = RT.o, d = RT.d, t = ++turnoMapa; if (!M) return;
-  if (!o || !d) { M.innerHTML = `<a class="btn sec w" href="#/mapa" style="margin-top:14px;font-size:12px">${ic('mira','var(--sand)',18)}<span>Navegar sin destino</span></a>`; return; }
+  if (!o || !d) { M.innerHTML = `<div class="grid2" style="gap:8px;margin-top:14px"><a class="btn sec" href="#/rutas" style="padding:0 8px;font-size:12px">${ic('route','var(--sand)',18)}<span>Rutas de la gente</span></a><a class="btn sec" href="#/mapa" style="padding:0 8px;font-size:12px">${ic('mira','var(--sand)',18)}<span>Navegar sin destino</span></a></div>`; return; }
   if (RUTAS.dist(o, d) < 0.05) { M.innerHTML = ''; return toast('La salida y el destino son el mismo punto.'); }
   if (!M.querySelector('.mapa')) M.innerHTML = '<div class="cd mut" style="margin-top:14px">Trazando tu ruta por el agua…</div>';
-  const tz = await RUTAS.trazar(o, d); if (t !== turnoMapa || !M.isConnected) return;
+  const mano = manoDe(o, d), tz = await trazarRuta(o, d); if (t !== turnoMapa || !M.isConnected) return;
   const u = utiles(tz), dist = RUTAS.largo(tz.pts), vel = +$('#fruta').v.value || 20, i = tz.pts.findIndex((p, k) => k && RUTAS.dist(tz.pts[0], p) > Math.min(1, dist / 3)), rb = RUTAS.rumboG(tz.pts[0], tz.pts[i < 1 ? 1 : i]);
   M.innerHTML = `<div class="mapa" style="margin-top:14px"><div></div><button type="button" class="amp">Ampliar</button></div>
   <div class="trio"><div><span>Distancia</span><strong>${una(dist)} mn</strong><span>${una(dist * 1.852)} km</span></div><div><span>Tiempo</span><strong id="rTpo">${durac(dist / vel)}</strong><span id="rVel">a ${vel} nudos</span></div><div><span>Rumbo al salir</span><strong>${String(Math.round(rb) % 360).padStart(3, '0')}°</strong><span>${rumbo(rb)}</span></div></div>
+  ${mano ? `<div class="row" style="margin-top:10px;background:var(--ink2);border-radius:12px;padding:10px 12px">${ic('route','var(--lime)')}<span style="flex:1;min-width:0;font-size:14px;line-height:1.35"><span>Sigues la ruta</span> <strong translate="no" style="overflow-wrap:anywhere">${esc(mano.n)}</strong></span><button type="button" class="ch" id="rMano" style="min-height:44px">No seguirla</button></div>` : ''}
   ${!tz.agua ? '<p class="mut" style="font-size:13px;margin:10px 0 0">Aquí no tenemos el mapa de la costa: la línea es recta y puede cruzar tierra.</p>' : tz.lejos > 1 ? `<p class="mut" style="font-size:13px;margin:10px 0 0">Uno de tus puntos queda a ${una(tz.lejos)} mn del agua navegable. Si puedes, elige un muelle o una playa.</p>` : ''}`;
   $('#fruta').v.oninput = e => { const v = +e.target.value; if (v > 0 && $('#rTpo')) { $('#rTpo').textContent = durac(dist / v); $('#rVel').textContent = 'a ' + v + ' nudos'; } };
+  const rm = $('#rMano'); if (rm) rm.onclick = () => { RT.m = null; render(); };
   const caja = M.querySelector('.mapa'), extra = { sitios: u.sitios, res };
   try { await cargarMapa(); if (t !== turnoMapa || !caja.isConnected) return; enVivo(dibujarRuta(caja.firstElementChild, o, d, tz, extra, false)); caja.querySelector('.amp').onclick = () => verMapaGrande(o, d, tz, extra); }
   catch (e) { caja.remove(); }   // sin mapa igual quedan la distancia y el tiempo
@@ -1529,6 +1536,7 @@ V.ruta.mount = () => {
   $('#pO').onclick = () => elegirLugar('¿De dónde sales?', true, l => { RT.o = l; $('#tO').textContent = l.n; cambio(); }, RT.o || RT.d);
   $('#pD').onclick = () => elegirLugar('¿A dónde vas?', false, l => { RT.d = l; $('#tD').textContent = l.n; cambio(); }, RT.d || RT.o);
   RUTAS.cargar(); pintarMapaRuta();
+  if (RT.m && RT.m.ya) { RT.m.ya = false; setTimeout(() => $('#fruta') && $('#fruta').requestSubmit()); }   // viene de una ruta de la gente: se revisa el mar de una vez
   /* la hora avanza con el reloj hasta que la persona la cambie; el resultado ya abierto también */
   const F = $('#fruta');
   const alDia = () => { if (!ahora || F.contains(document.activeElement) && /^[fh]$/.test(document.activeElement.name)) return; const [f, h] = proxSalida(); if (F.f.value === f && F.h.value === h) return; F.f.min = f; F.f.max = hoyISO(6); F.f.value = f; F.h.value = h; if (alAvanzar) alAvanzar(); };
@@ -1544,7 +1552,7 @@ V.ruta.mount = () => {
     pintarMapaRuta(a.res);
     const p = a.peor, u = utiles(a.tz), hl0 = horaTxt(a.llegada), hd = a.llegada.getHours() + a.llegada.getMinutes() / 60, noche = hd >= 18 || hd < 5.5;
     const zv = a.zonas.map(z => [z.t, z.d, z.tipo === 'prohibido']), proh = zv.filter(z => z[2]);
-    const avisos = [...proh, ...(a.tz.bajos ? [['Arrecifes o bajos', 'La ruta pasa por zona de arrecife o poco fondo. Baja la velocidad y mira la carta náutica.']] : []), ...(noche ? [['Llegarías de noche', 'Con esta hora llegas sin luz. Sal más temprano si puedes.']] : []), ...zv.filter(z => !z[2])], nv = Math.max(3, proh.length);   // a la vista lo prohibido y lo más importante; el resto, plegado
+    const avisos = [...(a.tz.tierra ? [['Parece cruzar tierra', 'Mira bien el mapa antes de seguirla.']] : []), ...proh, ...(a.tz.bajos ? [['Arrecifes o bajos', 'La ruta pasa por zona de arrecife o poco fondo. Baja la velocidad y mira la carta náutica.']] : []), ...(noche ? [['Llegarías de noche', 'Con esta hora llegas sin luz. Sal más temprano si puedes.']] : []), ...zv.filter(z => !z[2])], nv = Math.max(3, proh.length);   // a la vista lo prohibido y lo más importante; el resto, plegado
     const avisoP = (x, i) => `<p style="margin:${i ? 10 : 0}px 0 0;font-size:14px;line-height:1.4"><strong style="display:block">${x[2] ? '<span>Prohibido</span>: ' : ''}<span>${x[0]}</span></strong><span>${x[1]}</span></p>`;
     const lejano = u.comb.length ? null : RUTAS.SITIOS.filter(s => s.comb).map(s => ({ s, ...RUTAS.junto(s, a.tz.pts) })).sort((x, y) => x.d - y.d)[0];
     const litros = gasto ? Math.ceil(gasto * a.horas) : 0;
@@ -1563,7 +1571,7 @@ V.ruta.mount = () => {
     <button class="btn aq w" id="rZarpa" style="margin-top:14px">${ic('mira','#10303d',18)}<span>Voy a zarpar</span></button>
     <button class="btn sec w" id="rCap" style="margin-top:10px">Pedir consejo al Capitán Monkey</button>
     <div class="row" style="margin-top:10px"><button class="btn sec" id="rAvisa" style="flex:1;padding:0 10px;font-size:12px">${ic('wa','var(--sand)',18)}<span>Avisar mi plan</span></button><button class="btn sec" id="rGpx" style="flex:1;padding:0 10px;font-size:12px">${ic('route','var(--sand)',18)}<span>Llevar al GPS</span></button></div>
-    <p class="mut" style="font-size:12px;line-height:1.45;margin:12px 0 0">Ruta sugerida solo como guía: no mira la profundidad ni reemplaza la carta náutica. Pronóstico de Open-Meteo. Confirma con el boletín de la DIMAR antes de zarpar.</p>`;
+    <p class="mut" style="font-size:12px;line-height:1.45;margin:12px 0 0">${a.tz.mano ? 'Ruta hecha a mano por un afiliado, sin verificar: no mira la profundidad ni reemplaza la carta náutica.' : 'Ruta sugerida solo como guía: no mira la profundidad ni reemplaza la carta náutica.'} Pronóstico de Open-Meteo. Confirma con el boletín de la DIMAR antes de zarpar.</p>`;
     let hl = hl0; alAvanzar = () => { [f.f, f.h] = proxSalida(); hl = horaTxt(Date.now() + a.horas * 36e5); $('#rSale').textContent = `Sales ${f.h} · llegas ${hl}`; };
     const rh = $('#rHora'); if (rh) rh.onclick = () => { ahora = false; $('#fruta').h.value = a.mejor.hora; $('#fruta').requestSubmit(); };
     $('#rZarpa').onclick = () => VIAJE.v ? (toast('Ya estás compartiendo un trayecto.'), location.hash = '#/viaje') : zarpar(rd, a.tz, Math.max(1, Math.round(a.horas * 60)));
@@ -1720,7 +1728,7 @@ async function consultaMar(q) {
   if (d) {
     const a = await analizarRuta(o, d, fecha, hora, +q.velocidad || 20);
     const [mo] = await mar([o, d], 'hourly=wave_height,sea_level_height_msl&forecast_days=8');
-    return `RUTA ${o.n} → ${d.n}, salida ${fecha} a las ${hora}, ${Math.round(a.dist * 10) / 10} millas náuticas ${a.tz.agua ? 'por el agua, rodeando la costa' : 'en línea recta'}, unas ${Math.round(a.horas * 10) / 10} h a ${+q.velocidad || 20} nudos.\n` +
+    return `RUTA ${o.n} → ${d.n}, salida ${fecha} a las ${hora}, ${Math.round(a.dist * 10) / 10} millas náuticas ${a.tz.mano ? 'siguiendo una ruta trazada a mano por un usuario, sin verificar' : a.tz.agua ? 'por el agua, rodeando la costa' : 'en línea recta'}, unas ${Math.round(a.horas * 10) / 10} h a ${+q.velocidad || 20} nudos.\n` +
       a.res.map(r => `- ${r.nombre} (${r.hora}): ${dgTxt(r.dg, r.est)}, ola ${r.ola == null ? '--' : r.ola + ' m'}, viento ${r.v == null ? '--' : Math.round(r.v)} kn, ráfagas ${r.g == null ? '--' : Math.round(r.g)} kn`).join('\n') +
       `\nLo más fuerte: ${a.peor ? dgTxt(a.peor.dg) + ' en ' + a.peor.nombre + ' hacia las ' + a.peor.hora : 'sin datos'}; ráfagas máximas ${Math.round(a.rafMax)} kn. Veredicto para lanchas recreativas: ${a.estado}.${a.mejor ? ` Hora más tranquila ese día: ${a.mejor.hora} (${dgTxt(a.mejor.peor.dg)}, ráfagas ${Math.round(a.mejor.rafMax)} kn).` : ''}\n${a.zonas.length ? 'RIESGOS Y ZONAS CERCA DE ESTA RUTA (nómbralos, primero lo prohibido):\n' + a.zonas.map(z => `- ${RIESGOS.ROTULO[z.tipo]}, milla ${Math.round(z.en)}: ${z.t}. ${z.d}${z.nivel === 'guia' ? ' (dato de navegantes, sin confirmar)' : ''}`).join('\n') : 'Riesgos y zonas cerca de esta ruta: ninguno en la lista de Water App (eso no significa que no haya).'}\nCombustible cerca de la ruta (que llame antes para confirmar): ${RUTAS.cerca(a.tz.pts, s => s.comb, 5).map(x => x.s.n + ' (milla ' + Math.round(x.en) + ', ' + x.s.d + ')').join('; ') || 'ninguno registrado'}.\n${mareaTxt(mo, fecha)}\n${pie}`;
   }
@@ -2363,7 +2371,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['crew', 'Crew', 'foto'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', puntos: '', juego: '', actividad: '', ganar: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', puntos: '', juego: '', actividad: '', ganar: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', hoy: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2380,7 +2388,7 @@ document.addEventListener('visibilitychange', () => {
 });
 async function render() {
   const app = $('#app'), tabs = $('#tabs');
-  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos\b|chat\b|ripa\b|ancla\b|mapa\b|viaje\b|aprende\/.)/.test(location.hash));
+  document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos\b|chat\b|ripa\b|ancla\b|mapa\b|viaje\b|rutas\/.|aprende\/.)/.test(location.hash));
   if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = c;
@@ -2397,7 +2405,7 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') PUSH.pantalla();
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad'].includes(view) && !(view === 'aprende' && APRENDE.abierto(arg)));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'mapa', 'ancla', 'viaje', 'crew', 'actividad'].includes(view) && !(view === 'rutas' && arg) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }

@@ -168,3 +168,11 @@ El total no se guarda: se calcula de las hojas, así que borrar algo le resta su
 Cambian `Puntos.gs` (cinco funciones `appPuntoFoto…`), `WhatsApp.gs` (`permitidas` y bloqueadas al revisor) y `Crew.gs` (`crewRevisaIA_` acepta otras instrucciones). Primero el servidor y después la app.
 La pestaña "Puntos fotos" se crea sola. Las imágenes van en los mismos archivos "Water App – Crew fotos N". Topes: 8 por punto, 3 por persona en cada punto y 20 al día.
 Si alguien pide borrar su cuenta, borrar primero sus fotos con `crewFotoBorrar_` (o la fila de cada PF-… en esos archivos) y después sus filas de "Puntos fotos".
+
+## Rutas hechas a mano por la gente
+
+1. Archivo nuevo `RutasGente.gs` (usa funciones de `Puntos.gs` y `Crew.gs`); cambian `WhatsApp.gs` (siete funciones `appRuta…` en `permitidas` y tres en las bloqueadas al revisor), `Juego.gs` (puntos por compartir rutas) y `CapitanApp.gs` (guía).
+2. Versión nueva de la implementación y después publicar la app (subir la versión de `sw.js`). Las pestañas "Rutas" y "Rutas votos" se crean solas.
+
+Topes: 100 puntos por ruta, 10 rutas al día. Con 3 reportes se esconde sola y ahí se avisa a los administradores, que la revisan desde la app (Rutas).
+Si alguien pide borrar su cuenta, borrar también sus filas de "Rutas" y "Rutas votos".

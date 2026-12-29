@@ -6,6 +6,7 @@
  *   Capitán aprobado que llegó con su enlace 50 · persona invitada que entró 20 · punto en el mapa 10 (máximo 5 al día, PUNTAJE de Puntos.gs)
  *   cada estrella de la Escuela 10 · publicar en Crew 5 (máximo 3 al día; las historias de 24 horas no) · 4 o 5 anclas en un punto suyo 2
  *   recibir un Cool o una nota de 8 a 10: 1 (máximo 20 por publicación) · comentar o calificar 1 (máximo 5 al día entre todo).
+ *   ruta hecha a mano para todos 10 (máximo 3 al día) y 4 o 5 anclas en ella 2 (RUTAS_PUNTAJE de RutasGente.gs).
  *   El SOS y navegar nunca dan puntos.
  * Quién dio Cool se ve solo si la persona lo dio desde una versión de la app que se lo avisa (columna "Con nombre" de "Crew votos").
  * Las notas del 1 al 10 y las anclas son anónimas: se entrega el número y el día, nunca quién ni la hora. Las notas de menos de CREW_BAJA van sin número.
@@ -31,6 +32,20 @@ function juegoTodos_() {
     const p = punto[String(r[0])], a = Number(r[2]) || 0, quien = String(r[1]), f = Number(r[3]) || 0; if (!p || !a || quien === p.c) return;
     const b = p.suma && a >= 4; if (b) buenos[r[0]] = (buenos[r[0]] || 0) + 1;
     pon(p.c, { k: 'anclas', n: b && buenos[r[0]] <= PUNTAJE.votos ? PUNTAJE.voto : 0, f: f, a: a, t: p.t, ti: p.ti, id: String(r[0]), rec: true });
+    hechos.push({ c: quien, f: f });
+  });
+  /* rutas hechas a mano */
+  const RT = rutasFilas_(rutasHoja_()), RF = RT.filter(r => r[8] === 'Publicada' && r[7] === 'Todos').sort((a, b) => Number(a[11]) - Number(b[11])), RV = rutasVotos_(RT, ''), ruta = {}, diaR = {}, buenasR = {};
+  RF.forEach(r => {
+    const id = String(r[0]), c = String(r[2]), k = c + '|' + juegoDia_(Number(r[11]));
+    let suma = false; if (!puntoMalo_(RV[id])) { diaR[k] = (diaR[k] || 0) + 1; suma = diaR[k] <= RUTAS_PUNTAJE.alDia; }
+    ruta[id] = { c: c, suma: suma, t: puntoLee_(r[4]) };
+    pon(c, { k: 'ruta', n: suma ? RUTAS_PUNTAJE.ruta : 0, f: Number(r[11]), t: ruta[id].t, id: id });
+  });
+  rutasVotosVale_(RF).forEach(r => {
+    const id = String(r[0]), p = ruta[id], a = Number(r[2]), quien = String(r[1]), f = Number(r[3]) || 0; if (quien === p.c) return;
+    const b = p.suma && a >= 4; if (b) buenasR[id] = (buenasR[id] || 0) + 1;
+    pon(p.c, { k: 'anclasR', n: b && buenasR[id] <= RUTAS_PUNTAJE.votos ? RUTAS_PUNTAJE.voto : 0, f: f, a: a, t: p.t, id: id, rec: true });
     hechos.push({ c: quien, f: f });
   });
   /* Crew */
@@ -82,7 +97,7 @@ function appJuego(token) {
       const o = { k: e.k, n: e.n, d: juegoDia_(e.f) }; ['t', 'ti', 'id', 'x'].forEach(x => { if (e[x]) o[x] = e[x]; });
       if (e.a && !(e.k === 'nota' && e.a < CREW_BAJA)) o.a = e.a;
       if (e.de && e.ver && de[e.de]) { const p = P[e.de] || {}; o.q = p.apodo || nombreCorto_(de[e.de]); o.av = p.av || ''; o.u = crewPid_(e.de); }
-      if (e.k !== 'nota' && e.k !== 'anclas' && !(e.k === 'cool' && !o.q)) o.m = e.f;
+      if (e.k !== 'nota' && e.k !== 'anclas' && e.k !== 'anclasR' && !(e.k === 'cool' && !o.q)) o.m = e.f;
       return o;
     });
     return { ok: true, total: juegoSuma_(L), hoy: juegoDia_(Date.now()), lista: lista, rec: V.filter(e => e.rec).length };
