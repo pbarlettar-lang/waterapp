@@ -351,6 +351,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px}
         <label>Tipo de embarcación (opcional)<input id="tipoEmb" name="tipoEmb" placeholder="Lancha 24 pies, velero, jet ski…"></label>
         <label class="full">¿Cómo te enteraste de Water App?<select id="fuente" name="fuente"><option value="">Elige una opción</option><option>Instagram</option><option>WhatsApp</option><option>Un amigo me invitó</option><option>Marina o club náutico</option><option>Evento</option><option>Otro</option></select></label>
         <label class="full check"><input type="checkbox" id="okDatos" name="okDatos"><span>Autorizo a ILTS S.A.S., operadora de Water App by Water Pro, a tratar mis datos personales para gestionar mi afiliación a Water App y contactarme sobre ella, conforme a la Ley 1581 de 2012. Puedo consultar, actualizar o pedir que se eliminen mis datos en cualquier momento. Mis conversaciones con el Capitán Monkey se guardan para mejorar el servicio.</span></label>
+        <label class="full check"><input type="checkbox" id="okLista" name="okLista"><span>Quiero que otros afiliados me encuentren por mi nombre, inicial del apellido y ciudad, para cuidarnos en el mar. No ven mi celular ni mi correo sin mi permiso.</span></label>
         <label class="full check"><input type="checkbox" id="okVoluntario" name="okVoluntario"><span>Quiero ser voluntario de la Fundación Water Pro.</span></label>
         <label class="full check"><input type="checkbox" id="okNoticias" name="okNoticias" checked><span>Quiero novedades, eventos y descuentos por WhatsApp y correo.</span></label>
         <p class="err full" id="errReg" role="alert"></p>
@@ -782,7 +783,7 @@ $('fReg').addEventListener('submit', async e => {
   e.preventDefault();
   const v = id => $(id).value.trim();
   const perfiles = PERFILES.filter((p,i) => $('perf'+i).checked);
-  const d = {nombre:v('nombre'), apellido:v('apellido'), celular:v('celular'), correo:v('correo'), pais:v('pais'), ciudad:v('ciudad'), perfiles: perfiles.join(', '), embarcacion:v('embarcacion'), tipoEmb:v('tipoEmb'), fuente:v('fuente'), okNoticias:$('okNoticias').checked, okVoluntario:$('okVoluntario').checked, ref: refDe};
+  const d = {nombre:v('nombre'), apellido:v('apellido'), celular:v('celular'), correo:v('correo'), pais:v('pais'), ciudad:v('ciudad'), perfiles: perfiles.join(', '), embarcacion:v('embarcacion'), tipoEmb:v('tipoEmb'), fuente:v('fuente'), okNoticias:$('okNoticias').checked, okVoluntario:$('okVoluntario').checked, okLista:$('okLista').checked, ref: refDe};
   let err = '';
   if (!d.nombre || !d.apellido) err = 'Escribe tu nombre y apellido.';
   else if (/\b(s\.?\s?a\.?\s?s\.?|sas|ltda|s\.?a\.?|inc|llc|corp|boats?|marine|nautic[ao]?s?|n[aá]utica|tours?|concierge|group|grupo|club|charters?|yachts?|servicios|empresa|company|store|tienda)\b/i.test(d.nombre + ' ' + d.apellido)) err = 'Parece el nombre de una empresa. Tu cuenta es personal: escribe tu nombre y apellido. Tu negocio lo inscribes después en la app con “Inscribir mi empresa”.';

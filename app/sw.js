@@ -1,4 +1,4 @@
-const C = 'waterapp-v70';
+const C = 'waterapp-v71';
 const API = 'https://script.google.com/macros/s/AKfycbx109XHvG-ZTrKEJ2F2EHL9vapCMFDE2tqBMFNsAO3-P7iVih6ggB9b8d-_tteyo_Osmw/exec?api=1';
 const SHELL = ['/app/', '/i18n.js', '/i18n-en.js', '/app/riesgos.js', '/app/rutas.js', '/app/ripa.js', '/app/anclaje.js', '/app/cursos.js', '/app/puntos.js', '/app/costa.bin', '/app/logo.svg', '/capitan.jpg', '/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

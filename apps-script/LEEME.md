@@ -104,3 +104,4 @@ Orden para publicarlo: 1) pegar en el editor `Llegada.gs`, `Viaje.gs`, `Contacto
 2) ejecutar una vez `crearRevisionLlegadas` (crea el activador de cada 5 minutos); 3) publicar una versión nueva de la aplicación web; 4) publicar la app.
 Mientras el activador no corra, la app no muestra ni promete el aviso. Los tiempos se cambian en Propiedades del script:
 `LLEGADA_RECUERDA_MIN` (30) y `LLEGADA_ALERTA_MIN` (60). Lo enviado queda en la pestaña "Llegadas – Avisos".
+- Lista de afiliados (nadie aparece sin decir que sí): cambian `Gente.gs` (pestaña "Lista de afiliados", `appListaPermiso`, `appLista`), `ContactosSOS.gs` (columnas ID, Código del contacto y Estado; el contacto escogido de la lista cuenta desde que acepta), `Invitar.gs`, `Código.gs` e `Index.html` (casilla opcional al afiliarse) y `WhatsApp.gs` (`permitidas` y `appDatos`). Primero Apps Script, después la app.

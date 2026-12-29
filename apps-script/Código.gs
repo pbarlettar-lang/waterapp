@@ -152,6 +152,7 @@ function registrar(d) {
       limpio_(d.tipoEmb, 100), limpio_(d.fuente, 40), ref, 'Sí', d.okNoticias ? 'Sí' : 'No', d.okVoluntario ? 'Sí' : 'No'
     ]);
     SpreadsheetApp.flush();
+    if (d.okLista === true) try { listaPoner_(codigo, true); } catch (e) { console.error(e); }   // nunca daña el registro
     return {
       ok: true, numero: numero, codigo: codigo, nombre: String(d.nombre).slice(0, 60), correo: d.correo,
       link: 'https://www.waterpro.com.co/?ref=' + codigo, referidos: 0
