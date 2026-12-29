@@ -2602,4 +2602,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Responder":"Reply",
 "Respondes a":"Replying to",
 "Ese comentario es tuyo.":"That comment is yours.",
+"Corregir el texto":"Edit the text",
+"La foto, las notas y los comentarios no cambian":"The photo, scores and comments stay the same",
+"Listo, quedó corregido.":"Done, it's updated.",
 };
