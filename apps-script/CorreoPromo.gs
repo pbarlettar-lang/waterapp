@@ -12,6 +12,7 @@ const PROMO_MAX_DIA = 50;
 const PROMO_IMG = 'https://www.waterpro.com.co/app/pauta/krobi-correo.jpg';
 /* El botón abre el WhatsApp de KROBI con el mensaje listo; ellos le dan el código a la persona. */
 const PROMO_WA = '573212576465';   // WhatsApp con el que KROBI se registró (el de su página es 573016579544)
+const PROMO_TIENDA = 'https://krobi.co/collections/all';   // descuento por cantidad de la tienda: abierto a todos, 40% de 6 a 11 productos
 const PROMO_BOTON = { texto: 'Pedir mi bono por WhatsApp', nota: 'KROBI te da tu código por el chat.',
   url: 'https://wa.me/' + PROMO_WA + '?text=' + encodeURIComponent('¡Hola! Vengo de Water App, soy socio fundador y quiero mi bono.') };
 
@@ -68,15 +69,16 @@ function correoPromo_(nombre) {
     '<td width="76" valign="middle"><img src="https://www.waterpro.com.co/capitan.jpg" width="64" height="64" alt="Capitán Monkey" style="display:block;width:64px;height:64px;border-radius:32px"></td>' +
     '<td valign="middle" style="color:#dfd7cd;font-size:14px;line-height:1.4"><strong style="color:#ffffff;font-size:17px">Capitán Monkey</strong><br>Water App</td></tr></table>' +
     '<h1 style="margin:20px 0 0;font-size:28px;line-height:1.2;color:#ffffff">' + e(hola) + '</h1>' +
-    '<p style="margin:10px 0 0;font-size:17px;line-height:1.5;color:#dfd7cd">Por ser <strong style="color:#ffffff">socio fundador</strong> de Water App tienes un bono en KROBI: chalecos de neopreno hechos en Colombia.</p></td></tr>' +
-    '<tr><td><a href="' + e(b.url) + '"><img src="' + PROMO_IMG + '" width="560" alt="15% de bono en KROBI. 25% desde 6 chalecos." style="display:block;width:100%;max-width:560px;height:auto;border:0;background:#d9ff57;color:#111111;font-size:22px;font-weight:bold"></a></td></tr>' +
+    '<p style="margin:10px 0 0;font-size:17px;line-height:1.5;color:#dfd7cd">Por ser <strong style="color:#ffffff">socio fundador</strong> de Water App tienes <strong style="color:#ffffff">15% en un chaleco KROBI</strong>, de neopreno y hecho en Colombia.</p></td></tr>' +
+    '<tr><td><a href="' + e(b.url) + '"><img src="' + PROMO_IMG + '" width="560" alt="15% de bono en KROBI por ser fundador. 40% desde 6 chalecos en su tienda." style="display:block;width:100%;max-width:560px;height:auto;border:0;background:#d9ff57;color:#111111;font-size:22px;font-weight:bold"></a></td></tr>' +
     '<tr><td align="center" style="padding:24px">' +
     '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#d9ff57" style="background:#d9ff57"><a href="' + e(b.url) + '" style="display:inline-block;padding:17px 28px;font-size:18px;font-weight:bold;color:#111111;text-decoration:none">' + e(b.texto) + '</a></td></tr></table>' +
     '<p style="margin:14px 0 0;font-size:14px;line-height:1.5;color:#dfd7cd">' + e(b.nota) + '</p>' +
+    '<p style="margin:20px 0 0;padding:18px 0 0;border-top:2px dashed #777777;font-size:16px;line-height:1.5;color:#dfd7cd"><strong style="color:#ffffff">¿Necesitas 6 o más?</strong> La tienda de KROBI da 40% directo, sin código.<br><a href="' + PROMO_TIENDA + '" style="color:#d9ff57;font-weight:bold">Ver la tienda</a></p>' +
     '<p style="margin:22px 0 0;font-size:17px;color:#ffffff">¡Buena mar!<br><strong>Capitán Monkey</strong></p></td></tr></table>' +
     '<p style="max-width:540px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#555555">Te llega porque eres de la familia Water Pro y aceptaste recibir novedades. <a href="mailto:' + ADMIN_CORREO + '?subject=No%20m%C3%A1s%20novedades" style="color:#345c82">No quiero recibir más novedades</a>.</p>' +
     '</td></tr></table>';
-  const texto = hola + '\n\nSoy el Capitán Monkey. Por ser socio fundador de Water App tienes un bono en KROBI, chalecos de neopreno hechos en Colombia:\n\n• 15% hasta 5 chalecos\n• 25% si llevas 6 o más\n\n' + b.texto + ': ' + b.url + '\n' + b.nota +
+  const texto = hola + '\n\nSoy el Capitán Monkey. Por ser socio fundador de Water App tienes 15% en un chaleco KROBI, de neopreno y hecho en Colombia.\n\n' + b.texto + ': ' + b.url + '\n' + b.nota + '\n\n¿Necesitas 6 o más? La tienda de KROBI da 40% directo, sin código: ' + PROMO_TIENDA +
     '\n\n¡Buena mar!\nCapitán Monkey\n\nTe llega porque aceptaste recibir novedades. Para no recibir más, responde "No más novedades".';
   return { asunto: '🎉 Buenas noticias por ser socio fundador: tu bono en KROBI', html, texto };
 }

@@ -370,7 +370,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Patrocinado":"Sponsored",
 "Código":"Code",
 "15% de bono en KROBI":"15% off at KROBI",
-"Y 25% si llevas 6 chalecos o más. KROBI te da el código por WhatsApp.":"And 25% off 6 or more vests. KROBI sends you the code on WhatsApp.",
+"En un chaleco, por ser fundador. Si llevas 6, su tienda da 40% directo.":"On one vest, for being a founder. Buy 6 and their store takes 40% off.",
 "Pedir mi bono →":"Get my discount →",
 "Calma":"Calm",
 "Mar como un espejo.":"Sea like a mirror.",
