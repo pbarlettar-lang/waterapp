@@ -65,3 +65,10 @@ las posiciones se borran cuando la persona llega, deja de compartir o el enlace 
 3. Correr `activarSaludoSOS` una vez en el editor (deja que la app cambie el saludo de la llamada) y publicar versión nueva.
 
 La app funciona también sin estos pasos: la llamada del SOS sale con el saludo normal y el modo emergencia va como contexto.
+
+## Mi gente y a quién avisar al zarpar (28 de diciembre de 2026)
+
+- Nuevo `Gente.gs` (pestaña "Mi gente"). Cambian `Viaje.gs` (`appViajeAvisar`, personas elegidas), `ContactosSOS.gs` (el SOS también avisa a las
+  personas elegidas; la lista queda fija en "SOS – Avisos" con tipo `lista`), `WhatsApp.gs` (`permitidas` y `gente` en `appDatos`) y `CapitanApp.gs`.
+- El correo "zarpó" sale por Resend con tope de 30 al día en total, para no gastar el cupo de los códigos de ingreso.
+- Orden: primero el Apps Script (compatible con la app actual) y después la página.

@@ -95,7 +95,18 @@ function appAvisarSOS(token, idSOS, tipo, d) {
     // La alerta va a los contactos registrados; lo demás, solo a quienes sí se les avisó este SOS.
     const lista = contactosSOS_(u.codigo), seAviso = (dest, canal) => deEste.some(r => ok(r, 'alerta', canal) && String(r[4]) === dest);
     const correos = [], apps = [], porCorreo = {}, porApp = {};
-    const todos = lista.some(c => c.cel || c.correo) ? filas_() : [];
+    const todos = filas_();
+    // Más las personas que eligió al zarpar. La lista queda fija en la primera alerta: si el trayecto se cierra en pleno SOS, no se pierde nadie.
+    // Pase lo que pase aquí, los contactos de emergencia reciben su aviso.
+    try {
+      let cods = deEste.filter(r => r[3] === 'lista').map(r => String(r[4]));
+      if (tipo === 'alerta' && !cods.length) { cods = viajeAcompanantes_(u.codigo); if (cods.length) log.getRange(log.getLastRow() + 1, 1, cods.length, SOSAVISOS_COLS.length).setValues(cods.map(c => [idSOS, hoy_(), u.codigo, 'lista', c, 'App', 'Elegido al zarpar'])); }
+      cods.forEach(cod => {
+        const f = todos.find(x => String(x[2]) === cod); if (!f || cod === String(u.codigo)) return;
+        const correo = norm_(f[6]), cel = dig_(f[5]);
+        if (!lista.some(c => (c.correo && c.correo === correo) || (c.cel && dig_(c.cel) === cel))) lista.push({ nombre: nombreFila_(f), cel: cel, correo: correoOk_(correo) ? correo : '', viaje: true });
+      });
+    } catch (e) { console.error('SOS acompañantes: ' + e); }
     lista.forEach(c => {
       if (c.correo) { const ya = seAviso(c.correo, 'Correo'); if (tipo === 'alerta' ? !ya : ya) correos.push(c.correo); else if (ya) porCorreo[c.correo] = true; }
       const af = todos.find(f => (c.correo && norm_(f[6]) === c.correo) || (c.cel && dig_(f[5]) === dig_(c.cel)));
@@ -104,8 +115,9 @@ function appAvisarSOS(token, idSOS, tipo, d) {
     });
     const reg = [], anotar = (para, canal, res) => reg.push([idSOS, hoy_(), u.codigo, tipo, limpio_(para, 120), canal, limpio_(res, 200)]);
 
-    const m = mensajeSOS_(tipo, s, false);
-    const res = enviarCorreosSOS_(correos, m, u.correo);
+    const m = mensajeSOS_(tipo, s, false), delViaje = lista.filter(c => c.viaje).map(c => c.correo), a1 = correos.filter(c => delViaje.indexOf(c) < 0), a2 = correos.filter(c => delViaje.indexOf(c) >= 0);
+    correos.splice(0, correos.length, ...a1, ...a2);   // primero los contactos de emergencia
+    const res = enviarCorreosSOS_(a1, m, u.correo).concat(a2.length ? enviarCorreosSOS_(a2, mensajeSOS_(tipo, s, false, false, true), u.correo) : []);
     correos.forEach((c, i) => { porCorreo[c] = res[i].ok; anotar(c, 'Correo', res[i].ok ? 'Enviado (' + res[i].via + ')' : 'Falló: ' + res[i].error); });
     if (reg.length) { log.getRange(log.getLastRow() + 1, 1, reg.length, SOSAVISOS_COLS.length).setValues(reg); reg.length = 0; }
 
@@ -129,6 +141,8 @@ function appAvisarSOS(token, idSOS, tipo, d) {
       }
     }
     if (reg.length) log.getRange(log.getLastRow() + 1, 1, reg.length, SOSAVISOS_COLS.length).setValues(reg);
+    // al final, para que nada demore los avisos: quien mira el trayecto ve que hay un SOS
+    if (tipo === 'alerta' || tipo === 'cierre') try { viajeMarcarSOS_(u.codigo, tipo === 'alerta'); } catch (e) { console.error(e); }
     return { ok: true, gc: gc, conUbicacion: s.lat != null,
       avisos: lista.map(c => ({ nombre: c.nombre, correo: c.correo ? !!porCorreo[c.correo] : null, app: !!(c.cod && porApp[c.cod]) })) };
   });
@@ -153,7 +167,7 @@ function appProbarSOS(token, d) {
 }
 
 /** Arma el mensaje de un aviso: { asunto, titulo, corto, texto, html, mapa }. */
-function mensajeSOS_(tipo, s, prueba, paraGC) {
+function mensajeSOS_(tipo, s, prueba, paraGC, delViaje) {
   const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hay = s.lat != null && s.lon != null, coord = hay ? s.lat + ', ' + s.lon : '', mapa = hay ? 'https://maps.google.com/?q=' + s.lat + ',' + s.lon : '';
   const nombre = s.nombre.replace(/\s+/g, ' ').trim() || 'Un afiliado', primero = nombre.split(' ')[0];
@@ -162,7 +176,7 @@ function mensajeSOS_(tipo, s, prueba, paraGC) {
   const pre = prueba ? 'PRUEBA · ' : '';
   const cierre = tipo === 'cierre';
   const T = {
-    alerta: ['🚨 SOS: ' + nombre + ' pidió ayuda en el agua', nombre + ' activó el SOS de Water App' + (paraGC ? '.' : ' y te tiene como contacto de emergencia.')],
+    alerta: ['🚨 SOS: ' + nombre + ' pidió ayuda en el agua', nombre + ' activó el SOS de Water App' + (paraGC ? '.' : delViaje ? ' durante el viaje que te está compartiendo.' : ' y te tiene como contacto de emergencia.')],
     ubicacion: ['📍 SOS de ' + nombre + ': ubicación nueva', 'El SOS de ' + nombre + ' sigue activo. Esta es la ubicación más reciente que mandó su celular.'],
     cierre: ['✅ ' + nombre + ' dice que está a salvo', nombre + ' cerró el SOS de Water App e indicó que está a salvo.']
   }[tipo];
@@ -177,6 +191,7 @@ function mensajeSOS_(tipo, s, prueba, paraGC) {
   const banda = 'ESTO ES UNA PRUEBA. No hay ninguna emergencia. Así les llegaría el aviso a tus contactos.';
   const pie = prueba ? 'Pediste esta prueba desde Water App. A tus contactos no se les envió nada.'
     : paraGC ? 'www.waterpro.com.co'
+    : delViaje ? 'Recibes este correo porque aceptaste estar en la gente de ' + nombre + ' en Water App y te eligió para este viaje. Puedes quitarte en la app, en Mi gente.'
     : 'Recibes este correo porque ' + nombre + ' te registró como contacto de emergencia en Water App. Si no quieres serlo, pídeselo o escribe a admin@waterpro.com.co.';
 
   const texto = (prueba ? banda + '\n\n' : '') + T[1] + '\n\n' +
