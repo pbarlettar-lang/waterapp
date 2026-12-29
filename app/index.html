@@ -104,6 +104,9 @@ body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .mapa .leaflet-control-attribution{font-size:10px;color:#333}.mapa .leaflet-control-attribution a{color:#14607f}
 .mapa .amp{position:absolute;right:10px;top:10px;z-index:1000;background:#10303d;color:#fff;border:none;border-radius:99px;min-height:40px;padding:0 14px;font-weight:700;font-size:13px;cursor:pointer}
 .mapa .mira{position:absolute;left:50%;top:50%;z-index:1000;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.mapa .loc{position:absolute;right:10px;bottom:28px;z-index:1000;width:48px;height:48px;border-radius:50%;border:none;background:#10303d;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.4)}.mapa .loc.on{background:var(--aqua);color:#10303d}
+.yo{position:relative;width:22px;height:22px}.yo i{position:absolute;inset:0;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5)}.yo::before{content:"";position:absolute;inset:0;border-radius:50%;background:#1a73e8;animation:yo 2s ease-out infinite}.yo b{position:absolute;left:50%;top:50%;width:0;height:0;margin:-24px 0 0 -8px;border:8px solid transparent;border-top:0;border-bottom:13px solid #1a73e8;transform-origin:8px 24px;filter:drop-shadow(0 0 1px #fff)}.yo.viejo i{background:#8a8a8a}.yo.viejo::before,.yo.viejo b{display:none}
+@keyframes yo{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(3)}}@media (prefers-reduced-motion:reduce){.yo::before{animation:none;opacity:0}}
 .mapa.full{height:min(62vh,520px)}
 .mk{display:flex;align-items:center;justify-content:center;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);font:800 13px/1 Barlow,sans-serif;color:#10303d}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.trio>div{background:var(--ink2);border-radius:12px;padding:10px;min-width:0}.trio span{display:block;font-size:12px;color:var(--muted)}.trio strong{display:block;font-size:18px;line-height:1.15;margin-top:2px}
@@ -175,6 +178,7 @@ const P = {
  tools:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/>',
  res:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', shop:'<path d="M5 7h14l-1 13H6z"/><path d="M9 7a3 3 0 016 0"/>',
  wind:'<path d="M3 8h11a3 3 0 10-3-3"/><path d="M3 12h16a3 3 0 11-3 3"/><path d="M3 16h7"/>', wave:'<path d="M2 12c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/><path d="M2 17c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/>',
+ mira:'<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
  fuel:'<path d="M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M4 11h10"/><path d="M14 8h2a2 2 0 012 2v6a1.5 1.5 0 003 0V9l-3-3"/>', mapa:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
  route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 000-6H9a3 3 0 010-6h7"/>', check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', book:'<path d="M4 4h11a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M4 17a3 3 0 013-3h11"/>',
@@ -467,9 +471,49 @@ function dibujarRuta(el, o, d, tz, extra, libre) {
   L.marker(ll[0], { icon: marca('A', '#22b5e3', 30), title: o.n, zIndexOffset: 900, interactive: libre }).addTo(m).bindPopup(esc(o.n)); L.marker(ll[ll.length - 1], { icon: marca('B', '#bde682', 30), title: d.n, zIndexOffset: 900, interactive: libre }).addTo(m).bindPopup(esc(d.n));
   return m;
 }
+/* ---------- mi ubicación en vivo ----------
+   Pone en el mapa un punto azul que se mueve con la persona. Sigue solo mientras el mapa está abierto y a la vista:
+   un navegador no deja rastrear con la pantalla apagada, así que se pide que no se apague (wakeLock).
+   op.boton: botón para centrar · op.seguir: el mapa se mueve con la persona · op.pedir: pide el permiso de una vez · op.alMover(p) */
+function enVivo(m, op) {
+  op = op || {}; const caja = m.getContainer().parentElement; let id = null, mk = null, circ = null, sigue = false, centrar = false, luz = null, ult = null, fin = false, b = null;
+  const vivo = () => !fin && caja.isConnected;
+  const cerrar = () => { fin = true; parar(); clearInterval(reloj); document.removeEventListener('visibilitychange', cambio); };
+  const parar = () => { if (id != null) navigator.geolocation.clearWatch(id); id = null; if (luz) luz.release().catch(() => {}); luz = null; };
+  const pinta = () => { if (b) { b.classList.toggle('on', sigue); b.setAttribute('aria-pressed', sigue); } };
+  const llega = g => {
+    if (!vivo()) return cerrar();
+    const c = g.coords, ll = [c.latitude, c.longitude], nudos = c.speed != null && c.speed >= 0 ? c.speed * 1.94384 : null, rumbo = nudos > 1 && c.heading != null && !isNaN(c.heading) ? c.heading : null;
+    ult = { lat: c.latitude, lon: c.longitude, nudos, rumbo, prec: c.accuracy, t: g.visto || Date.now() }; if (!g.visto) S.fix = { coords: c, visto: ult.t };
+    S.pos = { lat: +c.latitude.toFixed(5), lon: +c.longitude.toFixed(5) }; S.posT = ult.t; S.posNo = false;
+    if (!mk) { circ = L.circle(ll, { radius: c.accuracy, color: '#1a73e8', weight: 1, fillOpacity: .12, interactive: false }).addTo(m); mk = L.marker(ll, { icon: L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11], html: '<div class="yo"><b hidden></b><i></i></div>' }), title: 'Estás aquí', zIndexOffset: 1500, interactive: false }).addTo(m); }
+    mk.setLatLng(ll); circ.setLatLng(ll).setRadius(c.accuracy);
+    const e = mk.getElement(); if (e) { e.firstChild.classList.remove('viejo'); const f = e.querySelector('b'); f.hidden = rumbo == null; if (rumbo != null) f.style.transform = `rotate(${rumbo}deg)`; }
+    if (centrar) { m.setView(ll, Math.max(m.getZoom(), 14), { animate: false }); centrar = false; } else if (sigue) m.panTo(ll);
+    if (op.alMover) op.alMover(ult);
+  };
+  const falla = e => { if (!vivo()) return cerrar(); if (e.code === 1) { S.posNo = true; parar(); } if (mk && mk.getElement() && (e.code === 1 || Date.now() - ult.t > 60000)) mk.getElement().firstChild.classList.add('viejo'); if (centrar && (e.code === 1 || !ult)) { centrar = sigue = false; pinta(); sinPermiso(); } if (op.alFallar && !ult) op.alFallar(e); };
+  const despierta = async () => { try { if (!luz && navigator.wakeLock) { const l = await navigator.wakeLock.request('screen'); if (id == null) return l.release(); luz = l; l.addEventListener('release', () => { if (luz === l) luz = null; }); } } catch (e) {} };
+  const empezar = () => { if (id != null || !navigator.geolocation) return; id = navigator.geolocation.watchPosition(llega, falla, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }); if (op.despierta) despierta(); };
+  const cambio = () => { if (!vivo()) return cerrar(); if (document.hidden) { activo = id != null; parar(); } else if (activo) empezar(); };
+  let activo = false; document.addEventListener('visibilitychange', cambio);
+  /* si el mapa se cerró, se apaga el GPS (un celular quieto puede no mandar posiciones nuevas: el punto solo queda gris si el GPS falla) */
+  const reloj = setInterval(() => { if (!vivo()) cerrar(); }, 1000);
+  const ir = () => { centrar = true; sigue = !!op.seguir; pinta(); if (ult) { centrar = false; m.setView([ult.lat, ult.lon], Math.max(m.getZoom(), 14)); } if (id == null) { if (!navigator.geolocation) { centrar = sigue = false; pinta(); return sinPermiso(); } empezar(); } };
+  if (op.boton) { b = document.createElement('button'); b.type = 'button'; b.className = 'loc'; b.setAttribute('aria-label', 'Mi ubicación'); b.innerHTML = ic('mira', 'currentColor', 24); b.onclick = ir; caja.append(b); m.on('dragstart', () => { sigue = false; pinta(); }); }
+  /* otro mapa ya la tenía hace poco: se pinta de una vez, sin esperar al GPS */
+  if (S.fix && Date.now() - S.fix.visto < 60000) llega(S.fix);
+  if (op.pedir) ir(); else if (S.pos) empezar(); else if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(p => { if (p.state === 'granted' && vivo()) empezar(); }).catch(() => {});
+  return { ir, ultima: () => ult };
+}
+const coordTxt = p => [[p.lat, 'N', 'S'], [p.lon, 'E', 'W']].map(([v, a, z]) => { const x = Math.abs(v), g = Math.floor(x); return `${g}° ${((x - g) * 60).toFixed(3)}' ${v >= 0 ? a : z}`; }).join(' · ');
+
 function verMapaGrande(o, d, tz, extra) {
   modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">Tu ruta</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div><div class="mapa full" style="margin-top:12px"><div></div></div>
-  <p class="mut" style="font-size:13px;line-height:1.45;margin:12px 0 0">Los números son la escala Douglas en cada tramo. ${ic('fuel','var(--gold)',14)} combustible · ${ic('anchor','var(--sand)',14)} marina o Guardacostas.</p>`, m => dibujarRuta(m.querySelector('.mapa>div'), o, d, tz, extra, true));
+  <p class="mut" style="font-size:13px;line-height:1.45;margin:12px 0 0">Los números son la escala Douglas en cada tramo. ${ic('fuel','var(--gold)',14)} combustible · ${ic('anchor','var(--sand)',14)} marina o Guardacostas.</p>`, m => {
+    const mp = dibujarRuta(m.querySelector('.mapa>div'), o, d, tz, extra, true), L0 = RUTAS.largo(tz.pts), q = document.createElement('p'); q.style.cssText = 'margin:12px 0 0;font-size:15px;font-weight:700;line-height:1.4'; q.hidden = true; m.querySelector('.mapa').after(q);
+    enVivo(mp, { boton: true, seguir: true, despierta: true, alMover: p => { const j = RUTAS.junto(p, tz.pts), falta = L0 - j.en + j.d; q.hidden = false; q.textContent = j.d > 5 ? `Estás a ${una(j.d)} mn de esta ruta` : `Te faltan ${una(falta)} mn` + (p.nudos > 2 ? ` · llegas en ${durac(falta / p.nudos)} a ${Math.round(p.nudos)} nudos` : ''); } });
+  });
 }
 function elegirEnMapa(titulo, centro, cb) {
   modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">${titulo}</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
@@ -478,7 +522,7 @@ function elegirEnMapa(titulo, centro, cb) {
   <button class="btn w" id="emOk" style="margin-top:14px" disabled>Usar este punto</button>`, async m => {
     try { await cargarMapa(); } catch (e) { m.remove(); return toast('No pudimos cargar el mapa. Revisa tu conexión.'); }
     if (!m.isConnected) return;
-    const c = centro || S.pos || { lat: 10.98, lon: -74.95 }, mp = crearMapa(m.querySelector('.mapa>div'), true).setView([c.lat, c.lon], centro || S.pos ? 12 : 10), b = m.querySelector('#emOk'); b.disabled = false;
+    const c = centro || S.pos || { lat: 10.98, lon: -74.95 }, mp = crearMapa(m.querySelector('.mapa>div'), true).setView([c.lat, c.lon], centro || S.pos ? 12 : 10), b = m.querySelector('#emOk'); b.disabled = false; enVivo(mp, { boton: true });
     b.onclick = () => { const x = mp.getCenter(), p = { lat: +x.lat.toFixed(5), lon: +x.lng.toFixed(5) }, s = RUTAS.SITIOS.map(y => ({ y, d: RUTAS.dist(p, y) })).sort((a, z) => a.d - z.d)[0]; m.remove(); cb({ n: s.d < 0.15 ? s.y.n : s.d < 8 ? 'Punto cerca de ' + s.y.n : 'Punto en el mapa', ...p }); };
   });
 }
@@ -1008,6 +1052,7 @@ V.herramientas = () => {
   return `${cab('Herramientas')}<div class="pad list">
 ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
 ${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde tanquear','ruta')}
+${t('mira','Dónde estoy','Tu ubicación en vivo en el mapa','mapa')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
 ${t('book','Bitácora del bote','Zarpes, mantenimientos, arreglos y horas de motor','bitacora')}
 ${t('shield','Seguridad y botón de pánico','Recomendaciones y SOS a Guardacostas','seguridad','var(--coral)')}
@@ -1024,6 +1069,24 @@ V.clima.mount = async () => {
 const hoyISO = (d = 0) => { const x = new Date(Date.now() + d * 864e5); return new Date(x.getTime() - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 /* Salida sugerida: 8 a. m. de hoy; si ya pasó, la próxima hora en punto; desde las 4 p. m., mañana a las 8. */
 const proxSalida = () => { const h = new Date().getHours(); return h < 8 ? [hoyISO(), '08:00'] : h < 16 ? [hoyISO(), String(h + 1).padStart(2, '0') + ':00'] : [hoyISO(1), '08:00']; };
+V.mapa = () => `${cab('Dónde estoy','herramientas')}<div class="pad"><div class="mapa full" style="height:min(46vh,440px)"><div></div></div>
+<div class="trio"><div><span>Velocidad</span><strong id="yV">--</strong><span>nudos</span></div><div><span>Rumbo</span><strong id="yR">--</strong><span id="yRt">&nbsp;</span></div><div><span>Precisión</span><strong id="yP">--</strong><span>metros</span></div></div>
+<p id="yC" class="mut" style="margin:12px 0 0;font-size:15px;text-align:center" aria-live="off">Buscando tu ubicación…</p>
+<div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn sec" id="yE" aria-label="Enviar mi ubicación por WhatsApp" disabled style="flex:1;padding:0 10px;font-size:12px">${ic('wa','var(--sand)',18)}<span>Enviar</span></button><button type="button" class="btn aq" id="yRu" disabled style="flex:1;padding:0 10px;font-size:12px">${ic('route','#10303d',18)}<span>Ruta desde aquí</span></button></div>
+<p class="mut" style="font-size:12px;line-height:1.45;margin:12px 0 0">El punto se mueve contigo mientras tengas esta pantalla abierta. Si apagas la pantalla o cambias de app, se detiene y sigue cuando vuelvas.</p></div>`;
+V.mapa.mount = async () => {
+  const caja = document.querySelector('#app .mapa');
+  try { await cargarMapa(); } catch (e) { if (caja.isConnected) $('#yC').textContent = 'No pudimos cargar el mapa. Revisa tu conexión.'; return; }
+  if (!caja.isConnected) return;
+  const c = S.pos || { lat: 10.7, lon: -75.2 }, m = crearMapa(caja.firstElementChild, true).setView([c.lat, c.lon], S.pos ? 14 : 8);
+  RUTAS.SITIOS.filter(s => s.comb || s.t === 'marina' || s.t === 'guardacostas').forEach(s => L.marker([s.lat, s.lon], { icon: marca(ic(s.comb ? 'fuel' : 'anchor', '#10303d', 14), s.comb ? '#f5c451' : '#ebe3d8', 26), title: s.n }).addTo(m).bindPopup(`<strong>${esc(s.n)}</strong><br>${esc(s.comb ? s.d : RUTAS.TIPO[s.t])}`));
+  const v = enVivo(m, { boton: true, seguir: true, pedir: true, despierta: true,
+    alMover: p => { if (!$('#yV')) return; $('#yV').textContent = p.nudos == null ? '--' : una(p.nudos); $('#yR').textContent = p.rumbo == null ? '--' : String(Math.round(p.rumbo) % 360).padStart(3, '0') + '°'; $('#yRt').textContent = p.rumbo == null ? '\u00a0' : rumbo(p.rumbo); $('#yP').textContent = '± ' + Math.round(p.prec); $('#yC').textContent = coordTxt(p); $('#yE').disabled = $('#yRu').disabled = false; },
+    alFallar: () => { if ($('#yC')) $('#yC').textContent = 'No tenemos tu ubicación. Toca el botón redondo del mapa para intentar de nuevo.'; } });
+  $('#yE').onclick = () => { const p = v.ultima(); if (!p) return; track('mapa-enviar'); const en = window.WA_LANG === 'en'; window.open('https://wa.me/?text=' + encodeURIComponent(`${en ? 'I am here' : 'Estoy aquí'} (Water App)\n${coordTxt(p)}\nhttps://maps.google.com/?q=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`), '_blank', 'noopener'); };
+  $('#yRu').onclick = () => { const p = v.ultima(); if (!p) return; RT.o = { n: 'Mi ubicación actual', lat: +p.lat.toFixed(5), lon: +p.lon.toFixed(5), gps: true }; location.hash = '#/ruta'; };
+};
+
 const RT = { o: null, d: null };
 const durac = h => { let m = Math.max(1, Math.round(h * 60)); const x = Math.floor(m / 60); m -= x * 60; return (x ? x + ' h' : '') + (x && m ? ' ' : '') + (m || !x ? m + ' min' : ''); };
 const una = x => Math.round(x * 10) / 10;
@@ -1042,9 +1105,9 @@ const utiles = tz => { const c = RUTAS.cerca(tz.pts, s => s.comb, 5), r = RUTAS.
 let turnoMapa = 0;
 async function pintarMapaRuta(res) {
   const M = $('#rmapa'), o = RT.o, d = RT.d, t = ++turnoMapa; if (!M) return;
-  if (!o || !d) { M.innerHTML = ''; return; }
+  if (!o || !d) { M.innerHTML = `<a class="btn sec w" href="#/mapa" style="margin-top:14px;font-size:12px">${ic('mira','var(--sand)',18)}<span>Ver dónde estoy en el mapa</span></a>`; return; }
   if (RUTAS.dist(o, d) < 0.05) { M.innerHTML = ''; return toast('La salida y el destino son el mismo punto.'); }
-  if (!M.firstChild) M.innerHTML = '<div class="cd mut" style="margin-top:14px">Trazando tu ruta por el agua…</div>';
+  if (!M.querySelector('.mapa')) M.innerHTML = '<div class="cd mut" style="margin-top:14px">Trazando tu ruta por el agua…</div>';
   const tz = await RUTAS.trazar(o, d); if (t !== turnoMapa || !M.isConnected) return;
   const u = utiles(tz), dist = RUTAS.largo(tz.pts), vel = +$('#fruta').v.value || 20, i = tz.pts.findIndex((p, k) => k && RUTAS.dist(tz.pts[0], p) > Math.min(1, dist / 3)), rb = RUTAS.rumboG(tz.pts[0], tz.pts[i < 1 ? 1 : i]);
   M.innerHTML = `<div class="mapa" style="margin-top:14px"><div></div><button type="button" class="amp">Ampliar</button></div>
@@ -1052,7 +1115,7 @@ async function pintarMapaRuta(res) {
   ${!tz.agua ? '<p class="mut" style="font-size:13px;margin:10px 0 0">Aquí no tenemos el mapa de la costa: la línea es recta y puede cruzar tierra.</p>' : tz.lejos > 1 ? `<p class="mut" style="font-size:13px;margin:10px 0 0">Uno de tus puntos queda a ${una(tz.lejos)} mn del agua navegable. Si puedes, elige un muelle o una playa.</p>` : ''}`;
   $('#fruta').v.oninput = e => { const v = +e.target.value; if (v > 0 && $('#rTpo')) { $('#rTpo').textContent = durac(dist / v); $('#rVel').textContent = 'a ' + v + ' nudos'; } };
   const caja = M.querySelector('.mapa'), extra = { sitios: u.sitios, res };
-  try { await cargarMapa(); if (t !== turnoMapa || !caja.isConnected) return; dibujarRuta(caja.firstElementChild, o, d, tz, extra, false); caja.querySelector('.amp').onclick = () => verMapaGrande(o, d, tz, extra); }
+  try { await cargarMapa(); if (t !== turnoMapa || !caja.isConnected) return; enVivo(dibujarRuta(caja.firstElementChild, o, d, tz, extra, false)); caja.querySelector('.amp').onclick = () => verMapaGrande(o, d, tz, extra); }
   catch (e) { caja.remove(); }   // sin mapa igual quedan la distancia y el tiempo
 }
 const llamarA = s => s.wa ? `<a class="ib" style="background:var(--ink2)" target="_blank" rel="noopener" href="https://wa.me/${s.wa}" aria-label="WhatsApp ${esc(s.n)}">${ic('wa','var(--lime)')}</a>` : s.tel ? `<a class="ib" style="background:var(--ink2)" href="tel:${s.tel}" aria-label="Llamar ${esc(s.n)}">${ic('phone','var(--aqua)')}</a>` : '';
@@ -1709,7 +1772,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Inicio', 'home'], ['directorio', 'Directorio', 'dir'], ['herramientas', 'Herramientas', 'tools'], ['reservas', 'Reservas', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { admin: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', ruta: 'herramientas', mapa: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
