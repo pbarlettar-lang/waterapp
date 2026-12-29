@@ -165,7 +165,7 @@ function api_(e) {
     appPedirCodigo: appPedirCodigo, appVerificar: appVerificar, appDatos: appDatos, appCalificar: appCalificar,
     appBote: appBote, appBoteQuitar: appBoteQuitar, appBitacora: appBitacora, appReservar: appReservar, appPedido: appPedido, appSOS: appSOS, appSOSChat: appSOSChat,
     appGuardarContactos: appGuardarContactos, appContactoInvitar: appContactoInvitar, appContactoResponder: appContactoResponder, appContactoQuitar: appContactoQuitar, appContactosEstado: appContactosEstado, appLista: appLista, appListaPermiso: appListaPermiso, appAutorizar: appAutorizar, appAutorizaciones: appAutorizaciones, appAutorizaRetirar: appAutorizaRetirar, appAvisarSOS: appAvisarSOS, appProbarSOS: appProbarSOS,
-    appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMiLicencia: appMiLicencia, appRenovarLicencia: appRenovarLicencia, appLicenciaRevisar: appLicenciaRevisar, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appLeerLicencia: appLeerLicencia, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
+    appLlamada: appLlamada, appChat: appChat, appPostular: appPostular, appEvento: appEvento, appAdmin: appAdmin, appPostulaciones: appPostulaciones, appMiLicencia: appMiLicencia, appRenovarLicencia: appRenovarLicencia, appLicenciaRevisar: appLicenciaRevisar, appMisPostulaciones: appMisPostulaciones, appMiDisponibilidad: appMiDisponibilidad, appPerfilProv: appPerfilProv, appPerfilProvGuardar: appPerfilProvGuardar, appLeerLicencia: appLeerLicencia, appRevisarPostulacion: appRevisarPostulacion, appCertificar: appCertificar, appCertificado: appCertificado,
     appPushClave: appPushClave, appPushGuardar: appPushGuardar, appPushQuitar: appPushQuitar, appPushUltimo: appPushUltimo, appPushEstado: appPushEstado, appPushEnviar: appPushEnviar, appPushCertificado: appPushCertificado,
     appSugerir: appSugerir, appSugerencias: appSugerencias, appPushVisto: appPushVisto, appPushLecturas: appPushLecturas,
     appInvitarEnlace: appInvitarEnlace, appInvitacion: appInvitacion, appInvitacionAceptar: appInvitacionAceptar,
@@ -234,7 +234,7 @@ function instalarApp() { Object.keys(T).forEach(H); }
    Se activa con las propiedades REVISOR_CORREO y REVISOR_CODIGO (borrarlas la apaga).
    Esa cuenta no puede avisar ni escribir a personas reales. */
 const REVISOR_BLOQUEADAS_ = ['appSOS', 'appAvisarSOS', 'appProbarSOS', 'appSOSChat', 'appGenteInvitar', 'appContactoInvitar', 'appGuardarContactos',
-  'appReservar', 'appPedido', 'appPostular', 'appRenovarLicencia', 'appViajeIniciar', 'appViajeAvisar', 'appViajeDemora', 'appInvitarEnlace', 'appListaPermiso',
+  'appReservar', 'appPedido', 'appPostular', 'appPerfilProvGuardar', 'appRenovarLicencia', 'appViajeIniciar', 'appViajeAvisar', 'appViajeDemora', 'appInvitarEnlace', 'appListaPermiso',
   'appPuntoGuardar', 'appPuntoCalificar', 'appPuntoFoto', 'appRutaGuardar', 'appRutaCalificar', 'appRutaReportar', 'appCalificar', 'appPushEnviar', 'appCrewVideoSubir', 'appCrewPublicar', 'appCrewComentar', 'appCrewEtiquetar', 'appZarpePublicar', 'appZarpeBuenaMar', 'appCrewSeguir', 'appChatAbrir', 'appCrewVio', 'appPescaReportar', 'appPez'];
 function esSesionRevisor_(args) {
   const correo = String(PropertiesService.getScriptProperties().getProperty('REVISOR_CORREO') || '').trim().toLowerCase();
@@ -328,8 +328,8 @@ function appDatos(token) {
       const p = prom[String(r[0])] || [];
       const ex = EXP[String(r[0])] || {}, licVencida = licPausado_(ex.lic), ocup = !!ex.ocupado || licVencida;   // capitán ocupado o con la licencia vencida: no se entrega su contacto
       return {
-        id: String(r[0]), tipo: r[1], nombre: r[2], desc: r[3], ciudad: r[4], wa: ocup ? '' : String(r[5]).replace(/\D/g, ''), ocupado: ocup, licVencida: licVencida,
-        cert: si_(r[6]), vigencia: r[7] ? String(r[7]) : '', servicios: String(r[8] || '').split(',').map(s => s.trim()).filter(String),
+        id: String(r[0]), tipo: r[1], nombre: r[2], desc: r[3], ciudad: r[4], wa: ocup ? '' : String(r[5]).replace(/\D/g, ''), ocupado: ocup, licVencida: licVencida, mia: perfilEsDe_(ex.dueno, u),
+        cert: si_(r[6]), vigencia: r[7] ? String(r[7]) : '', servicios: String(r[8] || '').split(/,(?![^(]*\))/).map(s => s.trim()).filter(String),
         foto: r[9], desde: r[10], reservable: !ocup && si_(r[11]), web: ocup ? '' : ex.web || '', redes: ocup ? [] : ex.redes || [], correo: ocup ? '' : ex.correo || '',
         estrellas: p.length ? Math.round(p.reduce((a, b) => a + b, 0) / p.length * 10) / 10 : null, votos: p.length,
         resenas: cal.filter(c => String(c[3]) === String(r[0]) && c[5]).slice(-5).reverse().map(c => ({ nombre: String(c[2]).split(' ')[0], estrellas: c[4], texto: c[5] }))
@@ -559,7 +559,7 @@ function appMisPostulaciones(token) {
   return conSesion_(token, u => {
     const c = norm_(u.correo);
     const lista = filasPost_().map(postObj_).filter(p => p.nombre && ((p.codigo && p.codigo === u.codigo) || (c && norm_(p.correo) === c)))
-      .map(p => ({ f: p.f, empresa: p.empresa || p.nombre, tipo: p.tipo, estado: p.estado, nota: /Rechazado|En espera/.test(p.estado) ? p.nota : '' })).reverse();
+      .map(p => ({ f: p.f, empresa: p.empresa || p.nombre, tipo: p.tipo, estado: p.estado, idProv: String(p.idProv || ''), nota: /Rechazado|En espera/.test(p.estado) ? p.nota : '' })).reverse();
     return { ok: true, lista };
   });
 }
