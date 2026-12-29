@@ -65,3 +65,10 @@ las posiciones se borran cuando la persona llega, deja de compartir o el enlace 
 3. Correr `activarSaludoSOS` una vez en el editor (deja que la app cambie el saludo de la llamada) y publicar versión nueva.
 
 La app funciona también sin estos pasos: la llamada del SOS sale con el saludo normal y el modo emergencia va como contexto.
+
+## Puntos en el mapa (28 de diciembre de 2026)
+
+`Puntos.gs` es un archivo nuevo. Para publicarlo: crear el archivo "Puntos" en el editor, agregar las cinco funciones `appPunto…`
+a `permitidas` en `WhatsApp.gs` y copiar la línea de HERRAMIENTAS de `CapitanApp.gs`. Primero el servidor y después la app.
+La pestaña "Puntos" se crea sola. Los puntos salen sin aprobación previa; los administradores los quitan en la app (Mi perfil > Puntos del mapa).
+Si alguien pide borrar su cuenta, borrar también sus filas de esta pestaña.
