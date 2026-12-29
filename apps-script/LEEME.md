@@ -208,3 +208,9 @@ Seguir (`CrewSeguir.gs`) vive en la hoja. Los mensajes (`CrewChat.gs`) viven en 
 5. Con el visto bueno de Paolo: ejecutar `prenderSeguirCrew` UNA vez (guarda quiénes arrancan siguiéndose) y poner `CREW_MENSAJES` = `Sí`.
 
 Para apagar: borrar `CREW_MENSAJES` o `CREW_SEGUIR`. Al eliminar una cuenta: `CREW_BORRAR` = código WA- y ejecutar `borrarSocialDePropiedad` ANTES de borrar la fila de "Afiliados".
+
+## Autorización única
+
+`Autorizaciones.gs` es un archivo nuevo; cambian `Código.gs` (`registrar`), `Gente.gs` (`listaPoner_`), `Crew.gs` (`crewAceptar_`) y `WhatsApp.gs` (`appDatos` y tres funciones en `permitidas`). Primero el servidor y después la app.
+La pestaña "Autorizaciones" se crea sola y es la prueba ante la SIC: no editar ni borrar renglones. El texto vive en `/autoriza.js` y en `Autorizaciones.gs`, palabra por palabra igual; si cambia, subir la versión en los dos y la app le pregunta otra vez a todos.
+Al borrar una cuenta, conservar o borrar sus renglones según lo que diga el abogado.
