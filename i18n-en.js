@@ -2465,7 +2465,6 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Ya subiste {0} fotos a este punto.":"You already added {0} photos to this spot.",
 "Ya subiste {0} fotos hoy. Sigue mañana.":"You already added {0} photos today. Continue tomorrow.",
 "Esa foto ya no está.":"That photo is no longer there.",
-"Por ahora no se pueden subir fotos. Intenta más tarde.":"Photos can't be added right now. Try later.",
 "El mar de hoy":"The sea today",
 "El resumen de tu zona, cada mañana":"Your area's summary, every morning",
 "El mar de hoy, cada mañana":"The sea today, every morning",
