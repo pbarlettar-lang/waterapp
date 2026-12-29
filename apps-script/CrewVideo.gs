@@ -215,8 +215,10 @@ function crewViVistos_(desde, hasta) {
 function crewVideoFreno() {
   const props = PropertiesService.getScriptProperties(), g = crewViGasto_(), ahora = Date.now(), pon = () => props.setProperty('CREW_GASTO', JSON.stringify(g));
   let mes, dia;
-  try { mes = crewViVistos_(ahora - 31 * 864e5, ahora); dia = crewViVistos_(ahora - 36 * 36e5, ahora); } catch (e) {
-    console.error(e); if (g.t && ahora - g.t > 864e5 && !g.ciego) { g.ciego = true; pon(); pushAdmins_('Videos de Crew: no pudimos medir', 'Pausamos los videos nuevos hasta volver a medir el consumo en Mux.', '/app/#/crew'); } return g;
+  // Mux solo entrega datos de hace 12 horas o más: a lo medido se le suma otro día igual al último, por lo que aún no se ve
+  const fin = ahora - 12.5 * 36e5;
+  try { mes = crewViVistos_(fin - 30.5 * 864e5, fin); dia = crewViVistos_(fin - 864e5, fin); } catch (e) {
+    console.error(e); if (!g.t) { g.t = ahora; pon(); } if ( ahora - g.t > 864e5 && !g.ciego) { g.ciego = true; pon(); pushAdmins_('Videos de Crew: no pudimos medir', 'Pausamos los videos nuevos hasta volver a medir el consumo en Mux.', '/app/#/crew'); } return g;
   }
   const est = Math.round(mes + dia), pct = est / CREWVI_TOPE, antes = g.nivel || 0;
   let nivel = pct >= 1 ? 3 : pct >= 0.8 ? 2 : pct >= 0.5 ? 1 : 0; if (antes === 3 && pct >= 0.7) nivel = 3;
