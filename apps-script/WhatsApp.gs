@@ -161,7 +161,7 @@ Escríbenos a fundacionwaterpro@gmail.com o por el WhatsApp de Water App con el 
 
 /** API para la página publicada fuera de Google (GitHub Pages): POST ?api=1 con {fn, args}. */
 function api_(e) {
-  const permitidas = { contar: contar, contarProveedores: contarProveedores, registrar: registrar, ingresar: ingresar, chatCapitan: chatCapitan,
+  const permitidas = { contar: contar, contarProveedores: contarProveedores, registrar: registrar, ingresar: ingresar, appEntrarEnlace: appEntrarEnlace, chatCapitan: chatCapitan,
     appPedirCodigo: appPedirCodigo, appVerificar: appVerificar, appDatos: appDatos, appCalificar: appCalificar,
     appBote: appBote, appBoteQuitar: appBoteQuitar, appBitacora: appBitacora, appReservar: appReservar, appPedido: appPedido, appSOS: appSOS, appSOSChat: appSOSChat,
     appGuardarContactos: appGuardarContactos, appContactoInvitar: appContactoInvitar, appContactoResponder: appContactoResponder, appContactoQuitar: appContactoQuitar, appContactosEstado: appContactosEstado, appLista: appLista, appListaPermiso: appListaPermiso, appAutorizar: appAutorizar, appAutorizaciones: appAutorizaciones, appAutorizaRetirar: appAutorizaRetirar, appAvisarSOS: appAvisarSOS, appProbarSOS: appProbarSOS,
@@ -218,7 +218,7 @@ const T = {
   pedidos: ['Fecha', 'Código', 'Nombre', 'Celular', 'Productos', 'Total (COP)', 'Estado'],
   sos: ['ID', 'Fecha', 'Código', 'Nombre', 'Celular', 'Latitud', 'Longitud', 'Bote', 'Personas a bordo', 'Nota'],
   soschat: ['ID SOS', 'Fecha', 'Código', 'Quién', 'Mensaje', 'Latitud', 'Longitud'],
-  sesiones: ['Token', 'Código', 'Creada'],
+  sesiones: ['Token', 'Código', 'Creada', 'Cómo entró'],
   postulaciones: ['Fecha', 'Nombre', 'Empresa', 'Tipo', 'Ciudad', 'Celular', 'Correo', 'Mensaje']
 };
 const H = k => hoja_({ proveedores: 'Proveedores', productos: 'Productos', pauta: 'Pauta', calificaciones: 'Calificaciones', bitacora: 'Bitácora', botes: 'Botes', reservas: 'Reservas', pedidos: 'Pedidos', sos: 'SOS', soschat: 'SOS – Registro', sesiones: 'Sesiones', postulaciones: 'Postulaciones' }[k], T[k]);
@@ -261,9 +261,9 @@ function appPedirCodigo(id) {
   cache.put('otp_' + u.codigo, otp, 600);
   cache.put('otpn_' + u.codigo, String(intentos + 1), 600);
   cache.remove('otpf_' + u.codigo); // código nuevo = intentos nuevos
-  try { correoCodigo_(u, otp); }
+  try { ingresoNota_(u.codigo, 'Pidió código', correoCodigo_(u, otp)); }
   catch (e) {
-    console.error(e); cache.put('otpn_' + u.codigo, String(intentos), 600);   // no salió: ese intento no cuenta
+    console.error(e); ingresoNota_(u.codigo, 'Código no salió', String(e)); cache.put('otpn_' + u.codigo, String(intentos), 600);   // no salió: ese intento no cuenta
     return { ok: false, error: 'Hoy entró muchísima gente y no pudimos enviar tu código. Tu cuenta está guardada: intenta más tarde.' };
   }
   const c = String(u.correo), at = c.indexOf('@');
@@ -281,12 +281,13 @@ function appVerificar(id, otp) {
   const pr = PropertiesService.getScriptProperties(), revCorreo = String(pr.getProperty('REVISOR_CORREO') || '').trim().toLowerCase(), revCodigo = String(pr.getProperty('REVISOR_CODIGO') || '').replace(/\D/g, '');
   const esRevisor = revCorreo && revCodigo.length >= 6 && String(u.correo).trim().toLowerCase() === revCorreo && dado === revCodigo;
   if (!dado || (!esRevisor && dado !== cache.get('otp_' + u.codigo) && dado !== cache.get('otpp_' + u.codigo))) {
-    cache.put('otpf_' + u.codigo, String(fallos + 1), 600);
+    cache.put('otpf_' + u.codigo, String(fallos + 1), 600); ingresoNota_(u.codigo, 'Código incorrecto', '');
     return { ok: false, error: 'Código incorrecto.' };
   }
   cache.removeAll(['otp_' + u.codigo, 'otpp_' + u.codigo, 'otpf_' + u.codigo, 'otpn_' + u.codigo]);
-  const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
-  H('sesiones').appendRow([token, u.codigo, hoy_()]);
+  try { cerrarSinConfirmar_(u.codigo); } catch (e) { console.error('cerrarSinConfirmar_: ' + e); }
+  const token = nuevoToken_();
+  H('sesiones').appendRow([token, u.codigo, hoy_(), 'código']);
   return { ok: true, token: token };
 }
 
@@ -300,11 +301,12 @@ function sesion_(token) {
     const creada = f[2] instanceof Date ? f[2] : new Date(String(f[2]).replace(' ', 'T'));
     const edad = (new Date() - creada) / 864e5;
     if (edad > SESION_DIAS) throw new Error('sesion');
-    codigo = f[1];
+    codigo = f[1] + (f[3] === 'registro' ? '|r' : '');
     cache.put('ses_' + token, codigo, 21600);
   }
-  const u = buscar_(codigo);
+  const u = buscar_(String(codigo).split('|')[0]);
   if (!u) throw new Error('sesion');
+  if (/\|r$/.test(codigo)) u.sinConfirmar = true;   // entró al inscribirse y todavía no ha confirmado el correo (Entrada.gs)
   return u;
 }
 const conSesion_ = (token, fn) => {
@@ -341,7 +343,7 @@ function appDatos(token) {
     const bit = filasDe_('bitacora').filter(r => r[1] === u.codigo).map(r => ({ fecha: String(r[2]), tipo: r[3], detalle: r[4], horas: r[5], costo: r[6], proveedor: r[7], bote: String(r[8] || boteViejo) })).reverse();
     const mias = {};
     cal.filter(r => r[1] === u.codigo).forEach(r => { mias[String(r[3])] = Number(r[4]); });
-    return { ok: true, autoriza: (() => { try { return autorizaVersion_(u.codigo); } catch (e) { console.error(e); return undefined; } })(), usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u) }, miLicencia: (() => { try { return licDe_(EXP, u); } catch (e) { console.error(e); return null; } })(), proveedores, productos, pauta, bitacora: bit, bote, botes, contactoBote: boteContacto_(botesF), misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), llegada: llegadaConfig_(), contactosApp: (() => { try { return contactosApp_(u.codigo); } catch (e) { console.error(e); return null; } })(), enLista: (() => { try { return listaPermiso_(u.codigo); } catch (e) { console.error(e); return false; } })(), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
+    return { ok: true, autoriza: (() => { try { return autorizaVersion_(u.codigo); } catch (e) { console.error(e); return undefined; } })(), usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u), sinConfirmar: u.sinConfirmar ? String(u.correo) : '' }, miLicencia: (() => { try { return licDe_(EXP, u); } catch (e) { console.error(e); return null; } })(), proveedores, productos, pauta, bitacora: bit, bote, botes, contactoBote: boteContacto_(botesF), misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), llegada: llegadaConfig_(), contactosApp: (() => { try { return contactosApp_(u.codigo); } catch (e) { console.error(e); return null; } })(), enLista: (() => { try { return listaPermiso_(u.codigo); } catch (e) { console.error(e); return false; } })(), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
   });
 }
 
@@ -519,14 +521,15 @@ function appAdmin(token) {
       chats: fechas('Chats', 1), calificaciones: fechas('Calificaciones', 1), bitacora: fechas('Bitácora', 1), reservas: fechas('Reservas', 1),
       pedidos: fechas('Pedidos', 1), sos: fechas('SOS', 2), postulaciones: fechas('Postulaciones', 1)
     };
-    return { ok: true, afiliados: af, eventos: ev, otros: otros, generado: hoy_() };
+    let sin = null; try { sin = sinEntrar_().reverse(); } catch (e) { console.error(e); }
+    return { ok: true, afiliados: af, eventos: ev, otros: otros, sinEntrar: sin, generado: hoy_() };
   });
 }
 
 
 /** Administradores: tú + los correos de la pestaña Administradores de la hoja. */
 function esAdmin_(u) {
-  const c = norm_(u && u.correo);
+  const c = correoDe_(u);
   if (!c) return false;
   if (c === ADMIN_CORREO) return true;
   const cache = CacheService.getScriptCache();
@@ -557,7 +560,7 @@ function appPostulaciones(token) {
 
 function appMisPostulaciones(token) {
   return conSesion_(token, u => {
-    const c = norm_(u.correo);
+    const c = correoDe_(u);
     const lista = filasPost_().map(postObj_).filter(p => p.nombre && ((p.codigo && p.codigo === u.codigo) || (c && norm_(p.correo) === c)))
       .map(p => ({ f: p.f, empresa: p.empresa || p.nombre, tipo: p.tipo, estado: p.estado, idProv: String(p.idProv || ''), nota: /Rechazado|En espera/.test(p.estado) ? p.nota : '' })).reverse();
     return { ok: true, lista };

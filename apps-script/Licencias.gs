@@ -92,7 +92,7 @@ function licAprobar_(sh, fila, mensaje, opt) {
 
 /* ---------- renovación ---------- */
 const licMias_ = u => {
-  const c = norm_(u.correo), L = licenciasPost_();
+  const c = correoDe_(u), L = licenciasPost_();
   return filasPost_().map(postObj_).map((p, i) => Object.assign(p, { lic: L[i] || {} })).filter(p => /aprob/i.test(p.estado) && licEsCapitan_(p.mensaje)
     && ((p.codigo && p.codigo === u.codigo) || (c && norm_(p.correo) === c)));
 };
@@ -161,7 +161,7 @@ function licPorProveedor_() {
 const licPausado_ = l => !!(l && l.vence && l.vence < licHoy_() && licPausaOn_());
 /** appDatos: la licencia de quien abre la app, para pedirle la nueva. */
 function licDe_(EXP, u) {
-  const c = norm_(u.correo), l = Object.keys(EXP).map(k => EXP[k].lic).filter(x => x && ((x.codigo && x.codigo === u.codigo) || (c && x.correo === c))).pop();
+  const c = correoDe_(u), l = Object.keys(EXP).map(k => EXP[k].lic).filter(x => x && ((x.codigo && x.codigo === u.codigo) || (c && x.correo === c))).pop();
   return l ? { vence: l.vence, nueva: l.nueva, pausa: licPausado_(l) } : null;
 }
 

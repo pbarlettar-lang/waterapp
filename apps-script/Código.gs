@@ -168,6 +168,8 @@ function registrar(d) {
   }
   // fuera del candado, y solo para cuentas nuevas: si el correo ya existía, nadie acepta a nombre de otra persona
   if (d.aut) try { const e = autorizaGuardar_(nuevo, Object.assign({}, d.aut, { de: 'registro' })); if (e) console.error(e); } catch (e) { console.error(e); }   // si falla, la app le pregunta al entrar
+  // cuenta nueva: queda adentro de una vez, sin código (Entrada.gs). Con una cuenta que ya existe nunca se llega aquí.
+  if (d.directo === true) { const t = sesionRegistro_(nuevo.codigo, d.correo, d.celular); if (t) nuevo.token = t; }
   return nuevo;
 }
 
