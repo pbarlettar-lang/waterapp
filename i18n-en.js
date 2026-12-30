@@ -3937,4 +3937,9 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "octubre":"October",
 "noviembre":"November",
 "diciembre":"December",
+"Pide tu reserva desde aquí":"Request your booking here",
+"Más sobre ti (opcional)":"More about you (optional)",
+"Ver los otros 6 tips":"See the other 6 tips",
+"Ver toda la agenda":"See all events",
+"Marca “voluntario” en “Más sobre ti” al registrarte.":"Tick “volunteer” under “More about you” when you sign up.",
 };

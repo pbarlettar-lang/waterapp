@@ -100,6 +100,8 @@ textarea.in{min-height:90px;resize:vertical}
 .ad .cta{display:inline-flex;align-items:center;margin-top:10px;min-height:36px;padding:0 16px;border-radius:999px;background:#fff;color:#0d2a45;font-size:13px;font-weight:700}
 .ad.con-bono .pat{background:rgba(6,24,44,.7);border-color:transparent;color:#fff}
 .ad .bono{display:inline-flex;align-items:center;gap:6px;margin:10px 10px 0 0;min-height:34px;padding:0 12px;border:1.5px dashed #d9ff57;border-radius:8px;color:#d9ff57;font-size:13px;vertical-align:top}.ad .bono b{letter-spacing:.06em}
+/* Inicio: viento y olas antes del dibujo, para verlos sin bajar */
+#wx .wx{display:flex;flex-direction:column}#wx .wx>*{order:2}#wx .wx>:first-child,#wx .wx>.dgbox{order:0}#wx .wx>.row:has(>.c){order:1}#wx .wx>.row>.c:nth-child(3){order:-1}   /* lo de las lanchas va primero: a la derecha lo tapaba el Capitán */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--ink2);border-top:1px solid #444;padding-bottom:env(safe-area-inset-bottom);z-index:20}
 nav.tabs .wrap{display:flex;padding:0 6px}
 nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 8px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:600}
@@ -808,13 +810,13 @@ V.inicio = () => {
 <div class="pad"><a href="#/buzon" class="row" style="gap:8px;text-decoration:none;color:var(--sand);background:var(--ink2);border:1px solid #4a5a3a;border-radius:99px;padding:7px 12px;font-size:13px;margin-bottom:14px"><span aria-hidden="true">🚧</span><span style="flex:1">Prelanzamiento: ¿qué te hace falta?</span><strong style="color:var(--lime);white-space:nowrap">Cuéntanos →</strong></a>
 <p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
 <a class="btn aq w" href="#/mapa" style="margin:14px 0 4px;min-height:60px;font-size:17px;gap:10px">${ic('mira','#10303d',24)}<span>Map</span></a>
+<div id="wx" style="margin-top:12px"><div class="wx" style="min-height:120px"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 <div id="rtIni">${RETO.inicio()}</div>
 <div id="jgPasa">${JUEGO.pasando()}</div>
 <div id="crewIni">${CREW.tarjeta()}</div>
 ${anioFila(true)}
 ${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
 ${buscarBotones()}
-<div id="wx" style="margin-top:20px"><div class="wx"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 <div id="top3">${APRENDE.top3()}</div>
 ${licAviso()}${aviso}
 ${PUSH.tarjeta()}
@@ -890,7 +892,7 @@ V.directorio = () => {
 <div class="pad" style="padding-bottom:0"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button data-t="Todos" class="cd" style="text-align:left;cursor:pointer;border:1.5px solid ${filtroTipo !== 'Capitanes' ? 'var(--lime)' : 'transparent'};font:inherit;color:inherit;padding:14px"><span style="font-size:24px">🛠️</span><strong style="display:block;margin-top:4px">Proveedores</strong><span class="mut" style="font-size:12px">Talleres, marinas, charters…</span></button><a href="#/capitanes" class="cd" style="text-decoration:none;color:inherit;border:1.5px solid #e3b64a;padding:14px"><span style="font-size:24px">⚓</span><strong style="display:block;margin-top:4px">Capitanes</strong><span class="mut" style="font-size:12px">Busca por ciudad</span></a></div></div>
 <div class="pad"><label class="row cd" style="padding:0 14px;min-height:48px;border-radius:14px">${ic('dir','var(--muted)')}<input id="q" value="${esc(filtroQ)}" placeholder="Busca proveedor, servicio o ciudad" aria-label="Buscar" style="flex:1;border:none;background:transparent;outline:none;font-size:16px;min-height:46px"></label></div>
 <div class="chips" style="margin-top:10px">${tipos.map(t => `<button class="ch ${t === filtroTipo ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-<div class="pad">${ad('directorio') ? `<div style="margin-bottom:12px">${ad('directorio')}</div>` : ''}
+<div class="pad">${CAT_RES.some(hayRes) ? `<a class="cd lnk" href="#/reservas" style="align-items:center;margin-bottom:12px"><span class="ico">${ic('res','var(--aqua)',24)}</span><span style="flex:1"><strong style="display:block">Bookings</strong><span class="mut" style="font-size:14px">Pide tu reserva desde aquí</span></span></a>` : ''}${ad('directorio') ? `<div style="margin-bottom:12px">${ad('directorio')}</div>` : ''}
 ${lista.length ? `<div class="list">${lista.map(p => esCapitan(p) ? capTarjeta(p) : `<a class="cd lnk" href="#/p/${encodeURIComponent(p.id)}"><span class="ico" style="width:54px;height:54px">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:54px;height:54px;border-radius:14px;object-fit:${/^data:image/.test(p.foto) ? 'contain;background:#fff;padding:4px' : 'cover'}">` : ic('wrench','var(--aqua)',26)}</span><span style="flex:1;min-width:0"><span class="row" style="justify-content:space-between"><span class="k" style="color:var(--lime)">${esc(tipoEmpresa(p))}</span>${rating(p)}</span><strong style="display:block;font-size:16px;margin-top:4px">${esc(p.nombre)}</strong><span class="mut" style="display:block;font-size:14px">${esc(p.desc)}</span><span class="row" style="gap:10px;margin-top:6px;font-size:12px">${p.cert ? `<span class="badge" style="color:#f2cf63"><img src="sello.webp" alt="" style="width:14px;height:auto">Certificado Water Pro</span>` : ''}<span class="mut row" style="gap:3px">${ic('pin','var(--muted)',14)}${esc(p.ciudad)}</span></span></span></a>`).join('')}</div>`
  : `<div class="empty">${ps.length ? 'No hay resultados con ese filtro.' : 'Estamos certificando a los primeros proveedores Water Pro. Muy pronto los verás aquí.'}</div>`}
 <div class="cd" style="margin-top:20px"><p class="k" style="margin:0;color:var(--lime)">¿Quieres aparecer aquí?</p><p class="mut" style="margin:6px 0 12px;font-size:14px">Inscribe tu empresa náutica o tu perfil de capitán y empieza tu certificación Water Pro.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn aq" id="postular" style="min-height:40px;flex:1">Mi empresa</button><button class="btn" id="capUnete" style="min-height:40px;flex:1;background:#e3b64a;color:#10303d">Soy capitán</button></div></div></div>`;
@@ -1878,7 +1880,7 @@ const hayRes = c => S.datos.proveedores.some(p => p.reservable && c[1].test(p.ti
 V.reservas = () => {
   if (tabRes == null) { const i = CAT_RES.findIndex(hayRes); tabRes = i < 0 ? 0 : i; }
   const lista = S.datos.proveedores.filter(p => p.reservable && CAT_RES[tabRes][1].test(p.tipo));
-  return `${cab('Bookings')}${CAT_RES.filter(hayRes).length > 1 ? `<div class="chips">${CAT_RES.map((c, i) => hayRes(c) ? `<button class="ch ${i === tabRes ? 'on' : ''}" data-r="${i}">${c[0]}</button>` : '').join('')}</div>` : ''}<div class="pad">
+  return `${cab('Bookings','directorio')}${CAT_RES.filter(hayRes).length > 1 ? `<div class="chips">${CAT_RES.map((c, i) => hayRes(c) ? `<button class="ch ${i === tabRes ? 'on' : ''}" data-r="${i}">${c[0]}</button>` : '').join('')}</div>` : ''}<div class="pad">
 ${lista.length ? `<div class="list">${lista.map(p => `<div class="cd" style="padding:0;overflow:hidden">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:100%;height:120px;object-fit:cover;display:block">` : ''}<div style="padding:12px 14px"><div class="row" style="justify-content:space-between"><strong style="font-size:16px">${esc(p.nombre)}</strong>${rating(p)}</div><p class="mut" style="margin:3px 0 0;font-size:14px">${esc(p.desc)} · ${esc(p.ciudad)}</p><div class="row" style="justify-content:space-between;margin-top:10px"><span style="font-weight:700;color:var(--lime)">${p.desde ? 'Desde ' + cop(p.desde) : ''}</span><button class="btn" data-res="${esc(p.id)}" style="min-height:40px">Reservar</button></div></div></div>`).join('')}</div>`
  : `<div class="empty">Pronto podrás reservar hoteles, marinas y beach clubs desde aquí.</div>`}</div>`;
 };
@@ -2695,8 +2697,8 @@ function borrarCuenta() {
 }
 
 /* ---------- router ---------- */
-const TABS = [['', 'Home', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Tools', 'tools'], ['reservas', 'Bookings', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', reto: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', dimar: 'herramientas', hoy: 'herramientas', live: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', senales: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const TABS = [['', 'Home', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Tools', 'tools'], ['mapa', 'Map', 'mira'], ['tienda', 'Tienda', 'shop']];
+const GRUPO = { licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', reto: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', dimar: 'herramientas', hoy: 'herramientas', live: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: 'mapa', ancla: 'mapa', viaje: 'mapa', reservas: 'directorio', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', senales: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
