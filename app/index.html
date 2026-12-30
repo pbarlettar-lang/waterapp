@@ -85,6 +85,18 @@ textarea.in{min-height:90px;resize:vertical}
 .tool{background:var(--card);border-radius:16px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--sand);text-decoration:none;font-size:13px;font-weight:600;text-align:center}
 .ico{width:44px;height:44px;border-radius:14px;background:var(--sea);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .list{display:flex;flex-direction:column;gap:12px}
+/* versión simple: puertas de Inicio, grupos de Tools y secciones plegadas de Mi perfil */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.pta{display:flex;flex-direction:column;min-height:132px;padding:14px;border-radius:20px;text-decoration:none;color:#10303d}
+.pta .disp{margin-top:auto;padding-top:10px;font-size:min(17px,4.4vw);line-height:1.12}.pta small{font-size:13px;line-height:1.3;margin-top:4px;color:#10303d}
+.pta img{width:58px;height:auto;margin:-4px 0 0 -4px}
+.hta{display:flex;flex-direction:column;gap:3px;background:var(--card);border-radius:18px;padding:14px;color:var(--sand);text-decoration:none;min-width:0}
+.hta svg,.hta img{margin-bottom:7px}.hta small{font-size:13px;line-height:1.3;color:var(--muted)}
+.gru{margin:24px 0 0;font-size:18px;font-weight:700}
+details.sec{margin-top:12px;background:var(--ink2);border:1px solid #444;border-radius:18px}
+details.sec>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer}details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary small{display:block;font-size:13px;color:var(--muted);margin-top:2px}details.sec>summary>svg:last-child{transition:transform .2s;transform:rotate(-90deg);flex-shrink:0}details.sec[open]>summary>svg:last-child{transform:rotate(90deg)}
+details.sec>div{padding:0 12px 14px}
 .lnk{color:var(--sand);text-decoration:none;display:flex;gap:12px}
 .dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media (max-width:350px){.tw{padding:0 10px!important;gap:7px!important;font-size:14px!important}}
 .dt{background:var(--card);border-radius:20px;padding:8px 8px 12px;color:var(--sand);text-decoration:none;text-align:center}.dt .art{display:block;border-radius:14px;padding:12px 8px 26px;margin-bottom:10px}.dt svg{display:block;width:100%;height:84px}.dt img{display:block;margin:-36px auto 6px;position:relative;border-radius:50%;border:4px solid var(--card);background:#fff;box-sizing:content-box}.dt strong{display:block;font-size:17px}.dt .mut{font-size:13px}.dt:active,.tw:active{transform:scale(.97)}
@@ -183,7 +195,6 @@ body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .sitio{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #4a4a4a}.sitio:first-of-type{border-top:none}
 .det summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none;display:flex;justify-content:space-between}.det summary::after{content:"+";color:var(--aqua);font-size:20px;line-height:1}.det[open] summary::after{content:"–"}.det summary::-webkit-details-marker{display:none}
 .hide{display:none!important}
-@media (max-width:379px){.langTop{display:none}}
 @media (prefers-reduced-motion: reduce){.sosbtn.hold .fill{transition:none}}
 #inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:536px;margin:0 auto;background:#10303d;border:1.5px solid var(--aqua);border-radius:18px;padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #inst[hidden]{display:none}
@@ -198,11 +209,6 @@ nav.tabs:not([hidden]) ~ #inst{bottom:calc(78px + env(safe-area-inset-bottom))}
 #inst .btn{min-height:40px;padding:0 14px;font-size:12px}
 .ios-sh{display:inline-block;vertical-align:-4px}
 body.inst-on:not(.sin-inst):not(.otra-pag){padding-bottom:calc(200px + env(safe-area-inset-bottom))}
-body.inst-mini:not(.sin-inst):not(.otra-pag){padding-bottom:calc(140px + env(safe-area-inset-bottom))}
-#inst.mini{padding:0;border:none;background:none;box-shadow:none;left:max(12px,calc((100vw - 560px)/2 + 12px));right:auto;margin:0;width:auto;max-width:calc(100vw - 110px)}
-.instmini{display:flex;align-items:center;gap:8px;background:#10303d;border:1.5px solid var(--aqua);border-radius:99px;padding:5px 6px 5px 5px;color:#fff;font:700 13px Barlow,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);white-space:nowrap}
-.instmini img{width:26px;height:26px;border-radius:7px}
-.instmini span{background:var(--aqua);color:#10303d;border-radius:99px;padding:4px 10px;font-size:12px}
 .solBadge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--lime);color:var(--ink);font:700 12px/1 Barlow,sans-serif;align-items:center;justify-content:center}
 html,body{overscroll-behavior-y:contain}
 #ptr{position:fixed;left:50%;top:calc(var(--st) - 52px);width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#10303d;border:1.5px solid var(--aqua);box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:45;pointer-events:none;opacity:0;will-change:transform}
@@ -515,6 +521,16 @@ const rumbo = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.r
 const nn = x => x == null ? '--' : Math.round(x * 10) / 10;
 const escala = d => `<div class="dgbar">${DGCOL.map((c, i) => `<i style="background:${c};${i === d ? 'outline:3px solid #10303d;transform:scaleY(1.7)' : ''}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;font-size:10px;font-weight:700;margin-top:3px"><span>0 Calma</span><span>9 Enorme</span></div>`;
 const usarUbi = () => `<button class="btn dk" id="usaUbi" style="flex:1;min-height:44px;font-size:13px">${ic('pin','var(--aqua)',18)}<span>Usar mi ubicación</span></button>`;
+/* Inicio: lo justo para decidir. El detalle (escala, dibujo, horas) queda en Reporte del tiempo. */
+function wxCorta(w) {
+  if (w.sinLugar) return wxCard(w, true);
+  const d = w.dg;
+  return `<div class="wx"><div class="row" style="justify-content:space-between"><p style="margin:0;font-size:14px;font-weight:700;min-width:0">${ic('pin','#10303d',14)} ${esc(w.lugar)}</p><button class="chg" id="cambiaLugar">Cambiar</button></div>
+  <a href="#/clima" style="color:inherit;text-decoration:none;display:block"><span class="row" style="gap:12px;margin-top:12px;align-items:flex-start"><span class="dgn" aria-hidden="true" style="background:${d == null ? '#c9c0b4' : DGCOL[d]};color:#10303d">${ic('wave', d >= 7 ? '#fff' : '#10303d', 28)}</span><span style="flex:1;min-width:0"><strong class="disp" style="display:block;font-weight:400;font-size:20px;line-height:1.1">${d == null ? 'Sin datos' : DG[d][0]}</strong><span style="display:block;margin-top:4px;font-size:14px;line-height:1.35">${d == null ? '' : DG[d][1]}</span>${w.estimado && d != null ? '<span style="display:block;margin-top:2px;font-size:12px">Estimado por el viento</span>' : ''}</span></span>
+  <span class="row" style="margin-top:12px;gap:8px;align-items:stretch">${[['Viento', nn(w.viento), 'nudos'], ['Olas', nn(w.ola), 'metros'], ['Para lanchas', w.estado, '']].map(x => `<span class="c"><span style="display:block;font-size:12px;font-weight:600">${x[0]}</span><b style="font-size:${x[2] ? 18 : 15}px;line-height:1.2">${x[1]}</b>${x[2] ? ` <span style="font-size:12px">${x[2]}</span>` : ''}</span>`).join('')}</span>
+  <span style="display:block;margin-top:12px;font-size:14px;font-weight:700">Ver las próximas horas →</span></a>
+  <p style="margin:8px 0 0;font-size:12px;line-height:1.35">Pronóstico orientativo. Antes de zarpar confirma con la DIMAR.</p></div>`;
+}
 function wxCard(w, acc) {
   if (w.sinLugar) return `<div class="wx"><p class="k" style="margin:0">Condiciones ahora</p><p style="margin:8px 0 0;font-family:'Bowlby One',sans-serif;font-size:19px;line-height:1.15">¿Dónde estás?</p><p style="margin:6px 0 0;font-size:14px;line-height:1.4">${S.posNo ? 'Tu celular tiene apagado el permiso de ubicación. Actívalo o elige un lugar para ver el mar.' : 'No pudimos encontrar tu ubicación. Intenta de nuevo o elige un lugar para ver el mar.'}</p>
   <div class="row" style="margin-top:14px;gap:8px">${usarUbi()}<button class="btn" id="cambiaLugar" style="flex:1;min-height:44px;font-size:13px;background:rgba(255,255,255,.45);color:#10303d">Elegir lugar</button></div></div>`;
@@ -777,21 +793,11 @@ V.login.mount = () => {
 // proveedores destacados: certificados primero, luego por estrellas (sin capitanes, que tienen su propia sección)
 const provOrden = (a, b) => (b.cert - a.cert) || ((b.estrellas || 0) - (a.estrellas || 0));
 const provLogo = (p, s, r) => p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:${s}px;height:${s}px;border-radius:${r}px;flex:none;${/^data:image/.test(p.foto) ? 'object-fit:contain;background:#fff;padding:4px' : 'object-fit:cover'}">` : `<span class="ico" style="width:${s}px;height:${s}px;border-radius:${r}px;flex:none">${ic('wrench','var(--aqua)',Math.round(s / 2))}</span>`;
-// Inicio: dos botones grandes para encontrar proveedores y capitanes (el listado completo está al tocar)
-const buscarBotones = () => {
-  const ps = S.datos.proveedores || [], prov = ps.filter(p => !esCapitan(p)), caps = ps.filter(esCapitan);
-  const nCert = prov.filter(p => p.cert).length, nDisp = caps.filter(p => !p.ocupado).length;
-  const datoP = nCert ? `${nCert} con sello Water Pro` : prov.length ? `${prov.length} en Water App` : 'Talleres, marinas y más';
-  const datoC = nDisp ? `${nDisp} disponible${nDisp === 1 ? '' : 's'}` : 'Busca por ciudad';
-  const tile = (href, bg, borde, icono, titulo, sub, dato, colDato, extra) => `<a href="${href}" style="position:relative;display:flex;flex-direction:column;min-height:150px;padding:16px 14px 14px;border-radius:22px;text-decoration:none;color:#fff;background:${bg};border:1.5px solid ${borde};box-shadow:0 10px 24px rgba(0,0,0,.35);overflow:hidden">${extra || ''}
-${/^<img/.test(icono) ? icono : `<span style="width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center">${icono}</span>`}
-<strong class="disp" style="display:block;margin-top:auto;padding-top:14px;font-size:min(18px,4.6vw);line-height:1.1">${titulo}</strong>
-<span style="display:block;font-size:13px;color:rgba(255,255,255,.8);margin-top:4px">${sub}</span>
-<span style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:700;color:${colDato}">${dato} →</span></a>`;
-  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px">
-${tile('#/directorio', 'linear-gradient(150deg,#1ea7e1 0%,#14607f 55%,#10303d 100%)', '#5fd0f3', `<img src="sello.webp" alt="Sello Water Pro Certified" style="width:74px;height:auto;margin:-6px 0 0 -4px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))">`, 'Proveedores certificados', 'Talleres, marinas, charters', datoP, '#d8f3ff')}
-${tile('#/capitanes', 'linear-gradient(150deg,#d9a93a 0%,#9a6d1f 50%,#3d2b0c 100%)', '#f7dc85', ic('anchor', '#fff', 26), 'Necesito un capitán', 'Con licencia verificada', datoC, '#fff3cf', `<span style="position:absolute;right:-18px;top:-18px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.12)"></span>`)}
-</div>`;
+// Inicio: cuatro puertas con palabras de todos los días. Lo demás está en el menú de abajo.
+const puertas = () => {
+  const p = (h, bg, i, t, d) => `<a class="pta" href="#/${h}" style="background:${bg}">${i}<span class="disp">${t}</span><small>${d}</small></a>`;
+  return `<div class="g2">${p('mapa', 'var(--lime)', ic('mira', '#10303d', 34), 'Map', 'Dónde estoy y cómo llego')}${p('capitanes', 'var(--gold)', ic('anchor', '#10303d', 34), 'Necesito un capitán', 'Con licencia verificada')}
+${p('directorio', 'var(--sand)', '<img src="sello.webp" alt="">', 'Proveedores certificados', 'Talleres, marinas, charters')}${p('aprende', '#8fd8f2', ic('book', '#10303d', 34), 'Quiero aprender', 'Cursos de 3 a 5 minutos')}</div>`;
 };
 // talleres recomendados cuando se acerca el cambio de aceite (Bitácora)
 const talleresAceite = () => {
@@ -803,44 +809,35 @@ ${l.map(p => `<div class="row" style="gap:10px;background:var(--ink2);border-rad
 };
 V.inicio = () => {
   const d = S.datos, u = d.usuario, b = d.bote;
-  // Inicio limpio: una cosa de cada tipo. Directorio, Capitán y Reservas ya están en las pestañas y en la burbuja flotante.
-  const tools = [['Revisar ruta','route','ruta'],['Checklist','check','checklist'],['Bitácora','book','bitacora'],['Seguridad','shield','seguridad']];
+  // Inicio simple: el mar, cuatro puertas, Crew y el reto. Cada cosa sale una sola vez.
   let aviso = '';
   if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); if (falta <= 15) aviso = `<a class="alert" href="#/bitacora" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:var(--coral)">${ic('wrench','#3a1e1f')}</span><span><strong style="display:block">Aviso de mantenimiento</strong><span class="mut" style="font-size:14px">${falta <= 0 ? 'Ya te toca el cambio de aceite.' : 'Faltan ' + falta + ' horas de motor para el cambio de aceite.'}</span></span></a>`; }
   return `
-<header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:40px;width:auto;min-width:0;flex-shrink:1"><span class="row" style="gap:6px"><span class="langTop">${WA_LANG_BTN()}</span><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
-<div class="pad"><a href="#/buzon" class="row" style="gap:8px;text-decoration:none;color:var(--sand);background:var(--ink2);border:1px solid #4a5a3a;border-radius:99px;padding:7px 12px;font-size:13px;margin-bottom:14px"><span aria-hidden="true">🚧</span><span style="flex:1">Prelanzamiento: ¿qué te hace falta?</span><strong style="color:var(--lime);white-space:nowrap">Cuéntanos →</strong></a>
-<p class="k" style="margin:0;color:var(--lime)">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</p><h1 class="t" style="margin-top:6px;font-size:28px">¿Zarpamos hoy?</h1>
-<a class="btn aq w" href="#/mapa" style="margin:14px 0 4px;min-height:60px;font-size:17px;gap:10px">${ic('mira','#10303d',24)}<span>Map</span></a>
-<div id="wx" style="margin-top:12px"><div class="wx" style="min-height:120px"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
-<div id="rtIni">${RETO.inicio()}</div>
-<div id="jgPasa">${JUEGO.pasando()}</div>
-<div id="crewIni">${CREW.tarjeta()}</div>
-${anioFila(true)}
-${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
-${buscarBotones()}
-<div id="top3">${APRENDE.top3()}</div>
+<header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:40px;width:auto;min-width:0;flex-shrink:1"><span class="row" style="gap:6px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
+<div class="pad"><h1 class="t" style="margin:4px 0 0;font-size:26px">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</h1>
 ${licAviso()}${aviso}
+${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
+<div id="wx" style="margin-top:14px"><div class="wx" style="min-height:120px"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
+<h2 class="gru">¿Qué quieres hacer hoy?</h2>
+${puertas()}
+<div id="instIni"></div>
+<div id="crewIni" style="margin-top:12px">${CREW.tarjeta()}</div>
+<div id="rtIni">${RETO.inicio()}</div>
+${anioFila(true)}
 ${PUSH.tarjeta()}
-${u.admin ? `<a class="cd lnk" href="#/solicitudes" style="margin-top:14px;align-items:center;border:1px solid var(--aqua)"><span class="ico">${ic('cert','var(--lime)')}</span><span style="flex:1"><strong style="display:block">Registro de proveedores</strong><span class="mut" style="font-size:14px" id="solTxt">Aprobar o rechazar · solo administradores</span></span><span id="solN" style="display:none;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--lime);color:var(--ink);font-weight:700;align-items:center;justify-content:center"></span></a>` : ''}
-<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px">${tools.map(t => `<a class="tool" href="#/${t[2]}" style="padding:12px 4px;font-size:12px">${ic(t[1],'var(--aqua)',24)}<span>${t[0]}</span></a>`).join('')}</div>
 ${ad('inicio') ? `<div style="margin-top:20px">${ad('inicio')}</div>` : ''}
-<div class="cd" style="margin-top:20px;display:flex;align-items:center;gap:10px;border:1px solid #4a5a3a"><span style="flex:1;min-width:0"><span class="k" style="display:block;color:var(--lime);white-space:nowrap">Fundador N° ${esc(u.numero)}</span><span class="mut" style="font-size:13px">${esc(u.referidos)} referido${u.referidos == 1 ? '' : 's'} · invita a tu tripulación</span></span><button class="btn" id="historia" style="min-height:38px;padding:0 12px;font-size:12px;background:var(--lime);color:var(--ink)">📸 Historia</button><button class="btn aq" id="compartir" style="min-height:38px;padding:0 12px;font-size:12px">Invitar</button></div>
 </div>`;
 };
 V.inicio.mount = async () => {
   if (!PERMISO.falta()) LISTA.preguntar();
   capBannerMount();
-  $('#compartir').onclick = async () => { const u = S.datos.usuario; const t = '¡Súmate a Water App by Water Pro! Afíliate gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } };
-  $('#historia').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); };
   PUSH.montarTarjeta();
-  APRENDE.montarTop3();
-  CREW.montarTarjeta();
+  CREW.montarTarjeta(); INST.montar();
   const aT = $('#anioT button'); if (aT) aT.onclick = () => { ls.set('wa_anio_no', new Date(Date.now() + 864e6).getFullYear()); $('#anioT').remove(); };
-  JUEGO.alAbrir(); JUEGO.montarPasando(); RETO.montarInicio();
+  JUEGO.alAbrir(); RETO.montarInicio();
   $('#campana').onclick = () => PUSH.ajustes();
-  if (S.datos.usuario.admin) cargarSol().then(n => { const b = $('#solN'), t = $('#solTxt'); if (b && n) { b.textContent = n; b.style.display = 'inline-flex'; } if (t) t.textContent = n ? `${n} pendiente${n > 1 ? 's' : ''} por revisar` : 'No hay solicitudes pendientes'; });
-  const pinta = w => { const el = $('#wx'); if (el) { el.innerHTML = wxCard(w, true); montarCambio(pinta); } };
+  if (S.datos.usuario.admin) cargarSol();
+  const pinta = w => { const el = $('#wx'); if (el) { el.innerHTML = wxCorta(w); montarCambio(pinta); } };
   try { pinta(await clima()); } catch (e) { const el = $('#wx'); if (el) el.innerHTML = ''; }
 };
 
@@ -1217,20 +1214,13 @@ function reservar(p) {
 
 /* herramientas */
 V.herramientas = () => {
-  const t = (i, ti, d, h, c) => `<a class="cd lnk" href="#/${h}" style="align-items:center"><span class="ico">${ic(i, c || 'var(--aqua)', 24)}</span><span style="flex:1"><strong style="display:block">${ti}</strong><span class="mut" style="font-size:14px">${d}</span></span></a>`;
-  return `${cab('Tools')}<div class="pad list">
-${t('mira','Map','Mapa en vivo, brújula, velocidad y alarma de ancla','mapa','var(--lime)')}
-${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima')}
-${dimarFila()}
-${t('radio','Señales','Boyas, banderas, radio y alfabeto','senales','var(--gold)')}
-${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde tanquear','ruta')}
-${t('wave','Sea live','Cómo está el mar ahora, contado por la gente','live')}
-${t('pez','Fishing','Qué está picando, cómo está el mar, Fish ID y vedas','pesca')}
-${t('pin','Rutas de la gente','Crea la tuya, compártela y navega las de los demás','rutas','var(--lime)')}
-${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
-${t('book','Bitácora del bote','Zarpes, mantenimientos, arreglos y horas de motor','bitacora')}
-${t('star','Escuela Water Pro','Cursos cortos: haz el examen y gana estrellas','aprende','var(--gold)')}
-${t('shield','Seguridad y botón de pánico','Recomendaciones y SOS a Guardacostas','seguridad','var(--coral)')}
+  const t = (i, ti, d, h, c) => `<a class="hta" href="#/${h}">${h === 'dimar' ? '<img src="/app/dimar.png" alt="" width="30" height="30" style="border-radius:8px">' : ic(i, c || 'var(--aqua)', 30)}<strong>${ti}</strong><small>${d}</small></a>`;
+  const g = (n, l) => `<h2 class="gru">${n}</h2><div class="g2">${l.join('')}</div>`;
+  return `${cab('Tools')}<div class="pad">
+<a class="cd lnk" href="#/seguridad" style="align-items:center"><span class="ico">${ic('shield','var(--coral)',24)}</span><span style="flex:1"><strong style="display:block">Seguridad y botón de pánico</strong><span class="mut" style="font-size:14px">Recomendaciones y SOS a Guardacostas</span></span></a>
+${g('Antes de salir', [t('wind','Reporte del tiempo','Viento y olas por horas','clima'), t('route','Revisar mi ruta','Distancia, mar y gasolina','ruta'), t('check','Checklist','Que no se quede nada','checklist','var(--lime)'), t('','DIMAR','Zarpe y pronóstico oficial','dimar')])}
+${g('En el agua', [t('mira','Map','Dónde estoy y mi ancla','mapa','var(--lime)'), t('wave','Sea live','La gente cuenta cómo está','live'), t('pez','Fishing','Qué está picando y vedas','pesca'), t('pin','Rutas de la gente','Navega las de los demás','rutas','var(--lime)')])}
+${g('Aprende y cuida tu bote', [t('star','Escuela Water Pro','Cursos cortos con estrellas','aprende','var(--gold)'), t('radio','Señales','Boyas, banderas y radio','senales','var(--gold)'), t('book','Bitácora','Viajes y mantenimientos','bitacora'), t('bote','My boats','Los datos de tu bote','botes')])}
 ${ad('checklist')}</div>`;
 };
 
@@ -2551,7 +2541,7 @@ ${emps.length ? `<div class="list">${emps.map(empCard).join('')}</div>` : ''}
 <button class="lnk" id="nuevaEmp" style="margin-top:${emps.length ? 12 : 0}px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--aqua);background:transparent;color:var(--aqua);border-radius:16px;padding:14px;font:inherit;font-weight:700">${ic('plus','var(--aqua)',20)}${emps.length ? 'Inscribir otra empresa' : 'Inscribir mi empresa'}</button>`;
 }
 async function montarMisEmpresas() {
-  const pinta = () => { const el = $('#misEmp'); if (!el) return; el.innerHTML = misEmpresas(); const n = $('#nuevaEmp'); if (n) n.onclick = formEmpresa; const c = $('#capUneteP'); if (c) c.onclick = capFormulario;
+  const pinta = () => { const el = $('#misEmp'); if (!el) return; el.innerHTML = misEmpresas(); if (MIS && MIS.length) $('#secTrab').open = true; const n = $('#nuevaEmp'); if (n) n.onclick = formEmpresa; const c = $('#capUneteP'); if (c) c.onclick = capFormulario;
     const t = $('#dispTog'); if (t) t.onclick = async () => { const ocupar = t.getAttribute('aria-checked') === 'true'; t.disabled = true;
       try { const r = await api('appMiDisponibilidad', S.token, ocupar); if (!r.ok) throw new Error(r.error); await cargar(true); toast(ocupar ? 'Listo: quedaste como ocupado. Nadie ve tu WhatsApp.' : '¡Listo! Ya apareces disponible.'); pinta(); } catch (e) { toast(e.message); t.disabled = false; } }; };
   pinta();
@@ -2644,26 +2634,28 @@ V.licencia.mount = async () => {
     catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Enviar mi licencia'; }
   };
 };
-V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
+V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><div class="row" style="gap:8px;margin-top:6px"><button class="btn" id="historiaP" style="flex:1;min-height:44px;padding:0 8px;font-size:13px;background:var(--lime);color:var(--ink)">📸 Historia</button><button class="btn aq" id="compartir" style="flex:1;min-height:44px;padding:0 8px;font-size:13px">Invitar</button></div></div>
 ${u.sinConfirmar ? `<div class="cd" style="margin-top:12px"><strong style="display:block">Confirma tu correo</strong><p class="mut" style="margin:4px 0 12px;font-size:14px;line-height:1.45;overflow-wrap:anywhere"><span>Con él entras desde otro celular:</span> <strong translate="no">${esc(u.sinConfirmar)}</strong>. <a href="#/buzon">¿Está mal escrito?</a></p><button type="button" class="btn aq w" id="confCorreo" style="min-height:46px">Enviarme un código</button></div>` : ''}
-<p class="k mut" style="margin:22px 0 0;font-weight:400">Mi seguridad</p>
 <a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
 <a class="cd lnk" href="#/gente" style="margin-top:12px;align-items:center">${ic('user','var(--aqua)')}<strong>Mi gente en Water App</strong></a>
-<p class="k mut" style="margin:22px 0 0;font-weight:400">Mi actividad</p>
-${BOTES.enlace()}<a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Bitácora</strong></a>${anioFila()}${JUEGO.fila()}<div id="misPtos"></div>
+${BOTES.enlace()}
+<details class="sec"><summary>${ic('star','var(--gold)')}<span style="flex:1"><strong>Mi actividad</strong><small>Puntos, estrellas, bitácora y Crew</small></span>${ic('back','var(--muted)',18)}</summary><div><a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Bitácora</strong></a>${anioFila()}${JUEGO.fila()}<div id="misPtos"></div>
 <a class="cd lnk" href="#/aprende" style="margin-top:12px;align-items:center">${APRENDE.estrella(22, true)}<strong style="flex:1">Mis estrellas</strong><strong style="font-size:18px">${APRENDE.total()}</strong></a>
 <button type="button" class="cd lnk" id="crewPerfil" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('foto','var(--gold)')}<strong>Mi foto y apodo en Crew</strong></button>
-<div id="misEmp">${misEmpresas()}</div>
+</div></details>
+<details class="sec" id="secTrab"${MIS && MIS.length ? ' open' : ''}><summary>${ic('anchor','var(--gold)')}<span style="flex:1"><strong>Soy capitán o tengo empresa</strong><small>Mis perfiles en el Directorio</small></span>${ic('back','var(--muted)',18)}</summary><div><div id="misEmp">${misEmpresas()}</div>
 <button class="cd lnk" id="invCap" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('send','var(--lime)')}<span style="flex:1"><strong style="display:block">Invitar a un capitán</strong><span class="mut" id="invCapN" style="font-size:13px">Con tu enlace queda registrado que lo trajiste tú</span></span></button>
-<p class="k mut" style="margin:22px 0 0;font-weight:400">Ajustes</p>
-<div class="cd row" style="margin-top:12px;justify-content:space-between" translate="no"><strong>${WA_LANG === 'en' ? 'Language' : 'Idioma'}</strong>${WA_LANG_BTN()}</div>${PUSH.filaPerfil()}<a class="cd lnk" href="#/permisos" style="margin-top:12px;align-items:center">${ic('cert','var(--aqua)')}<strong>Mis autorizaciones</strong></a>
-${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-top:12px;align-items:center">${ic('home','var(--lime)')}<strong>Instalar Water App en el celular</strong></a>` : ''}<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center">${ic('idea','var(--lime)')}<strong>Buzón de sugerencias${u.admin ? ' · ver respuestas' : ''}</strong></a>
+</div></details>
+<details class="sec"><summary>${ic('tools','var(--aqua)')}<span style="flex:1"><strong>Ajustes y ayuda</strong><small>Idioma, notificaciones y permisos</small></span>${ic('back','var(--muted)',18)}</summary><div><div class="cd row" style="margin-top:12px;justify-content:space-between" translate="no"><strong>${WA_LANG === 'en' ? 'Language' : 'Idioma'}</strong>${WA_LANG_BTN()}</div>${PUSH.filaPerfil()}<a class="cd lnk" href="#/permisos" style="margin-top:12px;align-items:center">${ic('cert','var(--aqua)')}<strong>Mis autorizaciones</strong></a>
+${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-top:12px;align-items:center">${ic('home','var(--lime)')}<strong>Instalar Water App en el celular</strong></a>` : ''}<a class="cd lnk" href="#/buzon" style="margin-top:12px;align-items:center">${ic('idea','var(--lime)')}<strong>Buzón de sugerencias${u.admin ? ' · ver respuestas' : ''}</strong></a></div></details>
 ${u.admin ? `<p class="k mut" style="margin:22px 0 0;font-weight:400">Administrador</p><a class="cd lnk" href="#/admin" style="margin-top:12px;align-items:center">${ic('chart','var(--lime)')}<strong>Analítica</strong></a><a class="cd lnk" href="#/avisos" style="margin-top:12px;align-items:center">${ic('send','var(--lime)')}<strong>Enviar notificación</strong></a><a class="cd lnk" href="#/solicitudes" style="margin-top:12px;align-items:center">${ic('cert','var(--lime)')}<strong style="flex:1">Registro de proveedores</strong><span class="solBadge" style="display:none"></span></a><a class="cd lnk" href="#/puntos" style="margin-top:12px;align-items:center">${ic('pin','var(--lime)')}<strong>Puntos del mapa</strong></a><a class="cd lnk" href="#/crew/revisar" style="margin-top:12px;align-items:center">${ic('shield','var(--lime)')}<strong>Revisar Crew</strong></a>` : ''}
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:22px"><a class="ch" href="/" style="display:inline-flex;align-items:center;gap:6px">${ic('home','var(--aqua)',16)}<span>Página web</span></a><a class="ch" href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px">${ic('ig','var(--aqua)',16)}<span>Instagram</span></a><a class="ch" href="https://fundacionwaterpro.org/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px">${ic('wave','var(--aqua)',16)}<span>Fundación Water Pro</span></a></div>
 <p class="mut" style="font-size:13px;line-height:1.5;margin-top:16px">Tus datos se tratan según la Ley 1581 de 2012. Water App es operada por ILTS S.A.S. <a href="/privacidad/" target="_blank" rel="noopener">Política de privacidad</a>.</p>
 <button class="btn sec w" id="salir" style="margin-top:10px">Cerrar sesión</button>
 <button class="btn sec w" id="borrarCuenta" style="margin-top:10px;background:transparent;color:var(--muted);border:1px solid var(--line, #444)">Eliminar mi cuenta</button></div>`; };
-V.perfil.mount = () => { if ($('#confCorreo')) $('#confCorreo').onclick = confirmarCorreo; PUNTOS.lista($('#misPtos'), { mio: true }); JUEGO.montarFila(); $('#crewPerfil').onclick = () => CREW.perfil(); montarMisEmpresas(); montarInvCap(); $('#salir').onclick = salir; $('#borrarCuenta').onclick = borrarCuenta; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil(); $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
+V.perfil.mount = () => { if ($('#confCorreo')) $('#confCorreo').onclick = confirmarCorreo; PUNTOS.lista($('#misPtos'), { mio: true }); JUEGO.montarFila(); $('#crewPerfil').onclick = () => CREW.perfil(); montarMisEmpresas(); montarInvCap(); $('#salir').onclick = salir; $('#borrarCuenta').onclick = borrarCuenta; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil();
+  $('#compartir').onclick = async () => { const u = S.datos.usuario, t = '¡Súmate a Water App by Water Pro! Únete gratis: ' + u.link; if (navigator.share) { try { await navigator.share({ title: 'Water App', text: t, url: u.link }); } catch (e) {} } else { try { await navigator.clipboard.writeText(u.link); toast('Enlace copiado'); } catch (e) { toast('No pudimos copiar el enlace.'); } } };
+  $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
 
 /* Quien entró al inscribirse confirma su correo cuando quiera, sin salir de la app. */
 async function confirmarCorreo() {
@@ -2763,7 +2755,7 @@ const INST = (() => {
   const android = /Android/i.test(ua), movil = ios || android;
   const enApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Snapchat|LinkedInApp|Twitter|TikTok|musical_ly|GSA\//i.test(ua) || (android && /; wv\)/.test(ua)) || (ios && !/Safari\//.test(ua));
   const iosOtro = ios && /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
-  let ev = null, modo = 'grande';
+  let ev = null, modo = 'mini';   // sola sale chiquita; los pasos, al tocarla
   const SH = '<svg class="ios-sh" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22b5e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Compartir"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
   const yaInst = () => localStorage.getItem('wa_inst_ok') === '1';
   if (standalone) localStorage.setItem('wa_inst_ok', '1');
@@ -2778,20 +2770,19 @@ const INST = (() => {
     if (ios) return { t: `Para recibir el mar de hoy cada mañana: toca ${SH} <strong>Compartir</strong>${iosOtro ? ' (arriba o abajo)' : ''} y luego <strong>“Agregar a inicio”</strong>. <span>Si no ves Compartir, toca primero los tres puntos (···).</span>`, b: `<button class="btn sec" id="instYa" style="font-size:11px">Ya la agregué</button>` };
     return { t: 'Toca el menú <strong>⋮</strong> del navegador y elige <strong>“Instalar app”</strong> o <strong>“Agregar a pantalla principal”</strong>.', b: `<button class="btn sec" id="instYa" style="font-size:11px">Ya la instalé</button>` };
   };
+  const fila = si => { const e = $('#instIni'); if (!e) return; e.innerHTML = si ? `<button type="button" class="jgPa" style="width:100%;border:none;font:inherit;text-align:left;cursor:pointer"><img src="/icon-192.png" alt="" width="28" height="28" style="border-radius:7px"><span>Instala la app</span><b style="color:var(--aqua)">Ver cómo</b></button>` : ''; if (si) e.firstChild.onclick = () => mostrar(true); };
   const pinta = () => {
+    fila(false);
     if (standalone || yaInst() || !movil || (modo !== 'forzado' && cerrado())) return quitar();
     if (modo === 'mini') {
-      box.className = 'mini';
-      box.innerHTML = `<button id="instAbre" class="instmini"><img src="/icon-192.png" alt="">Instala la app<span>Ver cómo</span></button>`;
-      $('#instAbre').onclick = () => { modo = 'grande'; pinta(); };
-      document.body.classList.remove('inst-on'); document.body.classList.add('inst-mini');
+      quitar(); fila(true); return;   // en Inicio es un renglón, no tapa nada
     } else {
       const p = pasos(); box.className = modo === 'forzado' ? 'pedido' : '';
       box.innerHTML = `<img src="/icon-192.png" alt=""><div class="tx"><b>Instala Water App</b>${p.t}${p.b ? `<div class="row" style="margin-top:8px;gap:8px">${p.b}</div>` : ''}</div><button class="x" id="instX" aria-label="Cerrar">×</button>`;
       const ok = $('#instOk'); if (ok) ok.onclick = async () => { const e = ev; ev = null; e.prompt(); try { const r = await e.userChoice; if (r && r.outcome === 'accepted') return hecho(); } catch (_) {} pinta(); };
       const cp = $('#instCopia'); if (cp) cp.onclick = copiar;
       const ya = $('#instYa'); if (ya) ya.onclick = hecho;
-      $('#instX').onclick = () => { sessionStorage.setItem('wa_inst_x', '1'); localStorage.setItem('wa_inst_hasta', String(Date.now() + 3 * 864e5)); modo = 'grande'; quitar(); };
+      $('#instX').onclick = () => { sessionStorage.setItem('wa_inst_x', '1'); localStorage.setItem('wa_inst_hasta', String(Date.now() + 3 * 864e5)); modo = 'mini'; quitar(); };
       document.body.classList.remove('inst-mini'); document.body.classList.add('inst-on');
     }
     box.hidden = false;
@@ -2805,7 +2796,7 @@ const INST = (() => {
   const desdeCorreo = qsI.get('inst') === '1';
   if (desdeCorreo) { qsI.delete('inst'); const q = qsI.toString(); history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); }
   setTimeout(() => (desdeCorreo && movil && !standalone) ? mostrar(true) : pinta(), 1200);
-  return { mostrar, disponible: () => !standalone && (movil || !!ev) };
+  return { mostrar, montar: () => { if (modo === 'mini') pinta(); }, disponible: () => !standalone && (movil || !!ev) };
 })();
 /* ---------- notificaciones push ---------- */
 const PUSH = (() => {
@@ -2916,6 +2907,9 @@ ${sinP ? `<button class="btn sec" id="pfOtra" style="min-width:260px;min-height:
     if (pantallaVista || !S.token || (e0 !== 'default' && e0 !== 'denied') || ls.get('wa_push_off', 0) || $('#pushFull') || !enInicio()) return;
     const no = ls.get('wa_push_no', { n: 0, t: 0 });
     if (e0 === 'default' && (no.n >= 3 || Date.now() < no.t)) return;
+    // el primer día la app se conoce sin interrupciones: la pantalla completa espera 24 horas (la tarjeta de Inicio sí está)
+    const d0 = ls.get('wa_desde', 0); if (!d0) ls.set('wa_desde', Date.now());
+    if (e0 === 'default' && (!d0 || Date.now() - d0 < 864e5)) return;
     pantallaVista = true;
     const muestra = e0 === 'default' ? Promise.race([MAR.traer().catch(() => null), new Promise(f => setTimeout(() => f(null), 6000))]) : null;
     setTimeout(async () => {
