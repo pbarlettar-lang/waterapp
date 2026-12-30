@@ -27,7 +27,7 @@ function boteMot_(r) {
 }
 /** Los números de antes (horas, cada cuánto, último cambio), sacados del motor al que le falta menos: los usan Inicio y las apps sin actualizar. */
 function boteHoras_(r) {
-  const cada = Number(r[6]) || 100, m = boteMot_(r), c = m.filter(x => x.p != null).sort((a, b) => a.p - a.h - (b.p - b.h))[0] || (m[0] && { h: m[0].h, p: m[0].h + cada });
+  const cada = Number(r[6]) || 100, m = boteMot_(r), c = m.filter(x => x.p != null).sort((a, b) => a.p - a.h - (b.p - b.h))[0] || m.filter(x => x.h).map(x => ({ h: x.h, p: x.h + cada }))[0];
   return { horas: c ? c.h : 0, intervalo: cada, ultimoAceite: c ? Math.round((c.p - cada) * 10) / 10 : 0, mot: m };
 }
 /** Guarda los motores y deja al día las columnas viejas, que lee el equipo en la hoja. */
@@ -40,7 +40,7 @@ const boteContacto_ = F => { const x = F.find(y => String(y.r[9]).replace(/\D/g,
 
 function botesDe_(codigo, filas) {
   const F = filas || botesFilas_(codigo), c = boteContacto_(F);
-  return F.filter(x => !x.r[16]).map(x => { const b = x.r, hm = boteHoras_(b); return { id: boteId_(b), nombre: String(b[1]), tipo: String(b[2]), eslora: String(b[3]), motores: String(b[4]), horas: hm.horas, intervalo: hm.intervalo, ultimoAceite: hm.ultimoAceite, mot: hm.mot,
+  return F.filter(x => !x.r[16]).map(x => { const b = x.r, hm = boteHoras_(b); return { id: boteId_(b), nombre: String(b[1]), tipo: String(b[2]), eslora: String(b[3]), motores: String(b[4]), horas: hm.horas, intervalo: hm.intervalo, ultimoAceite: hm.ultimoAceite, mot: hm.mot, motOk: !!String(b[17] || ''),
     vel: Number(b[12]) || 0, gasto: Number(b[13]) || 0, tanque: Number(b[14]) || 0, matricula: String(b[15] || ''), contacto: c.contacto, contactoCel: c.contactoCel }; });
 }
 /** Un bote de la persona. Sin id (app de antes) es el primero; con id vacío la persona dijo que sigue sin bote. */

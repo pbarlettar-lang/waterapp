@@ -83,7 +83,7 @@ function bitaTodo_(u, ref, extra) {
   if (s) {
     const A = { rol: s.rol, desde: s.desde }, nom = nomReg(s.dueno, s.b.id);
     const v = s.l.map(r => bitaVer_(r, A, yo, nom)).filter(Boolean), b = s.b;
-    out.sel = { ref: s.ref, registros: v.filter((r, i) => i < BITA_VER || r.tipo === 'Compra').slice(0, 300), total: v.length, horas: b.horas, intervalo: b.intervalo, ultimoAceite: b.ultimoAceite, mot: s.rol === 'marina' ? b.mot.map(x => ({ h: x.h })) : b.mot, inv: s.rol === 'marina' ? null : invDe_(s.dueno, b.id, nomDe), ubi: ubiVer_(s, rel.find(x => x.id === s.ref), nomDe),
+    out.sel = { ref: s.ref, registros: v.filter((r, i) => i < BITA_VER || r.tipo === 'Compra').slice(0, 300), total: v.length, horas: b.horas, intervalo: b.intervalo, ultimoAceite: b.ultimoAceite, motOk: b.motOk, mot: s.rol === 'marina' ? b.mot.map(x => ({ h: x.h })) : b.mot, inv: s.rol === 'marina' ? null : invDe_(s.dueno, b.id, nomDe), ubi: ubiVer_(s, rel.find(x => x.id === s.ref), nomDe),
       gente: s.rol === 'dueno' ? rel.filter(x => x.dueno === yo && x.bote === b.id && (x.estado === 'aceptado' || x.estado === 'pendiente' || (x.estado === 'enlace' && x.vence > Date.now()))).map(x => ({ id: x.id, rol: x.rol, nombre: x.persona && x.rol === 'capitan' ? nomDe(x.persona) : x.nombre || nomDe(x.persona), quien: x.rol === 'marina' && x.estado === 'aceptado' ? nomDe(x.persona) : '', espera: x.estado !== 'aceptado', ubi: x.ubi, clave: x.estado === 'enlace' ? x.clave : '' }))
         : [{ rol: 'dueno', nombre: nomDe(s.dueno) }].concat(s.con.filter(x => x.persona !== yo).map(x => s.rol === 'capitan' && x.rol === 'marina' ? { rol: x.rol, nombre: nomR(x), id: x.id, ubi: x.ubi } : { rol: x.rol, nombre: nomR(x) })) };
   }
@@ -179,6 +179,7 @@ function appBitaAnotar(token, ref, d) {
       const hecho = tipo !== 'Arreglo' ? [] : Array.isArray(d.mant) ? d.mant.map(Number) : d.aceite ? con.map((x, i) => i) : [];
       if (horas || hecho.length) { const x = motFila_(A.dueno, A.bote.id); if (x) {
         const cada = Number(x.r[6]) || 100, antes = boteMot_(x.r), m = antes.map(y => ({ h: y.h, p: y.p })); con.forEach((h, i) => { if (!h) return; if (!m[i]) { while (m.length < i) m.push({ h: 0, p: null }); m[i] = { h: h, p: null }; } else if (h > m[i].h) m[i].h = h; });
+        if (Array.isArray(d.motores)) while (m.length < con.length) m.push({ h: 0, p: null });   // dijo cuántos tiene aunque no sepa las horas de todos
         hecho.forEach(i => { const y = m[i], h = y && (con[i] || y.h); if (y && h) y.p = Math.round(Math.max(y.p || 0, h + cada) * 10) / 10; });
         boteMotGuarda_(x.fila, x.r, m); toca = motToca_(antes, m); } }
     });
