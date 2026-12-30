@@ -323,7 +323,7 @@ function reenviarRedesCertificados() {
  */
 function appMiDisponibilidad(token, ocupado) {
   return conSesion_(token, u => {
-    const c = norm_(u.correo);
+    const c = correoDe_(u);
     const ids = filasPost_().map(postObj_).filter(p => /aprob/i.test(p.estado) && p.idProv && /^Licencia:/m.test(String(p.mensaje))
       && ((p.codigo && p.codigo === u.codigo) || (c && norm_(p.correo) === c))).map(p => String(p.idProv));
     if (!ids.length) return { ok: false, error: 'No encontramos tu perfil de capitán publicado.' };

@@ -280,3 +280,13 @@ La pestaña "Perfiles cambios" se crea sola: guarda cada dato antes y después. 
 
 Para agregar un medio, sumarlo a `NOTI_MEDIOS` con su dominio: solo se aceptan enlaces de ese dominio. Lo que se quita con "Quitar de News" no vuelve a salir.
 Lo de Water Pro va con el código `WATERPRO`; la columna "Revisado por" dice quién del equipo lo publicó, y la app no lo muestra.
+
+## Entrar sin código al inscribirse y correo para quien no ha entrado (30 de diciembre de 2026)
+
+1. Archivos nuevos `Entrada.gs` y `CorreoEntrar.gs`. Cambian `Código.gs` (`registrar`), `WhatsApp.gs` (`permitidas`, `T.sesiones`, `appPedirCodigo`, `appVerificar`, `sesion_`, `esAdmin_`, `appMisPostulaciones`, `appDatos`, `appAdmin`), `CorreoCodigo.gs` (devuelve por dónde salió), `Licencias.gs`, `Proveedores.gs` y `PerfilProveedor.gs` (usan `correoDe_`). Las columnas de Sesiones pasan de tres a cuatro sin tocar lo que hay; la pestaña "Ingresos" se crea sola.
+2. Primero el servidor (versión nueva) y después la app y la página. La página vieja sigue funcionando: sin `directo` se pide código.
+3. Después de publicar, pedir UN código real y hacer UNA inscripción de prueba.
+4. Apagar la entrada directa sin publicar: propiedad del script `ENTRADA_DIRECTA` = `No`.
+5. Correo: `pruebaCorreoEntrar`, `verCorreoEntrar` y, con el OK de Paolo, `ENTRAR_OK = true` y `programarCorreoEntrar`. Necesita que el paso 2 esté publicado, porque el botón usa `appEntrarEnlace`.
+
+Todo permiso nuevo que dependa del correo de la persona debe usar `correoDe_(u)`, nunca `u.correo`: quien entró al inscribirse todavía no ha demostrado que el correo es suyo.

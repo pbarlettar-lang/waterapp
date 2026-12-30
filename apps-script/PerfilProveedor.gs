@@ -17,7 +17,7 @@ function perfilDuenos_() {
   filasPost_().map(postObj_).forEach(p => { if (p.idProv && /aprob/i.test(p.estado)) o[String(p.idProv)] = { codigo: String(p.codigo || ''), correo: norm_(p.correo) }; });
   return o;
 }
-const perfilEsDe_ = (d, u) => !!(d && u && ((d.codigo && d.codigo === u.codigo) || (d.correo && d.correo === norm_(u.correo))));
+const perfilEsDe_ = (d, u) => !!(d && u && ((d.codigo && d.codigo === u.codigo) || (d.correo && d.correo === correoDe_(u))));
 
 /** Fila, valores y permiso; o { error }. */
 function perfilAbrir_(u, id) {

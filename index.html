@@ -357,16 +357,16 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px}
       </form>
       <div id="exito" hidden>
         <h3>¡Bienvenido a bordo, <span id="exNombre"></span>!</h3>
-        <div class="pronto-box" role="note" style="text-align:left"><div><b>Próximamente gran lanzamiento</b>Como eres de la familia Water Pro, ya estás adentro antes que nadie. Algunas partes aún las estamos terminando: cuéntanos qué te hace falta en el Buzón de sugerencias de la app.</div></div>
         <p>Tu número de fundador es</p>
         <div class="num" id="exNum"></div>
-        <p>Tu código: <strong id="exCod"></strong>. Comparte tu enlace e invita a tu tripulación: <span id="exRef"></span></p>
+        <div class="share"><a class="btn" id="bApp" href="/app/" style="background:#00bae4;width:100%;text-align:center">Entrar a la app ahora →</a></div>
+        <p id="exAuto" role="status" style="font-size:15px"></p>
+        <p>Tu código de socio: <strong id="exCod"></strong>. Comparte tu enlace e invita a tu tripulación: <span id="exRef"></span></p>
         <div class="share"><input id="exLink" readonly aria-label="Tu enlace para invitar"><button class="btn" id="bCopiar" type="button">Copiar enlace</button></div>
         <div class="share"><button class="btn" id="bHistoria" type="button" style="background:#88e874">Compártelo en tu historia</button></div>
         <div class="persona-nota" style="margin-top:16px"><b>🏢 ¿Tienes un negocio?</b> Ya con tu cuenta, inscríbelo como proveedor: <a href="/app/#/directorio/inscribir" style="font-weight:700;color:#0b6f93">Inscribir mi empresa →</a></div>
-        <div class="share"><a class="btn" id="bApp" href="/app/" style="background:#00bae4">Entrar a la app ahora →</a></div>
         <p style="font-size:15px">Síguenos en Instagram para enterarte primero del gran lanzamiento: <a href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="font-weight:700">@waterprofest</a></p>
-        <p id="exAuto" style="font-size:14px;opacity:.85"></p>
+        <div class="pronto-box" role="note" style="text-align:left"><div><b>Próximamente gran lanzamiento</b>Como eres de la familia Water Pro, ya estás adentro antes que nadie. Algunas partes aún las estamos terminando: cuéntanos qué te hace falta en el Buzón de sugerencias de la app.</div></div>
       </div>
     </div>
   </div>
@@ -787,7 +787,7 @@ $('bReg').addEventListener('click', async () => {
   const aut = auElegir ? AUTORIZA.leer($('auCaja'), 'registro') : AUTORIZA.todo('registro');
   const v = id => $(id).value.trim();
   const perfiles = PERFILES.filter((p,i) => $('perf'+i).checked);
-  const d = {nombre:v('nombre'), apellido:v('apellido'), celular:v('celular'), correo:v('correo'), pais:v('pais'), ciudad:v('ciudad'), perfiles: perfiles.join(', '), embarcacion:v('embarcacion'), tipoEmb:v('tipoEmb'), fuente:v('fuente'), aut, okNoticias: aut.nov, okVoluntario:$('okVoluntario').checked, okLista: aut.com, ref: refDe};
+  const d = {nombre:v('nombre'), apellido:v('apellido'), celular:v('celular'), correo:v('correo'), pais:v('pais'), ciudad:v('ciudad'), perfiles: perfiles.join(', '), embarcacion:v('embarcacion'), tipoEmb:v('tipoEmb'), fuente:v('fuente'), aut, okNoticias: aut.nov, okVoluntario:$('okVoluntario').checked, okLista: aut.com, ref: refDe, directo: !ls.get('wa_token')};   // directo: la cuenta nueva entra sin código, salvo que en este celular ya haya otra cuenta abierta
   let err = '';
   if (!d.nombre || !d.apellido) err = 'Escribe tu nombre y apellido.';
   else if (/\b(s\.?\s?a\.?\s?s\.?|sas|ltda|s\.?a\.?|inc|llc|corp|boats?|marine|nautic[ao]?s?|n[aá]utica|tours?|concierge|group|grupo|club|charters?|yachts?|servicios|empresa|company|store|tienda)\b/i.test(d.nombre + ' ' + d.apellido)) err = 'Parece el nombre de una empresa. Tu cuenta es personal: escribe tu nombre y apellido. Tu negocio lo inscribes después en la app con “Inscribir mi empresa”.';
@@ -825,14 +825,15 @@ function mostrarExito(r){
   $('exCod').textContent = r.codigo;
   $('exRef').textContent = r.repetido ? 'ya tenías cuenta, aquí tienes tus datos.' : (r.referidos ? 'ya has invitado a ' + r.referidos + '.' : 'cada amigo que se una con tu enlace cuenta para ti.');
   $('exLink').value = r.link || '';
-  const url = '/app/?id=' + encodeURIComponent(r.correo || r.codigo || '') + (MODO_CAPITAN ? '#/capitanes/unirme' : '');
+  if (r.token) { ls.set('wa_token', r.token); ls.del('wa_cache'); ls.del('wa_pend'); delete r.token; r.dentro = true; }
+  const url = (r.dentro ? '/app/' : '/app/?id=' + encodeURIComponent(r.correo || r.codigo || '')) + (MODO_CAPITAN ? '#/capitanes/unirme' : '');
   if (MODO_CAPITAN) $('bApp').textContent = 'Seguir: mi perfil de capitán →';
   $('bApp').href = url;
   let n = 6; clearTimeout(tReg);
-  const tick = () => { $('exAuto').textContent = 'Te llevamos a la app en ' + n + ' s… allá te llega un código a tu correo para entrar.'; if (n-- <= 0) location.href = url; else tReg = setTimeout(tick, 1000); }; tick();
+  const tick = () => { $('exAuto').textContent = r.dentro ? 'Ya estás adentro. Abrimos la app en ' + n + ' s…' : 'Te llevamos a la app en ' + n + ' s… allá te llega un código a tu correo para entrar.'; if (n-- <= 0) location.href = url; else tReg = setTimeout(tick, 1000); }; tick();
   $('bHistoria').onclick = () => {
     // mientras comparte su historia no lo mandamos a la app
-    clearTimeout(tReg); $('exAuto').textContent = 'Cuando termines, toca "Entrar a la app ahora". Allá te llega un código a tu correo para entrar.';
+    clearTimeout(tReg); $('exAuto').textContent = r.dentro ? 'Cuando termines, toca "Entrar a la app ahora".' : 'Cuando termines, toca "Entrar a la app ahora". Allá te llega un código a tu correo para entrar.';
     if (window.HISTORIA) HISTORIA.abrir({ nombre: r.nombre, numero: r.numero, link: r.link });
   };
 }

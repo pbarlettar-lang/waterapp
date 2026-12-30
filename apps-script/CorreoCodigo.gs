@@ -60,7 +60,7 @@ function correoCodigo_(u, otp) {
       });
       let r = enviar();
       if (r.getResponseCode() === 429 && !/quota/i.test(r.getContentText())) { Utilities.sleep(1200); r = enviar(); }   // muchos en el mismo segundo: se repite una vez
-      if (r.getResponseCode() < 300) { avisoCupo_(r); return; }
+      if (r.getResponseCode() < 300) { avisoCupo_(r); return 'Resend'; }
       console.error('Resend ' + r.getResponseCode() + ': ' + r.getContentText());
       alertaCorreo_('Resend respondió ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 300));
     } catch (e) { console.error(e); alertaCorreo_('Error llamando a Resend: ' + String(e).slice(0, 300)); }
@@ -70,6 +70,7 @@ function correoCodigo_(u, otp) {
   /* Gmail también tiene 100 correos al día y es el respaldo del SOS: los códigos nunca gastan los últimos RESERVA_SOS_. */
   if (MailApp.getRemainingDailyQuota() <= RESERVA_SOS_) throw new Error('cupo-correo');
   MailApp.sendEmail({ to: u.correo, name: 'Water App by Water Pro', subject: asunto, body: texto, htmlBody: html });
+  return 'Gmail (respaldo)';
 }
 const RESERVA_SOS_ = 40;
 
