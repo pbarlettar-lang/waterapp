@@ -216,7 +216,10 @@ ${L ? `<h3 style="font-size:16px;margin:20px 0 0">${marina ? 'O escógela del Di
   const mios = () => datos().botes.filter(b => b.rol !== 'dueno' || b.marina || b.capitan);
   const rotos = l => l.reduce((n, b) => n + (b.malo || 0), 0);
   function tarjeta() {
-    const l = mios(); if (!l.length) return ''; const pide = l.reduce((n, b) => n + b.pide.filter(x => x.por && x.cot !== 'aceptada').length, 0), malo = rotos(l), uno = l.length === 1 ? l[0] : null, f = l.filter(b => b.donde && b.donde.e === 'fuera').length;
+    const l = mios();
+    /* quien todavía no comparte bitácora ve la puerta para empezarla; quien ya comparte, cómo está su bote */
+    if (!l.length) return `<a class="pta" href="#/bitacora" style="background:#ff9b9d;margin-top:12px;min-height:0;flex-direction:row;align-items:center;gap:14px">${ic('book', '#10303d', 34)}<span style="flex:1;min-width:0"><span class="disp" style="display:block;margin:0;padding:0">Bitácora del bote</span><small style="display:block">Tú, tu capitán y tu marina, en un solo lugar</small></span></a>`;
+    const pide = l.reduce((n, b) => n + b.pide.filter(x => x.por && x.cot !== 'aceptada').length, 0), malo = rotos(l), uno = l.length === 1 ? l[0] : null, f = l.filter(b => b.donde && b.donde.e === 'fuera').length;
     return `<a class="cd lnk" href="#/bitacora${uno ? '/' + esc(uno.ref) : ''}" style="margin-top:12px;align-items:center;padding:12px 14px">${ico('bote', 'var(--aqua)')}<span style="flex:1;min-width:0"><strong style="display:block;overflow-wrap:anywhere">${uno ? nom(uno.nombre) : `${l.length} botes en tu bitácora`}</strong><span class="mut" style="font-size:14px;line-height:1.35">${pide ? `<span style="color:var(--gold);font-weight:700">${pide === 1 ? 'Tienes algo por responder' : `Tienes ${pide} cosas por responder`}</span>` : malo ? `<span style="color:var(--coral);font-weight:700">${malo === 1 ? '1 daño por arreglar' : `${malo} daños por arreglar`}</span>` : uno ? ultimo(uno) + (UBI.activo(uno.ref) ? ' · <span style="color:var(--lime);font-weight:700">Compartes ubicación</span>' : '') : `<span>${f ? (f === 1 ? '1 está afuera' : `${f} están afuera`) : 'Ninguno está afuera'}</span>`}</span></span>${uno ? donde(uno) : ic('book', 'var(--muted)', 20)}</a>`;
   }
   function montarTarjeta() {
