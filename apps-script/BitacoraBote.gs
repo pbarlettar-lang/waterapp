@@ -13,15 +13,15 @@
  *
  * Archivos: viven en Cloudflare R2 (servidor-archivos/worker.js). Aquí se firman los permisos con ARCH_SECRETO. Sin la propiedad ARCH_URL,
  *   todo funciona pero no se ofrece adjuntar.
- * API (lista "permitidas" de WhatsApp.gs): appBita, appBitaAnotar, appBitaMarcar, appBitaInvitar, appBitaResponder, appBitaQuitar, appBitaPase, appBitaInventario.
+ * API (lista "permitidas" de WhatsApp.gs): appBita, appBitaAnotar, appBitaMarcar, appBitaInvitar, appBitaResponder, appBitaQuitar, appBitaPase, appBitaInventario, appBitaUbicar.
  */
-const BITA_COLS = ['ID', 'Dueño', 'ID bote', 'Rol', 'Persona', 'Nombre', 'Estado', 'Fecha', 'Clave', 'Vence (ms)'];
+const BITA_COLS = ['ID', 'Dueño', 'ID bote', 'Rol', 'Persona', 'Nombre', 'Estado', 'Fecha', 'Clave', 'Vence (ms)', 'Ubicación'];
 const BITA_MAX = 8, BITA_VER = 80, BITA_DIAS = 7;
 const BITA_TIPOS = ['Zarpe', 'Regreso', 'Combustible', 'Lavada', 'Arreglo', 'Daño', 'Compra', 'Pedido'];
 const BITA_ROL = { capitan: 'Capitán', marina: 'Marina', dueno: 'Dueño' };
 const BITA_IDO = { ok: false, ido: true, error: 'Ya no tienes acceso a la bitácora de ese bote.' };
 const bitaHoja_ = () => hoja_('Botes gente', BITA_COLS);
-const bitaRel_ = () => filasHoja_(bitaHoja_(), BITA_COLS.length).map((r, i) => ({ fila: i + 2, id: String(r[0]), dueno: String(r[1]), bote: String(r[2]), rol: String(r[3]), persona: String(r[4]), nombre: puntoLee_(r[5]), estado: String(r[6]), fecha: bitaDia_(r[7], 16), clave: String(r[8]), vence: Number(r[9]) || 0 }));
+const bitaRel_ = () => filasHoja_(bitaHoja_(), BITA_COLS.length).map((r, i) => ({ fila: i + 2, id: String(r[0]), dueno: String(r[1]), bote: String(r[2]), rol: String(r[3]), persona: String(r[4]), nombre: puntoLee_(r[5]), estado: String(r[6]), fecha: bitaDia_(r[7], 16), clave: String(r[8]), vence: Number(r[9]) || 0, ubi: String(r[10] || '') }));
 /** Fecha como texto aunque la hoja la haya convertido. */
 const bitaDia_ = (v, n) => (v instanceof Date ? Utilities.formatDate(v, ZONA, 'yyyy-MM-dd HH:mm') : puntoLee_(v)).slice(0, n || 10);
 const bitaHora_ = v => (v instanceof Date ? Utilities.formatDate(v, ZONA, 'HH:mm') : puntoLee_(v)).slice(0, 5);
@@ -74,7 +74,7 @@ function bitaTodo_(u, ref, extra) {
   const botes = L.map(x => {
     const l = x.l = regs(x.dueno, x.b.id), con = x.con = act.filter(y => y.dueno === x.dueno && y.bote === x.b.id);
     return { ref: x.ref, rol: x.rol, nombre: x.b.nombre, tipo: x.b.tipo, eslora: x.b.eslora, dueno: x.rol === 'dueno' ? '' : nomDe(x.dueno), como: x.como || '', donde: bitaEstado_(l), ult: ult(x), marina: con.some(y => y.rol === 'marina'), capitan: con.some(y => y.rol === 'capitan'),
-      pide: l.filter(r => r.tipo === 'Pedido' && !r.estado).slice(0, 5).map(r => ({ id: r.id, t: r.detalle, por: r.quien === yo ? '' : nomDe(r.quien) })) };
+      pide: l.filter(r => r.tipo === 'Pedido' && !r.estado).slice(0, 5).map(r => ({ id: r.id, t: r.detalle, por: r.quien === yo ? '' : nomDe(r.quien) })).concat(x.rol === 'marina' ? [] : con.filter(y => y.rol === 'marina' && y.ubi === 'pide').map(y => ({ id: y.id, ubi: 1, t: '', por: nomR(y) }))) };
   });
   const inv = x => ({ id: x.id, rol: x.rol, como: x.rol === 'marina' ? x.nombre : '', de: nomDe(x.dueno), bote: (suyos(x.dueno).l.find(b => b.id === x.bote) || {}).nombre || '', con: act.filter(y => y.dueno === x.dueno && y.bote === x.bote).map(nomR) });
   const out = { ok: true, botes: botes, invitaciones: rel.filter(x => x.persona === yo && x.estado === 'pendiente').map(inv).filter(x => x.bote), archivos: archListo_() };
@@ -83,9 +83,9 @@ function bitaTodo_(u, ref, extra) {
   if (s) {
     const A = { rol: s.rol, desde: s.desde }, nom = nomReg(s.dueno, s.b.id);
     const v = s.l.map(r => bitaVer_(r, A, yo, nom)).filter(Boolean), b = s.b;
-    out.sel = { ref: s.ref, registros: v.filter((r, i) => i < BITA_VER || r.tipo === 'Compra').slice(0, 300), total: v.length, horas: b.horas, intervalo: b.intervalo, ultimoAceite: b.ultimoAceite, inv: s.rol === 'marina' ? null : invDe_(s.dueno, b.id, nomDe),
-      gente: s.rol === 'dueno' ? rel.filter(x => x.dueno === yo && x.bote === b.id && (x.estado === 'aceptado' || x.estado === 'pendiente' || (x.estado === 'enlace' && x.vence > Date.now()))).map(x => ({ id: x.id, rol: x.rol, nombre: x.persona && x.rol === 'capitan' ? nomDe(x.persona) : x.nombre || nomDe(x.persona), quien: x.rol === 'marina' && x.estado === 'aceptado' ? nomDe(x.persona) : '', espera: x.estado !== 'aceptado', clave: x.estado === 'enlace' ? x.clave : '' }))
-        : [{ rol: 'dueno', nombre: nomDe(s.dueno) }].concat(s.con.filter(x => x.persona !== yo).map(x => ({ rol: x.rol, nombre: nomR(x) }))) };
+    out.sel = { ref: s.ref, registros: v.filter((r, i) => i < BITA_VER || r.tipo === 'Compra').slice(0, 300), total: v.length, horas: b.horas, intervalo: b.intervalo, ultimoAceite: b.ultimoAceite, inv: s.rol === 'marina' ? null : invDe_(s.dueno, b.id, nomDe), ubi: ubiVer_(s, rel.find(x => x.id === s.ref), nomDe),
+      gente: s.rol === 'dueno' ? rel.filter(x => x.dueno === yo && x.bote === b.id && (x.estado === 'aceptado' || x.estado === 'pendiente' || (x.estado === 'enlace' && x.vence > Date.now()))).map(x => ({ id: x.id, rol: x.rol, nombre: x.persona && x.rol === 'capitan' ? nomDe(x.persona) : x.nombre || nomDe(x.persona), quien: x.rol === 'marina' && x.estado === 'aceptado' ? nomDe(x.persona) : '', espera: x.estado !== 'aceptado', ubi: x.ubi, clave: x.estado === 'enlace' ? x.clave : '' }))
+        : [{ rol: 'dueno', nombre: nomDe(s.dueno) }].concat(s.con.filter(x => x.persona !== yo).map(x => s.rol === 'capitan' && x.rol === 'marina' ? { rol: x.rol, nombre: nomR(x), id: x.id, ubi: x.ubi } : { rol: x.rol, nombre: nomR(x) })) };
   }
   return Object.assign(out, extra || {});
 }
@@ -154,7 +154,7 @@ function appBitaResponder(token, id, si) {
 /** El dueño quita a alguien (o cancela la invitación), o la persona deja de llevar el bote. Lo anotado se queda. */
 function appBitaQuitar(token, id, ref) {
   return conSesion_(token, u => {
-    viajeConLock_(() => { const x = bitaRel_().find(y => y.id === String(id) && (y.dueno === String(u.codigo) || y.persona === String(u.codigo))); if (x) bitaHoja_().getRange(x.fila, 7).setValue('quitado'); });
+    viajeConLock_(() => { const x = bitaRel_().find(y => y.id === String(id) && (y.dueno === String(u.codigo) || y.persona === String(u.codigo))); if (x) { bitaHoja_().getRange(x.fila, 7).setValue('quitado'); ubiBorrar_(x.dueno, x.bote); } });
     return bitaTodo_(u, ref);
   });
 }
@@ -178,6 +178,7 @@ function appBitaAnotar(token, ref, d) {
         uid, "'" + cuando.slice(11, 16), yo, A.rol, viaje ? puntoTexto_(t('destino', 80), 80) : '', viaje ? n('personas', 500) : '', arch.length ? "'" + JSON.stringify(arch) : '', tipo === 'Arreglo' && d.sigue ? 'Taller' : '']);
       if (horas) { const x = botesFilas_(A.dueno).find(y => !y.r[16] && boteId_(y.r) === A.bote.id), hb = H('botes'); if (x) { if (horas > Number(x.r[5])) hb.getRange(x.fila, 6).setValue(horas); if (tipo === 'Arreglo' && d.aceite && horas >= (Number(x.r[7]) || 0)) hb.getRange(x.fila, 8).setValue(horas); } }
     });
+    if (!repetido && (tipo === 'Zarpe' || tipo === 'Regreso')) ubiBorrar_(A.dueno, A.bote.id);
     if (!repetido) try { bitaAvisar_(u, A, tipo, t('detalle', 120), cuando, rel); } catch (e) { console.error(e); }
     return bitaTodo_(u, ref);
   });
@@ -223,6 +224,55 @@ function appBitaInventario(token, ref, d) {
     if (err) return { ok: false, error: err };
     if (menos && A.dueno !== yo) try { bitaAvisa_([A.dueno], 'Inventario de ' + A.bote.nombre, cam.join(' · ').slice(0, 150), A.bote.id); } catch (e) { console.error(e); }
     return bitaTodo_(u, ref);
+  });
+}
+
+/* ---------- dónde está el bote ----------
+   La marina no la ve hasta que el dueño o el capitán lo permitan (columna "Ubicación": 'si', 'pide' o vacía), y lo pueden quitar cuando quieran.
+   La posición sale del celular del dueño o del capitán que dijo que va a bordo, con la app abierta. Solo se guarda la última, en la memoria temporal: nunca en la hoja.
+   Se borra al anotar que volvió, al quitar el permiso, al dejar de compartir o a las 6 horas. */
+const UBI_SEG = 21600;
+const ubiK_ = (dueno, bote) => 'ubi_' + dueno + '_' + bote;
+const ubiBorrar_ = (dueno, bote) => CacheService.getScriptCache().remove(ubiK_(dueno, bote));
+function ubiVer_(s, rel, nomDe) {
+  if (s.rol === 'marina' && !(rel && rel.ubi === 'si')) return { e: rel && rel.ubi === 'pide' ? 'pide' : '' };
+  if (s.rol !== 'marina' && !s.con.some(x => x.rol === 'marina' && x.ubi === 'si')) return { e: '' };
+  const o = { e: 'si' }, c = CacheService.getScriptCache().get(ubiK_(s.dueno, s.b.id)), p = c && JSON.parse(c), d = bitaEstado_(s.l);
+  if (p && d && d.e === 'fuera' && Date.now() - p.t < UBI_SEG * 1000) o.p = { lat: p.lat, lon: p.lon, hace: Math.max(0, Math.round((Date.now() - p.t) / 1000)), por: nomDe(p.por) };
+  return o;
+}
+/** d.que: 'si' o 'no' (d.id = la marina; dueño o capitán) · 'pedir' (la marina) · 'punto' {lat, lon, hace en segundos} y 'parar' (quien va a bordo). */
+function appBitaUbicar(token, ref, d) {
+  return conSesion_(token, u => {
+    d = d || {}; const yo = String(u.codigo), rel = bitaRel_(), A = bitaAcceso_(u, ref, rel); if (!A) return BITA_IDO;
+    const G = rel.filter(x => x.estado === 'aceptado' && x.dueno === A.dueno && x.bote === A.bote.id), M = G.filter(x => x.rol === 'marina'), b = A.bote.nombre, k = ubiK_(A.dueno, A.bote.id), cache = CacheService.getScriptCache();
+    const pon = (x, v) => viajeConLock_(() => { const y = bitaRel_().find(z => z.id === x.id && z.estado === 'aceptado'); if (y) bitaHoja_().getRange(y.fila, 11).setValue(v); return !!y; });
+    const jefes = (tit, txt) => { if (A.dueno !== yo) bitaAvisa_([A.dueno], tit, txt, A.bote.id); G.filter(x => x.rol === 'capitan' && x.persona !== yo).slice(0, 4).forEach(x => bitaAvisa_([x.persona], tit, txt, x.id)); };
+    if (d.que === 'pedir') {
+      const m = A.rol === 'marina' && G.find(x => x.id === A.ref); if (!m) return { ok: false, error: 'Solo la marina puede pedirla.' };
+      if (!bitaCupo_(u, 'ubi_' + m.id, 3)) return { ok: false, error: 'Ya la pediste varias veces hoy. Llama al dueño o al capitán.' };
+      if (m.ubi !== 'si') pon(m, 'pide');
+      jefes(m.nombre + ' pregunta dónde está ' + b, m.ubi === 'si' ? 'Si vas a bordo, abre la app y toca Compartir mi ubicación.' : 'Toca para permitirlo o decir que no.');
+      return bitaTodo_(u, ref);
+    }
+    if (A.rol === 'marina') return { ok: false, error: 'Esto lo deciden el dueño y el capitán.' };
+    if (d.que === 'si' || d.que === 'no') {
+      const m = M.find(x => x.id === String(d.id)); if (!m) return { ok: false, error: 'Esa marina ya no está en este bote.' };
+      if (m.ubi !== (d.que === 'si' ? 'si' : '') && pon(m, d.que === 'si' ? 'si' : '')) {
+        if (d.que === 'no' && !M.some(x => x !== m && x.ubi === 'si')) ubiBorrar_(A.dueno, A.bote.id);
+        if (d.que === 'si' && bitaCupo_(u, 'ubisi', 10)) { bitaAvisa_([m.persona], 'Ya puedes ver dónde está ' + b, 'Mientras esté afuera y quien va a bordo comparta su ubicación.', m.id); jefes(m.nombre + ' puede ver dónde está ' + b, 'Lo permitió ' + nombreCompleto_(u) + '. Lo puedes quitar cuando quieras.'); }
+      }
+      return bitaTodo_(u, ref);
+    }
+    if (d.que === 'parar') { const c = cache.get(k); if (c && JSON.parse(c).por === yo) cache.remove(k); return bitaTodo_(u, ref); }
+    if (d.que === 'punto') {
+      const lat = viajeNum_(d.lat, 90), lon = viajeNum_(d.lon, 180), e = bitaEstado_(bitaDe_(A.dueno, A.bote.id, filasDe_('bitacora').map((r, i) => ({ fila: i + 2, r: r })), ''));
+      if (lat == null || lon == null) return { ok: false, error: 'No pudimos leer tu ubicación.' };
+      if (!e || e.e !== 'fuera' || !M.some(x => x.ubi === 'si')) return { ok: true, activo: false };
+      const t = Date.now() - Math.min(viajeNum_(d.hace, 86400) || 0, 86400) * 1000, c = cache.get(k); if (!c || JSON.parse(c).t < t) cache.put(k, JSON.stringify({ lat: lat, lon: lon, t: t, por: yo }), UBI_SEG);
+      return { ok: true, activo: true };
+    }
+    return { ok: false, error: 'No entendimos.' };
   });
 }
 
