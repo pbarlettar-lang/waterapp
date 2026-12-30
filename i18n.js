@@ -53,7 +53,7 @@
         if (i % 2) { re += '([\\s\\S]*?)'; orden.push(+partes[i]); }
         else { re += escRe(partes[i]); if (partes[i].length > lit.length) lit = partes[i]; }
       }
-      PAT.push({ re: new RegExp(re + '$'), en: v, orden: orden, lit: lit, n: nk.length });
+      PAT.push({ k: nk, re: new RegExp(re + '$'), en: v, orden: orden, lit: lit, n: nk.length });
     } else { D.set(nk, v); DL.set(nk.toLowerCase(), v); }
   });
   PAT.sort(function (a, b) { return b.lit.length - a.lit.length || b.n - a.n; });
@@ -69,6 +69,8 @@
     for (var i = 0; i < PAT.length; i++) {
       var p = PAT[i]; if (p.lit && core.indexOf(p.lit) < 0) continue;
       var m = p.re.exec(core); if (!m) continue;
+      /* "{0} en {1}" y otras muy cortas casan con lo que escribe la gente. Solo valen si lo primero es una frase conocida o un número, para no dejar textos a medias. */
+      if (/^\{0\}/.test(p.k) && p.lit.trim().length < 5 && !/^[\d\s.,]+$/.test(m[1]) && tr(norm(m[1]), prof + 1) == null) continue;
       return p.en.replace(/\{(\d+)\}/g, function (_, n) {
         var j = p.orden.indexOf(+n), g = j >= 0 ? m[j + 1] : '';
         return T(g, prof + 1);

@@ -7,6 +7,7 @@
  *   cada estrella de la Escuela 10 · publicar en Crew 5 (máximo 3 al día; las historias de 24 horas no) · 4 o 5 anclas en un punto suyo 2
  *   foto en un punto del mapa 2 (máximo 5 al día) · recibir un Cool o una nota de 8 a 10: 1 (máximo 20 por publicación) · comentar o calificar 1 (máximo 5 al día entre todo).
  *   ruta hecha a mano para todos 10 (máximo 3 al día) y 4 o 5 anclas en ella 2 (RUTAS_PUNTAJE de RutasGente.gs).
+ *   Daily challenge: acertar 2, responder 1 y 5 más por cada 7 días seguidos (RETO_PUNTOS de Reto.gs).
  *   El SOS y navegar nunca dan puntos.
  * Quién dio Cool se ve solo si la persona lo dio desde una versión de la app que se lo avisa (columna "Con nombre" de "Crew votos").
  * Las notas del 1 al 10 y las anclas son anónimas: se entrega el número y el día, nunca quién ni la hora. Las notas de menos de CREW_BAJA van sin número.
@@ -77,6 +78,8 @@ function juegoTodos_() {
   /* comentar y calificar: un renglón por día */
   const porDia = {}; hechos.forEach(h => { const k = h.c + '|' + juegoDia_(h.f), x = porDia[k] = porDia[k] || { c: h.c, m: 0, f: 0 }; x.m++; x.f = Math.max(x.f, h.f); });
   Object.keys(porDia).forEach(k => { const x = porDia[k]; pon(x.c, { k: 'hacer', n: Math.min(x.m, JUEGO.hacerDia) * JUEGO.hacer, f: x.f, a: x.m }); });
+  /* Daily challenge (Reto.gs) */
+  retoJuego_(pon);
   /* Escuela */
   cursosFilas_(cursosHoja_()).forEach(r => { const e = Number(r[5]) || 0; if (e > 0) pon(String(r[1]), { k: 'escuela', n: e * JUEGO.estrella, f: juegoMs_(r[0]), a: e, id: String(r[3]) }); });
   /* invitados y capitanes */
@@ -105,7 +108,7 @@ function appJuego(token) {
       const o = { k: e.k, n: e.n, d: juegoDia_(e.f) }; ['t', 'ti', 'id', 'x'].forEach(x => { if (e[x]) o[x] = e[x]; });
       if (e.a && !(e.k === 'nota' && e.a < CREW_BAJA)) o.a = e.a;
       if (e.de && e.ver && de[e.de]) { const p = P[e.de] || {}; o.q = p.apodo || nombreCorto_(de[e.de]); o.av = p.av || ''; o.u = crewPid_(e.de); }
-      if (e.k !== 'nota' && e.k !== 'anclas' && e.k !== 'anclasR' && !(e.k === 'cool' && !o.q)) o.m = e.f;
+      if (e.k !== 'reto' && e.k !== 'nota' && e.k !== 'anclas' && e.k !== 'anclasR' && !(e.k === 'cool' && !o.q)) o.m = e.f;
       return o;
     });
     return { ok: true, total: juegoSuma_(L), hoy: juegoDia_(Date.now()), lista: lista, rec: V.filter(e => e.rec).length };

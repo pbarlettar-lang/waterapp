@@ -13,37 +13,42 @@
  * Pestañas (se crean solas): "Pesca reportes" y "Pesca fish id" (sin fotos: solo para contar el gasto).
  * API (lista "permitidas" de WhatsApp.gs): appPesca, appPescaReportar, appPescaFoto, appPescaBorrar, appPescaDenunciar, appPez.
  */
-const PESCA_COLS = ['ID', 'Fecha', 'Código', 'Zona', 'Mar (c/m/p)', 'Pica', 'Texto', 'Archivo de la foto', 'Estado', 'Denuncias', 'Milisegundos'];
+const PESCA_COLS = ['ID', 'Fecha', 'Código', 'Zona', 'Mar (c/m/p)', 'Pica', 'Texto', 'Archivo de la foto', 'Estado', 'Denuncias', 'Milisegundos', 'Desde (p/m/a)'];
 const PESCA_PICA = ['sierra', 'carite', 'jurel', 'cojinua', 'pargo', 'bonito', 'dorado', 'atun', 'wahoo', 'robalo', 'sabalo', 'barracuda', 'medregal', 'otro', 'nada'];
 const PESCA_DIA = 8, PEZ_DIA = 10;
 const pescaHoja_ = () => hoja_('Pesca reportes', PESCA_COLS);
-const pescaObj_ = r => ({ id: String(r[0]), cod: String(r[2]), z: String(r[3]), m: String(r[4] || ''), e: String(r[5] || '').split(',').filter(String), t: puntoLee_(r[6]), arch: r[7], est: String(r[8]), den: puntoReportes_(r[9]), f: Number(r[10]) });
+const pescaObj_ = r => ({ id: String(r[0]), cod: String(r[2]), z: String(r[3]), m: String(r[4] || ''), e: String(r[5] || '').split(',').filter(String), t: puntoLee_(r[6]), arch: r[7], est: String(r[8]), den: puntoReportes_(r[9]), f: Number(r[10]), l: String(r[11] || '') });
+/* Sea live también cubre el Pacífico. Estas zonas no están en MAR_ZONAS para no prenderle a nadie el aviso de cada mañana sin pedirlo. */
+const PESCA_PACIFICO = { bahiasolano: ['Bahía Solano', 6.23, -77.41], nuqui: ['Nuquí', 5.71, -77.28], juanchaco: ['Juanchaco y Ladrilleros', 3.93, -77.36], tumaco: ['Tumaco', 1.83, -78.74] };
+const pescaZonas_ = () => Object.assign({}, MAR_ZONAS, PESCA_PACIFICO);
 const pescaViva_ = p => p.est === 'Publicado' && p.f > Date.now() - 864e5;
 const pescaConPez_ = u => { const p = PropertiesService.getScriptProperties().getProperty('PEZ_IA') || ''; return si_(p) || (/^admin$/i.test(p) && esAdmin_(u)); };
 
-function appPesca(token) {
+/** modo 'mar' = Sea live: todo reporte que diga cómo está el mar, también los de Fishing. Sin modo = Fishing: solo los que salieron de Fishing (sin "Desde"). */
+function appPesca(token, modo) {
   return conSesion_(token, u => {
     const yo = String(u.codigo), oc = crewOcultos_(crewF_(crewH_('b')), yo), F = crewF_(pescaHoja_()).map(pescaObj_), P = crewPerfiles_(), de = {};
-    const L = F.filter(p => pescaViva_(p) && !oc[p.cod]); if (L.length) filas_().forEach(f => { de[String(f[2])] = f; });
+    const Z = pescaZonas_(), L = F.filter(p => pescaViva_(p) && !oc[p.cod] && (modo === 'mar' ? p.m : !p.l)); if (L.length) filas_().forEach(f => { de[String(f[2])] = f; });
     if (F.some(p => p.est !== 'Borrado' && p.f <= Date.now() - 864e5)) try { const c = CacheService.getScriptCache(); if (!c.get('pesca_limpia')) { c.put('pesca_limpia', '1', 1800); pescaLimpiar_(); } } catch (e) { console.error(e); }
-    return { ok: true, zona: (marEstados_()[yo] || {}).zona || '', acepto: crewAceptadas_(yo), pez: pescaConPez_(u), zonas: Object.keys(MAR_ZONAS).map(k => ({ k: k, n: MAR_ZONAS[k][0], lat: MAR_ZONAS[k][1], lon: MAR_ZONAS[k][2] })),
+    return { ok: true, zona: (marEstados_()[yo] || {}).zona || '', acepto: crewAceptadas_(yo), pez: pescaConPez_(u), zonas: Object.keys(Z).map(k => ({ k: k, n: Z[k][0], lat: Z[k][1], lon: Z[k][2] })),
       lista: L.sort((a, b) => b.f - a.f).slice(0, 60).map(p => pescaSale_(p, yo, (P[p.cod] || {}).apodo || (de[p.cod] ? nombreCorto_(de[p.cod]) : 'Alguien'))) };
   });
 }
-const pescaSale_ = (p, yo, q) => { const o = { id: p.id, q: q, z: p.z, m: p.m, e: p.e, t: p.t, f: p.f }; if (p.arch !== '') o.p = 1; if (p.cod === yo) o.mio = true; if (p.den.some(x => x.c === yo)) o.ya = true; return o; };
+const pescaSale_ = (p, yo, q) => { const o = { id: p.id, q: q, z: p.z, m: p.m, e: p.e, t: p.t, f: p.f }; if (p.l) o.l = p.l; if (p.arch !== '') o.p = 1; if (p.cod === yo) o.mio = true; if (p.den.some(x => x.c === yo)) o.ya = true; return o; };
 
 /** ¿Trae coordenadas o un enlace de mapa? Protege el punto secreto de quien pesca, y el de los demás. */
 const pescaPunto_ = t => /-?\d{1,3}[.,]\d{3,}|\d{1,3}\s*°|\d{1,3}\s*(grados|gr)\b|maps\.|goo\.gl|https?:|www\./i.test(t);
 
-/** d: { id, z, m, e: [claves], t, foto (data URL ya reducida y sin ubicación), acepta }. El id lo pone el celular para no duplicar. */
+/** d: { id, z, m, l: desde dónde (p playa, m muelle, a en el agua; solo Sea live), e: [claves], t, foto (data URL ya reducida y sin ubicación), acepta }. El id lo pone el celular para no duplicar. */
 function appPescaReportar(token, d) {
   return conSesion_(token, u => {
-    d = d || {}; const id = String(d.id || ''), yo = String(u.codigo), z = String(d.z || ''), mar = String(d.m || ''), t = String(d.t || '').trim().replace(/\s+/g, ' ').slice(0, 140);
+    d = d || {}; const id = String(d.id || ''), yo = String(u.codigo), z = String(d.z || ''), mar = String(d.m || ''), l = String(d.l || ''), t = String(d.t || '').trim().replace(/\s+/g, ' ').slice(0, 140);
     if (crewCerrada_()) return { ok: false, error: 'Por ahora no se puede publicar. Intenta más tarde.' };
     if (!crewId_(id, 'RP')) return { ok: false, error: 'No pudimos publicar. Actualiza la app e intenta de nuevo.' };
-    if (!Object.prototype.hasOwnProperty.call(MAR_ZONAS, z)) return { ok: false, error: 'Elige tu zona.' };
+    if (!Object.prototype.hasOwnProperty.call(pescaZonas_(), z)) return { ok: false, error: 'Elige tu zona.' };
     let e = (Array.isArray(d.e) ? d.e : []).map(String).filter((x, i, a) => PESCA_PICA.indexOf(x) >= 0 && a.indexOf(x) === i).slice(0, 6); if (e.indexOf('nada') >= 0) e = ['nada'];
     if (mar && !/^[cmp]$/.test(mar) || (!mar && !e.length)) return { ok: false, error: 'Di cómo está el mar o qué está picando.' };
+    if (l) { if (!/^[pma]$/.test(l) || !mar) return { ok: false, error: 'Di cómo está el mar y desde dónde lo ves.' }; e = []; }
     if (pescaPunto_(t)) return { ok: false, error: 'Escribe sin coordenadas ni enlaces: el punto exacto no se publica.' };
     if (crewSuspendido_(yo)) return CREW_ERR.sus;
     const m = d.foto ? /^data:(image\/(?:jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(d.foto)) : null;
@@ -53,8 +58,8 @@ function appPescaReportar(token, d) {
     const tope = G => crewCuenta_(G, 2, 10, yo) >= PESCA_DIA; if (tope(F)) return { ok: false, error: 'Ya publicaste ' + PESCA_DIA + ' reportes hoy. Sigue mañana.' };
     if (!crewAceptar_(u, d.acepta)) return { ok: false, reglas: true, error: 'Acepta las reglas para publicar.' };
     if (t || m) { const ia = crewFiltro_(t, m ? { tipo: m[1], b64: m[2] } : null); if (!ia.ok) return ia; }
-    const arch = m ? crewFotoGuardar_(id, m[1], m[2]) : '', fila = [id, hoy_(), yo, z, mar, e.join(','), puntoTexto_(t, 140), arch, 'Publicado', '', Date.now()];
-    const r = crewLock_(() => { const sh = pescaHoja_(), G = crewF_(sh), y = G.find(x => String(x[0]) === id); if (y) return sale(y); if (tope(G)) return { ok: false, error: 'Ya publicaste ' + PESCA_DIA + ' reportes hoy. Sigue mañana.' }; sh.appendRow(fila); return sale(fila); });
+    const arch = m ? crewFotoGuardar_(id, m[1], m[2]) : '', fila = [id, hoy_(), yo, z, mar, e.join(','), puntoTexto_(t, 140), arch, 'Publicado', '', Date.now(), l];
+    const r = crewLock_(() => { const sh = pescaHoja_(), G = crewF_(sh), y = G.find(x => String(x[0]) === id); if (y) return sale(y); if (tope(G)) return { ok: false, error: 'Ya publicaste ' + PESCA_DIA + ' reportes hoy. Sigue mañana.' }; if (sh.getLastColumn() < PESCA_COLS.length) sh.getRange(1, PESCA_COLS.length).setValue(PESCA_COLS[PESCA_COLS.length - 1]); sh.appendRow(fila); return sale(fila); });
     if (!r.ok && m) crewFotoBorrar_({ id: id, arch: arch });
     return r;
   });
@@ -85,12 +90,12 @@ function appPescaBorrar(token, id) {
 /** Una denuncia por persona. Con CREW_ESCONDE el reporte se esconde. */
 function appPescaDenunciar(token, id) {
   return conSesion_(token, u => {
-    const yo = String(u.codigo); let esc = false;
+    const yo = String(u.codigo); let esc = false, live = false;
     const r = pescaCon_(id, (sh, fila, p) => {
       if (p.cod === yo) return { ok: false, error: 'Ese reporte es tuyo. Lo puedes borrar.' }; if (p.den.some(x => x.c === yo)) return { ok: true };
-      p.den.push({ c: yo, f: hoy_() }); sh.getRange(fila, 10).setValue("'" + JSON.stringify(p.den)); if (p.den.length >= CREW_ESCONDE) { sh.getRange(fila, 9).setValue('Escondido'); esc = true; } return { ok: true };
+      p.den.push({ c: yo, f: hoy_() }); sh.getRange(fila, 10).setValue("'" + JSON.stringify(p.den)); if (p.den.length >= CREW_ESCONDE) { sh.getRange(fila, 9).setValue('Escondido'); esc = true; live = !!p.l; } return { ok: true };
     });
-    if (esc) try { pushAdmins_('Se escondió un reporte de pesca', 'Varias personas lo denunciaron. No tienes que hacer nada: se borra en 24 horas.', '/app/#/pesca'); } catch (e) {}
+    if (esc) try { pushAdmins_(live ? 'Se escondió un reporte del mar' : 'Se escondió un reporte de pesca', 'Varias personas lo denunciaron. No tienes que hacer nada: se borra en 24 horas.', live ? '/app/#/live' : '/app/#/pesca'); } catch (e) {}
     return r;
   });
 }

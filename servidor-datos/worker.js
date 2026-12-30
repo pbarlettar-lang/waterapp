@@ -220,14 +220,14 @@ async function juego(db, yo) {
   /* comentar y calificar: un renglón por día */
   const porDia = new Map(); [...mpv, ...mrv, ...mv, ...mc].forEach(h => { const d = diaDe(h.f), x = porDia.get(d) || { m: 0, f: 0 }; x.m++; x.f = Math.max(x.f, h.f); porDia.set(d, x); });
   porDia.forEach(x => pon({ k: 'hacer', n: Math.min(x.m, JUEGO.hacerDia) * JUEGO.hacer, f: x.f, a: x.m }));
-  lo.forEach(e => pon({ k: e.k, n: e.n, f: e.f, a: e.a, id: e.id, t: e.t, rec: e.k !== 'escuela' }));
+  lo.forEach(e => pon({ k: e.k, n: e.n, f: e.f, a: e.a, id: e.id, t: e.t, rec: e.k !== 'escuela' && e.k !== 'reto' }));
   const fuera = new Set(oc.map(x => x.u)), total = L.reduce((s, e) => s + e.n, 0), R = L.sort((a, b) => b.f - a.f).filter(e => !(e.de && fuera.has(e.de))), cien = R.slice(0, 100), Q = {};
   const quienes = [...new Set(cien.filter(e => e.de && e.ver).map(e => e.de))]; if (quienes.length) (await db.prepare('SELECT u,nom,ap,av FROM persona WHERE u IN (SELECT value FROM json_each(?))').bind(J(quienes)).all()).results.forEach(g => { Q[g.u] = g; });
   return { ok: true, total, hoy: diaDe(Date.now()), rec: R.filter(e => e.rec).length, lista: cien.map(e => {
     const o = { k: e.k, n: e.n, d: diaDe(e.f) }; for (const x of ['t', 'ti', 'id', 'x']) if (e[x]) o[x] = e[x];
     if (e.a && !(e.k === 'nota' && e.a < CREW.BAJA)) o.a = e.a;
     const g = e.de && e.ver && Q[e.de]; if (g) { o.q = g.ap || g.nom; o.av = g.av; o.u = e.de; }
-    if (e.k !== 'nota' && e.k !== 'anclas' && e.k !== 'anclasR' && !(e.k === 'cool' && !o.q)) o.m = e.f;
+    if (e.k !== 'reto' && e.k !== 'nota' && e.k !== 'anclas' && e.k !== 'anclasR' && !(e.k === 'cool' && !o.q)) o.m = e.f;
     return o;
   }) };
 }
@@ -310,6 +310,7 @@ export default {
       const dos = Object.hasOwn(F2, d.fn); if (!dos && !Object.hasOwn(F, d.fn)) return sale(vuelve());
       const [e, p] = await env.DB.batch([env.DB.prepare('SELECT x,v FROM estado WHERE id=1'), env.DB.prepare('SELECT * FROM persona WHERE u=?').bind(y.u)]), E = e.results[0], P = p.results[0];
       if (!E || Date.now() - E.v > VIEJA) return sale(vuelve({ vieja: true })); if (!P) return sale(vuelve({ pase: true }));
+      if (!y.a) P.adm = 0;   // solo es administrador quien ya confirmó su correo (esAdmin_ en Apps Script)
       const x = JSON.parse(E.x), si = m => m === 's' || (m === 'a' && !!P.adm); if (!si(x.modo)) return sale(vuelve({ pase: true })); if (dos && !si(x.mapa)) return sale(vuelve(SOLO)); if (x.cerrada) return sale(vuelve(dos ? SOLO : {}));
       const r = await (dos ? F2 : F)[d.fn](env.DB, { u: y.u, q: y.q, p: P }, { sg: si(x.sg), men: si(x.men), vid: si(x.vid), news: si(x.news), reto: x.reto, retoMin: x.retoMin, zonas: x.zonas }, Array.isArray(d.args) ? d.args : []);
       return sale(r === SOLO ? vuelve(SOLO) : r ? { r } : vuelve());

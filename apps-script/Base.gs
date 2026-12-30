@@ -20,7 +20,7 @@ const BASE_TOCA = {
   appCrewVio: ['vista'], appCrewGuardar: ['guarda'], appCrewGrupo: ['grupo'], appRutaGuardar: ['ruta', 'rvoto', 'reporta', 'persona', 'total'], appRutaCalificar: ['rvoto'], appRutaReportar: ['ruta', 'rvoto', 'reporta'], appRutaQuitar: ['ruta', 'rvoto', 'reporta'], appRutaOk: ['ruta', 'rvoto', 'reporta'], appPuntoFoto: ['pfoto', 'persona', 'reporta'], appPuntoFotoBorrar: ['pfoto', 'reporta'], appPuntoFotoReportar: ['pfoto', 'reporta'], appPuntoFotoOk: ['pfoto', 'reporta'],
   appCrewPerfilGuardar: ['persona'], appCrewEtiquetar: ['etiq', 'persona'], appCrewEtiqueta: ['etiq'], appCrewEntrar: ['persona'], appCrewSeguir: ['sigue', 'persona'], appCrewRetoTema: ['reto'],
   appChatBloquear: ['blq'], appChatResolver: ['blq', 'persona'], appPuntoGuardar: ['punto', 'persona', 'total'], appPuntoReportar: ['punto', 'reporta'], appPuntoQuitar: ['punto', 'reporta'], appPuntoOk: ['punto', 'reporta'], appPuntoCalificar: ['pvoto'],
-  appExamen: ['logro', 'persona', 'curso', 'tope'], appCursosVisible: ['persona', 'cvis', 'tope'], appRevisarPostulacion: ['logro', 'persona', 'tope'], appMar: ['mar', 'pron']
+  appReto: ['logro'], appExamen: ['logro', 'persona', 'curso', 'tope'], appCursosVisible: ['persona', 'cvis', 'tope'], appRevisarPostulacion: ['logro', 'persona', 'tope'], appMar: ['mar', 'pron']
 };
 const baseP_ = k => String(PropertiesService.getScriptProperties().getProperty(k) || '').trim();
 const baseModo_ = k => { const m = baseP_(k); return /^admin/i.test(m) ? 'a' : si_(m) ? 's' : ''; };
@@ -34,7 +34,7 @@ function baseFirma_(o) {
 function appBasePase(token) {
   return conSesion_(token, u => {
     const m = baseModo_('BASE_CREW'); if (!baseLista_() || !(m === 's' || (m === 'a' && esAdmin_(u)))) return { ok: false };
-    const exp = Date.now() + BASE_PASE; return { ok: true, url: baseP_('BASE_URL'), exp: exp, pase: baseFirma_({ k: 'base', u: crewPid_(u.codigo), q: crewNombre_(u), exp: exp }) };
+    const exp = Date.now() + BASE_PASE; return { ok: true, url: baseP_('BASE_URL'), exp: exp, pase: baseFirma_({ k: 'base', u: crewPid_(u.codigo), q: crewNombre_(u), a: esAdmin_(u) ? 1 : 0, exp: exp }) };
   });
 }
 
@@ -83,6 +83,7 @@ const BASE_TABLAS = {
   /* lo mismo que suma juegoTodos_ (Juego.gs) y no sale de Crew ni del mapa */
   logro: pid => {
     const L = [], A = filas_(), hay = {}; A.forEach(f => { hay[String(f[2])] = f; });
+    retoJuego_((c, e) => { L.push([pid(c), 'reto', e.n, e.f, e.a || 0, '', '']); });   // Daily challenge
     cursosFilas_(cursosHoja_()).forEach(r => { const e = Number(r[5]) || 0; if (e > 0 && r[1]) L.push([pid(r[1]), 'escuela', e * JUEGO.estrella, juegoMs_(r[0]), e, String(r[3]), '']); });
     A.forEach(f => { const c = String(f[13] || '').trim().toUpperCase(); if (hay[c] && c !== String(f[2])) L.push([pid(c), 'invitado', JUEGO.invitado, juegoMs_(f[0]), 0, '', nombreCorto_(f)]); });
     capitanesReferidos_().forEach(x => { const c = x.ref && x.ref.codigo; if (x.aprobado && hay[c] && x.claves.indexOf(c) < 0) L.push([pid(c), 'capitan', JUEGO.capitan, juegoMs_(x.aprobado), 0, '', String(x.nombre || '').trim().split(/\s+/)[0]]); });
