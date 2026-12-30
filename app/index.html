@@ -25,7 +25,7 @@
 <script src="/app/cursos.js"></script>
 <script src="/app/ripa.js"></script><script src="/app/senales.js"></script>
 <script src="/app/anclaje.js"></script>
-<script src="/app/puntos.js"></script><script src="/app/botes.js"></script><script src="/app/inventario.js"></script><script src="/app/ubicacion.js"></script><script src="/app/bitacora.js"></script><script src="/app/perfil-prov.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script><script src="/app/reto.js"></script>
+<script src="/app/puntos.js"></script><script src="/app/botes.js"></script><script src="/app/inventario.js"></script><script src="/app/motores.js"></script><script src="/app/ubicacion.js"></script><script src="/app/bitacora.js"></script><script src="/app/perfil-prov.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script><script src="/app/reto.js"></script>
 <script src="/app/mar.js"></script>
 <script src="/app/base.js"></script><script src="/app/crew.js"></script><script src="/app/crew-chat.js"></script><script src="/app/zarpes.js"></script><script src="/app/crew-video.js"></script><script src="/app/compartir.js"></script><script src="/app/crew-grupos.js"></script><script src="/app/crew-noticias.js"></script>
 <style>/* Letras de la marca guardadas en la app: no se esperan de otro servidor. Barlow y Bowlby One, licencia SIL OFL 1.1. */
@@ -824,7 +824,7 @@ V.inicio = () => {
   const d = S.datos, u = d.usuario, b = d.bote;
   // Inicio simple: el mar, cuatro puertas, Crew y el reto. Cada cosa sale una sola vez.
   let aviso = '';
-  if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); if (falta <= 15) aviso = `<a class="alert" href="#/bitacora" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:var(--coral)">${ic('wrench','#3a1e1f')}</span><span><strong style="display:block">Aviso de mantenimiento</strong><span class="mut" style="font-size:14px">${falta <= 0 ? 'Ya te toca el cambio de aceite.' : 'Faltan ' + falta + ' horas de motor para el cambio de aceite.'}</span></span></a>`; }
+  if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); if (falta <= 15) aviso = `<a class="alert" href="#/bitacora" style="color:var(--sand);text-decoration:none;margin-top:14px"><span class="ico" style="background:var(--coral)">${ic('wrench','#3a1e1f')}</span><span><strong style="display:block">Aviso de mantenimiento</strong><span class="mut" style="font-size:14px">${falta <= 0 ? 'Ya le toca el mantenimiento al motor.' : 'Faltan ' + Math.round(falta * 10) / 10 + ' horas de motor para el próximo mantenimiento.'}</span></span></a>`; }
   return `
 <header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:40px;width:auto;min-width:0;flex-shrink:1"><span class="row" style="gap:6px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
 <div class="pad"><h1 class="t" style="margin:4px 0 0;font-size:26px">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</h1>
