@@ -2809,7 +2809,6 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Cuenta algo que te pasó en el mar":"Tell something that happened to you at sea",
 "Más opciones":"More options",
 "Votar":"Rate",
-"Salir de Crew":"Leave Crew",
 "Foto o video":"Photo or video",
 "Qué ver":"What to see",
 "Más de Crew":"More from Crew",
