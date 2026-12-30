@@ -659,6 +659,19 @@ function verMapaGrande(o, d, tz, extra) {
     enVivo(mp, { boton: true, seguir: true, despierta: true, brujula: tz.pts, alMover: p => { q.hidden = false; q.textContent = faltaTxt(p, tz.pts); } });
   });
 }
+/* nombre para un lugar escogido en el mapa: el sitio que queda ahí o el más cercano */
+const nombraLugar = p => { const s = RUTAS.SITIOS.map(y => ({ y, d: RUTAS.dist(p, y) })).sort((a, z) => a.d - z.d)[0]; return s.d < 0.15 ? s.y.n : s.d < 8 ? 'Punto cerca de ' + s.y.n : 'Punto en el mapa'; };
+/* "Ir hacia allá": abre la ruta con ese destino, sale de donde está la persona y revisa el mar de una vez. Sin ubicación, solo falta decir de dónde sale. */
+async function irHacia(l, b) {
+  if (b) { b.disabled = true; b.querySelector('span').textContent = 'Buscando tu ubicación…'; }
+  const donde = location.hash, p = S.fix && Date.now() - S.fix.visto < 60000 ? S.pos : S.posNo ? null : await posicion(6000); if (location.hash !== donde || b && !b.isConnected) return;
+  if (p) RT.o = { n: 'Mi ubicación actual', lat: p.lat, lon: p.lon, gps: true }; else if (RT.o && RT.o.gps) RT.o = null;
+  RT.d = { n: l.n, lat: l.lat, lon: l.lon }; RT.m = null; RT.ya = !!RT.o; track('ir-hacia');
+  document.querySelectorAll('.modal').forEach(m => m.remove()); if (/^#\/ruta$/.test(donde)) render(); else location.hash = '#/ruta';
+}
+/* globo del mapa con el botón para ir. El margen de arriba es para que no quede debajo de la brújula ni de los botones */
+const GLOBO = { autoPanPaddingTopLeft: [10, 132], autoPanPaddingBottomRight: [10, 10] };
+const globoIr = (l, texto) => { const e = document.createElement('div'); e.innerHTML = `<strong>${esc(l.n)}</strong><br><span>${texto}</span><button type="button" class="btn aq w" style="margin-top:10px;min-height:44px;padding:0 16px;font-size:12px;white-space:nowrap">${ic('route','#10303d',18)}<span>Ir hacia allá</span></button>`; const b = e.querySelector('button'); b.onclick = () => irHacia(l, b); return e; };
 function elegirEnMapa(titulo, centro, cb, zoom) {
   modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">${titulo}</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
   <p class="mut" style="margin:8px 0 0;font-size:14px">Mueve el mapa hasta que el pin quede en tu punto.</p>
@@ -667,7 +680,7 @@ function elegirEnMapa(titulo, centro, cb, zoom) {
     try { await cargarMapa(); } catch (e) { m.remove(); return toast('No pudimos cargar el mapa. Revisa tu conexión.'); }
     if (!m.isConnected) return;
     const c = centro || S.pos || { lat: 10.98, lon: -74.95 }, mp = crearMapa(m.querySelector('.mapa>div'), true).setView([c.lat, c.lon], centro || S.pos ? zoom || 12 : 10), b = m.querySelector('#emOk'); b.disabled = false; enVivo(mp, { boton: true });
-    b.onclick = () => { const x = mp.getCenter(), p = { lat: +x.lat.toFixed(5), lon: +x.lng.toFixed(5) }, s = RUTAS.SITIOS.map(y => ({ y, d: RUTAS.dist(p, y) })).sort((a, z) => a.d - z.d)[0]; m.remove(); cb({ n: s.d < 0.15 ? s.y.n : s.d < 8 ? 'Punto cerca de ' + s.y.n : 'Punto en el mapa', ...p }); };
+    b.onclick = () => { const x = mp.getCenter(), p = { lat: +x.lat.toFixed(5), lon: +x.lng.toFixed(5) }; m.remove(); cb({ n: nombraLugar(p), ...p }); };
   });
 }
 /* Si el permiso está apagado, el celular ya no vuelve a preguntar: se explica dónde prenderlo. */
@@ -1301,7 +1314,9 @@ V.mapa.mount = async arg => {
   if (!caja.isConnected) return;
   if (vj) m = dibujarRuta(caja.firstElementChild, { n: 'Salida' }, vj.destino, { pts: vj.pts, agua: vj.agua }, null, true);
   else { const c = S.pos || { lat: 10.7, lon: -75.2 }; m = crearMapa(caja.firstElementChild, true).setView([c.lat, c.lon], S.pos ? 14 : 8); }
-  RUTAS.SITIOS.filter(s => s.comb || s.t === 'marina' || s.t === 'guardacostas').forEach(s => L.marker([s.lat, s.lon], { icon: marca(ic(s.comb ? 'fuel' : 'anchor', '#10303d', 14), s.comb ? '#f5c451' : '#ebe3d8', 26), title: s.n }).addTo(m).bindPopup(`<strong>${esc(s.n)}</strong><br>${esc(s.comb ? s.d : RUTAS.TIPO[s.t])}`));
+  RUTAS.SITIOS.filter(s => s.comb || s.t === 'marina' || s.t === 'guardacostas').forEach(s => L.marker([s.lat, s.lon], { icon: marca(ic(s.comb ? 'fuel' : 'anchor', '#10303d', 14), s.comb ? '#f5c451' : '#ebe3d8', 26), title: s.n }).addTo(m).bindPopup(() => globoIr(s, esc(s.comb ? s.d : RUTAS.TIPO[s.t])), GLOBO));
+  /* tocar cualquier parte del mapa la escoge; si hay un globo abierto, el toque solo lo cierra */
+  if (!vj) { let habia = false; m.on('preclick', () => { habia = !!m.getContainer().querySelector('.leaflet-popup'); }); m.on('click', e => { if (habia) return; const l = { lat: +e.latlng.lat.toFixed(5), lon: +e.latlng.lng.toFixed(5) }; l.n = nombraLugar(l); L.popup(GLOBO).setLatLng(e.latlng).setContent(globoIr(l, coordTxt(l))).openOn(m); }); }
   const pto = /^PT-[a-z0-9]+$/.test(arg || '') ? arg : '';   // #/mapa/PT-…: abre ese punto en vez de centrar en la persona
   v = enVivo(m, { boton: true, seguir: true, pedir: !vj && !pto, despierta: true, brujula: vj ? vj.pts : true,
     alMover: p => {
@@ -1713,7 +1728,7 @@ V.ruta.mount = () => {
   $('#pD').onclick = () => elegirLugar('¿A dónde vas?', false, l => { RT.d = l; $('#tD').textContent = l.n; cambio(); }, RT.d || RT.o);
   BOTES.montar(cambio);
   RUTAS.cargar(); pintarMapaRuta();
-  if (RT.m && RT.m.ya) { RT.m.ya = false; setTimeout(() => $('#fruta') && $('#fruta').requestSubmit()); }   // viene de una ruta de la gente: se revisa el mar de una vez
+  if (RT.ya || RT.m && RT.m.ya) { RT.ya = false; if (RT.m) RT.m.ya = false; setTimeout(() => $('#fruta') && $('#fruta').requestSubmit()); }   // viene de una ruta de la gente o de "Ir hacia allá": se revisa el mar de una vez
   /* la hora avanza con el reloj hasta que la persona la cambie; el resultado ya abierto también */
   const F = $('#fruta');
   const alDia = () => { if (!ahora || F.contains(document.activeElement) && /^[fh]$/.test(document.activeElement.name)) return; const [f, h] = proxSalida(); if (F.f.value === f && F.h.value === h) return; F.f.min = f; F.f.max = hoyISO(6); F.f.value = f; F.h.value = h; if (alAvanzar) alAvanzar(); };
