@@ -281,6 +281,12 @@ La pestaña "Perfiles cambios" se crea sola: guarda cada dato antes y después. 
 Para agregar un medio, sumarlo a `NOTI_MEDIOS` con su dominio: solo se aceptan enlaces de ese dominio. Lo que se quita con "Quitar de News" no vuelve a salir.
 Lo de Water Pro va con el código `WATERPRO`; la columna "Revisado por" dice quién del equipo lo publicó, y la app no lo muestra.
 
+## Daily challenge: pregunta del día y racha
+
+`Reto.gs` es un archivo nuevo; cambian `Juego.gs` (una línea en `juegoTodos_` y otra en `appJuego`), `WhatsApp.gs` (`appReto` en `permitidas`) y la guía de `CapitanApp.gs`. En la app: `reto.js` y `reto-banco.js` (preguntas y dibujos). Primero el servidor (versión nueva) y después la app.
+La pestaña "Reto diario" se crea sola, con un renglón por persona. No necesita activador ni manda avisos. Al borrar una cuenta, borrar también su renglón.
+La pregunta sale del número de día: con 70 preguntas, se repiten cada 70 días. Para agregar, sumarlas a `P` en `reto-banco.js` y su inglés a `i18n-en.js`.
+
 ## Entrar sin código al inscribirse y correo para quien no ha entrado (30 de diciembre de 2026)
 
 1. Archivos nuevos `Entrada.gs` y `CorreoEntrar.gs`. Cambian `Código.gs` (`registrar`), `WhatsApp.gs` (`permitidas`, `T.sesiones`, `appPedirCodigo`, `appVerificar`, `sesion_`, `esAdmin_`, `appMisPostulaciones`, `appDatos`, `appAdmin`), `CorreoCodigo.gs` (devuelve por dónde salió), `Licencias.gs`, `Proveedores.gs` y `PerfilProveedor.gs` (usan `correoDe_`). Las columnas de Sesiones pasan de tres a cuatro sin tocar lo que hay; la pestaña "Ingresos" se crea sola.
