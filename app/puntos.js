@@ -189,6 +189,7 @@ const PUNTOS = (() => {
   }
 
   /* pantalla de administradores: primero los reportados */
+  let alLlegar = null;
   const vista = () => S.datos.usuario.admin ? `${cab('Puntos del mapa', 'perfil')}<div class="pad" id="ptAdm"><div class="empty">Cargando los puntos…</div></div>` : `${cab('Puntos del mapa', 'mapa')}<div class="empty">Solo los administradores pueden ver esta lista.</div>`;
   vista.mount = async () => {
     if (!S.datos.usuario.admin) return; const C = $('#ptAdm');
@@ -203,8 +204,11 @@ const PUNTOS = (() => {
       C.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => ver(b.dataset.ver, pintaLista));
       C.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await api('appPuntoOk', S.token, b.dataset.ok); if (!r.ok && !r.falta) throw new Error(r.error); await traer(true); pintaLista(); } catch (e) { toast(e.message); b.disabled = false; } });
     };
+    alLlegar = pintaLista;
     try { if (pide) await pide.catch(() => {}); await traer(true); } catch (e) { toast(e.message); }
     pintaLista();
   };
-  return { capa, registrar, vista, abrir, lista, tipo: k => T[k] || T.otro };
+  /* los administradores: lo que faltaba (base.js) */
+  const completa = r => { const d = datos(); d.lista = r.lista; guarda(); repinta(); if (alLlegar) alLlegar(); };
+  return { completa, capa, registrar, vista, abrir, lista, tipo: k => T[k] || T.otro };
 })();

@@ -171,7 +171,7 @@ function api_(e) {
     appInvitarEnlace: appInvitarEnlace, appInvitacion: appInvitacion, appInvitacionAceptar: appInvitacionAceptar,
     appGente: appGente, appGenteInvitar: appGenteInvitar, appGenteResponder: appGenteResponder, appGenteQuitar: appGenteQuitar,
     appViajeIniciar: appViajeIniciar, appViajeAvisar: appViajeAvisar, appViajePunto: appViajePunto, appViajeTerminar: appViajeTerminar, appViajeVer: appViajeVer, appViajeDemora: appViajeDemora, appAyudaPedir: appAyudaPedir, appAyudaVer: appAyudaVer, appAyudaParar: appAyudaParar, appReferidosCapitanes: appReferidosCapitanes,
-    appJuego: appJuego, appReto: appReto,
+    appJuego: appJuego, appReto: appReto, appBasePase: appBasePase, appZarpes: appZarpes,
     appJuegoTabla: appJuegoTabla,
     appPesca: appPesca, appPescaReportar: appPescaReportar, appPescaFoto: appPescaFoto, appPescaBorrar: appPescaBorrar, appPescaDenunciar: appPescaDenunciar, appPez: appPez,
     appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible,
@@ -189,6 +189,7 @@ function api_(e) {
       out = { r: { ok: false, error: 'Cuenta de demostración: esta acción avisa a personas reales y está desactivada para revisores.' } };
     } else {
       out = f ? { r: f.apply(null, b.args || []) } : { error: 'Función no permitida' };
+      if (f) { const al = baseDespues_(b.fn, out.r); if (al !== null) out.base = al; }   // Base.gs: el cambio también va a la base de datos
     }
   } catch (err) {
     console.error(err);

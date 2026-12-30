@@ -55,6 +55,7 @@ function marEstados_() {
   return out;
 }
 
+const marZonas_ = () => Object.keys(MAR_ZONAS).map(k => ({ k: k, n: MAR_ZONAS[k][0], lat: MAR_ZONAS[k][1], lon: MAR_ZONAS[k][2] }));   // también la usa Base.gs
 /** Con d = { zona, on } guarda; sin d solo lee. Devuelve la zona, si está encendido y el pronóstico de esa zona. */
 function appMar(token, d) {
   return conSesion_(token, u => {
@@ -72,7 +73,7 @@ function appMar(token, d) {
     }
     let mar = null;
     if (e.zona) try { mar = marPronostico_([e.zona])[e.zona] || null; } catch (err) { console.error('mar: ' + err); }
-    return { ok: true, zona: e.zona, on: e.on, zonas: Object.keys(MAR_ZONAS).map(k => ({ k: k, n: MAR_ZONAS[k][0], lat: MAR_ZONAS[k][1], lon: MAR_ZONAS[k][2] })), mar: mar };
+    return { ok: true, zona: e.zona, on: e.on, zonas: marZonas_(), mar: mar };
   });
 }
 

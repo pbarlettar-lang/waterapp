@@ -24,26 +24,28 @@ function capitanesAprobados_() {
   return out;
 }
 
+/** Los 200 primeros, solo quienes lo activaron: [{ cod, nombre, estrellas, cap }]. El código nunca sale de aquí. También lo usa Base.gs. */
+function cursosTop_(filas) {
+  const sum = {};
+  filas.forEach(r => {
+    if (!si_(r[6])) return;
+    const cod = String(r[1]), s = sum[cod] = sum[cod] || { n: 0, f: '' };
+    s.n += Number(r[5]) || 0;
+    const f = fmtF_(r[0]); if (f > s.f) s.f = f;   // cuándo llegó a ese puntaje: desempata quien llegó antes
+  });
+  const caps = capitanesAprobados_();
+  return filas_().filter(a => sum[a[2]] && sum[a[2]].n > 0).map(a => {
+    const cap = caps[a[2]] || caps[norm_(a[6])], ape = String(a[4] || '').trim();
+    return { cod: String(a[2]), nombre: cap || (String(a[3]).trim().split(' ')[0] + (ape ? ' ' + ape[0].toUpperCase() + '.' : '')), estrellas: sum[a[2]].n, cap: !!cap, f: sum[a[2]].f };
+  }).sort((x, y) => y.estrellas - x.estrellas || (x.f < y.f ? -1 : x.f > y.f ? 1 : 0)).slice(0, 200);
+}
+
 /** Mis resultados, si salgo en el top, y el top (solo quienes lo activaron). */
 function appCursos(token) {
   return conSesion_(token, u => {
-    const filas = cursosFilas_(cursosHoja_()), mios = {}, sum = {};
-    let visible = PropertiesService.getScriptProperties().getProperty(cursosTope_(u.codigo)) === 'Sí';
-    filas.forEach(r => {
-      const cod = String(r[1]);
-      if (cod === u.codigo) mios[String(r[3])] = Number(r[4]) || 0;
-      if (!si_(r[6])) return;
-      const s = sum[cod] = sum[cod] || { n: 0, f: '' };
-      s.n += Number(r[5]) || 0;
-      const f = fmtF_(r[0]); if (f > s.f) s.f = f;   // cuándo llegó a ese puntaje: desempata quien llegó antes
-    });
-    const caps = capitanesAprobados_();
-    const top = filas_().filter(a => sum[a[2]] && sum[a[2]].n > 0).map(a => {
-      const cap = caps[a[2]] || caps[norm_(a[6])], ape = String(a[4] || '').trim();
-      return { nombre: cap || (String(a[3]).trim().split(' ')[0] + (ape ? ' ' + ape[0].toUpperCase() + '.' : '')), estrellas: sum[a[2]].n, cap: !!cap, yo: a[2] === u.codigo, f: sum[a[2]].f };
-    }).sort((x, y) => y.estrellas - x.estrellas || (x.f < y.f ? -1 : 1));
-    top.forEach(x => { delete x.f; });
-    return { ok: true, mios: mios, visible: visible, top: top.slice(0, 200) };
+    const filas = cursosFilas_(cursosHoja_()), mios = {}, visible = PropertiesService.getScriptProperties().getProperty(cursosTope_(u.codigo)) === 'Sí';
+    filas.forEach(r => { if (String(r[1]) === u.codigo) mios[String(r[3])] = Number(r[4]) || 0; });
+    return { ok: true, mios: mios, visible: visible, top: cursosTop_(filas).map(x => ({ nombre: x.nombre, estrellas: x.estrellas, cap: x.cap, yo: x.cod === u.codigo })) };
   });
 }
 
