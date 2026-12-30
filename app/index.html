@@ -715,11 +715,16 @@ ${PRONTO()}
 </form>
 <p style="margin-top:26px">¿Aún no eres afiliado? <a href="/#afiliate">Afíliate gratis</a></p>
 </div>`;
+async function adentro(token) {
+  S.token = token; ls.set('wa_token', token); ls.set('wa_pend', null);
+  const dd = ls.get('wa_dest', null); ls.set('wa_dest', null); location.hash = dd && Date.now() - dd.t < 864e5 ? dd.h : '#/';
+  await render(); PUSH.sincronizar();
+}
 V.login.mount = () => {
   let id = '';
   /* Con el código en camino queda solo lo necesario: el aviso de instalar tapaba la casilla del código. */
   const paso2 = si => { $('#f1').classList.toggle('hide', si); $('#f2').classList.toggle('hide', !si); document.body.classList.toggle('en-codigo', si); };
-  const qs = new URLSearchParams(location.search), pre = qs.get('id'), lu = qs.get('u'), lc = qs.get('c');
+  const qs = new URLSearchParams(location.search), pre = qs.get('id'), lu = qs.get('u'), lc = qs.get('c'), enl = qs.get('e');
   const pend = ls.get('wa_pend', null);
   if (navigator.standalone === true) $('#pistaApp').classList.remove('hide');
   const solo6 = v => String(v || '').replace(/\D/g, '').slice(0, 6);
@@ -729,7 +734,16 @@ V.login.mount = () => {
     $('#pegar').classList.remove('hide');
     $('#pegar').onclick = async () => { try { const v = solo6(await navigator.clipboard.readText()); if (v.length !== 6) throw 0; otp.value = v; $('#f2').requestSubmit(); } catch (_) { toast('No encontramos un código copiado. Escríbelo o mantén presionado para pegar.'); } };
   }
-  if (lu && solo6(lc).length === 6) {
+  if (enl) {
+    // Botón del correo de bienvenida: entra sin código. Si ya se usó o venció, se pide un código normal.
+    history.replaceState(null, '', location.pathname + location.hash);
+    const b = $('#f1 button'); b.disabled = true; b.textContent = 'Entrando…'; $('#f1').id.value = enl.split('.')[0];
+    api('appEntrarEnlace', enl).then(async r => {
+      if (r && r.ok) return adentro(r.token);
+      b.disabled = false; b.textContent = 'Enviarme el código';
+      if (r && r.pedir) { toast('Ese botón ya se usó o venció. Te enviamos un código.'); $('#f1').requestSubmit(); } else $('#f1').id.value = '';
+    }).catch(err => { b.disabled = false; b.textContent = 'Enviarme el código'; toast(err.message); });
+  } else if (lu && solo6(lc).length === 6) {
     // Botón "Entrar con un toque" del correo: el código ya viene en el enlace
     id = lu; history.replaceState(null, '', location.pathname + location.hash);
     paso2(true); $('#enviado').textContent = 'Entrando con tu código…';
@@ -743,7 +757,7 @@ V.login.mount = () => {
     try { id = e.target.id.value.trim(); const r = await api('appPedirCodigo', id); if (!r.ok) throw new Error(r.error); ls.set('wa_pend', { id, correo: r.correo, t: Date.now() }); $('#enviado').textContent = 'Te enviamos un código a ' + r.correo + '. Usa el del correo más reciente y revisa también la carpeta de spam.' + (/@(hotmail|outlook|live|msn)\./i.test(r.correo) ? ' En Hotmail u Outlook suele llegar a «Correo no deseado»: búscalo ahí y márcalo como «No es correo no deseado».' : ''); ultimo = ''; $('#f2').otp.value = ''; paso2(true); $('#f2').otp.focus(); }
     catch (err) { toast(err.message); } b.disabled = false; b.textContent = 'Enviarme el código'; };
   $('#f2').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button:not([type=button])'); if (b.disabled) return; b.disabled = true;
-    try { ultimo = solo6(e.target.otp.value); const r = await api('appVerificar', id, ultimo); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); ls.set('wa_pend', null); { const dd = ls.get('wa_dest', null); ls.set('wa_dest', null); location.hash = dd && Date.now() - dd.t < 864e5 ? dd.h : '#/'; } await render(); PUSH.sincronizar(); }
+    try { ultimo = solo6(e.target.otp.value); const r = await api('appVerificar', id, ultimo); if (!r.ok) throw new Error(r.error); await adentro(r.token); }
     catch (err) { toast(err.message); } b.disabled = false; };
   $('#otro').onclick = () => { ls.set('wa_pend', null); paso2(false); };
 };
@@ -2609,7 +2623,7 @@ V.licencia.mount = async () => {
   };
 };
 V.perfil = () => { const u = S.datos.usuario; return `${cab('Mi perfil','inicio')}<div class="pad"><div class="cd" style="text-align:center"><img src="${CAP}" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover"><h2 class="disp" style="margin:10px 0 0;font-size:22px">${esc(u.nombre)}</h2><p class="k" style="color:var(--lime);margin:6px 0 0">Afiliado fundador N° ${esc(u.numero)}</p><p class="mut" style="font-size:14px">Código ${esc(u.codigo)} · ${esc(u.referidos)} referido(s)</p><button class="btn" id="historiaP" style="margin-top:6px;min-height:42px;background:var(--lime);color:var(--ink)">📸 Compártelo en tu historia</button></div>
-<a class="cd lnk" href="#/aprende" style="margin-top:12px;align-items:center">${APRENDE.estrella(22, true)}<strong style="flex:1">Mis estrellas</strong><strong style="font-size:18px">${APRENDE.total()}</strong></a>
+${u.sinConfirmar ? `<div class="cd" style="margin-top:12px"><strong style="display:block">Confirma tu correo</strong><p class="mut" style="margin:4px 0 12px;font-size:14px;line-height:1.45;overflow-wrap:anywhere"><span>Con él entras desde otro celular:</span> <strong translate="no">${esc(u.sinConfirmar)}</strong>. <a href="#/buzon">¿Está mal escrito?</a></p><button type="button" class="btn aq w" id="confCorreo" style="min-height:46px">Enviarme un código</button></div>` : ''}<a class="cd lnk" href="#/aprende" style="margin-top:12px;align-items:center">${APRENDE.estrella(22, true)}<strong style="flex:1">Mis estrellas</strong><strong style="font-size:18px">${APRENDE.total()}</strong></a>
 <button type="button" class="cd lnk" id="crewPerfil" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('foto','var(--gold)')}<strong>Mi foto y apodo en Crew</strong></button>
 ${BOTES.enlace()}${anioFila()}${JUEGO.fila()}<div id="misPtos"></div>
 <div id="misEmp">${misEmpresas()}</div>
@@ -2623,7 +2637,19 @@ ${INST.disponible() ? `<a class="cd lnk" href="#" id="instPerfil" style="margin-
 <p class="mut" style="font-size:13px;line-height:1.5;margin-top:16px">Tus datos se tratan según la Ley 1581 de 2012. Water App es operada por ILTS S.A.S. <a href="/privacidad/" target="_blank" rel="noopener">Política de privacidad</a>.</p>
 <button class="btn sec w" id="salir" style="margin-top:10px">Cerrar sesión</button>
 <button class="btn sec w" id="borrarCuenta" style="margin-top:10px;background:transparent;color:var(--muted);border:1px solid var(--line, #444)">Eliminar mi cuenta</button></div>`; };
-V.perfil.mount = () => { PUNTOS.lista($('#misPtos'), { mio: true }); JUEGO.montarFila(); $('#crewPerfil').onclick = () => CREW.perfil(); montarMisEmpresas(); montarInvCap(); $('#salir').onclick = salir; $('#borrarCuenta').onclick = borrarCuenta; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil(); $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
+V.perfil.mount = () => { if ($('#confCorreo')) $('#confCorreo').onclick = confirmarCorreo; PUNTOS.lista($('#misPtos'), { mio: true }); JUEGO.montarFila(); $('#crewPerfil').onclick = () => CREW.perfil(); montarMisEmpresas(); montarInvCap(); $('#salir').onclick = salir; $('#borrarCuenta').onclick = borrarCuenta; if (S.datos.usuario.admin) { marcarSol(); cargarSol(); } PUSH.montarPerfil(); $('#historiaP').onclick = () => { const u = S.datos.usuario; HISTORIA.abrir({ nombre: u.nombre, numero: u.numero, link: u.link }); }; const ip = $('#instPerfil'); if (ip) ip.onclick = e => { e.preventDefault(); INST.mostrar(true); }; };
+
+/* Quien entró al inscribirse confirma su correo cuando quiera, sin salir de la app. */
+async function confirmarCorreo() {
+  const b = $('#confCorreo'), u = S.datos.usuario; b.disabled = true;
+  try { const r = await api('appPedirCodigo', u.codigo); if (!r.ok) throw new Error(r.error); } catch (e) { b.disabled = false; return toast(e.message); }
+  b.disabled = false;
+  modal(`<h2 class="t" style="font-size:22px">Confirma tu correo</h2><p class="mut" style="line-height:1.5">Te enviamos un código. Revisa también la carpeta de spam.</p><form><label class="f">Código de 6 dígitos<input class="in" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required style="letter-spacing:6px;font-size:22px;text-align:center"></label><button class="btn w" style="margin-top:14px">Confirmar</button></form><button type="button" class="btn sec w" data-close style="margin-top:10px">Ahora no</button>`, m => {
+    m.querySelector('form').onsubmit = async e => { e.preventDefault(); const k = e.target.querySelector('button'); k.disabled = true;
+      try { const r = await api('appVerificar', u.codigo, e.target.otp.value); if (!r.ok) throw new Error(r.error); S.token = r.token; ls.set('wa_token', r.token); m.remove(); await cargar(true); await render(); PUSH.sincronizar(); toast('Listo, tu correo quedó confirmado.'); }
+      catch (err) { k.disabled = false; toast(err.message); } };
+  });
+}
 
 /* Eliminar cuenta (lo exigen Google Play y App Store): la solicitud llega al buzón de los administradores, que borran los datos en máx. 15 días hábiles. */
 function borrarCuenta() {
