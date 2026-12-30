@@ -13,7 +13,7 @@
  *
  * Archivos: viven en Cloudflare R2 (servidor-archivos/worker.js). Aquí se firman los permisos con ARCH_SECRETO. Sin la propiedad ARCH_URL,
  *   todo funciona pero no se ofrece adjuntar.
- * API (lista "permitidas" de WhatsApp.gs): appBita, appBitaAnotar, appBitaMarcar, appBitaInvitar, appBitaResponder, appBitaQuitar, appBitaPase, appBitaInventario, appBitaUbicar, appBitaMotores.
+ * API (lista "permitidas" de WhatsApp.gs): appBita, appBitaAnotar, appBitaMarcar, appBitaInvitar, appBitaResponder, appBitaQuitar, appBitaPase, appBitaInventario, appBitaUbicar, appBitaMotores, appBitaCotizar.
  */
 const BITA_COLS = ['ID', 'Dueño', 'ID bote', 'Rol', 'Persona', 'Nombre', 'Estado', 'Fecha', 'Clave', 'Vence (ms)', 'Ubicación'];
 const BITA_MAX = 8, BITA_VER = 80, BITA_DIAS = 7;
@@ -40,7 +40,7 @@ function bitaAcceso_(u, ref, rel) {
 function bitaDe_(dueno, bote, filas, viejo) {
   return filas.filter(x => String(x.r[1]) === dueno && String(x.r[8] || viejo) === bote).map(x => {
     const r = x.r; let a = []; try { a = JSON.parse(puntoLee_(r[15]) || '[]'); } catch (e) {}
-    return { fila: x.fila, id: String(r[9]), reg: bitaDia_(r[0], 16), fecha: bitaDia_(r[2]), hora: bitaHora_(r[10]), tipo: String(r[3]), detalle: puntoLee_(r[4]), horas: Number(r[5]) || 0, costo: Number(r[6]) || 0, taller: puntoLee_(r[7]), quien: String(r[11] || dueno), rol: String(r[12] || 'dueno'), destino: puntoLee_(r[13]), personas: Number(r[14]) || 0, arch: a, estado: String(r[16]), mot: invJson_(r[17], null) };
+    return { fila: x.fila, id: String(r[9]), reg: bitaDia_(r[0], 16), fecha: bitaDia_(r[2]), hora: bitaHora_(r[10]), tipo: String(r[3]), detalle: puntoLee_(r[4]), horas: Number(r[5]) || 0, costo: Number(r[6]) || 0, taller: puntoLee_(r[7]), quien: String(r[11] || dueno), rol: String(r[12] || 'dueno'), destino: puntoLee_(r[13]), personas: Number(r[14]) || 0, arch: a, estado: String(r[16]), mot: invJson_(r[17], null), faltan: String(r[18] || '') };
   }).sort((a, b) => (b.fecha + ' ' + b.hora).localeCompare(a.fecha + ' ' + a.hora) || b.fila - a.fila);
 }
 /** Dónde está el bote según lo último que se anotó. */
@@ -52,11 +52,11 @@ function bitaEstado_(l) {
 /** Lo que esta persona puede ver de un registro, o null. */
 function bitaVer_(r, A, yo, nom) {
   const suyo = r.quien === yo, todo = A.rol === 'dueno' || suyo, marina = A.rol === 'marina' && !suyo;
-  if (marina && (r.tipo === 'Combustible' || r.tipo === 'Compra' || BITA_TIPOS.indexOf(r.tipo) < 0 && !/^Mantenimiento$/.test(r.tipo) || r.reg < A.desde)) return null;
+  if (marina && (r.tipo === 'Combustible' || r.tipo === 'Compra' || BITA_TIPOS.indexOf(r.tipo) < 0 && !/^Mantenimiento$/.test(r.tipo) || r.reg < A.desde && !(r.tipo === 'Daño' && !r.estado))) return null;   // lo que sigue malo lo ve aunque sea de antes
   const o = { id: r.id, fecha: r.fecha, hora: r.hora, tipo: r.tipo, detalle: r.detalle, horas: r.horas, mot: r.mot, taller: r.taller, por: suyo ? '' : nom(r), rol: r.rol, mio: suyo, estado: r.estado, tarde: r.id && r.reg.slice(0, 10) !== r.fecha ? r.reg.slice(0, 10) : '' };
   if (marina && r.tipo === 'Zarpe') o.detalle = ''; else if (r.tipo === 'Zarpe') { o.destino = r.destino; o.personas = r.personas; }
-  if (todo) o.costo = r.costo;
-  o.arch = r.arch.filter(a => todo || !a.f).map(a => ({ n: a.n, t: a.t, u: archVer_(a) })).filter(a => a.u);
+  if (todo) o.costo = r.costo; if (r.faltan) o.faltan = r.faltan.split(',');
+  o.arch = r.arch.filter(a => todo || !a.f).map(a => a.v ? { n: a.n, t: a.t, v: a.v, u: archVer_(a) } : { n: a.n, t: a.t, u: archVer_(a) }).filter(a => a.u);
   return o;
 }
 
@@ -65,7 +65,7 @@ function bitaTodo_(u, ref, extra) {
   const yo = String(u.codigo), rel = bitaRel_(), B = filasDe_('botes').map((r, i) => ({ fila: i + 2, r: r })), F = filasDe_('bitacora').map((r, i) => ({ fila: i + 2, r: r })), gente = {}, bot = {};
   filas_().forEach(f => { gente[String(f[2])] = nombreCorto_(f); });
   const nomDe = c => gente[c] || 'Alguien', suyos = c => bot[c] = bot[c] || (() => { const l = B.filter(x => String(x.r[0]) === c); return { l: botesDe_(c, l), viejo: l.length ? boteId_(l[0].r) : '' }; })();
-  const act = rel.filter(x => x.estado === 'aceptado'), regs = (d, b) => bitaDe_(d, b, F, suyos(d).viejo);
+  const cots = cotDe_(), act = rel.filter(x => x.estado === 'aceptado'), regs = (d, b) => bitaDe_(d, b, F, suyos(d).viejo);
   const nomR = x => x.rol === 'marina' ? x.nombre || nomDe(x.persona) : nomDe(x.persona);
   const L = suyos(yo).l.map(b => ({ ref: b.id, rol: 'dueno', dueno: yo, b: b, desde: '' }))
     .concat(act.filter(x => x.persona === yo).map(x => ({ ref: x.id, rol: x.rol, dueno: x.dueno, b: suyos(x.dueno).l.find(b => b.id === x.bote), desde: x.fecha, como: x.rol === 'marina' ? x.nombre : '' })).filter(x => x.b));
@@ -74,7 +74,9 @@ function bitaTodo_(u, ref, extra) {
   const botes = L.map(x => {
     const l = x.l = regs(x.dueno, x.b.id), con = x.con = act.filter(y => y.dueno === x.dueno && y.bote === x.b.id);
     return { ref: x.ref, rol: x.rol, nombre: x.b.nombre, tipo: x.b.tipo, eslora: x.b.eslora, dueno: x.rol === 'dueno' ? '' : nomDe(x.dueno), como: x.como || '', donde: bitaEstado_(l), ult: ult(x), marina: con.some(y => y.rol === 'marina'), capitan: con.some(y => y.rol === 'capitan'),
-      pide: l.filter(r => r.tipo === 'Pedido' && !r.estado).slice(0, 5).map(r => ({ id: r.id, t: r.detalle, por: r.quien === yo ? '' : nomDe(r.quien) })).concat(x.rol === 'marina' ? [] : con.filter(y => y.rol === 'marina' && y.ubi === 'pide').map(y => ({ id: y.id, ubi: 1, t: '', por: nomR(y) }))) };
+      malo: l.filter(r => r.tipo === 'Daño' && !r.estado).length,
+      pide: l.filter(r => r.tipo === 'Pedido' && !r.estado).slice(0, 5).map(r => ({ id: r.id, t: r.detalle, por: r.quien === yo ? '' : nomDe(r.quien) })).concat(x.rol === 'marina' ? [] : con.filter(y => y.rol === 'marina' && y.ubi === 'pide').map(y => ({ id: y.id, ubi: 1, t: '', por: nomR(y) })))
+        .concat(cots.filter(q => q.dueno === x.dueno && q.bote === x.b.id && (x.rol === 'marina' ? q.marina === x.ref && (q.e === 'pedida' || q.e === 'aceptada') : x.rol === 'dueno' && q.e === 'enviada')).map(q => ({ id: q.id, cot: q.e, t: q.que, por: x.rol === 'marina' ? nomDe(x.dueno) : nomR(rel.find(y => y.id === q.marina) || { rol: 'marina', nombre: 'Marina' }) }))) };
   });
   const inv = x => ({ id: x.id, rol: x.rol, como: x.rol === 'marina' ? x.nombre : '', de: nomDe(x.dueno), bote: (suyos(x.dueno).l.find(b => b.id === x.bote) || {}).nombre || '', con: act.filter(y => y.dueno === x.dueno && y.bote === x.bote).map(nomR) });
   const out = { ok: true, botes: botes, invitaciones: rel.filter(x => x.persona === yo && x.estado === 'pendiente').map(inv).filter(x => x.bote), archivos: archListo_() };
@@ -83,7 +85,9 @@ function bitaTodo_(u, ref, extra) {
   if (s) {
     const A = { rol: s.rol, desde: s.desde }, nom = nomReg(s.dueno, s.b.id);
     const v = s.l.map(r => bitaVer_(r, A, yo, nom)).filter(Boolean), b = s.b;
-    out.sel = { ref: s.ref, registros: v.filter((r, i) => i < BITA_VER || r.tipo === 'Compra').slice(0, 300), total: v.length, horas: b.horas, intervalo: b.intervalo, ultimoAceite: b.ultimoAceite, motOk: b.motOk, mot: s.rol === 'marina' ? b.mot.map(x => ({ h: x.h })) : b.mot, inv: s.rol === 'marina' ? null : invDe_(s.dueno, b.id, nomDe), ubi: ubiVer_(s, rel.find(x => x.id === s.ref), nomDe),
+    const Q = cots.filter(q => q.dueno === s.dueno && q.bote === b.id), malo = v.filter(r => r.tipo === 'Daño' && !r.estado);
+    Q.forEach(q => { const r = q.e === 'hecha' && v.find(z => z.id === q.arreglo); if (r && r.costo && r.costo !== q.precio && (s.rol === 'dueno' || q.marina === s.ref)) r.cotizo = q.precio; });
+    out.sel = { malo: malo.slice(0, 30), cots: Q.map(q => cotVer_(q, s, malo, nomR(rel.find(y => y.id === q.marina) || { rol: 'marina', nombre: 'Marina' }), q.pidio === yo ? '' : nomDe(q.pidio))).filter(Boolean).slice(0, 40), ref: s.ref, registros: v.filter((r, i) => i < BITA_VER || r.tipo === 'Compra').slice(0, 300), total: v.length, horas: b.horas, intervalo: b.intervalo, ultimoAceite: b.ultimoAceite, motOk: b.motOk, mot: s.rol === 'marina' ? b.mot.map(x => ({ h: x.h })) : b.mot, inv: s.rol === 'marina' ? null : invDe_(s.dueno, b.id, nomDe), ubi: ubiVer_(s, rel.find(x => x.id === s.ref), nomDe),
       gente: s.rol === 'dueno' ? rel.filter(x => x.dueno === yo && x.bote === b.id && (x.estado === 'aceptado' || x.estado === 'pendiente' || (x.estado === 'enlace' && x.vence > Date.now()))).map(x => ({ id: x.id, rol: x.rol, nombre: x.persona && x.rol === 'capitan' ? nomDe(x.persona) : x.nombre || nomDe(x.persona), quien: x.rol === 'marina' && x.estado === 'aceptado' ? nomDe(x.persona) : '', espera: x.estado !== 'aceptado', ubi: x.ubi, clave: x.estado === 'enlace' ? x.clave : '' }))
         : [{ rol: 'dueno', nombre: nomDe(s.dueno) }].concat(s.con.filter(x => x.persona !== yo).map(x => s.rol === 'capitan' && x.rol === 'marina' ? { rol: x.rol, nombre: nomR(x), id: x.id, ubi: x.ubi } : { rol: x.rol, nombre: nomR(x) })) };
   }
@@ -154,7 +158,7 @@ function appBitaResponder(token, id, si) {
 /** El dueño quita a alguien (o cancela la invitación), o la persona deja de llevar el bote. Lo anotado se queda. */
 function appBitaQuitar(token, id, ref) {
   return conSesion_(token, u => {
-    viajeConLock_(() => { const x = bitaRel_().find(y => y.id === String(id) && (y.dueno === String(u.codigo) || y.persona === String(u.codigo))); if (x) { bitaHoja_().getRange(x.fila, 7).setValue('quitado'); ubiBorrar_(x.dueno, x.bote); } });
+    viajeConLock_(() => { const x = bitaRel_().find(y => y.id === String(id) && (y.dueno === String(u.codigo) || y.persona === String(u.codigo))); if (x) { bitaHoja_().getRange(x.fila, 7).setValue('quitado'); ubiBorrar_(x.dueno, x.bote); if (x.rol === 'marina') cotCierra_(q => q.marina === x.id && COT_ABIERTA.test(q.e), 'cancelada'); } });
     return bitaTodo_(u, ref);
   });
 }
@@ -170,22 +174,30 @@ function appBitaAnotar(token, ref, d) {
     if (otra && (cuando > ya || d.fecha < '2000-01-01')) return { ok: false, error: 'Esa fecha todavía no llega.' };
     const uid = /^[a-z0-9]{12,40}$/.test(String(d.uid || '')) ? 'R' + d.uid : bitaId_('R'); let repetido = false, toca = '';
     if (!bitaCupo_(u, 'nota', 200)) return { ok: false, error: 'Anotaste muchísimo hoy. Sigue mañana.' };
-    const car = archCarpeta_(A.dueno, A.bote.id), arch = (Array.isArray(d.arch) ? d.arch : []).filter(a => a && archClaveOk_(a.k, car)).slice(0, ARCH_MAX).map(a => ({ k: String(a.k), n: String(a.n || 'Archivo').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 60) || 'Archivo', t: String(a.t || '').slice(0, 80), f: a.f ? 1 : 0 }));
+    const car = archCarpeta_(A.dueno, A.bote.id), arch = (Array.isArray(d.arch) ? d.arch : []).filter(a => a && archClaveOk_(a.k, car)).slice(0, ARCH_MAX + FOTO_VISTAS.length).map(a => Object.assign({ k: String(a.k), n: String(a.n || 'Archivo').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 60) || 'Archivo', t: String(a.t || '').slice(0, 80), f: a.f ? 1 : 0 }, FOTO_VISTAS.indexOf(a.v) >= 0 && (tipo === 'Zarpe' || tipo === 'Regreso') ? { v: a.v, f: 0 } : {}));
+    const faltan = (tipo === 'Zarpe' || tipo === 'Regreso') && !otra && Array.isArray(d.faltan) ? FOTO_VISTAS.filter(v => d.faltan.indexOf(v) >= 0 && !arch.some(a => a.v === v)).join(',') : '', roto = tipo === 'Regreso' && d.dano && t('detalle', 300);
     viajeConLock_(() => {
       const sh = hojaAlDia_('bitacora'); if (filasDe_('bitacora').some(r => String(r[9]) === uid && String(r[1]) === A.dueno)) { repetido = true; return; }   // la app reintentó sin señal
       const viaje = tipo === 'Zarpe', con = viaje || tipo === 'Pedido' ? [] : (Array.isArray(d.motores) ? d.motores.slice(0, MOT_MAX) : [d.horas]).map(motNum_), horas = con.find(x => x) || '';
       sh.appendRow(["'" + ya, A.dueno, "'" + cuando.slice(0, 10), tipo, viaje ? '' : puntoTexto_(t('detalle', 300), 300), horas, tipo === 'Pedido' || viaje ? '' : n('costo', 1e11), tipo === 'Arreglo' || tipo === 'Compra' ? puntoTexto_(t('taller', 80), 80) : '', A.bote.id,
-        uid, "'" + cuando.slice(11, 16), yo, A.rol, viaje ? puntoTexto_(t('destino', 80), 80) : '', viaje ? n('personas', 500) : '', arch.length ? "'" + JSON.stringify(arch) : '', tipo === 'Arreglo' && d.sigue ? 'Taller' : '', con.filter(x => x).length > 1 || (con.length > 1 && horas) ? "'" + JSON.stringify(con) : '']);
+        uid, "'" + cuando.slice(11, 16), yo, A.rol, viaje ? puntoTexto_(t('destino', 80), 80) : '', viaje ? n('personas', 500) : '', arch.length ? "'" + JSON.stringify(arch) : '', tipo === 'Arreglo' && d.sigue ? 'Taller' : '', con.filter(x => x).length > 1 || (con.length > 1 && horas) ? "'" + JSON.stringify(con) : '', faltan]);
+      if (roto) { const suyas = arch.filter(a => !a.v && !a.f); sh.appendRow(["'" + ya, A.dueno, "'" + cuando.slice(0, 10), 'Daño', puntoTexto_(roto, 300), '', '', '', A.bote.id, uid + 'd', "'" + cuando.slice(11, 16), yo, A.rol, '', '', suyas.length ? "'" + JSON.stringify(suyas) : '', '', '', '']); }   // llegó con un daño: queda pendiente
       const hecho = tipo !== 'Arreglo' ? [] : Array.isArray(d.mant) ? d.mant.map(Number) : d.aceite ? con.map((x, i) => i) : [];
       if (horas || hecho.length) { const x = motFila_(A.dueno, A.bote.id); if (x) {
         const cada = Number(x.r[6]) || 100, antes = boteMot_(x.r), m = antes.map(y => ({ h: y.h, p: y.p })); con.forEach((h, i) => { if (!h) return; if (!m[i]) { while (m.length < i) m.push({ h: 0, p: null }); m[i] = { h: h, p: null }; } else if (h > m[i].h) m[i].h = h; });
         if (Array.isArray(d.motores)) while (m.length < con.length) m.push({ h: 0, p: null });   // dijo cuántos tiene aunque no sepa las horas de todos
         hecho.forEach(i => { const y = m[i], h = y && (con[i] || y.h); if (y && h) y.p = Math.round(Math.max(y.p || 0, h + cada) * 10) / 10; });
         boteMotGuarda_(x.fila, x.r, m); toca = motToca_(antes, m); } }
+      if (tipo === 'Arreglo' && !d.sigue) {
+        const q = d.cot && cotDe_().find(y => y.id === String(d.cot) && y.e === 'aceptada' && y.dueno === A.dueno && y.bote === A.bote.id && (A.rol !== 'marina' || y.marina === A.ref)), dn = (Array.isArray(d.danos) ? d.danos.map(String).slice(0, 30) : []).concat(q && q.dano ? [q.dano] : []);
+        if (q) cotPon_(q.fila, { e: 'hecha', arreglo: uid });
+        cotDe_().filter(y => y.dueno === A.dueno && y.bote === A.bote.id && dn.indexOf(y.dano) >= 0 && y.e === 'aceptada').forEach(y => cotPon_(y.fila, { e: 'hecha', arreglo: uid }));
+        if (dn.length) { filasDe_('bitacora').forEach((r, i) => { if (dn.indexOf(String(r[9])) >= 0 && String(r[1]) === A.dueno && String(r[8]) === A.bote.id && r[3] === 'Daño' && !String(r[16])) sh.getRange(i + 2, 17).setValue('Arreglado ' + uid); }); cotCierra_(y => y.dueno === A.dueno && y.bote === A.bote.id && dn.indexOf(y.dano) >= 0 && COT_ABIERTA.test(y.e), 'cancelada'); }
+      }
     });
     if (toca) motAvisa_(u, A, rel, toca);
     if (!repetido && (tipo === 'Zarpe' || tipo === 'Regreso')) ubiBorrar_(A.dueno, A.bote.id);
-    if (!repetido) try { bitaAvisar_(u, A, tipo, t('detalle', 120), cuando, rel); } catch (e) { console.error(e); }
+    if (!repetido) try { bitaAvisar_(u, A, roto ? 'Daño' : tipo, t('detalle', 120), cuando, rel, roto ? A.bote.nombre + ' volvió con un daño' : ''); } catch (e) { console.error(e); }
     return bitaTodo_(u, ref);
   });
 }
@@ -194,9 +206,11 @@ function appBitaMarcar(token, ref, id, que) {
   return conSesion_(token, u => {
     const yo = String(u.codigo), rel = bitaRel_(), A = bitaAcceso_(u, ref, rel); if (!A) return BITA_IDO; let r = null;
     viajeConLock_(() => {
-      const F = filasDe_('bitacora'), i = F.findIndex(x => String(x[9]) === String(id) && id && String(x[1]) === A.dueno && String(x[8]) === A.bote.id); if (i < 0 || /^(Anulado|Listo)/.test(F[i][16])) return;
+      const F = filasDe_('bitacora'), i = F.findIndex(x => String(x[9]) === String(id) && id && String(x[1]) === A.dueno && String(x[8]) === A.bote.id); if (i < 0 || /^(Anulado|Listo|Arreglado)/.test(F[i][16])) return;
       const suyo = String(F[i][11]) === yo; if (que === 'listo' ? F[i][3] !== 'Pedido' : /^(Inventario|Motores)$/.test(F[i][3]) || !(suyo || A.rol === 'dueno')) return;
       H('bitacora').getRange(i + 2, 17).setValue((que === 'listo' ? 'Listo ' : 'Anulado ') + hoy_()); r = F[i];
+      if (que !== 'listo' && r[3] === 'Daño') cotCierra_(q => q.dueno === A.dueno && q.dano === String(id) && COT_ABIERTA.test(q.e), 'cancelada');
+      if (que !== 'listo' && r[3] === 'Arreglo') { F.forEach((x, j) => { if (String(x[16]) === 'Arreglado ' + id && String(x[1]) === A.dueno) H('bitacora').getRange(j + 2, 17).setValue(''); }); cotDe_().filter(q => q.arreglo === String(id) && q.dueno === A.dueno && q.e === 'hecha').forEach(q => cotPon_(q.fila, { e: 'aceptada', arreglo: '' })); }   // el daño vuelve a estar pendiente
     });
     if (r && que === 'listo' && String(r[11]) !== yo) { const q = String(r[11]), x = rel.find(y => y.persona === q && y.estado === 'aceptado' && y.dueno === A.dueno && y.bote === A.bote.id), destino = q === A.dueno ? A.bote.id : x && x.id; if (destino) bitaAvisa_([q], A.bote.nombre + ': listo', puntoLee_(r[4]), destino); }
     return bitaTodo_(u, ref);
@@ -229,6 +243,77 @@ function appBitaInventario(token, ref, d) {
     });
     if (err) return { ok: false, error: err };
     if (menos && A.dueno !== yo) try { bitaAvisa_([A.dueno], 'Inventario de ' + A.bote.nombre, cam.join(' · ').slice(0, 150), A.bote.id); } catch (e) { console.error(e); }
+    return bitaTodo_(u, ref);
+  });
+}
+
+/* ---------- cotizaciones ----------
+   pedida → enviada → aceptada → hecha (al anotar el arreglo). También: rechazada (el dueño), no (la marina no puede) y cancelada.
+   El precio, el detalle y los archivos solo los ven el dueño y la marina que la mandó; otra marina ni sabe que existe. El capitán ve en qué va. Solo el dueño acepta. Aquí no se cobra nada. */
+const COT_COLS = ['ID', 'Dueño', 'ID bote', 'Marina (ID)', 'Persona', 'Daño (ID)', 'Qué', 'Pidió', 'Estado', 'Precio (COP)', 'Qué incluye', 'Días', 'Archivos', 'Nota', 'Creada', 'Actualizada', 'Arreglo (ID)'];
+const COT_ABIERTA = /^(pedida|enviada|aceptada)$/;
+const cotHoja_ = () => hoja_('Cotizaciones', COT_COLS);
+const cotDe_ = () => filasHoja_(cotHoja_(), COT_COLS.length).map((r, i) => ({ fila: i + 2, id: String(r[0]), dueno: String(r[1]), bote: String(r[2]), marina: String(r[3]), persona: String(r[4]), dano: String(r[5]), que: puntoLee_(r[6]), pidio: String(r[7]), e: String(r[8]), precio: Number(r[9]) || 0, incluye: puntoLee_(r[10]), dias: Number(r[11]) || 0, arch: invJson_(r[12], []), nota: puntoLee_(r[13]), creada: bitaDia_(r[14], 16), act: bitaDia_(r[15], 16), arreglo: String(r[16]) }));
+/** Cambia solo lo que venga en o. Se llama con el lock tomado. */
+function cotPon_(fila, o) {
+  const sh = cotHoja_(), c = { e: 9, precio: 10, incluye: 11, dias: 12, arch: 13, nota: 14, arreglo: 17 }; Object.keys(o).forEach(k => sh.getRange(fila, c[k]).setValue(k === 'incluye' || k === 'nota' ? puntoTexto_(o[k], 500) : k === 'arch' ? "'" + JSON.stringify(o[k]) : o[k]));
+  sh.getRange(fila, 16).setValue("'" + hoy_());
+}
+const cotCierra_ = (cual, e) => cotDe_().filter(cual).forEach(q => cotPon_(q.fila, { e: e }));
+/** Lo que esta persona puede ver de una cotización, o null. */
+function cotVer_(q, s, malo, marina, pidio) {
+  if (q.e === 'hecha' || q.e === 'cancelada' || s.rol === 'marina' && q.marina !== s.ref) return null;
+  if (q.dano && !malo.some(r => r.id === q.dano) && q.e !== 'aceptada') return null;
+  if (!q.dano && !COT_ABIERTA.test(q.e) && q.act < Utilities.formatDate(new Date(Date.now() - 7 * 864e5), ZONA, 'yyyy-MM-dd HH:mm')) return null;
+  const o = { id: q.id, dano: q.dano, que: q.que, e: q.e, marina: marina, mid: q.marina, por: pidio, f: q.act.slice(0, 10), h: q.act.slice(11, 16) };
+  if (s.rol !== 'capitan') { o.precio = q.precio; o.incluye = q.incluye; o.dias = q.dias; o.nota = q.nota; o.arch = q.arch.map(a => ({ n: a.n, t: a.t, u: archVer_(a) })).filter(a => a.u); }
+  return o;
+}
+/** d.que: 'pedir' {dano o detalle, marinas: [IDs]} (dueño o capitán) · 'mandar' {id o dano, precio, incluye, dias, arch} y 'no' {id, nota} (marina) · 'aceptar' {id, precio} y 'rechazar' {id, nota} (dueño) · 'cancelar' {id}. */
+function appBitaCotizar(token, ref, d) {
+  return conSesion_(token, u => {
+    d = d || {}; const yo = String(u.codigo), rel = bitaRel_(), A = bitaAcceso_(u, ref, rel); if (!A) return BITA_IDO;
+    const t = (k, m) => String(d[k] || '').trim().slice(0, m), M = rel.filter(x => x.estado === 'aceptado' && x.dueno === A.dueno && x.bote === A.bote.id && x.rol === 'marina'), b = A.bote.nombre, avisos = [], di = (cod, tit, txt, r) => { if (cod !== yo) avisos.push([cod, tit, txt, r]); };
+    const corta = s => s.length > 90 ? s.slice(0, 89) + '…' : s, malo = id => filasDe_('bitacora').find(r => id && String(r[9]) === String(id) && String(r[1]) === A.dueno && String(r[8]) === A.bote.id && r[3] === 'Daño' && !String(r[16]));
+    if (!bitaCupo_(u, 'cot', 80)) return { ok: false, error: 'Hiciste muchos cambios hoy. Sigue mañana.' };
+    const nueva = (m, dano, que, e) => { const id = bitaId_('Q'); cotHoja_().appendRow([id, A.dueno, A.bote.id, m.id, m.persona, dano, puntoTexto_(que, 300), yo, e, '', '', '', '', '', "'" + hoy_(), "'" + hoy_(), '']); return cotDe_().find(q => q.id === id); };
+    const err = viajeConLock_(() => {
+      const L = cotDe_().filter(q => q.dueno === A.dueno && q.bote === A.bote.id), q = L.find(x => x.id === String(d.id || '')), ya = 'Esa cotización ya cambió. Mírala otra vez.';
+      if (d.que === 'pedir') {
+        if (A.rol === 'marina') return 'La cotización la piden el dueño o el capitán.'; const r = d.dano ? malo(d.dano) : null; if (d.dano && !r) return 'Eso ya se arregló.';
+        const que = r ? puntoLee_(r[4]) : t('detalle', 300); if (!que) return 'Escribe qué quieres cotizar.';
+        const a = M.filter(x => (Array.isArray(d.marinas) ? d.marinas : []).indexOf(x.id) >= 0); if (!a.length) return 'Escoge a qué marina.';
+        a.forEach(m => { const v = r && L.find(x => x.dano === String(d.dano) && x.marina === m.id && x.e !== 'cancelada' && x.e !== 'hecha'); if (v && COT_ABIERTA.test(v.e)) return; if (!r && L.some(x => !x.dano && x.marina === m.id && x.que === que && x.e === 'pedida')) return; if (v) cotPon_(v.fila, { e: 'pedida', nota: '' }); else nueva(m, r ? String(d.dano) : '', que, 'pedida'); di(m.persona, 'Te piden una cotización', b + ': ' + corta(que), m.id); });
+        return '';
+      }
+      if (d.que === 'mandar') {
+        const m = A.rol === 'marina' && M.find(x => x.id === A.ref); if (!m) return 'La cotización la manda la marina.';
+        const precio = Math.round(Number(d.precio)); if (!(precio > 0 && precio <= 1e11)) return 'Escribe el precio.'; if (!t('incluye', 500)) return 'Escribe qué incluye.';
+        let x = q; if (x && x.marina !== m.id) return ya; if (!x) { const r = malo(d.dano); if (!r) return 'Eso ya se arregló.'; x = L.find(y => y.dano === String(d.dano) && y.marina === m.id && y.e !== 'cancelada' && y.e !== 'hecha') || nueva(m, String(d.dano), puntoLee_(r[4]), 'pedida'); }
+        if (!/^(pedida|enviada|rechazada|no)$/.test(x.e)) return ya;
+        const car = archCarpeta_(A.dueno, A.bote.id), arch = (Array.isArray(d.arch) ? d.arch : []).filter(a => a && archClaveOk_(a.k, car)).slice(0, 3).map(a => ({ k: String(a.k), n: String(a.n || 'Archivo').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 60) || 'Archivo', t: String(a.t || '').slice(0, 80) })), dias = Math.round(Number(d.dias));
+        cotPon_(x.fila, { e: 'enviada', precio: precio, incluye: t('incluye', 500), dias: dias > 0 && dias < 1000 ? dias : '', arch: arch.length ? arch : d.conserva ? x.arch : [], nota: '' });
+        di(A.dueno, m.nombre + ' te mandó una cotización', b + ': ' + corta(x.que) + '. Toca para verla.', A.bote.id); return '';
+      }
+      if (!q) return ya; const m = rel.find(x => x.id === q.marina) || {}, mia = A.rol === 'marina' && q.marina === A.ref;
+      if (d.que === 'no') { if (!mia || q.e !== 'pedida') return ya; cotPon_(q.fila, { e: 'no', nota: t('nota', 200) }); [A.dueno].concat(q.pidio !== A.dueno && rel.some(x => x.persona === q.pidio && x.estado === 'aceptado' && x.dueno === A.dueno && x.bote === A.bote.id) ? [q.pidio] : []).forEach(c => di(c, m.nombre + ' no puede hacerlo', b + ': ' + corta(q.que), c === A.dueno ? A.bote.id : (rel.find(x => x.persona === c && x.estado === 'aceptado' && x.dueno === A.dueno && x.bote === A.bote.id) || {}).id)); return ''; }
+      if (d.que === 'aceptar' || d.que === 'rechazar') {
+        if (A.rol !== 'dueno') return 'Solo el dueño del bote decide.'; if (q.e !== 'enviada') return ya;
+        if (d.que === 'rechazar') { cotPon_(q.fila, { e: 'rechazada', nota: t('nota', 200) }); di(q.persona, 'No aceptaron la cotización', b + ': ' + corta(q.que), q.marina); return ''; }
+        if (Number(d.precio) !== q.precio) return 'La marina cambió el precio. Míralo otra vez antes de aceptar.';
+        cotPon_(q.fila, { e: 'aceptada' }); di(q.persona, 'Aceptaron tu cotización', b + ': ' + corta(q.que), q.marina);
+        rel.filter(x => x.rol === 'capitan' && x.estado === 'aceptado' && x.dueno === A.dueno && x.bote === A.bote.id).slice(0, 4).forEach(x => di(x.persona, m.nombre + ' va a arreglar ' + b, corta(q.que), x.id));
+        if (q.dano) L.filter(x => x.dano === q.dano && x.id !== q.id && /^(pedida|enviada)$/.test(x.e)).forEach(x => { cotPon_(x.fila, { e: 'rechazada', nota: 'Escogieron otra cotización.' }); di(x.persona, 'Escogieron otra cotización', b + ': ' + corta(x.que), x.marina); });
+        return '';
+      }
+      if (d.que === 'cancelar') {
+        if (!COT_ABIERTA.test(q.e) || A.rol === 'capitan' && q.e !== 'pedida' || A.rol === 'marina' && !(mia && q.e === 'enviada')) return ya;
+        cotPon_(q.fila, { e: 'cancelada' }); if (A.rol === 'marina') di(A.dueno, m.nombre + ' retiró su cotización', b + ': ' + corta(q.que), A.bote.id); else di(q.persona, 'Cancelaron la cotización', b + ': ' + corta(q.que), q.marina); return '';
+      }
+      return 'No entendimos.';
+    });
+    if (err) return Object.assign({ cambio: true }, bitaTodo_(u, ref), { ok: false, error: err });
+    avisos.slice(0, 10).forEach(a => bitaAvisa_([a[0]], a[1], a[2], a[3]));
     return bitaTodo_(u, ref);
   });
 }
@@ -318,17 +403,18 @@ function appBitaUbicar(token, ref, d) {
 /* ---------- avisos ---------- */
 /* Van con el nombre "Bitácora": Push.gs nunca deja que tapen un SOS que el celular no ha recibido. */
 const bitaAvisa_ = (codigos, titulo, texto, ref) => codigos.forEach(c => { try { enviarAviso_({ codigo: c, nombre: 'Bitácora' }, puntoTexto_(titulo, 60).slice(1), texto, '/app/#/bitacora' + (ref ? '/' + ref : ''), false, c); } catch (e) { console.error(e); } });
-function bitaAvisar_(u, A, tipo, detalle, cuando, rel) {
+function bitaAvisar_(u, A, tipo, detalle, cuando, rel, titulo) {
   const quien = { Zarpe: ['dueno'], Regreso: ['dueno'], Compra: ['dueno'], Lavada: ['dueno', 'capitan'], Arreglo: ['dueno', 'capitan'], 'Daño': ['dueno', 'capitan', 'marina'], Pedido: ['marina', 'capitan'] }[tipo]; if (!quien) return;   // tanquear no avisa
   if (cuando.slice(0, 10) !== hoy_().slice(0, 10)) return;   // lo que se anota de otro día tampoco
   const b = A.bote.nombre, yo = String(u.codigo), G = rel.filter(x => x.estado === 'aceptado' && x.dueno === A.dueno && x.bote === A.bote.id), hayMarina = G.some(x => x.rol === 'marina'), mia = G.find(x => x.persona === yo), por = mia && mia.rol === 'marina' ? mia.nombre : nombreCompleto_(u);
-  const tit = { Zarpe: b + ' salió', Regreso: b + ' volvió', Lavada: b + ' quedó lavado', Arreglo: 'Arreglo en ' + b, Compra: 'Compra para ' + b, 'Daño': 'Daño en ' + b, Pedido: por + ' pide' }[tipo], txt = tipo === 'Pedido' ? b + ': ' + detalle : (detalle ? detalle + ' · ' : '') + 'Anotó ' + por;
+  const tit = titulo || { Zarpe: b + ' salió', Regreso: b + ' volvió', Lavada: b + ' quedó lavado', Arreglo: 'Arreglo en ' + b, Compra: 'Compra para ' + b, 'Daño': 'Daño en ' + b, Pedido: por + ' pide' }[tipo], txt = tipo === 'Pedido' ? b + ': ' + detalle : (detalle ? detalle + ' · ' : '') + 'Anotó ' + por;
   if (quien.indexOf('dueno') >= 0 && A.dueno !== yo) bitaAvisa_([A.dueno], tit, txt, A.bote.id);
   G.filter(x => x.persona !== yo && quien.indexOf(x.rol) >= 0 && !(tipo === 'Pedido' && x.rol === 'capitan' && (hayMarina && A.rol !== 'marina'))).slice(0, 4).forEach(x => bitaAvisa_([x.persona], tit, txt, x.id));
 }
 
 /* ---------- archivos (Cloudflare R2) ---------- */
-const ARCH_MAX = 6;   // por registro
+const ARCH_MAX = 6;   // por registro, aparte de las fotos del bote
+const FOTO_VISTAS = ['fr', 'at', 'ba', 'es', 'ad', 'ct'];   // de frente, de atrás, babor, estribor, cubierta de adelante y cubierta de atrás (app/fotos.js)
 const archP_ = k => String(PropertiesService.getScriptProperties().getProperty(k) || '').trim();
 const archListo_ = () => !!(archP_('ARCH_URL') && archP_('ARCH_SECRETO'));
 const archCarpeta_ = (dueno, bote) => crewPid_('bote|' + dueno + '|' + bote).slice(3);
@@ -340,7 +426,7 @@ const archVer_ = a => archListo_() ? archP_('ARCH_URL') + '/v?x=' + archFirma_({
 function appBitaPase(token, ref) {
   return conSesion_(token, u => {
     const A = bitaAcceso_(u, ref); if (!A) return BITA_IDO; if (!archListo_()) return { ok: false, error: 'Por ahora no se pueden subir archivos.' };
-    if (!bitaCupo_(u, 'arch', 40)) return { ok: false, error: 'Subiste muchos archivos hoy. Sigue mañana.' };
+    if (!bitaCupo_(u, 'arch', 150)) return { ok: false, error: 'Subiste muchos archivos hoy. Sigue mañana.' };
     const c = archCarpeta_(A.dueno, A.bote.id), l = []; for (let i = 0; i < ARCH_MAX; i++) l.push(c + '/' + Utilities.getUuid().replace(/-/g, ''));
     return { ok: true, url: archP_('ARCH_URL'), claves: l, pase: archFirma_({ k: 'sube', l: l, exp: Date.now() + 18e5 }) };
   });
@@ -360,6 +446,7 @@ function bitaBorrarCuenta_(codigo) {
   viajeConLock_(() => {
     const sb = H('bitacora'), F = filasDe_('bitacora'); for (let i = F.length - 1; i >= 0; i--) { if (String(F[i][1]) === codigo) sb.deleteRow(i + 2); else if (String(F[i][11]) === codigo) sb.getRange(i + 2, 12).setValue('Cuenta eliminada'); }
     const FI = filasHoja_(invHoja_(), INV_COLS.length); for (let i = FI.length - 1; i >= 0; i--) { if (String(FI[i][0]) === codigo) invHoja_().deleteRow(i + 2); else if (String(FI[i][6]) === codigo) invHoja_().getRange(i + 2, 7).setValue('Cuenta eliminada'); }
+    const QS = cotDe_(), sq = cotHoja_(); for (let i = QS.length - 1; i >= 0; i--) { if (QS[i].dueno === codigo) sq.deleteRow(QS[i].fila); else { if (QS[i].persona === codigo) sq.getRange(QS[i].fila, 5).setValue('Cuenta eliminada'); if (QS[i].pidio === codigo) sq.getRange(QS[i].fila, 8).setValue('Cuenta eliminada'); } }
     const R = bitaRel_(), sr = bitaHoja_(); for (let i = R.length - 1; i >= 0; i--) if (R[i].dueno === codigo || R[i].persona === codigo) sr.deleteRow(R[i].fila);
   });
 }
