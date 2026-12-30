@@ -1,0 +1,44 @@
+/* Water App · Horas de los motores y próximo mantenimiento (bitácora del bote).
+   - Hasta 4 motores. De cada uno: las horas de hoy (h) y a cuántas horas le toca el próximo mantenimiento (p).
+   - Las ponen el dueño y el capitán en #/bitacora/motor-ID; también suben solas al anotar horas, y al anotar un mantenimiento se corre el próximo (apps-script/BitacoraBote.gs). */
+const MOT = (() => {
+  const CERCA = 15, num = 'type="number" inputmode="decimal" min="0" step="any"';
+  const nombre = (i, n) => n < 2 ? 'Motor' : (n === 2 ? ['Babor', 'Estribor'] : n === 3 ? ['Babor', 'Centro', 'Estribor'] : ['Motor 1', 'Motor 2', 'Motor 3', 'Motor 4'])[i];
+  const red = x => Math.round(x * 10) / 10, falta = x => x.p == null ? null : red(x.p - x.h);
+  const dice = f => f == null ? 'Falta poner el próximo mantenimiento' : f <= 0 ? 'Ya le toca el mantenimiento' : f === 1 ? 'Falta 1 hora para el mantenimiento' : `Faltan ${f} horas para el mantenimiento`;
+  const color = f => f == null ? 'var(--muted)' : f <= 0 ? 'var(--coral)' : f <= CERCA ? 'var(--gold)' : 'var(--lime)';
+  const lista = s => s.mot || (s.horas ? [{ h: s.horas, p: s.ultimoAceite + s.intervalo }] : []);
+  /* en la pantalla del bote, para el dueño y el capitán */
+  function tarjeta(b, s) {
+    const m = lista(s), n = m.length, cerca = m.some(x => falta(x) != null && falta(x) <= CERCA);
+    return `<a class="cd lnk" href="#/bitacora/motor-${esc(b.ref)}" style="margin-top:10px;align-items:center;min-height:60px${cerca ? ';border-left:4px solid var(--gold)' : ''}">${ic('wrench', cerca ? 'var(--gold)' : 'var(--lime)')}<span style="flex:1;min-width:0"><strong style="display:block">Horas de los motores</strong>${n ? m.map((x, i) => `<span style="display:block;font-size:14px;line-height:1.45;margin-top:2px">${n > 1 ? `<strong>${nombre(i, n)}</strong> · ` : ''}<span>${x.h} horas</span><span style="display:block;color:${falta(x) == null ? 'var(--muted)' : color(falta(x))}">${dice(falta(x))}</span></span>`).join('') : '<span class="mut" style="font-size:14px">Ponlas y te avisamos el próximo mantenimiento</span>'}</span><span style="color:var(--aqua);font-size:22px" aria-hidden="true">›</span></a>${cerca && b.rol === 'dueno' ? talleresAceite() : ''}`;
+  }
+  function pantalla(b, s) {
+    const m = lista(s), n = m.length || 1;
+    return `<p style="margin:0 0 14px;line-height:1.45;font-size:16px">Pon las horas que marca cada motor y a cuántas le toca el próximo mantenimiento.</p>
+<form id="moF" novalidate><div class="cd" style="padding:14px"><span id="moN" style="display:block;font-weight:700">¿Cuántos motores tiene?</span><div role="group" aria-labelledby="moN" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">${[1, 2, 3, 4].map(k => `<button type="button" class="ch${k === n ? ' on' : ''}" data-n="${k}" aria-pressed="${k === n}" style="min-height:46px;justify-content:center;font-size:17px">${k}</button>`).join('')}</div></div><div id="moL"></div>
+<label class="f" style="margin-top:16px">Mantenimiento cada cuántas horas<input class="in" name="cada" ${num} value="${esc(s.intervalo || 100)}"></label><p class="mut" style="font-size:14px;line-height:1.45;margin:6px 0 0">Mira el manual de tu motor. Cuando anotas un mantenimiento, el próximo se corre solo con este número.</p>
+<p id="moE" role="alert" style="color:var(--gold);font-size:15px;margin:12px 0 0"></p><button class="btn aq w" id="moG" style="margin-top:6px">Guardar</button></form>`;
+  }
+  function montar(c, s, guarda) {
+    const F = c.querySelector('#moF'); if (!F) return; const L = F.querySelector('#moL'), E = F.querySelector('#moE'), v = lista(s).map(x => ({ h: x.h || '', p: x.p == null ? '' : x.p })); let n = v.length || 1;
+    const lee = () => L.querySelectorAll('[data-m]').forEach(d => { v[+d.dataset.m] = { h: d.querySelector('[data-h]').value, p: d.querySelector('[data-p]').value }; });
+    const estado = d => { const h = +d.querySelector('[data-h]').value, p = +d.querySelector('[data-p]').value, o = d.querySelector('[data-o]'), f = h && p ? red(p - h) : null; o.textContent = f == null ? '' : dice(f); o.style.color = color(f); };
+    const pinta = () => {
+      L.innerHTML = Array.from({ length: n }, (_, i) => { const x = v[i] || { h: '', p: '' }; return `<div class="cd" data-m="${i}" style="margin-top:10px;padding:14px"><strong style="font-size:17px">${nombre(i, n)}</strong><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end"><label class="f">Horas hoy<input class="in" data-h ${num} value="${esc(x.h)}" placeholder="Ej. 412"></label><label class="f">Próximo mantenimiento a las<input class="in" data-p ${num} value="${esc(x.p)}" placeholder="Ej. 500"></label></div><p data-o style="margin:10px 0 0;font-weight:700;font-size:15px"></p></div>`; }).join('');
+      L.querySelectorAll('[data-m]').forEach(d => { estado(d); d.oninput = () => { estado(d); E.textContent = ''; }; });
+      F.querySelectorAll('[data-n]').forEach(b => { const on = +b.dataset.n === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    };
+    F.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { lee(); n = +b.dataset.n; E.textContent = ''; pinta(); }); pinta();
+    F.onsubmit = async e => {
+      e.preventDefault(); lee(); const m = v.slice(0, n), mal = m.findIndex(x => !(+x.h > 0)); if (mal >= 0) { E.textContent = 'Escribe las horas de cada motor.'; return L.querySelectorAll('[data-h]')[mal].focus(); }
+      const G = F.querySelector('#moG'); G.disabled = true; E.textContent = ''; try { await guarda({ m, cada: F.cada.value }); } catch (x) { G.disabled = false; }
+    };
+  }
+  /* al anotar: un campo por motor, y cuál se le hizo mantenimiento */
+  const campos = s => { const m = s ? lista(s) : [], n = m.length || 1; return n < 2 ? `<label class="f">Horas de motor<input class="in" name="mh0" ${num} placeholder="${m[0] ? esc(m[0].h) : 'Opcional'}"></label>` : `<fieldset style="border:none;padding:0;margin:14px 0 0;min-width:0"><legend style="font-weight:600;font-size:15px;padding:0">Horas de los motores</legend><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">${m.map((x, i) => `<label class="f" style="margin-top:8px">${nombre(i, n)}<input class="in" name="mh${i}" ${num} placeholder="${esc(x.h)}"></label>`).join('')}</div></fieldset>`; };
+  const hecho = s => { const n = (s && lista(s).length) || 1, ck = (i, t) => `<label class="f" style="display:flex;align-items:center;gap:10px;min-height:44px;margin:0"><input type="checkbox" name="mm${i}" style="width:22px;height:22px"><span>${t}</span></label>`; return n < 2 ? `<div style="margin-top:12px">${ck(0, 'Se le hizo mantenimiento al motor')}</div>` : `<div style="margin-top:12px"><strong style="font-size:15px">¿A cuál se le hizo mantenimiento?</strong>${Array.from({ length: n }, (_, i) => ck(i, nombre(i, n))).join('')}</div>`; };
+  const leer = f => { const k = [0, 1, 2, 3].filter(i => 'mh' + i in f); return { motores: k.map(i => f['mh' + i]), mant: [0, 1, 2, 3].filter(i => f['mm' + i]) }; };
+  const reg = r => { const n = r.mot ? r.mot.length : 0; return n > 1 ? r.mot.map((h, i) => h ? `<span>${nombre(i, n)}</span> <span>${h} horas</span>` : '').filter(Boolean).join(' · ') : r.horas ? `<span>${r.horas} horas de motor</span>` : ''; };
+  return { tarjeta, pantalla, montar, campos, hecho, leer, reg };
+})();

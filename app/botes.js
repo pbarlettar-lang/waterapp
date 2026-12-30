@@ -19,7 +19,7 @@ const BOTES = (() => {
   const nuevoB = () => `<button type="button" class="btn sec w" data-bn style="margin-top:12px">${ic('plus', 'currentColor', 18)}<span>Nuevo bote</span></button>`;
 
   /* ficha: arriba lo que sirve para la ruta; lo demás, plegado */
-  function form(b, listo, motor) {
+  function form(b, listo) {
     b = b || {}; const nuevo = !b.id, tipos = b.tipo && !TIPOS.includes(b.tipo) ? [b.tipo, ...TIPOS] : TIPOS;
     const c = (k, t, ph, x) => `<label class="f">${t}<input class="in" name="${k}" value="${esc(b[k] || '')}" placeholder="${ph || ''}" ${x || 'maxlength="40"'}></label>`, num = 'type="number" inputmode="decimal" min="0" step="any"';
     const m = modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">${nuevo ? 'Nuevo bote' : 'Editar bote'}</h2><button type="button" class="ib" data-close aria-label="Cerrar">✕</button></div>
@@ -28,7 +28,6 @@ const BOTES = (() => {
 ${c('vel', 'Velocidad (nudos)', 'Ej. 22', num)}${c('gasto', 'Gasto (litros por hora)', 'Ej. 60', num)}</div>
 <p class="mut" style="font-size:13px;line-height:1.4;margin:8px 0 0">La velocidad a la que navegas normalmente y lo que gastas a esa velocidad. Con eso calculamos tu ruta. Si no los sabes, déjalos vacíos.</p>
 <details class="det" style="margin-top:10px"><summary><span>Más specs (opcional)</span></summary>${c('motores', 'Motores', 'Ej. 2 x 150 HP fuera de borda', 'maxlength="80"')}<div class="grid2">${c('tanque', 'Tanque (litros)', 'Ej. 300', num)}${c('matricula', 'Matrícula', '', 'maxlength="30" autocapitalize="characters"')}</div></details>
-<details class="det"${motor ? ' open' : ''}><summary><span>Horas de motor y aceite</span></summary>${c('horas', 'Horas de motor actuales', '0', num)}${c('intervalo', 'Cambio de aceite cada (horas)', '100', num)}${c('ultimoAceite', 'Horas en el último cambio de aceite', '0', num)}</details>
 <p id="fbE" role="alert" style="color:var(--gold);font-size:14px;margin:10px 0 0"></p><button class="btn aq w" style="margin-top:6px">Guardar bote</button>${nuevo ? '' : '<button type="button" class="btn sec w" id="fbQ" style="margin-top:10px">Quitar este bote</button>'}</form>`);
     const F = m.querySelector('#fb'), bs = x => m.querySelectorAll('form button').forEach(y => { y.disabled = x; }), err = t => { m.querySelector('#fbE').textContent = t; bs(false); };
     F.onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(F)); if (!f.nombre.trim()) { err('Escribe el nombre del bote.'); return F.nombre.focus(); }
