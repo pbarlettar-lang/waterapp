@@ -280,3 +280,19 @@ La pestaña "Perfiles cambios" se crea sola: guarda cada dato antes y después. 
 
 Para agregar un medio, sumarlo a `NOTI_MEDIOS` con su dominio: solo se aceptan enlaces de ese dominio. Lo que se quita con "Quitar de News" no vuelve a salir.
 Lo de Water Pro va con el código `WATERPRO`; la columna "Revisado por" dice quién del equipo lo publicó, y la app no lo muestra.
+
+## Premio de la semana (apagado)
+
+`Premio.gs` es un archivo nuevo; cambian `Juego.gs` (quién calificó, dato interno `w`, y `premio` en `appJuegoTabla`) y `WhatsApp.gs` (cuatro funciones en `permitidas` y una bloqueada al revisor). En la app: `premio.js`. Primero el servidor (versión nueva) y después la app.
+
+Publicarlo no muestra nada: sin la propiedad `PREMIO` no hay tarjeta ni se menciona ningún premio. Las pestañas "Premios" y "Premios participantes" se crean solas al prenderlo.
+
+Antes de prenderlo, todo esto:
+1. Concepto de un abogado sobre el permiso para concursos (ver `Premio.gs`: sin azar no es un juego promocional de Coljuegos, pero hay ciudades que piden permiso para concursos de habilidad).
+2. La aceptación escrita del proveedor. Sin ella en su columna, el renglón no existe para la app.
+3. Una frase en la política de privacidad: guardamos quién participa y que aceptó las bases, y mostramos el nombre de Crew de quien gana.
+4. El visto bueno de Paolo, y la app ya aprobada en las tiendas.
+
+Para prenderlo: un renglón en "Premios" por semana (Lunes en formato AAAA-MM-DD, Proveedor, Premio, Valor, Condiciones, Cómo reclamarlo, Aceptación, Listo = Sí) y la propiedad `PREMIO` = `Admin` para probar o `Sí` para todos. Para apagarlo, borrar la propiedad. No cambiar el renglón de una semana que ya empezó: las condiciones anunciadas obligan.
+El lunes, un administrador entra a Posiciones → "Falta confirmar quién ganó", revisa y confirma o descarta con motivo. Solo la semana pasada se puede decidir.
+Un tipo nuevo de puntos no cuenta para el premio hasta sumarlo a `PREMIO.aporte`, y solo si alguien más lo puede aprobar.

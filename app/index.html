@@ -25,7 +25,7 @@
 <script src="/app/cursos.js"></script>
 <script src="/app/ripa.js"></script><script src="/app/senales.js"></script>
 <script src="/app/anclaje.js"></script>
-<script src="/app/puntos.js"></script><script src="/app/botes.js"></script><script src="/app/perfil-prov.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script>
+<script src="/app/puntos.js"></script><script src="/app/botes.js"></script><script src="/app/perfil-prov.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script><script src="/app/premio.js"></script>
 <script src="/app/mar.js"></script>
 <script src="/app/crew.js"></script><script src="/app/crew-chat.js"></script><script src="/app/zarpes.js"></script><script src="/app/crew-video.js"></script><script src="/app/compartir.js"></script><script src="/app/crew-grupos.js"></script><script src="/app/crew-noticias.js"></script>
 <style>/* Letras de la marca guardadas en la app: no se esperan de otro servidor. Barlow y Bowlby One, licencia SIL OFL 1.1. */
@@ -1294,7 +1294,7 @@ V.viaje.mount = V.mapa.mount;
 /* alarma de ancla: todo está en /app/anclaje.js */
 V.ancla = () => ANCLAJE.vista(); V.ancla.mount = () => ANCLAJE.montar();
 V.puntos = PUNTOS.vista; V.botes = BOTES.vista; V.rutas = TRAZOS.vista;
-V.juego = JUEGO.total; V.actividad = JUEGO.actividad; V.ganar = JUEGO.ganar; V.tabla = JUEGO.posiciones;
+V.juego = JUEGO.total; V.actividad = JUEGO.actividad; V.ganar = JUEGO.ganar; V.tabla = JUEGO.posiciones; V.premio = PREMIO.vista;
 V.crew = CREW.vista;
 /* Tu año en el mar (anio.js): solo se carga al entrar. La tarjeta sale en Inicio y en Mi perfil del 26 de diciembre al 10 de enero */
 const ANIO_ON = false;   // apagada por Paolo (29 dic 2026) hasta que la gente tenga fotos y zarpes. En true vuelve la tarjeta y el enlace #/anio
@@ -2645,7 +2645,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Home', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Tools', 'tools'], ['reservas', 'Bookings', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', dimar: 'herramientas', hoy: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', senales: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', premio: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', dimar: 'herramientas', hoy: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', senales: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2683,7 +2683,7 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') { PERMISO.preguntar(); PUSH.pantalla(); }
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'senales', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'tabla', 'anio'].includes(view) && !(view === 'rutas' && arg) && !(view === 'aprende' && APRENDE.abierto(arg)));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'senales', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'tabla', 'premio', 'anio'].includes(view) && !(view === 'rutas' && arg) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
