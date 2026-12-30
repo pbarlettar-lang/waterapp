@@ -8,7 +8,7 @@
  * Cupo: el día de Resend cambia a las 7 p. m. Los correos masivos salen a las 9 p. m. (hasta 58); estos salen la mañana siguiente, dentro del mismo cupo: 58 + 11 dejan 31 para los códigos.
  * Queda anotado en "Ingresos" y no en "Correos novedades", para no quitarle turno a los envíos de la noche.
  */
-const ENTRAR_OK = false;   // en true solo con el OK de Paolo
+const ENTRAR_OK = true;   // OK de Paolo: 30 dic 2026, 12:41 a. m. En false no sale nada
 const ENTRAR_MAX = 11;
 const ENTRAR_HORAS = 12;   // le da tiempo a la persona de entrar sola
 
