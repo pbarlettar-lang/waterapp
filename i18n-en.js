@@ -3748,6 +3748,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Retar a un amigo":"Challenge a friend",
 "Mensaje copiado":"Message copied",
 "No pudimos copiar el mensaje.":"We couldn't copy the message.",
+"No pudimos copiar el enlace.":"We couldn't copy the link.",
 "Todo":"All",
 "Seguidas: {1}":"In a row: {1}",
 "Récord: {1}":"Best: {1}",
