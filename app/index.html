@@ -25,7 +25,7 @@
 <script src="/app/cursos.js"></script>
 <script src="/app/ripa.js"></script><script src="/app/senales.js"></script>
 <script src="/app/anclaje.js"></script>
-<script src="/app/puntos.js"></script><script src="/app/botes.js"></script><script src="/app/inventario.js"></script><script src="/app/motores.js"></script><script src="/app/ubicacion.js"></script><script src="/app/bitacora.js"></script><script src="/app/perfil-prov.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script><script src="/app/reto.js"></script>
+<script src="/app/puntos.js"></script><script src="/app/botes.js"></script><script src="/app/inventario.js"></script><script src="/app/motores.js"></script><script src="/app/ubicacion.js"></script><script src="/app/bitacora.js"></script><script src="/app/buscar.js"></script><script src="/app/perfil-prov.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script><script src="/app/reto.js"></script>
 <script src="/app/mar.js"></script>
 <script src="/app/base.js"></script><script src="/app/crew.js"></script><script src="/app/crew-chat.js"></script><script src="/app/zarpes.js"></script><script src="/app/crew-video.js"></script><script src="/app/compartir.js"></script><script src="/app/crew-grupos.js"></script><script src="/app/crew-noticias.js"></script>
 <style>/* Letras de la marca guardadas en la app: no se esperan de otro servidor. Barlow y Bowlby One, licencia SIL OFL 1.1. */
@@ -828,10 +828,11 @@ V.inicio = () => {
   return `
 <header class="top" style="justify-content:space-between"><img src="${LOGO}" alt="Water App by Water Pro" style="height:40px;width:auto;min-width:0;flex-shrink:1"><span class="row" style="gap:6px"><a class="sos" href="#/sos" aria-label="Botón de pánico SOS">SOS</a><button class="ib" id="campana" aria-label="Notificaciones" style="position:relative">${ic('bell')}<span class="solBadge" id="campanaN" style="display:none;position:absolute;top:-4px;right:-4px"></span></button><a class="ib" href="#/perfil" aria-label="Mi perfil">${ic('user')}</a></span></header>
 <div class="pad"><h1 class="t" style="margin:4px 0 0;font-size:26px">¡Buena mar, ${esc(String(u.nombre).split(' ')[0])}!</h1>
+${BUSCAR.barra()}
+<div id="biIni">${BITA.tarjeta()}</div>
 ${licAviso()}${aviso}
 ${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
-<div id="wx" style="margin-top:14px"><div class="wx" style="min-height:120px"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
-<div id="biIni">${BITA.tarjeta()}</div>
+<div id="wx" style="margin-top:12px"><div class="wx" style="min-height:120px"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 <h2 class="gru">¿Qué quieres hacer hoy?</h2>
 ${puertas()}
 <div id="instIni"></div>
@@ -846,7 +847,7 @@ V.inicio.mount = async () => {
   if (!PERMISO.falta()) LISTA.preguntar();
   capBannerMount();
   PUSH.montarTarjeta();
-  CREW.montarTarjeta(); INST.montar(); BITA.montarTarjeta();
+  CREW.montarTarjeta(); INST.montar(); BITA.montarTarjeta(); BUSCAR.montarBarra();
   const aT = $('#anioT button'); if (aT) aT.onclick = () => { ls.set('wa_anio_no', new Date(Date.now() + 864e6).getFullYear()); $('#anioT').remove(); };
   JUEGO.alAbrir(); RETO.montarInicio();
   $('#campana').onclick = () => PUSH.ajustes();
@@ -1232,9 +1233,10 @@ V.herramientas = () => {
   const g = (n, l) => `<h2 class="gru">${n}</h2><div class="g2">${l.join('')}</div>`;
   return `${cab('Tools')}<div class="pad">
 <a class="cd lnk" href="#/seguridad" style="align-items:center"><span class="ico">${ic('shield','var(--coral)',24)}</span><span style="flex:1"><strong style="display:block">Seguridad y botón de pánico</strong><span class="mut" style="font-size:14px">Recomendaciones y SOS a Guardacostas</span></span></a>
+${g('Tu bote', [t('book','Bitácora del bote','Con tu capitán y tu marina','bitacora','var(--coral)'), t('bote','My boats','Los datos de tu bote','botes')])}
 ${g('Antes de salir', [t('wind','Reporte del tiempo','Viento y olas por horas','clima'), t('route','Revisar mi ruta','Distancia, mar y gasolina','ruta'), t('check','Checklist','Que no se quede nada','checklist','var(--lime)'), t('','DIMAR','Zarpe y pronóstico oficial','dimar')])}
 ${g('En el agua', [t('mira','Map','Dónde estoy y mi ancla','mapa','var(--lime)'), t('wave','Sea live','La gente cuenta cómo está','live'), t('pez','Fishing','Qué está picando y vedas','pesca'), t('pin','Rutas de la gente','Navega las de los demás','rutas','var(--lime)')])}
-${g('Aprende y cuida tu bote', [t('star','Escuela Water Pro','Cursos cortos con estrellas','aprende','var(--gold)'), t('radio','Señales','Boyas, banderas y radio','senales','var(--gold)'), t('book','Bitácora','Viajes y mantenimientos','bitacora'), t('bote','My boats','Los datos de tu bote','botes')])}
+${g('Aprende', [t('star','Escuela Water Pro','Cursos cortos con estrellas','aprende','var(--gold)'), t('radio','Señales','Boyas, banderas y radio','senales','var(--gold)')])}
 ${ad('checklist')}</div>`;
 };
 
@@ -1862,6 +1864,8 @@ ${dimarFila('margin-top:12px;')}
 };
 
 /* bitácora del bote: app/bitacora.js */
+V.buscar = () => BUSCAR.vista();
+V.buscar.mount = () => BUSCAR.montar();
 V.bitacora = arg => BITA.pantalla(arg || '');
 V.bitacora.mount = arg => BITA.montar(arg || '');
 
@@ -2639,7 +2643,8 @@ ${u.sinConfirmar ? `<div class="cd" style="margin-top:12px"><strong style="displ
 <a class="cd lnk" href="#/contactos" style="margin-top:12px;align-items:center">${ic('user','var(--lime)')}<strong>Mis contactos de emergencia</strong></a>
 <a class="cd lnk" href="#/gente" style="margin-top:12px;align-items:center">${ic('user','var(--aqua)')}<strong>Mi gente en Water App</strong></a>
 ${BOTES.enlace()}
-<details class="sec"><summary>${ic('star','var(--gold)')}<span style="flex:1"><strong>Mi actividad</strong><small>Puntos, estrellas, bitácora y Crew</small></span>${ic('back','var(--muted)',18)}</summary><div><a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--aqua)')}<strong>Bitácora</strong></a>${anioFila()}${JUEGO.fila()}<div id="misPtos"></div>
+<a class="cd lnk" href="#/bitacora" style="margin-top:12px;align-items:center">${ic('book','var(--coral)')}<strong>Bitácora del bote</strong></a>
+<details class="sec"><summary>${ic('star','var(--gold)')}<span style="flex:1"><strong>Mi actividad</strong><small>Puntos, estrellas y Crew</small></span>${ic('back','var(--muted)',18)}</summary><div>${anioFila()}${JUEGO.fila()}<div id="misPtos"></div>
 <a class="cd lnk" href="#/aprende" style="margin-top:12px;align-items:center">${APRENDE.estrella(22, true)}<strong style="flex:1">Mis estrellas</strong><strong style="font-size:18px">${APRENDE.total()}</strong></a>
 <button type="button" class="cd lnk" id="crewPerfil" style="margin-top:12px;width:100%;align-items:center;font:inherit;color:inherit;text-align:left;cursor:pointer;border:none">${ic('foto','var(--gold)')}<strong>Mi foto y apodo en Crew</strong></button>
 </div></details>
@@ -2692,7 +2697,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Home', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Tools', 'tools'], ['mapa', 'Map', 'mira'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', reto: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', dimar: 'herramientas', hoy: 'herramientas', live: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: 'mapa', ancla: 'mapa', viaje: 'mapa', reservas: 'directorio', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', senales: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { buscar: '', licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', reto: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', dimar: 'herramientas', hoy: 'herramientas', live: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: 'mapa', ancla: 'mapa', viaje: 'mapa', reservas: 'directorio', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', senales: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2732,7 +2737,7 @@ async function render() {
   app.innerHTML = (S.sos && view !== 'sos' ? `<a href="#/sos" style="display:block;background:var(--red);color:#fff;text-align:center;padding:10px;font-weight:700;text-decoration:none">SOS activo · volver a la emergencia</a>` : '') + V[view](decodeURIComponent(arg || ''));
   V[view].mount && V[view].mount(decodeURIComponent(arg || ''));
   if (!S.sos && view !== 'sos') { PERMISO.preguntar(); PUSH.pantalla(); }
-  CAPFAB.ver(!['chat', 'sos', 'ripa', 'senales', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'tabla', 'reto', 'anio'].includes(view) && !(view === 'rutas' && arg) && !(view === 'aprende' && APRENDE.abierto(arg)));
+  CAPFAB.ver(!['chat', 'sos', 'ripa', 'senales', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'tabla', 'reto', 'anio', 'buscar'].includes(view) && !(view === 'rutas' && arg) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
   if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
 }
