@@ -285,4 +285,4 @@ Lo de Water Pro va con el código `WATERPRO`; la columna "Revisado por" dice qui
 
 `Reto.gs` es un archivo nuevo; cambian `Juego.gs` (una línea en `juegoTodos_` y otra en `appJuego`), `WhatsApp.gs` (`appReto` en `permitidas`) y la guía de `CapitanApp.gs`. En la app: `reto.js` y `reto-banco.js` (preguntas y dibujos). Primero el servidor (versión nueva) y después la app.
 La pestaña "Reto diario" se crea sola, con un renglón por persona. No necesita activador ni manda avisos. Al borrar una cuenta, borrar también su renglón.
-La pregunta sale del número de día: con 62 preguntas, se repiten cada 62 días. Para agregar, sumarlas a `P` en `reto-banco.js` y su inglés a `i18n-en.js`.
+La pregunta sale del número de día: con 70 preguntas, se repiten cada 70 días. Para agregar, sumarlas a `P` en `reto-banco.js` y su inglés a `i18n-en.js`.

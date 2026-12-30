@@ -36,6 +36,9 @@ window.RETO_BANCO = (() => {
   const boya = k => () => svg('Una boya en el mar', '#d5ecf4', `<path d="M0 134h320v46H0z" fill="#22b5e3"/><svg x="110" y="4" width="100" height="155" viewBox="0 0 80 124">${SENALES.boyaSola(k)}</svg><path d="M0 146q20-9 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0V180H0z" fill="#22b5e3"/>`);
   const nudo = k => () => APRENDE.dibujo(k).replace(/aria-label="[^"]*"/, 'aria-label="Un nudo"').replace('width:100%', 'width:100%;max-height:230px');
 
+  const bandera = l => () => svg('Una bandera en el mástil de un barco', '#bfe6f2', `<path d="M92 10v170" stroke="${T}" stroke-width="7" stroke-linecap="round"/>${SENALES.dibujo.bandera(l, 60).replace('width="60" height="48"', 'x="96" y="18" width="165" height="132"').replace(/ role="img" aria-label="[^"]*"/, '')}`);
+  const marca = f => () => svg('Un barco de día con figuras negras en lo alto', '#d5ecf4', `<path d="M0 158h320v22H0z" fill="#22b5e3"/>${SENALES.dibujo.marca(f, '').replace('viewBox="0 0 80 124"', 'x="100" y="0" width="120" height="180" viewBox="0 0 80 124"').replace(/ role="img" aria-label="[^"]*"/, '')}`);
+
   /* ---------- radio ---------- */
   const letrero = (t, s = 54) => svg('Radio VHF', '#24404a', `<text x="160" y="${90 + s * .35}" text-anchor="middle" font-family="Bowlby One,Barlow,sans-serif" font-size="${s}" fill="#bde682">${t}</text>`, 150);
   const radio = svg('Radio VHF', '#24404a', '<path d="M136 34V8" stroke="#fff" stroke-width="9" stroke-linecap="round"/><rect x="120" y="28" width="80" height="116" rx="14" fill="#fff"/><rect x="133" y="42" width="54" height="34" rx="6" fill="#24404a"/><path d="M140 92h40M140 106h40M140 120h40" stroke="#24404a" stroke-width="5" stroke-linecap="round"/><path d="M222 56a34 34 0 010 48M244 40a58 58 0 010 80M98 56a34 34 0 000 48M76 40a58 58 0 000 80" fill="none" stroke="#f5c451" stroke-width="7" stroke-linecap="round"/>', 150);
@@ -94,6 +97,15 @@ window.RETO_BANCO = (() => {
     ['boya-segura', 'boyas', '¿Qué avisa esta boya?', ['Hay agua navegable alrededor', 'Hay un naufragio', 'Está prohibido pasar'], 'Rayas rojas y blancas con una bola: aguas seguras.', boya('segura')],
     ['boya-especial', 'boyas', '¿Qué avisa esta boya?', ['Una zona especial, como cables o tuberías', 'Un peligro justo debajo', 'La entrada del puerto'], 'Amarilla con una equis: zona especial. Busca en la carta qué es.', boya('especial')],
     ['boya-naufragio', 'boyas', '¿Qué avisa esta boya?', ['Hay un barco hundido hace poco', 'Hay una playa cerca', 'Hay combustible'], 'Rayas azules y amarillas con una cruz: naufragio reciente. Aléjate.', boya('naufragio')],
+    /* banderas y marcas de día: el significado sale de senales.js */
+    ['band-a', 'banderas', '¿Qué avisa esta bandera?', ['Hay buzos abajo', 'No hay peligro', 'Se vende el barco'], 'Es la bandera A. Pasa lejos y despacio, y busca burbujas o boyas de los buzos.', bandera('A')],
+    ['band-o', 'banderas', '¿Qué avisa esta bandera?', ['Hay una persona en el agua', 'El barco está fondeado', 'Hay buzos abajo'], 'Es la bandera O. Baja la velocidad, mira bien el agua y ayuda si puedes.', bandera('O')],
+    ['band-v', 'banderas', '¿Qué avisa esta bandera?', ['Necesito ayuda', 'Voy a zarpar', 'Giro a mi derecha'], 'Es la bandera V. Llámalo por el canal 16 y avisa al 146.', bandera('V')],
+    ['band-u', 'banderas', '¿Qué avisa esta bandera?', ['Vas hacia un peligro', 'Puedes seguir tranquilo', 'Necesito un remolcador'], 'Es la bandera U. Frena y revisa tu rumbo y la carta.', bandera('U')],
+    ['marca-b', 'banderas', 'Es de día y ves este barco. ¿Qué está haciendo?', ['Está fondeado', 'Está pescando', 'Está pidiendo ayuda'], 'Una bola negra: está anclado. Pásale lejos del cabo del ancla.', marca('b')],
+    ['marca-x', 'banderas', 'Es de día y ves este barco. ¿Qué está haciendo?', ['Está pescando', 'Está fondeado', 'Está varado'], 'Dos conos unidos por la punta: tiene redes o líneas en el agua.', marca('x')],
+    ['marca-bb', 'banderas', 'Es de día y ves este barco. ¿Qué le pasa?', ['No puede maniobrar', 'Está fondeado', 'Está pescando'], 'Dos bolas: está sin gobierno. Apártate tú.', marca('bb')],
+    ['marca-bbb', 'banderas', 'Es de día y ves este barco. ¿Qué le pasa?', ['Está varado', 'Está remolcando a otro', 'Está pescando'], 'Tres bolas: tocó fondo. Cuidado, ahí hay poca agua.', marca('bbb')],
     /* nudos */
     ['nudo-ocho', 'nudos', '¿Qué nudo es?', ['Nudo de ocho', 'As de guía', 'Ballestrinque'], 'Tiene la forma de un ocho y sirve de tope.', nudo('ocho3')],
     ['nudo-guia', 'nudos', '¿Qué nudo es?', ['As de guía', 'Nudo de ocho', 'Ballestrinque'], 'Se reconoce por su lazo, que no se corre.', nudo('guia3')],
@@ -131,6 +143,6 @@ window.RETO_BANCO = (() => {
   /* los temas salen intercalados: nunca una semana entera de lo mismo */
   const n = {}, v = {}; P.forEach(x => { n[x.tema] = (n[x.tema] || 0) + 1; });
   const orden = P.map((x, i) => { v[x.tema] = (v[x.tema] || 0) + 1; return [(v[x.tema] - .5) / n[x.tema], i, x]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
-  const TEMAS = [['luces', 'Luces'], ['pitos', 'Pitos'], ['boyas', 'Boyas'], ['nudos', 'Nudos'], ['peces', 'Peces'], ['paso', 'Quién da paso'], ['radio', 'Radio']];
+  const TEMAS = [['luces', 'Luces'], ['pitos', 'Pitos'], ['boyas', 'Boyas'], ['banderas', 'Banderas y marcas'], ['nudos', 'Nudos'], ['peces', 'Peces'], ['paso', 'Quién da paso'], ['radio', 'Radio']];
   return { orden, TEMAS };
 })();
