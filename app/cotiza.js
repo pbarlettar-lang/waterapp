@@ -39,8 +39,8 @@ ${M.length > 1 ? `<fieldset style="border:none;padding:0;margin:14px 0 0"><legen
     }));
   }
   function mandar(b, q, r, o) {
-    const A = []; q = q || {}; const viejos = q.arch || [];
-    modal(`${cabeza('Mandar cotización', q.que || r.detalle)}<form novalidate><label class="f">Precio total (COP)<input class="in" name="precio" type="text" inputmode="numeric" autocomplete="off" maxlength="18" value="${q.precio ? q.precio.toLocaleString('es-CO') : ''}" placeholder="Ej. 850.000"></label>
+    const A = []; q = q || {}; const viejos = q.arch || [], libre = !q.que && !r;
+    modal(`${cabeza('Mandar cotización', libre ? '' : q.que || r.detalle)}<form novalidate>${libre ? `<label class="f">¿Qué vas a cotizar?<textarea class="in" name="detalle" maxlength="300" placeholder="Ej. Pintura del casco" style="${area}"></textarea></label>` : ''}<label class="f">Precio total (COP)<input class="in" name="precio" type="text" inputmode="numeric" autocomplete="off" maxlength="18" value="${q.precio ? q.precio.toLocaleString('es-CO') : ''}" placeholder="Ej. 850.000"></label>
 <label class="f">¿Qué incluye?<textarea class="in" name="incluye" maxlength="500" placeholder="Ej. Bomba nueva, instalación y prueba" style="${area}">${esc(q.incluye || '')}</textarea></label><label class="f">¿Cuántos días tarda?<input class="in" name="dias" type="number" inputmode="numeric" min="1" max="999" value="${q.dias || ''}" placeholder="Opcional"></label>
 ${o.archivos ? `<label class="btn sec w" style="margin-top:14px;position:relative">${ic('archivo', 'currentColor', 20)}<span>${viejos.length ? 'Cambiar el archivo' : 'Agregar PDF o foto'}</span><input type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" multiple style="position:absolute;opacity:0;width:1px;height:1px"></label><div data-l style="font-size:14px;line-height:1.7;margin-top:6px;overflow-wrap:anywhere"></div>` : ''}
 <p class="mut" style="margin:10px 0 0;font-size:14px;line-height:1.45">El precio solo lo ve el dueño del bote. La app no cobra: el pago lo acuerdan ustedes.</p>${err}<button class="btn aq w" style="margin-top:8px">Mandar</button></form>`, m => {
@@ -49,9 +49,9 @@ ${o.archivos ? `<label class="btn sec w" style="margin-top:14px;position:relativ
       if (I) { pinta(); I.onchange = () => { A.length = 0; [...I.files].slice(0, 3).forEach(f => { const a = { n: f.name.slice(0, 60), f: 0, e: 'sube' }; A.push(a); a.p = subir(a, f).then(pinta); }); I.value = ''; pinta(); }; }
       const P1 = m.querySelector('[name=precio]'); P1.oninput = () => { const n = P1.value.replace(/\D/g, ''); P1.value = n ? Number(n).toLocaleString('es-CO') : ''; };
       form(m, async F => {
-        const p = Number(F.precio.value.replace(/\D/g, '')); if (!p) throw new Error('Escribe el precio.'); if (!F.incluye.value.trim()) throw new Error('Escribe qué incluye.');
+        const p = Number(F.precio.value.replace(/\D/g, '')), det = libre ? F.detalle.value.trim() : ''; if (libre && !det) throw new Error('Escribe qué vas a cotizar.'); if (!p) throw new Error('Escribe el precio.'); if (!F.incluye.value.trim()) throw new Error('Escribe qué incluye.');
         await Promise.all(A.map(a => a.p)); const mal = A.find(a => a.e === 'mal'); if (mal) throw new Error(mal.error || 'Un archivo no subió. Intenta de nuevo.');
-        await o.hacer({ que: 'mandar', id: q.id || '', dano: r ? r.id : '', precio: p, incluye: F.incluye.value.trim(), dias: F.dias.value, conserva: true, arch: A.map(a => ({ k: a.k, n: a.n, t: a.t })) }, 'Cotización enviada');
+        await o.hacer({ que: 'mandar', id: q.id || '', dano: r ? r.id : '', detalle: det, precio: p, incluye: F.incluye.value.trim(), dias: F.dias.value, conserva: true, arch: A.map(a => ({ k: a.k, n: a.n, t: a.t })) }, 'Cotización enviada');
       });
     });
   }
@@ -70,5 +70,5 @@ ${o.archivos ? `<label class="btn sec w" style="margin-top:14px;position:relativ
   }
   /* al anotar un arreglo: cuál de los daños quedó listo */
   const cuales = (s, pre) => { const l = (s && s.malo) || []; return l.length ? `<fieldset style="border:none;padding:0;margin:14px 0 0;min-width:0"><legend style="font-weight:600;font-size:15px;padding:0">¿Qué daño quedó arreglado?</legend>${l.map(r => `<label style="display:flex;align-items:center;gap:10px;min-height:46px;line-height:1.35"><input type="checkbox" data-dn="${esc(r.id)}" ${pre && pre.dano === r.id ? 'checked' : ''} style="width:22px;height:22px;flex:none"><span style="min-width:0;overflow-wrap:anywhere" translate="no">${esc(r.detalle)}</span></label>`).join('')}</fieldset>` : ''; };
-  return { tarjeta, pedido, pedir, botones, cuales, marinas };
+  return { tarjeta, pedido, pedir, mandar, botones, cuales, marinas };
 })();

@@ -49,7 +49,7 @@ function bitaAcceso_(u, ref, rel) {
 function bitaDe_(dueno, bote, filas, viejo) {
   return filas.filter(x => String(x.r[1]) === dueno && String(x.r[8] || viejo) === bote).map(x => {
     const r = x.r; let a = []; try { a = JSON.parse(puntoLee_(r[15]) || '[]'); } catch (e) {}
-    return { fila: x.fila, id: String(r[9]), reg: bitaDia_(r[0], 16), fecha: bitaDia_(r[2]), hora: bitaHora_(r[10]), tipo: String(r[3]), detalle: puntoLee_(r[4]), horas: Number(r[5]) || 0, costo: Number(r[6]) || 0, taller: puntoLee_(r[7]), quien: String(r[11] || dueno), rol: String(r[12] || 'dueno'), destino: puntoLee_(r[13]), personas: Number(r[14]) || 0, arch: a, estado: String(r[16]), mot: invJson_(r[17], null), faltan: String(r[18] || '') };
+    return { fila: x.fila, id: String(r[9]), reg: bitaDia_(r[0], 16), fecha: bitaDia_(r[2]), hora: bitaHora_(r[10]), tipo: String(r[3]), detalle: puntoLee_(r[4]), horas: Number(r[5]) || 0, costo: Number(r[6]) || 0, taller: puntoLee_(r[7]), quien: String(r[11] || dueno), rol: String(r[12] || 'dueno'), destino: puntoLee_(r[13]), personas: Number(r[14]) || 0, arch: a, estado: String(r[16]), mot: invJson_(r[17], null), faltan: String(r[18] || ''), usa: invJson_(r[19], null) };
   }).sort((a, b) => (b.fecha + ' ' + b.hora).localeCompare(a.fecha + ' ' + a.hora) || b.fila - a.fila);
 }
 /** Dónde está el bote según lo último que se anotó. */
@@ -64,7 +64,7 @@ function bitaVer_(r, A, yo, nom) {
   if (marina && (r.tipo === 'Combustible' || r.tipo === 'Compra' || BITA_TIPOS.indexOf(r.tipo) < 0 && !/^Mantenimiento$/.test(r.tipo) || r.reg < A.desde && !(r.tipo === 'Daño' && !r.estado))) return null;   // lo que sigue malo lo ve aunque sea de antes
   const o = { id: r.id, fecha: r.fecha, hora: r.hora, tipo: r.tipo, detalle: r.detalle, horas: r.horas, mot: r.mot, taller: r.taller, por: suyo ? '' : nom(r), rol: r.rol, mio: suyo, estado: r.estado, tarde: r.id && r.reg.slice(0, 10) !== r.fecha ? r.reg.slice(0, 10) : '' };
   if (marina && r.tipo === 'Zarpe') o.detalle = ''; else if (r.tipo === 'Zarpe') { o.destino = r.destino; o.personas = r.personas; }
-  if (todo) o.costo = r.costo; if (r.faltan) o.faltan = r.faltan.split(',');
+  if (todo) o.costo = r.costo; if (r.usa && !marina) o.usa = r.usa; if (r.faltan) o.faltan = r.faltan.split(',');
   o.arch = r.arch.filter(a => todo || !a.f).map(a => a.v ? { n: a.n, t: a.t, v: a.v, u: archVer_(a) } : { n: a.n, t: a.t, u: archVer_(a) }).filter(a => a.u);
   return o;
 }
@@ -188,13 +188,17 @@ function appBitaAnotar(token, ref, d) {
     const faltan = (tipo === 'Zarpe' || tipo === 'Regreso') && !otra && Array.isArray(d.faltan) ? FOTO_VISTAS.filter(v => d.faltan.indexOf(v) >= 0 && !arch.some(a => a.v === v)).join(',') : '', roto = tipo === 'Regreso' && d.dano && t('detalle', 300);
     viajeConLock_(() => {
       const sh = hojaAlDia_('bitacora'); if (filasDe_('bitacora').some(r => String(r[9]) === uid && String(r[1]) === A.dueno)) { repetido = true; return; }   // la app reintentó sin señal
-      const viaje = tipo === 'Zarpe', con = viaje || tipo === 'Pedido' ? [] : (Array.isArray(d.motores) ? d.motores.slice(0, MOT_MAX) : [d.horas]).map(motNum_), horas = con.find(x => x) || '';
+      const idas = filasDe_('bitacora').filter(r => String(r[1]) === A.dueno && String(r[8]) === A.bote.id && (r[3] === 'Zarpe' || r[3] === 'Regreso') && !/^Anulado/.test(r[16])), ida = idas.length && idas[idas.length - 1][3] === 'Zarpe' ? idas[idas.length - 1] : null;
+      if (d.viaje && tipo === 'Zarpe' && ida && bitaDia_(ida[2]) === cuando.slice(0, 10)) { repetido = true; return; }   // ya había anotado que salía: el viaje de la app no la repite
+      const viaje = tipo === 'Zarpe', con = tipo === 'Pedido' ? [] : (Array.isArray(d.motores) ? d.motores.slice(0, MOT_MAX) : [d.horas]).map(motNum_), horas = con.find(x => x) || '';
+      /* horas de esta salida: contra las que anotó al salir o, si no las puso, contra las últimas que tenía el bote */
+      let usa = ''; if (tipo === 'Regreso' && horas && ida) { const f = motFila_(A.dueno, A.bote.id), an = invJson_(ida[17], null) || (Number(ida[5]) ? [Number(ida[5])] : []), hoy = f ? boteMot_(f.r) : [], l = con.map((h, i) => { const a = Number(an[i]) || (hoy[i] || {}).h || 0; return h && a && h >= a ? Math.round((h - a) * 10) / 10 : null; }); if (l.some(x => x != null)) usa = "'" + JSON.stringify(l); }
       sh.appendRow(["'" + ya, A.dueno, "'" + cuando.slice(0, 10), tipo, viaje ? '' : puntoTexto_(t('detalle', 300), 300), horas, tipo === 'Pedido' || viaje ? '' : n('costo', 1e11), tipo === 'Arreglo' || tipo === 'Compra' ? puntoTexto_(t('taller', 80), 80) : '', A.bote.id,
-        uid, "'" + cuando.slice(11, 16), yo, A.rol, viaje ? puntoTexto_(t('destino', 80), 80) : '', viaje ? n('personas', 500) : '', arch.length ? "'" + JSON.stringify(arch) : '', tipo === 'Arreglo' && d.sigue ? 'Taller' : '', con.filter(x => x).length > 1 || (con.length > 1 && horas) ? "'" + JSON.stringify(con) : '', faltan]);
+        uid, "'" + cuando.slice(11, 16), yo, A.rol, viaje ? puntoTexto_(t('destino', 80), 80) : '', viaje ? n('personas', 500) : '', arch.length ? "'" + JSON.stringify(arch) : '', tipo === 'Arreglo' && d.sigue ? 'Taller' : '', con.filter(x => x).length > 1 || (con.length > 1 && horas) ? "'" + JSON.stringify(con) : '', faltan, usa]);
       if (roto) { const suyas = arch.filter(a => !a.v && !a.f); sh.appendRow(["'" + ya, A.dueno, "'" + cuando.slice(0, 10), 'Daño', puntoTexto_(roto, 300), '', '', '', A.bote.id, uid + 'd', "'" + cuando.slice(11, 16), yo, A.rol, '', '', suyas.length ? "'" + JSON.stringify(suyas) : '', '', '', '']); }   // llegó con un daño: queda pendiente
       const hecho = tipo !== 'Arreglo' ? [] : Array.isArray(d.mant) ? d.mant.map(Number) : d.aceite ? con.map((x, i) => i) : [];
       if (horas || hecho.length) { const x = motFila_(A.dueno, A.bote.id); if (x) {
-        const cada = Number(x.r[6]) || 100, antes = boteMot_(x.r), m = antes.map(y => ({ h: y.h, p: y.p })); con.forEach((h, i) => { if (!h) return; if (!m[i]) { while (m.length < i) m.push({ h: 0, p: null }); m[i] = { h: h, p: null }; } else if (h > m[i].h) m[i].h = h; });
+        const cada = Number(x.r[6]) || 100, antes = boteMot_(x.r), m = antes.map(y => ({ h: y.h, p: y.p })); con.forEach((h, i) => { if (!h) return; if (!m[i]) { while (m.length < i) m.push({ h: 0, p: null }); m[i] = { h: h, p: null }; } else if (h > m[i].h || d.corrige && !otra && (viaje || tipo === 'Regreso')) m[i].h = h; });
         if (Array.isArray(d.motores)) while (m.length < con.length) m.push({ h: 0, p: null });   // dijo cuántos tiene aunque no sepa las horas de todos
         hecho.forEach(i => { const y = m[i], h = y && (con[i] || y.h); if (y && h) y.p = Math.round(Math.max(y.p || 0, h + cada) * 10) / 10; });
         boteMotGuarda_(x.fila, x.r, m); toca = motToca_(antes, m); } }
@@ -299,7 +303,8 @@ function appBitaCotizar(token, ref, d) {
       if (d.que === 'mandar') {
         const m = A.rol === 'marina' && M.find(x => x.id === A.ref); if (!m) return 'La cotización la manda la marina.';
         const precio = Math.round(Number(d.precio)); if (!(precio > 0 && precio <= 1e11)) return 'Escribe el precio.'; if (!t('incluye', 500)) return 'Escribe qué incluye.';
-        let x = q; if (x && x.marina !== m.id) return ya; if (!x) { const r = malo(d.dano); if (!r) return 'Eso ya se arregló.'; x = L.find(y => y.dano === String(d.dano) && y.marina === m.id && y.e !== 'cancelada' && y.e !== 'hecha') || nueva(m, String(d.dano), puntoLee_(r[4]), 'pedida'); }
+        let x = q; if (x && x.marina !== m.id) return ya; if (!x) { const r = malo(d.dano), que = r ? puntoLee_(r[4]) : t('detalle', 300), ab = L.filter(y => !y.dano && y.marina === m.id && y.e === 'enviada'); if (d.dano && !r) return 'Eso ya se arregló.'; if (!que) return 'Escribe qué vas a cotizar.';
+          x = r ? L.find(y => y.dano === String(d.dano) && y.marina === m.id && y.e !== 'cancelada' && y.e !== 'hecha') : ab.find(y => y.que === que); if (!x && !r && ab.length >= 10) return 'Ya tienes 10 cotizaciones esperando respuesta en este bote.'; if (!x) x = nueva(m, r ? String(d.dano) : '', que, 'pedida'); }
         if (!/^(pedida|enviada|rechazada|no)$/.test(x.e)) return ya;
         const car = archCarpeta_(A.dueno, A.bote.id), arch = (Array.isArray(d.arch) ? d.arch : []).filter(a => a && archClaveOk_(a.k, car)).slice(0, 3).map(a => ({ k: String(a.k), n: String(a.n || 'Archivo').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 60) || 'Archivo', t: String(a.t || '').slice(0, 80) })), dias = Math.round(Number(d.dias));
         cotPon_(x.fila, { e: 'enviada', precio: precio, incluye: t('incluye', 500), dias: dias > 0 && dias < 1000 ? dias : '', arch: arch.length ? arch : d.conserva ? x.arch : [], nota: '' });
