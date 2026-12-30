@@ -616,7 +616,7 @@ const CREW = (() => {
   const salir = () => { D = null; CHAT.salir(); GRUPOS.salir(); GEN = SIG = null; busco = vengo = ''; PER.clear(); NOTICIAS.olvida(); t = 0; mem.clear(); cola.clear(); try { localStorage.removeItem('wa_crew'); ['wa_crew_vista', 'wa_crew_vio'].forEach(k => localStorage.removeItem(k)); caches.delete(CACHE); COMPARTIR.salir(); } catch (e) {} };
   const yaAcepto = () => { if (D) { D.acepto = true; guarda(); } ls.set('wa_crew_hola', 1); };   // aceptó todo en la pantalla de autorización
   return { barra: (r, a) => { const h = barra(r, a); delete $('#tabsin').dataset.h; if (h) setTimeout(() => fotos($('#tabsin'))); return h; }, yaAcepto, achicar, archivos, vista, reto, globo, perfil, avisos, tarjeta: () => { try { return tarjeta(); } catch (e) { console.warn(e); return ''; } }, montarTarjeta, salir, cara, fotos, hace, cabeza, acepta, MOTIVOS, llano, sinTeclado,
-    zarpes: () => { local(); return (D && D.zarpes) || []; }, ponZarpes: l => { if (!D) return; D.zarpes = l; D.acepto = true; guarda(); },
+    zarpes: () => { local(); return (D && D.zarpes) || []; }, ponZarpes: (l, leidos) => { if (!D) return; D.zarpes = l; if (!leidos) D.acepto = true; guarda(); },
     alBloquear: async () => { PER.clear(); GEN = SIG = null; await traer(true).catch(() => {}); if (/^#\/crew/.test(location.hash)) render(); }, PER, oye, post, publicar, misGrupos: l => { if (D) { D.gr = l; guarda(); } },
     quien: u => { const x = PER.get(u), p = (x && x.persona) || (GEN && GEN.l.find(y => y.u === u)) || todas().find(y => y.u === u); return p ? { q: p.q, av: p.av } : null; },
     olvida: u => { PER.delete(u); GEN = SIG = null; t = 0; if (D) D.lista = D.lista.filter(p => p.u !== u); } };

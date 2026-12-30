@@ -213,6 +213,34 @@ Seguir (`CrewSeguir.gs`) vive en la hoja. Los mensajes (`CrewChat.gs`) viven en 
 
 Para apagar: borrar `CREW_MENSAJES` o `CREW_SEGUIR`. Al eliminar una cuenta: `CREW_BORRAR` = código WA- y ejecutar `borrarSocialDePropiedad` ANTES de borrar la fila de "Afiliados".
 
+## Base de datos, etapa 1: Crew y puntaje
+
+La hoja sigue siendo la principal. `Base.gs` (nuevo) copia cada cambio a Cloudflare, en `servidor-datos/`: Worker `waterapp-datos` + base D1 `waterapp-datos`, aparte de `waterapp-chat`. La app lee de allá con `app/base.js`; si algo falla, vuelve sola a la hoja. No toca el ingreso ni el SOS.
+
+**Antes de copiar datos reales hace falta el visto bueno de Paolo y el plan de US$5 al mes activado por Paolo.**
+
+1. Cloudflare: crear la base D1 `waterapp-datos` y correr `esquema.sql`; crear el Worker con `worker.js` y unirle la base como `DB`. No conectar waterpro.com.co.
+2. Publicar la política de privacidad nueva (va en esta misma versión de la app).
+3. Apps Script: archivo nuevo `Base.gs`; cambian `Zarpes.gs` (`appZarpes`) y dos líneas de `WhatsApp.gs` (`appBasePase` y `appZarpes` en `permitidas` y la llamada a `baseDespues_`). Versión nueva.
+4. Propiedad `BASE_URL` (la del Worker, sin / al final). Ejecutar `prepararBase` UNA vez: crea la clave, copia los datos, crea el activador `baseReloj` (cada 10 minutos) y deja `BASE_CREW` = `Admin`.
+5. Probar con un administrador, comparar cuántas filas hay en cada lado y medir. Con el visto bueno de Paolo: `BASE_CREW` = `Sí`.
+
+### Etapa 2: mapa, rutas, cursos y mar de hoy (apagada)
+
+Va en los mismos archivos y no hace nada hasta prenderla: con `BASE_MAPA` vacía, ni las coordenadas ni las rutas ni los cursos salen de la hoja. Cambian también `Cursos.gs` (`cursosTop_`) y `Mar.gs` (`marZonas_`).
+Requisitos: la etapa 1 andando al menos una semana sin fallas y el visto bueno de Paolo para copiar estos datos.
+
+1. En `privacidad/index.html`, en la frase de Cloudflare, cambiar "de lo que haces en Crew y de tus puntos" por "de lo que haces en Crew, de tus puntos, de los puntos y las rutas que publicas en el mapa, de tus cursos y de la zona que elegiste para el mar de hoy". Publicarla antes de copiar.
+2. Ejecutar `prepararMapa` UNA vez: copia todo y deja `BASE_MAPA` = `Admin`. Probar el mapa, una ruta, cursos y el mar con un administrador.
+3. Con el visto bueno de Paolo: `BASE_MAPA` = `Sí`. `apagarMapa` la apaga y borra de la base lo que era de esta etapa; Crew y el puntaje siguen.
+
+Lo que se queda en la hoja: el nombre completo y lo que escribió quien reporta (a los administradores les llega un momento después), las rutas de solo enlace, y el registro de avisos, porque por ahí pasan también los del SOS: va en la etapa 5.
+Si se cambia `appPuntos`, `appRutas`, `appRuta`, `appCursos`, `appMar` o `appJuegoTabla`, cambiar también `servidor-datos/worker.js` y correr `prueba.mjs`.
+
+Para apagarla: ejecutar `apagarBase`. Si se cierra Crew con `CREW_CERRADA`, ejecutar también `baseReloj` para no esperar los 10 minutos.
+Los zarpes no van a la base: la app los pide aparte con `appZarpes` (`Zarpes.gs`), porque las copias de seguridad de 30 días guardarían cuándo alguien no está en su casa.
+Si se cambia `appCrew`, `appCrewPersonas`, `appCrewSeguidores` o `appJuego`, hay que cambiar lo mismo en `worker.js`. Lo dice la prueba: `node --experimental-sqlite servidor-datos/prueba.mjs`.
+
 ## My boats: varios botes por persona
 
 `Botes.gs` es un archivo nuevo (trae `appBote`, que salió de `WhatsApp.gs`). Cambian `WhatsApp.gs` (`appDatos`, `appBitacora` y `appBoteQuitar` en `permitidas`), `Viaje.gs`, `Llegada.gs`, `ContactosSOS.gs` y la guía de `CapitanApp.gs`. Primero el servidor (versión nueva) y después la app.
