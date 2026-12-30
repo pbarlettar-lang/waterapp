@@ -1197,6 +1197,7 @@ ${t('wind','Reporte del tiempo','Viento, oleaje y pronóstico por horas','clima'
 ${dimarFila()}
 ${t('radio','Señales','Boyas, qué decir por el radio y alfabeto','senales','var(--gold)')}
 ${t('route','Revisar mi ruta','Mapa, distancia, cómo va a estar el mar y dónde tanquear','ruta')}
+${t('wave','Sea live','Cómo está el mar ahora, contado por la gente','live')}
 ${t('pez','Fishing','Qué está picando, cómo está el mar, Fish ID y vedas','pesca')}
 ${t('pin','Rutas de la gente','Crea la tuya, compártela y navega las de los demás','rutas','var(--lime)')}
 ${t('check','Checklist antes de zarpar','Técnico y amenidades','checklist')}
@@ -1218,6 +1219,13 @@ V.pesca.mount = async a => {
   const el = $('#pesca'), ya = !!window.PESCA;
   try { await conPesca(); } catch (e) { if (el.isConnected) el.querySelector('.empty').textContent = 'No pudimos abrir esta pantalla. Revisa tu señal.'; return; }
   if (!el.isConnected) return; if (!ya) el.innerHTML = PESCA.vista(a); PESCA.montar(a);
+};
+/* Sea live usa el mismo archivo que Fishing */
+V.live = () => `<div id="live">${window.PESCA ? PESCA.vista('live') : `${cab('Sea live','herramientas')}<div class="empty">Cargando…</div>`}</div>`;
+V.live.mount = async () => {
+  const el = $('#live'), ya = !!window.PESCA;
+  try { await conPesca(); } catch (e) { if (el.isConnected) el.querySelector('.empty').textContent = 'No pudimos abrir esta pantalla. Revisa tu señal.'; return; }
+  if (!el.isConnected) return; if (!ya) el.innerHTML = PESCA.vista('live'); PESCA.montar('live');
 };
 V.hoy = () => MAR.vista();
 V.hoy.mount = () => MAR.montar();
@@ -2645,7 +2653,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Home', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Tools', 'tools'], ['reservas', 'Bookings', 'res'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', dimar: 'herramientas', hoy: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', senales: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', dimar: 'herramientas', hoy: 'herramientas', pesca: 'herramientas', live: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: '', ancla: '', viaje: '', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', senales: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
