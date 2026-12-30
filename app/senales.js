@@ -232,5 +232,5 @@ ${pie('Basado en las frases normalizadas de la OMI para comunicaciones marítima
     /* si ya dio permiso, la posición se mantiene al día mientras lee; si no, solo cuando toca el botón */
     if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(q => { if (q.state !== 'granted') return; pide(); const r = setInterval(() => { if (!caja.isConnected) return clearInterval(r); if (!document.hidden) pide(); pinta(); }, 30000); }).catch(() => {});
   };
-  return { vista, montar, deletrea, dibujo: { boya: lam, bandera, marca } };   // dibujo: para usar las mismas imágenes en otras pantallas
+  return { vista, montar, deletrea, boyaSola: k => B[k](), dibujo: { boya: lam, bandera, marca } };   // dibujo: para usar las mismas imágenes en otras pantallas
 })();
