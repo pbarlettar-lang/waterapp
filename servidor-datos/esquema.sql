@@ -2,7 +2,7 @@
 -- Aquí nunca llegan códigos WA-, celulares, correos ni ubicaciones: cada persona es su CU-.
 CREATE TABLE IF NOT EXISTS persona (fila INTEGER PRIMARY KEY, u TEXT, nom TEXT, ap TEXT, av TEXT, cap INTEGER, est INTEGER, dentro INTEGER, acepto INTEGER, amigo INTEGER, adm INTEGER, ciu TEXT);
 CREATE INDEX IF NOT EXISTS persona_u ON persona (u);
-CREATE TABLE IF NOT EXISTS pub (fila INTEGER PRIMARY KEY, id TEXT, u TEXT, q TEXT, tipo TEXT, t TEXT, lu TEXT, p REAL, nota INTEGER, est TEXT, mot TEXT, f INTEGER, x INTEGER, vid TEXT, dur REAL, g TEXT, gc TEXT, pv INTEGER);
+CREATE TABLE IF NOT EXISTS pub (fila INTEGER PRIMARY KEY, id TEXT, u TEXT, q TEXT, tipo TEXT, t TEXT, lu TEXT, p REAL, nota INTEGER, est TEXT, mot TEXT, f INTEGER, x INTEGER, vid TEXT, dur REAL, g TEXT, gc TEXT, pv INTEGER, casa TEXT);
 CREATE INDEX IF NOT EXISTS pub_id ON pub (id);
 CREATE INDEX IF NOT EXISTS pub_f ON pub (f);
 CREATE INDEX IF NOT EXISTS pub_u ON pub (u, f);
@@ -23,6 +23,9 @@ CREATE INDEX IF NOT EXISTS blq_b ON blq (b);
 CREATE TABLE IF NOT EXISTS sigue (fila INTEGER PRIMARY KEY, a TEXT, b TEXT, si INTEGER, f INTEGER);
 CREATE INDEX IF NOT EXISTS sigue_a ON sigue (a, b);
 CREATE INDEX IF NOT EXISTS sigue_b ON sigue (b);
+-- noticias de News y enlaces de lo que publica Water Pro
+CREATE TABLE IF NOT EXISTS noti (fila INTEGER PRIMARY KEY, id TEXT, te TEXT, me TEXT, en TEXT, pu INTEGER, re TEXT);
+CREATE INDEX IF NOT EXISTS noti_id ON noti (id);
 -- lo que cada quien guardó, cuántos vieron cada story (nunca quiénes) y quién está en cada group
 CREATE TABLE IF NOT EXISTS guarda (fila INTEGER PRIMARY KEY, u TEXT, id TEXT, f INTEGER);
 CREATE INDEX IF NOT EXISTS guarda_u ON guarda (u);

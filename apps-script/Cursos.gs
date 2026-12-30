@@ -6,7 +6,7 @@
  * Funciones de la API (agregarlas a "permitidas" de api_() en WhatsApp.gs):
  *   appCursos, appExamen, appCursosVisible
  */
-const CURSOS_IDS = ['seguro', 'paso', 'coral'];   // los mismos id de app/cursos.js
+const CURSOS_IDS = ['seguro', 'paso', 'coral', 'nudos'];   // los mismos id de app/cursos.js
 const CURSOS_N = 5;              // preguntas por examen
 const cursosHoja_ = () => hoja_('Cursos', ['Fecha', 'Código', 'Nombre', 'Curso', 'Aciertos', 'Estrellas', 'Sale en el top (Sí/No)']);
 const cursosFilas_ = sh => { const n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, 7).getValues(); };

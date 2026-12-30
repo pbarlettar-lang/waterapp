@@ -15,7 +15,7 @@
 const BASE_TROZO = 100, BASE_PASE = 7 * 864e5;
 /** Qué tablas cambia cada función de la app. Lo que no esté aquí llega con el repaso de cada 10 minutos. */
 const BASE_TOCA = {
-  appCrewPublicar: ['pub', 'etiq', 'retofoto', 'persona', 'grupo'], appCrewVotar: ['voto'], appCrewComentar: ['com', 'persona'], appCrewComCool: ['voto'], appCrewEditar: ['pub', 'grupo'], appCrewBorrar: ['pub', 'com', 'vista'],
+  appCrewPublicar: ['pub', 'etiq', 'retofoto', 'persona', 'grupo', 'noti'], appCrewVotar: ['voto'], appCrewComentar: ['com', 'persona'], appCrewComCool: ['voto'], appCrewEditar: ['pub', 'grupo'], appCrewBorrar: ['pub', 'com', 'vista'],
   appCrewReportar: ['rep', 'pub', 'com'], appCrewBloquear: ['blq'], appCrewBloqueados: ['blq'], appCrewResolver: ['rep', 'pub', 'com', 'blq', 'persona'], appCrewVideoSubir: ['pub', 'persona'], appCrewVideoListo: ['pub', 'grupo'],
   appCrewVio: ['vista'], appCrewGuardar: ['guarda'], appCrewGrupo: ['grupo'], appRutaGuardar: ['ruta', 'rvoto'], appRutaCalificar: ['rvoto'], appRutaReportar: ['ruta', 'rvoto'], appRutaQuitar: ['ruta', 'rvoto'], appRutaOk: ['ruta', 'rvoto'], appPuntoFoto: ['pfoto'], appPuntoFotoBorrar: ['pfoto'], appPuntoFotoReportar: ['pfoto'], appPuntoFotoOk: ['pfoto'],
   appCrewPerfilGuardar: ['persona'], appCrewEtiquetar: ['etiq', 'persona'], appCrewEtiqueta: ['etiq'], appCrewEntrar: ['persona'], appCrewSeguir: ['sigue', 'persona'], appCrewRetoTema: ['reto'],
@@ -50,7 +50,8 @@ const BASE_TABLAS = {
     [['p', [2]], ['v', [1]], ['c', [3]], ['e', [1, 3]]].forEach(x => crewF_(crewH_(x[0])).forEach(r => x[1].forEach(i => { sale[String(r[i])] = 1; })));
     return F.filter(f => f[2]).map(f => { const c = String(f[2]), p = P[c] || {}; return [pid(c), si[c] || sale[c] ? nombreCorto_(f) : '', p.apodo || '', p.av || '', caps[c] ? 1 : 0, est[c] || 0, D[c] ? 1 : 0, si[c] || 0, am[c] || 0, esAdmin_({ correo: f[6] }) ? 1 : 0, D[c] ? CREWG_CIU.find(x => crewGrLlano_(x) === crewGrLlano_(f[8])) || '' : '']; });
   },
-  pub: pid => { const L = crewF_(crewH_('p')).map(crewPost_), V = crewVideoMapa_(L); return L.map(p => { const v = V[p.id] || {}; return [p.id, pid(p.cod), p.q, p.tipo, p.t, p.lu, p.p, p.nota ? 1 : 0, p.est, p.mot, p.f || 0, p.x.length, v.pausa ? '*' : v.vid || '', v.dur || 0, p.g, p.gc, p.pv ? 1 : 0]; }); },
+  pub: pid => { const L = crewF_(crewH_('p')).map(crewPost_), V = crewVideoMapa_(L); return L.map(p => { const v = V[p.id] || {}; return [p.id, pid(p.cod), p.q, p.tipo, p.t, p.lu, p.p, p.nota ? 1 : 0, p.est, p.mot, p.f || 0, p.x.length, v.pausa ? '*' : v.vid || '', v.dur || 0, p.g, p.gc, p.pv ? 1 : 0, p.cod === CREW_NEWS ? 'N' : p.cod === CREW_WP ? 'W' : '']; }); },
+  noti: () => crewF_(notiH_()).map(r => [String(r[0]), String(r[2]), puntoLee_(r[3]), String(r[4]), Number(r[5]) || 0, puntoLee_(r[6])]),
   voto: pid => crewF_(crewH_('v')).map(r => [String(r[0]), pid(r[1]), Number(r[2]) || 0, Number(r[3]) || 0, si_(r[4]) ? 1 : 0]),
   com: pid => crewF_(crewH_('c')).map(crewCom_).map(c => [c.id, c.post, pid(c.cod), c.q, c.t, c.est, c.f || 0, c.a]),
   etiq: pid => crewF_(crewH_('e')).map(r => [String(r[0]), pid(r[1]), String(r[2]), pid(r[3]), Number(r[4]) || 0]),
@@ -81,7 +82,7 @@ const BASE_TABLAS = {
 function baseEstado_() {
   const F = crewF_(crewRetoHoja_()), lunes = crewLunes_(Date.now()), reto = {}, seg = baseModo_('CREW_SEGUIR'), men = baseP_('CHAT_URL') && baseP_('CHAT_SECRETO') ? baseModo_('CREW_MENSAJES') : '';
   [-1, 0, 1, 2].forEach(k => { const sem = lunes + k * 6048e5, i = crewRetoFila_(F, sem); reto[sem] = { t: crewRetoTema_(F, sem), g: i < 0 ? '' : String(F[i][4]), n: i < 0 ? 0 : Number(F[i][5]) || 0 }; });
-  return { modo: baseModo_('BASE_CREW'), cerrada: crewCerrada_(), sg: seg, men: !seg || !men ? '' : seg === 'a' ? 'a' : men, vid: baseP_('MUX_TOKEN_ID') ? baseModo_('CREW_VIDEOS') : '', retoMin: CREW_RETO_MIN, reto: reto };
+  return { modo: baseModo_('BASE_CREW'), cerrada: crewCerrada_(), sg: seg, men: !seg || !men ? '' : seg === 'a' ? 'a' : men, vid: baseP_('MUX_TOKEN_ID') ? baseModo_('CREW_VIDEOS') : '', news: baseModo_('CREW_NEWS'), retoMin: CREW_RETO_MIN, reto: reto };
 }
 function baseManda_(o) {
   const r = UrlFetchApp.fetch(baseP_('BASE_URL') + '/interno', { method: 'post', contentType: 'text/plain', muteHttpExceptions: true, payload: baseFirma_(Object.assign({ k: 'int', op: 'poner', exp: Date.now() + 120000 }, o)) });

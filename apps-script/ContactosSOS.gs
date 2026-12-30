@@ -248,8 +248,8 @@ function appProbarSOS(token, d) {
     const cache = CacheService.getScriptCache(), k = 'sosprueba_' + u.codigo, n = Number(cache.get(k) || 0);
     if (n >= 3) return { ok: false, error: 'Ya hiciste 3 pruebas. Intenta en una hora.' };
     cache.put(k, String(n + 1), 3600);
-    const b = filasDe_('botes').find(r => r[0] === u.codigo), num = v => v === '' || v == null || !isFinite(Number(v)) ? null : Number(v);
-    const m = mensajeSOS_('alerta', { id: 'PRUEBA', lat: num(d.lat), lon: num(d.lon), bote: b ? String(b[1]) : '', personas: String(Number(d.personas) || ''), nombre: nombreCompleto_(u), cel: String(u.celular).replace(/\D/g, ''), correo: u.correo }, true);
+    const b = boteDe_(u.codigo, d.bote), num = v => v === '' || v == null || !isFinite(Number(v)) ? null : Number(v);
+    const m = mensajeSOS_('alerta', { id: 'PRUEBA', lat: num(d.lat), lon: num(d.lon), bote: b ? b.nombre : '', personas: String(Number(d.personas) || ''), nombre: nombreCompleto_(u), cel: String(u.celular).replace(/\D/g, ''), correo: u.correo }, true);
     const r = enviarCorreosSOS_([u.correo], m, u.correo)[0];
     let app = false;
     try { const a = enviarAviso_({ codigo: u.codigo, nombre: 'SOS' }, m.titulo, m.corto, m.mapa || '/app/', false, u.codigo, true); app = !!(a.ok && a.enviados); } catch (e) { console.error(e); }
@@ -296,14 +296,14 @@ function mensajeSOS_(tipo, s, prueba, paraGC, delViaje) {
   const html = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>' + esc(pre + T[0]) + '</title></head>' +
     '<body style="margin:0;padding:0;background:#eef3f5"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f5"><tr><td align="center" style="padding:20px 12px">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#24404a">' +
-    (prueba ? '<tr><td style="background:#f5c451;padding:14px 24px;font-size:15px;line-height:1.4;font-weight:bold;color:#24404a">' + esc(banda) + '</td></tr>' : '') +
+    (prueba ? '<tr><td style="background:#666e7a;padding:14px 24px;font-size:15px;line-height:1.4;font-weight:bold;color:#ffffff">' + esc(banda) + '</td></tr>' : '') +
     '<tr><td style="background:' + color + ';padding:22px 24px;font-size:22px;line-height:1.3;font-weight:bold;color:#ffffff">' + esc(T[0]) + '</td></tr>' +
     '<tr><td style="padding:20px 24px 4px;font-size:16px;line-height:1.5">' + esc(T[1]) + '</td></tr>' +
     (cierre ? '<tr><td style="padding:8px 24px 22px;font-size:16px;line-height:1.5">Hora: ' + esc(hora) + '<br>Si tienes dudas, llámale' + (tel ? ' al <a href="tel:' + tel + '" style="color:#0b7fa5;font-weight:bold">' + tel + '</a>' : '') + '.</td></tr>' :
       '<tr><td style="padding:10px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
       datos.map(x => '<tr><td style="padding:7px 10px 7px 0;font-size:14px;color:#6b7f87;vertical-align:top;border-bottom:1px solid #e6edf0">' + esc(x[0]) + '</td><td style="padding:7px 0;font-size:16px;font-weight:bold;border-bottom:1px solid #e6edf0">' +
         (x[0] === 'Celular' && tel ? '<a href="tel:' + tel + '" style="color:#0b7fa5">' + tel + '</a>' : esc(x[1])) + '</td></tr>').join('') + '</table></td></tr>' +
-      (hay ? '<tr><td align="center" style="padding:14px 24px"><a href="' + esc(mapa) + '" style="display:block;background:#22b5e3;color:#10303d;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 20px;border-radius:999px">Ver dónde está en el mapa</a></td></tr>' : '') +
+      (hay ? '<tr><td align="center" style="padding:14px 24px"><a href="' + esc(mapa) + '" style="display:block;background:#0b7fa5;color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 20px;border-radius:999px">Ver dónde está en el mapa</a></td></tr>' : '') +
       (pasos.length ? '<tr><td style="padding:8px 24px;font-size:16px;line-height:1.5"><b>Qué hacer ahora</b><ol style="margin:6px 0 0;padding-left:22px">' + pasos.map(x => '<li style="margin:6px 0">' + esc(x) + '</li>').join('') + '</ol></td></tr>' +
         '<tr><td align="center" style="padding:10px 24px"><a' + (prueba ? '' : ' href="tel:146"') + ' style="display:block;background:' + color + ';color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 20px;border-radius:999px">' + (prueba ? 'Llamar al 146 (apagado en la prueba)' : 'Llamar al 146') + '</a></td></tr>' : '') +
       '<tr><td style="padding:10px 24px 20px;font-size:14px;line-height:1.5;color:#51666e">' + esc(nota) + '</td></tr>') +

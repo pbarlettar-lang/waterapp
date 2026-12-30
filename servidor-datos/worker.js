@@ -13,8 +13,8 @@
  * Se configura en Cloudflare: DB (la base D1, creada con esquema.sql). La clave la registra prepararBase() UNA vez.
  */
 const COLS = {
-  persona: 'u,nom,ap,av,cap,est,dentro,acepto,amigo,adm,ciu', pub: 'id,u,q,tipo,t,lu,p,nota,est,mot,f,x,vid,dur,g,gc,pv', voto: 'id,u,n,f,ver', com: 'id,post,u,q,t,est,f,a', etiq: 'post,u,est,de,f',
-  rep: 'tipo,id,de,est,sin', blq: 'a,b', sigue: 'a,b,si,f', retofoto: 'id,sem', guarda: 'u,id,f', vista: 'id,n', grupo: 'u,g,si', pfoto: 'punto,u,est,f', ruta: 'id,u,t,f', rvoto: 'id,u,a,f', punto: 'id,u,ti,t,est,f', pvoto: 'id,u,a,f', logro: 'u,k,n,f,a,id,t'
+  persona: 'u,nom,ap,av,cap,est,dentro,acepto,amigo,adm,ciu', pub: 'id,u,q,tipo,t,lu,p,nota,est,mot,f,x,vid,dur,g,gc,pv,casa', voto: 'id,u,n,f,ver', com: 'id,post,u,q,t,est,f,a', etiq: 'post,u,est,de,f',
+  rep: 'tipo,id,de,est,sin', blq: 'a,b', sigue: 'a,b,si,f', retofoto: 'id,sem', noti: 'id,te,me,en,pu,re', guarda: 'u,id,f', vista: 'id,n', grupo: 'u,g,si', pfoto: 'punto,u,est,f', ruta: 'id,u,t,f', rvoto: 'id,u,a,f', punto: 'id,u,ti,t,est,f', pvoto: 'id,u,a,f', logro: 'u,k,n,f,a,id,t'
 };
 for (const t in COLS) COLS[t] = COLS[t].split(',');
 const VIEJA = 40 * 6e4;   // Apps Script pone todo al día cada 10 minutos: si pasan 40 sin noticias, la app vuelve a la hoja
@@ -63,30 +63,33 @@ const lunesDe = ms => { const d = new Date(ms - 18e6), dia = (d.getUTCDay() + 6)
 /* ?1 siempre soy yo. Quienes no se ven entre sí, y lo que yo reporté */
 const OCULTOS = "(SELECT b FROM blq WHERE a=?1 UNION SELECT a FROM blq WHERE b=?1 AND a<>'*')", REPORTE = "(SELECT id FROM rep WHERE de=?1 AND tipo<>'persona')";
 const PUB = 'p.*, g.ap, g.av, g.cap, g.est AS estrella, COALESCE(c.n,0) AS vn, COALESCE(c.s,0) AS vs, c.id AS vhay FROM pub p LEFT JOIN persona g ON g.u=p.u LEFT JOIN cuenta c ON c.id=p.id';
-const VE = `p.u NOT IN ${OCULTOS} AND p.id NOT IN ${REPORTE}`, MIAS = "(p.est='Publicado' OR (p.u=?1 AND p.est IN ('En revisión','Escondido','Quitado')))";
+const VE_ = est => `p.u NOT IN ${OCULTOS} AND p.id NOT IN ${REPORTE}${est.news ? '' : " AND p.casa<>'N'"}`,   // casa: 'N' = News, 'W' = Water Pro, '' = una persona
+  casa = p => p.casa === 'W' ? { q: 'Water Pro', av: 'WP', u: p.u } : p.casa === 'N' ? { q: 'News', av: '', u: '' } : { q: p.ap || p.q, av: p.av || '', u: p.u }, MIAS = "(p.est='Publicado' OR (p.u=?1 AND p.est IN ('En revisión','Escondido','Quitado')))";
 const NO = { ok: false, falta: true, error: 'No encontramos a esa persona en Crew.' }, IDO = { ok: false, falta: true, error: 'Esa publicación ya no está.' };
 
 /** '*': videos en pausa por el freno de Mux. */
 const video = (o, p) => { if (p.vid) { if (p.vid === '*') o.pausa = true; else o.vid = p.vid; o.dur = p.dur; } return o; };
 /** Convierte las publicaciones de la base en lo que espera la app: trae de una vez mis votos, comentarios y etiquetas. */
 async function armar(db, yo, posts) {
-  const ids = J([...new Set(posts.map(p => p.id))]), C = {}, E = {}, mio = {}, guardado = {};
+  const ids = J([...new Set(posts.map(p => p.id))]), C = {}, E = {}, mio = {}, guardado = {}, N = {};
   if (posts.length) {
-    const [v, c, e, gu] = await db.batch([
+    const [v, c, e, gu, no] = await db.batch([
       db.prepare('SELECT id,n FROM voto WHERE u=?1 AND n<>0 AND id IN (SELECT value FROM json_each(?2)) ORDER BY fila').bind(yo.u, ids),
       db.prepare(`SELECT m.id,m.post,m.u,m.q,m.t,m.f,m.a,g.ap,g.av,COALESCE(c.n,0) AS vn,(SELECT n FROM voto WHERE id=m.id AND u=?1 AND n<>0 ORDER BY fila DESC LIMIT 1) AS mv FROM com m LEFT JOIN persona g ON g.u=m.u LEFT JOIN cuenta c ON c.id=m.id
         WHERE m.post IN (SELECT value FROM json_each(?2)) AND m.est='Publicado' AND m.u NOT IN ${OCULTOS} AND m.id NOT IN ${REPORTE} ORDER BY m.fila`).bind(yo.u, ids),
       db.prepare(`SELECT e.post,e.u,e.est,e.de,g.nom,g.ap FROM etiq e JOIN persona g ON g.u=e.u WHERE e.post IN (SELECT value FROM json_each(?2)) AND e.est IN ('Sí','Pendiente') AND g.nom<>'' AND e.u NOT IN ${OCULTOS} ORDER BY e.fila`).bind(yo.u, ids),
-      db.prepare('SELECT id FROM guarda WHERE u=?1 AND id IN (SELECT value FROM json_each(?2))').bind(yo.u, ids)
+      db.prepare('SELECT id FROM guarda WHERE u=?1 AND id IN (SELECT value FROM json_each(?2))').bind(yo.u, ids),
+      db.prepare('SELECT * FROM noti WHERE id IN (SELECT value FROM json_each(?)) ORDER BY fila').bind(J(posts.filter(p => p.casa).map(p => p.id)))
     ]);
-    v.results.forEach(r => { mio[r.id] = r.n; }); gu.results.forEach(r => { guardado[r.id] = 1; });
+    v.results.forEach(r => { mio[r.id] = r.n; }); gu.results.forEach(r => { guardado[r.id] = 1; }); no.results.forEach(r => { N[r.id] = { te: r.te, me: r.me, en: r.en, pu: r.pu, re: r.re }; });
     c.results.forEach(r => (C[r.post] = C[r.post] || []).push({ id: r.id, t: r.t, f: r.f, mio: r.u === yo.u, a: r.a, n: r.vn, v: r.mv || 0, q: r.ap || r.q, av: r.av || '', u: r.u }));
     e.results.forEach(r => (E[r.post] = E[r.post] || []).push({ u: r.u, q: r.ap || r.nom, id: r.de === yo.u ? r.u : '', est: r.est }));
   }
   return p => {
-    const soy = p.u === yo.u, cs = C[p.id] || [], v = mio[p.id] || 0;
-    const o = { id: p.id, q: p.ap || p.q, av: p.av || '', u: p.u, cap: !!p.cap, est: p.estrella || 0, tipo: p.tipo, t: p.t, lu: p.lu, p: p.p, nota: !!p.nota, f: p.f, mio: soy, n: p.vn, v, cs: cs.slice(-40), nc: cs.length };
+    const soy = p.u === yo.u || (!!yo.p.adm && p.casa === 'W'), w = casa(p), cs = C[p.id] || [], v = mio[p.id] || 0;
+    const o = { id: p.id, ...w, cap: !!p.cap, est: p.estrella || 0, tipo: p.tipo, t: p.t, lu: p.lu, p: p.p, nota: !!p.nota, f: p.f, mio: soy, n: p.vn, v, cs: cs.slice(-40), nc: cs.length };
     if (p.x) o.x = p.x; if (guardado[p.id]) o.g = 1; if (p.g) { o.gr = p.g; o.gc = p.gc; } video(o, p);
+    if (N[p.id]) o.no = N[p.id];
     if (p.nota && (soy || v)) o.prom = publica(p.vn, p.vs);
     const et = E[p.id]; if (et) { o.et = et.filter(e => e.est === 'Sí' || soy).map(e => soy ? { q: e.q, u: e.u, id: e.id, pend: e.est !== 'Sí' } : { q: e.q, u: e.u }); const m = et.find(e => e.u === yo.u); if (m) o.yoEt = m.est; }
     if (p.est !== 'Publicado') { o.estado = p.est; o.mot = p.mot; }
@@ -100,24 +103,29 @@ const relacion = (db, yo, cod) => db.prepare(`SELECT g.u,g.nom,g.ap,g.av,${SIGUE
 const directo = (db, a, b) => db.prepare(`SELECT ${SIGUE('s', 'x', 'y')} AS si FROM persona x JOIN persona y ON y.u=?2 LEFT JOIN sigue s ON s.a=?1 AND s.b=?2 WHERE x.u=?1`).bind(a, b);
 
 async function perfil(db, yo, est, una, T0) {
+  const VE = VE_(est);
   const [r, g, oc] = await db.batch([
     db.prepare(`SELECT ${PUB} WHERE p.u=?2 AND p.tipo<>'historia' AND (?3 OR p.tipo<>'video') AND ${VE} AND ${MIAS} ORDER BY p.f DESC, p.fila`).bind(yo.u, una, est.vid ? 1 : 0),
     db.prepare('SELECT * FROM persona WHERE u=?').bind(una), db.prepare(`SELECT 1 AS x WHERE ?2 IN ${OCULTOS}`).bind(yo.u, una)]);
   const S = r.results, per = g.results[0], mio = una === yo.u; if ((!S.length && !per) || oc.results.length || (!S.length && !mio && !per.acepto)) return NO;
-  const pub = S.filter(p => p.est === 'Publicado'), resto = T0 ? S.filter(p => p.f < T0) : S, sale = await armar(db, yo, resto.slice(0, 30)), P = per || {}; let sg = null;
-  if (est.sg) { const [l, a, b] = await db.batch([relacion(db, yo.u, una), directo(db, yo.u, una), directo(db, una, yo.u)]), L = l.results; sg = { seg: L.filter(x => x.lo).length, sdos: L.filter(x => x.el).length, sigo: !mio && !!(a.results[0] || {}).si, mesigue: !mio && !!(b.results[0] || {}).si, esta: !!P.dentro }; }
-  return { ok: true, persona: { u: una, q: P.ap || (S.length ? S[0].q : P.nom || yo.q), av: P.av || '', cap: !!P.cap, est: P.est || 0, mio, n: pub.length, cool: pub.reduce((s, p) => s + (p.nota ? 0 : p.vn), 0), mejor: pub.reduce((m, p) => p.nota ? Math.max(m, publica(p.vn, p.vs)) : m, 0), sg, men: est.men }, lista: resto.slice(0, 30).map(sale), mas: resto.length > 30 };
+  const pub = S.filter(p => p.est === 'Publicado'), resto = T0 ? S.filter(p => p.f < T0) : S, sale = await armar(db, yo, resto.slice(0, 30)), P = per || {}, c0 = S.length && S[0].casa ? casa(S[0]) : null; let sg = null;   // c0: Water Pro o News, no se siguen ni se les escribe
+  if (est.sg && !c0) { const [l, a, b] = await db.batch([relacion(db, yo.u, una), directo(db, yo.u, una), directo(db, una, yo.u)]), L = l.results; sg = { seg: L.filter(x => x.lo).length, sdos: L.filter(x => x.el).length, sigo: !mio && !!(a.results[0] || {}).si, mesigue: !mio && !!(b.results[0] || {}).si, esta: !!P.dentro }; }
+  return { ok: true, persona: { u: una, q: c0 ? c0.q : P.ap || (S.length ? S[0].q : P.nom || yo.q), av: c0 ? c0.av : P.av || '', cap: !!P.cap, est: P.est || 0, mio, n: pub.length, cool: pub.reduce((s, p) => s + (p.nota ? 0 : p.vn), 0), mejor: pub.reduce((m, p) => p.nota ? Math.max(m, publica(p.vn, p.vs)) : m, 0), sg, men: !c0 && est.men }, lista: resto.slice(0, 30).map(sale), mas: resto.length > 30 };
 }
 
 async function crew(db, yo, est, args) {
-  const T0 = Number(args[0]) || 0, una = String(args[1] || ''), adm = !!yo.p.adm, ahora = Date.now(), lunes = lunesDe(ahora), vid = est.vid ? 1 : 0;
+  const T0 = Number(args[0]) || 0, una = String(args[1] || ''), adm = !!yo.p.adm, ahora = Date.now(), lunes = lunesDe(ahora), vid = est.vid ? 1 : 0, VE = VE_(est);
   if (/^CU-/.test(una)) return perfil(db, yo, est, una, T0);
-  const muro = "p.tipo<>'historia' AND (?2 OR p.tipo<>'video') AND " + VE, sql = (q, ...x) => db.prepare(`SELECT ${PUB} WHERE ${q}`).bind(yo.u, ...x), pagina = `${muro} AND ${MIAS} AND (?3=0 OR p.f<?3)`, fin = ` ORDER BY p.f DESC, p.fila LIMIT ${CREW.PAGINA + 1}`;
+  const muro = "p.tipo<>'historia' AND (?2 OR p.tipo<>'video') AND " + VE, sql = (q, ...x) => db.prepare(`SELECT ${PUB} WHERE ${q}`).bind(yo.u, ...x), pagina = `${muro} AND p.tipo<>'noticia' AND ${MIAS} AND (?3=0 OR p.f<?3)`, fin = ` ORDER BY p.f DESC, p.fila LIMIT ${CREW.PAGINA + 1}`;
   if (una === 'guardadas') {
     const l = (await db.prepare(`SELECT ${PUB} JOIN guarda s ON s.id=p.id AND s.u=?1 WHERE p.est='Publicado' AND ${muro} ORDER BY s.f DESC, s.fila DESC`).bind(yo.u, vid).all()).results, sale = await armar(db, yo, l);
     return { ok: true, lista: l.map(sale) };
   }
-  const sig = una === 'SIG' && est.sg, gru = /^G:([a-z]+)\|(.*)$/.exec(una); if (gru) return grupo(db, yo, gru[1], CIUDADES.includes(gru[2]) ? gru[2] : '', T0, vid, sql, pagina, fin);
+  const sig = una === 'SIG' && est.sg, gru = /^G:([a-z]+)\|(.*)$/.exec(una); if (gru) return grupo(db, yo, est, gru[1], CIUDADES.includes(gru[2]) ? gru[2] : '', T0, vid, sql, pagina, fin);
+  if (una === 'NEWS') {
+    if (!est.news) return { ok: false, error: 'News todavía no está abierta.' };
+    const l = (await sql(`${muro} AND p.casa<>'' AND p.est='Publicado' AND (?3=0 OR p.f<?3)${fin}`, vid, T0).all()).results, a = l.slice(0, CREW.PAGINA); return { ok: true, lista: a.map(await armar(db, yo, a)), mas: l.length > CREW.PAGINA };
+  }
   if (una && !sig) {
     const p = await db.prepare(`SELECT ${PUB} WHERE p.id=?2 AND p.tipo<>'historia' AND (?3 OR p.tipo<>'video') AND p.est<>'Borrado' AND (p.est='Publicado' OR p.u=?1) AND ${VE}`).bind(yo.u, una, vid).first();
     return p ? { ok: true, post: (await armar(db, yo, [p]))(p) } : IDO;
@@ -139,7 +147,7 @@ async function crew(db, yo, est, args) {
   if (!T0 && adm) Q.push(db.prepare(`SELECT id FROM pub p WHERE p.est='En revisión' AND (?2 OR p.tipo<>'video') AND ${VE}`).bind(yo.u, vid),
     db.prepare(`SELECT DISTINCT r.tipo||r.id AS k FROM rep r WHERE r.est='Pendiente' AND (r.sin=1 OR r.id IN (SELECT id FROM com WHERE est='Escondido') OR r.id IN (SELECT p.id FROM pub p WHERE p.est='Escondido' AND (?2 OR p.tipo<>'video') AND ${VE}))`).bind(yo.u, vid));
   const r = (await db.batch(Q)).map(x => x.results), lista = r[0].slice(0, CREW.PAGINA), P = yo.p, mios = r[1].map(x => x.g);
-  const out = { ok: true, min: CREW.MIN, acepto: !!P.acepto, videos: !!est.vid, sg: !!est.sg, men: !!est.men, gr: GRUPOS.filter(g => mios.includes(g)), yo: { q: P.ap || yo.q, av: P.av || '', u: yo.u } };
+  const out = { ok: true, min: CREW.MIN, news: !!est.news, acepto: !!P.acepto, videos: !!est.vid, sg: !!est.sg, men: !!est.men, gr: GRUPOS.filter(g => mios.includes(g)), yo: { q: P.ap || yo.q, av: P.av || '', u: yo.u } };
   if (T0) { const sale = await armar(db, yo, lista); return { ...out, lista: lista.map(sale), mas: r[0].length > CREW.PAGINA }; }
   const [, , etiq, hist, mej, gana, cuento, reto, g, votadas, vistas] = r, vio = Object.fromEntries(vistas.map(x => [x.id, x.n])), ya = new Set(votadas.map(x => x.id)), falta = p => p.u !== yo.u && !ya.has(p.id) ? 1 : 0;
   const L = reto.filter(p => p.est === 'Publicado' && p.nota).sort((a, b) => falta(b) - falta(a) || a.vn - b.vn || b.f - a.f), L40 = L.slice(0, 40);
@@ -154,11 +162,11 @@ async function crew(db, yo, est, args) {
 }
 
 /** Lo publicado en un group. La cabecera dice cuántos hay, nunca quiénes; los de una ciudad, solo si son 3 o más. */
-async function grupo(db, yo, g, ci, T0, vid, sql, pagina, fin) {
+async function grupo(db, yo, est, g, ci, T0, vid, sql, pagina, fin) {
   if (!GRUPOS.includes(g)) return { ok: false, error: 'No encontramos ese group.' };
   const Q = [sql(`${pagina} AND p.g=?4 AND (?5='' OR p.gc=?5)${fin}`, vid, T0, g, ci)];
   if (!T0) Q.push(db.prepare('SELECT COUNT(*) AS n, SUM(p.ciu=?2) AS nc FROM grupo m JOIN persona p ON p.u=m.u WHERE m.g=?1 AND m.si=1 AND p.dentro=1').bind(g, ci), db.prepare('SELECT 1 AS x FROM grupo WHERE u=? AND g=? AND si=1').bind(yo.u, g),
-    db.prepare(`SELECT DISTINCT p.gc FROM pub p WHERE p.g=?3 AND p.gc<>'' AND p.tipo<>'historia' AND (?2 OR p.tipo<>'video') AND ${VE} AND ${MIAS}`).bind(yo.u, vid, g));
+    db.prepare(`SELECT DISTINCT p.gc FROM pub p WHERE p.g=?3 AND p.gc<>'' AND p.tipo<>'historia' AND (?2 OR p.tipo<>'video') AND ${VE_(est)} AND ${MIAS}`).bind(yo.u, vid, g));
   const [l, c, m, h] = (await db.batch(Q)).map(x => x.results), a = l.slice(0, CREW.PAGINA), sale = await armar(db, yo, a); let cab = null;
   if (!T0) { const hay = new Set([...h.map(x => x.gc), yo.p.dentro ? yo.p.ciu : '', ci]), nc = ci ? c[0].nc || 0 : 0; cab = { k: g, n: c[0].n, nc: nc >= 3 ? nc : 0, yo: !!m.length, ciu: CIUDADES.filter(x => hay.has(x)) }; }
   return { ok: true, g: cab, lista: a.map(sale), mas: l.length > CREW.PAGINA };
@@ -242,7 +250,7 @@ export default {
       const [e, p] = await env.DB.batch([env.DB.prepare('SELECT x,v FROM estado WHERE id=1'), env.DB.prepare('SELECT * FROM persona WHERE u=?').bind(y.u)]), E = e.results[0], P = p.results[0];
       if (!E || Date.now() - E.v > VIEJA) return sale(vuelve({ vieja: true })); if (!P) return sale(vuelve({ pase: true }));
       const x = JSON.parse(E.x), si = m => m === 's' || (m === 'a' && !!P.adm); if (!si(x.modo)) return sale(vuelve({ pase: true })); if (x.cerrada) return sale(vuelve());
-      const r = await F[d.fn](env.DB, { u: y.u, q: y.q, p: P }, { sg: si(x.sg), men: si(x.men), vid: si(x.vid), reto: x.reto, retoMin: x.retoMin }, Array.isArray(d.args) ? d.args : []);
+      const r = await F[d.fn](env.DB, { u: y.u, q: y.q, p: P }, { sg: si(x.sg), men: si(x.men), vid: si(x.vid), news: si(x.news), reto: x.reto, retoMin: x.retoMin }, Array.isArray(d.args) ? d.args : []);
       return sale(r ? { r } : vuelve());
     } catch (e) { console.error(e); return sale(vuelve()); }
   }
