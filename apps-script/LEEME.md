@@ -329,3 +329,12 @@ La pregunta sale del número de día: con 70 preguntas, se repiten cada 70 días
 5. Correo: `pruebaCorreoEntrar`, `verCorreoEntrar` y, con el OK de Paolo, `ENTRAR_OK = true` y `programarCorreoEntrar`. Necesita que el paso 2 esté publicado, porque el botón usa `appEntrarEnlace`.
 
 Todo permiso nuevo que dependa del correo de la persona debe usar `correoDe_(u)`, nunca `u.correo`: quien entró al inscribirse todavía no ha demostrado que el correo es suyo.
+
+## Bitácora del bote compartida, archivos e inventario
+
+`BitacoraBote.gs` es un archivo nuevo; cambian `WhatsApp.gs` (`permitidas`, columnas de `T.bitacora`, `REVISOR_BLOQUEADAS_` y la bitácora de `appDatos`), `Push.gs` (un aviso de la bitácora nunca tapa un SOS) y la guía de `CapitanApp.gs`. En la app: `bitacora.js` e `inventario.js`. Las pestañas "Botes gente" e "Inventario" se crean solas, y las columnas nuevas de "Bitácora" se agregan al final.
+
+1. Primero el servidor (versión nueva) y después la app. Sin el paso 2 todo funciona menos los archivos: la app no muestra esos botones.
+2. Archivos (con el OK de Paolo, porque R2 cobra después de 10 GB): en Cloudflare, crear el bucket R2 privado `waterapp-archivos` y el Worker `waterapp-archivos` con `servidor-archivos/worker.js`, enlazando el bucket como `ARCHIVOS`. Poner la propiedad del script `ARCH_URL` con la dirección del Worker, sin barra al final, y enseguida ejecutar UNA vez `prepararArchivos`. No abrir el bucket al público.
+3. Lista de equipo: está en `app/inventario.js` (`LISTA`), con su norma. Nada entra sin fuente oficial de la DIMAR. Si la norma cambia, no reutilizar una clave para otra cosa: los inventarios guardados usan esas claves.
+4. Al eliminar una cuenta, ANTES de borrar sus filas de "Botes": poner el código en la propiedad `BITA_BORRAR` y ejecutar `borrarBitacoraDePropiedad`.

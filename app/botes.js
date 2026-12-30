@@ -85,16 +85,9 @@ ${c('vel', 'Velocidad (nudos)', 'Ej. 22', num)}${c('gasto', 'Gasto (litros por h
   vista.mount = () => { document.querySelectorAll('#app [data-b]').forEach(x => x.onclick = () => form(lista().find(y => y.id === x.dataset.b), render)); $('#app [data-bn]').onclick = () => form(null, (b) => { if (lista().length === 1) usar(b); render(); }); };
   const enlace = () => `<a class="cd lnk" href="#/botes" style="margin-top:12px;align-items:center">${ic('bote', 'var(--aqua)')}<strong style="flex:1">My boats</strong><span class="mut">${lista().length || ''}</span></a>`;
 
-  /* bitácora: cada bote lleva la suya */
-  let mira = '';
-  const enBitacora = () => { const l = lista(); return l.find(b => b.id === mira) || (S.datos.bote && l.find(b => b.id === S.datos.bote.id)) || l[0] || null; };
-  const fichas = () => { const l = lista(), a = enBitacora(); return l.length < 2 ? '' : `<div class="chips" style="padding:0 0 12px">${l.map(b => `<button type="button" class="ch${b.id === a.id ? ' on' : ''}" data-bb="${esc(b.id)}" aria-pressed="${b.id === a.id}" style="min-height:44px" translate="no">${esc(b.nombre)}</button>`).join('')}</div>`; };
-  const registros = () => { const l = lista(), a = enBitacora(); return S.datos.bitacora.filter(r => l.length < 2 || !r.bote || r.bote === a.id); };
-  const montarFichas = () => document.querySelectorAll('[data-bb]').forEach(b => b.onclick = () => { mira = b.dataset.bb; render(); });
-
   /* SOS: si hay varios botes se ve cuál va en la alerta y se puede corregir */
   const sos = () => { const l = lista(), e = elegido(); return l.length < (otro ? 1 : 2) || VIAJE.v ? '' : `<label class="f" style="text-align:left">Bote en el que vas<select class="in" id="sosBote">${e ? '' : '<option value="">Elige el bote</option>'}${l.map(b => `<option translate="no" value="${esc(b.id)}"${e && e.id === b.id ? ' selected' : ''}>${esc(b.nombre)}</option>`).join('')}</select></label>`; };
   const montarSos = () => { const s = $('#sosBote'); if (s) s.onchange = () => { const b = lista().find(x => x.id === s.value); if (b) usar(b); }; };
-  const olvidar = () => { ls.set('wa_bote', ''); ls.set('wa_ruta_d', null); otro = false; mira = ''; };
-  return { get otro() { return otro; }, lista, elegido, aplica, form, elegir, campo, specs, montar, vel, aNudos, abrirGasto, recordar, tanque, vista, enlace, enBitacora, fichas, registros, montarFichas, sos, montarSos, olvidar };
+  const olvidar = () => { ls.set('wa_bote', ''); ls.set('wa_ruta_d', null); otro = false; };
+  return { get otro() { return otro; }, lista, elegido, aplica, form, elegir, campo, specs, montar, vel, aNudos, abrirGasto, recordar, tanque, vista, enlace, sos, montarSos, olvidar };
 })();

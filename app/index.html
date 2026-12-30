@@ -25,7 +25,7 @@
 <script src="/app/cursos.js"></script>
 <script src="/app/ripa.js"></script><script src="/app/senales.js"></script>
 <script src="/app/anclaje.js"></script>
-<script src="/app/puntos.js"></script><script src="/app/botes.js"></script><script src="/app/perfil-prov.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script><script src="/app/reto.js"></script>
+<script src="/app/puntos.js"></script><script src="/app/botes.js"></script><script src="/app/inventario.js"></script><script src="/app/bitacora.js"></script><script src="/app/perfil-prov.js"></script><script src="/app/trazos.js"></script><script src="/app/juego.js"></script><script src="/app/reto.js"></script>
 <script src="/app/mar.js"></script>
 <script src="/app/base.js"></script><script src="/app/crew.js"></script><script src="/app/crew-chat.js"></script><script src="/app/zarpes.js"></script><script src="/app/crew-video.js"></script><script src="/app/compartir.js"></script><script src="/app/crew-grupos.js"></script><script src="/app/crew-noticias.js"></script>
 <style>/* Letras de la marca guardadas en la app: no se esperan de otro servidor. Barlow y Bowlby One, licencia SIL OFL 1.1. */
@@ -325,7 +325,7 @@ async function api(fn, ...args) {
   return res;
 }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
-function salir() { ANCLAJE.soltar(); CREW.salir(); BASE.salir(); if (VIAJE.v) { api('appViajeTerminar', S.token, VIAJE.v.clave, false).catch(() => {}); VIAJE.soltar(); } S.token = ''; ls.set('wa_token', ''); ls.set('wa_wx', null); S.wx = null; BOTES.olvidar(); S.datos = null; location.hash = '#/'; render(); }
+function salir() { ANCLAJE.soltar(); CREW.salir(); BASE.salir(); BITA.salir(); if (VIAJE.v) { api('appViajeTerminar', S.token, VIAJE.v.clave, false).catch(() => {}); VIAJE.soltar(); } S.token = ''; ls.set('wa_token', ''); ls.set('wa_wx', null); S.wx = null; BOTES.olvidar(); S.datos = null; location.hash = '#/'; render(); }
 async function cargar(force) {
   if (!S.token) return;
   if (S.datos && !force) return;
@@ -831,6 +831,7 @@ V.inicio = () => {
 ${licAviso()}${aviso}
 ${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
 <div id="wx" style="margin-top:14px"><div class="wx" style="min-height:120px"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
+<div id="biIni">${BITA.tarjeta()}</div>
 <h2 class="gru">¿Qué quieres hacer hoy?</h2>
 ${puertas()}
 <div id="instIni"></div>
@@ -845,7 +846,7 @@ V.inicio.mount = async () => {
   if (!PERMISO.falta()) LISTA.preguntar();
   capBannerMount();
   PUSH.montarTarjeta();
-  CREW.montarTarjeta(); INST.montar();
+  CREW.montarTarjeta(); INST.montar(); BITA.montarTarjeta();
   const aT = $('#anioT button'); if (aT) aT.onclick = () => { ls.set('wa_anio_no', new Date(Date.now() + 864e6).getFullYear()); $('#anioT').remove(); };
   JUEGO.alAbrir(); RETO.montarInicio();
   $('#campana').onclick = () => PUSH.ajustes();
@@ -1860,26 +1861,9 @@ ${dimarFila('margin-top:12px;')}
 <div class="list" style="gap:8px">${tips.map((t, i) => `<div class="cd" style="padding:14px"><strong>${i + 1}. ${t[0]}</strong><p class="mut" style="margin:4px 0 0;font-size:14px;line-height:1.45">${t[1]}</p></div>`).join('')}</div></div>`;
 };
 
-/* bitácora */
-V.bitacora = () => {
-  const b = BOTES.enBitacora(), regs = BOTES.registros();
-  let alerta = '';
-  if (b) { const falta = b.intervalo - (b.horas - b.ultimoAceite); alerta = `<div class="alert" style="margin-top:14px;${falta > 15 ? 'background:var(--card)' : ''}"><span class="ico" style="background:${falta > 15 ? 'var(--sea)' : 'var(--coral)'}">${ic('bell', falta > 15 ? 'var(--aqua)' : '#3a1e1f')}</span><div><strong>Próximo cambio de aceite</strong><p class="mut" style="margin:2px 0 6px;font-size:14px">${falta <= 0 ? 'Ya se pasó por ' + (-falta) + ' horas. ¡Agéndalo!' : 'Faltan ' + falta + ' horas de motor (cada ' + b.intervalo + ' h).'}</p>${falta > 15 ? '<a href="#/directorio" style="font-size:14px;font-weight:700">Buscar taller certificado</a>' : ''}</div></div>${falta <= 15 ? talleresAceite() || '<a href="#/directorio" style="display:block;margin-top:8px;font-size:14px;font-weight:700">Buscar taller certificado</a>' : ''}`; }
-  return `${cab('Bitácora','herramientas','<a class="ch" href="#/botes" style="min-height:44px">My boats</a>')}<div class="pad">
-${BOTES.fichas()}${b ? `<div class="wx"><div class="row" style="justify-content:space-between"><p class="k" style="margin:0">Mi bote</p><button class="ib" id="editbote" aria-label="Editar bote" style="width:36px;height:36px;background:rgba(255,255,255,.35);color:#10303d">${ic('wrench','#10303d',18)}</button></div><p class="disp" style="margin:2px 0 0;font-size:22px">${esc(b.nombre || 'Mi bote')}</p><p style="margin:2px 0 0;font-size:14px;font-weight:600">${esc([b.tipo, b.eslora, b.motores].filter(String).join(' · '))}</p>
-<div class="row" style="margin-top:12px;gap:8px"><div class="c"><p style="font-size:12px;font-weight:600">Horas de motor</p><p style="font-size:20px;font-weight:800">${b.horas} h</p></div><div class="c"><p style="font-size:12px;font-weight:600">Registros</p><p style="font-size:20px;font-weight:800">${regs.length}</p></div></div></div>${alerta}`
- : `<div class="cd"><p class="k" style="margin:0;color:var(--lime)">Registra tu bote</p><p class="mut" style="font-size:14px">Con los datos de tu bote llevamos las horas de motor y te avisamos el mantenimiento.</p><button class="btn aq" id="editbote">Registrar mi bote</button></div>`}
-<div style="margin-top:12px">${ad('bitacora')}</div>
-<div class="row" style="justify-content:space-between;margin:20px 0 12px"><h2 class="k mut" style="margin:0;font-weight:400">Historial</h2><button class="btn" id="nuevo" style="min-height:42px">${ic('plus','#3a1e1f',16)}Registrar</button></div>
-${regs.length ? `<div class="list">${regs.map(r => `<div class="row" style="align-items:flex-start"><span class="ico" style="width:38px;height:38px">${ic(/zarpe/i.test(r.tipo) ? 'anchor' : /combus/i.test(r.tipo) ? 'route' : 'wrench', /arreglo/i.test(r.tipo) ? 'var(--coral)' : /manten/i.test(r.tipo) ? 'var(--lime)' : 'var(--aqua)', 20)}</span><div style="flex:1;border-bottom:1px solid #444;padding-bottom:12px"><div class="row" style="justify-content:space-between"><strong>${esc(r.tipo)}</strong><span class="mut" style="font-size:13px">${esc(String(r.fecha).slice(0,10))}</span></div><p class="mut" style="margin:3px 0 0;font-size:14px">${esc(r.detalle)}${r.horas ? ' · ' + esc(r.horas) + ' h' : ''}${r.costo ? ' · ' + cop(r.costo) : ''}${r.proveedor ? ' · ' + esc(r.proveedor) : ''}</p></div></div>`).join('')}</div>` : `<div class="empty">Aún no hay registros. Anota tu próximo zarpe o mantenimiento.</div>`}</div>`;
-};
-V.bitacora.mount = () => {
-  const b = BOTES.enBitacora() || {};
-  $('#editbote').onclick = () => BOTES.form(b.id ? b : null, () => render(), true); BOTES.montarFichas();
-  $('#nuevo').onclick = () => modal(`<h2 class="t" style="font-size:22px">Nuevo registro</h2><form id="fn"><label class="f">Tipo<select class="in" name="tipo"><option>Zarpe</option><option>Mantenimiento</option><option>Arreglo</option><option>Combustible</option><option>Otro</option></select></label><label class="f">Fecha<input class="in" type="date" name="fecha" value="${new Date().toISOString().slice(0,10)}" required></label><label class="f">Detalle<input class="in" name="detalle" placeholder="Ej. Salida a Puerto Velero / cambio de filtros"></label><label class="f">Horas de motor al terminar<input class="in" type="number" name="horas" min="0" value="${esc(b.horas||'')}"></label><label class="f row" style="gap:10px"><input type="checkbox" name="aceite" style="width:22px;height:22px"> Incluyó cambio de aceite</label><label class="f">Costo (COP)<input class="in" type="number" name="costo" min="0"></label><label class="f">Proveedor<input class="in" name="proveedor"></label><button class="btn w" style="margin-top:14px">Guardar en la bitácora</button><button type="button" class="btn sec w" data-close style="margin-top:10px">Cancelar</button></form>`, m => {
-    m.querySelector('#fn').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); f.aceite = !!f.aceite; f.bote = b.id; try { const r = await api('appBitacora', S.token, f); if (!r.ok) throw new Error(r.error); m.remove(); toast('Guardado en la bitácora'); await cargar(true); render(); } catch (err) { toast(err.message); } };
-  });
-};
+/* bitácora del bote: app/bitacora.js */
+V.bitacora = arg => BITA.pantalla(arg || '');
+V.bitacora.mount = arg => BITA.montar(arg || '');
 
 /* reservas */
 const CAT_RES = [['Hoteles', /hotel/i], ['Marinas', /marina/i], ['Beach clubs', /beach|playa|club/i], ['Capitanes', /capit/i]];
