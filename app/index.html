@@ -301,19 +301,7 @@ const rating = p => p.votos ? `<span class="row" style="gap:4px;font-size:13px;f
 const ESPERA = { appSOS: 20000, appSOSChat: 25000, appAvisarSOS: 45000 };
 /* Consultas que solo leen: si el sistema está lleno (mucha gente a la vez) se repiten solas, con pausas distintas en cada celular. Lo que guarda o avisa nunca se repite. */
 const SOLO_LEE = /^app(Datos|Crew|CrewFotos|Juego|Puntos|Gente|Cursos|Mar|ContactosEstado|ViajeVer|MisPostulaciones)$/;
-/* Al abrir Inicio salían hasta siete consultas a la vez y se frenaban entre ellas. Primero va lo que la persona ve (sus datos y Crew);
-   lo demás espera su turno, de a dos, y mientras tanto se muestra lo guardado. En las otras pantallas nada espera. El SOS y el ingreso nunca pasan por aquí. */
-const VA_PRIMERO = /^app(Datos|Crew)$/, VA_LUEGO = /^app(Juego|JuegoTabla|Cursos|Reto|Postulaciones)$/; let nPrimero = 0, nLuego = 0;
-const suTurno = () => new Promise(ok => {
-  const z = Date.now(), mira = () => { if (!/^(#\/?(inicio)?)?$/.test(location.hash) || Date.now() - z > 12000 || (!nPrimero && nLuego < 2)) { nLuego++; ok(); } else setTimeout(mira, 120); };
-  setTimeout(mira, 120);
-});
 async function api(fn, ...args) {
-  if (VA_LUEGO.test(fn)) { await suTurno(); try { return await apiYa(fn, args); } finally { nLuego--; } }
-  if (VA_PRIMERO.test(fn)) { nPrimero++; try { return await apiYa(fn, args); } finally { nPrimero--; } }
-  return apiYa(fn, args);
-}
-async function apiYa(fn, args) {
   let j;
   for (let n = 0; ; n++) {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), ESPERA[fn] || 60000);
