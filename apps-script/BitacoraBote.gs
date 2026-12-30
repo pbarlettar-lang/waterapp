@@ -15,13 +15,22 @@
  *   todo funciona pero no se ofrece adjuntar.
  * API (lista "permitidas" de WhatsApp.gs): appBita, appBitaAnotar, appBitaMarcar, appBitaInvitar, appBitaResponder, appBitaQuitar, appBitaPase, appBitaInventario, appBitaUbicar, appBitaMotores, appBitaCotizar.
  */
-const BITA_COLS = ['ID', 'Dueño', 'ID bote', 'Rol', 'Persona', 'Nombre', 'Estado', 'Fecha', 'Clave', 'Vence (ms)', 'Ubicación'];
+const BITA_COLS = ['ID', 'Dueño', 'ID bote', 'Rol', 'Persona', 'Nombre', 'Estado', 'Fecha', 'Clave', 'Vence (ms)', 'Ubicación', 'Proveedor (ID)'];
 const BITA_MAX = 8, BITA_VER = 80, BITA_DIAS = 7;
 const BITA_TIPOS = ['Zarpe', 'Regreso', 'Combustible', 'Lavada', 'Arreglo', 'Daño', 'Compra', 'Pedido'];
 const BITA_ROL = { capitan: 'Capitán', marina: 'Marina', dueno: 'Dueño' };
 const BITA_IDO = { ok: false, ido: true, error: 'Ya no tienes acceso a la bitácora de ese bote.' };
 const bitaHoja_ = () => hoja_('Botes gente', BITA_COLS);
-const bitaRel_ = () => filasHoja_(bitaHoja_(), BITA_COLS.length).map((r, i) => ({ fila: i + 2, id: String(r[0]), dueno: String(r[1]), bote: String(r[2]), rol: String(r[3]), persona: String(r[4]), nombre: puntoLee_(r[5]), estado: String(r[6]), fecha: bitaDia_(r[7], 16), clave: String(r[8]), vence: Number(r[9]) || 0, ubi: String(r[10] || '') }));
+const bitaRel_ = () => filasHoja_(bitaHoja_(), BITA_COLS.length).map((r, i) => ({ fila: i + 2, id: String(r[0]), dueno: String(r[1]), bote: String(r[2]), rol: String(r[3]), persona: String(r[4]), nombre: puntoLee_(r[5]), estado: String(r[6]), fecha: bitaDia_(r[7], 16), clave: String(r[8]), vence: Number(r[9]) || 0, ubi: String(r[10] || ''), prov: String(r[11] || '') }));
+/** WhatsApp de una marina: el que tiene en el Directorio. Sirve aunque todavía no tenga cuenta. Se busca por la ficha con que la invitaron, por la cuenta dueña de la ficha o por el nombre exacto. */
+function bitaWa_(x) {
+  const c = CacheService.getScriptCache(); let L = null; try { L = JSON.parse(c.get('bita_wa') || 'null'); } catch (e) {}
+  if (!L) {
+    const sh = H('proveedores'), n = sh.getLastRow() - 1, EX = extrasProveedores_(); L = n < 1 ? [] : sh.getRange(2, 1, n, 6).getValues().map((r, i) => { const ex = EX[String(r[0])] || {}; return { id: String(r[0]), n: norm_(r[2]), w: ex.ocupado || licPausado_(ex.lic) ? '' : String(r[5]).replace(/\D/g, ''), c: (ex.dueno && ex.dueno.codigo) || '', i: i + 2 }; });
+    const act = n < 1 ? [] : sh.getRange(2, 13, n, 1).getValues(); L = L.filter((p, i) => p.id && p.w && si_(act[i][0])); try { c.put('bita_wa', JSON.stringify(L), 600); } catch (e) {}
+  }
+  const p = x.prov ? L.find(y => y.id === x.prov) : (x.persona && L.find(y => y.c === x.persona)) || L.find(y => y.n && y.n === norm_(x.nombre)); return p ? p.w : '';
+}
 /** Fecha como texto aunque la hoja la haya convertido. */
 const bitaDia_ = (v, n) => (v instanceof Date ? Utilities.formatDate(v, ZONA, 'yyyy-MM-dd HH:mm') : puntoLee_(v)).slice(0, n || 10);
 const bitaHora_ = v => (v instanceof Date ? Utilities.formatDate(v, ZONA, 'HH:mm') : puntoLee_(v)).slice(0, 5);
@@ -88,8 +97,8 @@ function bitaTodo_(u, ref, extra) {
     const Q = cots.filter(q => q.dueno === s.dueno && q.bote === b.id), malo = v.filter(r => r.tipo === 'Daño' && !r.estado);
     Q.forEach(q => { const r = q.e === 'hecha' && v.find(z => z.id === q.arreglo); if (r && r.costo && r.costo !== q.precio && (s.rol === 'dueno' || q.marina === s.ref)) r.cotizo = q.precio; });
     out.sel = { malo: malo.slice(0, 30), cots: Q.map(q => cotVer_(q, s, malo, nomR(rel.find(y => y.id === q.marina) || { rol: 'marina', nombre: 'Marina' }), q.pidio === yo ? '' : nomDe(q.pidio))).filter(Boolean).slice(0, 40), ref: s.ref, registros: v.filter((r, i) => i < BITA_VER || r.tipo === 'Compra').slice(0, 300), total: v.length, horas: b.horas, intervalo: b.intervalo, ultimoAceite: b.ultimoAceite, motOk: b.motOk, mot: s.rol === 'marina' ? b.mot.map(x => ({ h: x.h })) : b.mot, inv: s.rol === 'marina' ? null : invDe_(s.dueno, b.id, nomDe), ubi: ubiVer_(s, rel.find(x => x.id === s.ref), nomDe),
-      gente: s.rol === 'dueno' ? rel.filter(x => x.dueno === yo && x.bote === b.id && (x.estado === 'aceptado' || x.estado === 'pendiente' || (x.estado === 'enlace' && x.vence > Date.now()))).map(x => ({ id: x.id, rol: x.rol, nombre: x.persona && x.rol === 'capitan' ? nomDe(x.persona) : x.nombre || nomDe(x.persona), quien: x.rol === 'marina' && x.estado === 'aceptado' ? nomDe(x.persona) : '', espera: x.estado !== 'aceptado', ubi: x.ubi, clave: x.estado === 'enlace' ? x.clave : '' }))
-        : [{ rol: 'dueno', nombre: nomDe(s.dueno) }].concat(s.con.filter(x => x.persona !== yo).map(x => s.rol === 'capitan' && x.rol === 'marina' ? { rol: x.rol, nombre: nomR(x), id: x.id, ubi: x.ubi } : { rol: x.rol, nombre: nomR(x) })) };
+      gente: s.rol === 'dueno' ? rel.filter(x => x.dueno === yo && x.bote === b.id && (x.estado === 'aceptado' || x.estado === 'pendiente' || (x.estado === 'enlace' && x.vence > Date.now()))).map(x => ({ id: x.id, rol: x.rol, nombre: x.persona && x.rol === 'capitan' ? nomDe(x.persona) : x.nombre || nomDe(x.persona), quien: x.rol === 'marina' && x.estado === 'aceptado' ? nomDe(x.persona) : '', espera: x.estado !== 'aceptado', ubi: x.ubi, wa: x.rol === 'marina' ? bitaWa_(x) : '', clave: x.estado === 'enlace' ? x.clave : '' }))
+        : [{ rol: 'dueno', nombre: nomDe(s.dueno) }].concat(s.con.filter(x => x.persona !== yo).map(x => s.rol === 'capitan' && x.rol === 'marina' ? { rol: x.rol, nombre: nomR(x), id: x.id, ubi: x.ubi, wa: bitaWa_(x) } : { rol: x.rol, nombre: nomR(x) })) };
   }
   return Object.assign(out, extra || {});
 }
@@ -109,26 +118,27 @@ const BITA_MAL = { ok: false, vencida: true, error: 'Esta invitación ya se usó
 const bitaClave_ = c => /^b[0-9a-f]{32}$/.test(String(c)) ? bitaRel_().find(x => x.estado === 'enlace' && x.clave === String(c) && x.vence > Date.now()) || null : null;
 
 /* ---------- invitar, aceptar, quitar ---------- */
-/** d: { rol: 'capitan'|'marina', gente: ID de "Mi gente" | prov: ID del directorio | nombre: para mandar por enlace }. Solo el dueño. */
+/** d: { rol: 'capitan'|'marina', gente: ID de "Mi gente" | prov: ID del directorio (con enlace: true, si no tiene cuenta queda un enlace para mandárselo) | nombre: para mandar por enlace }. Solo el dueño. */
 function appBitaInvitar(token, ref, d) {
   return conSesion_(token, u => {
     d = d || {}; const yo = String(u.codigo), rol = d.rol === 'marina' ? 'marina' : 'capitan', A = bitaAcceso_(u, ref); if (!A || A.rol !== 'dueno') return { ok: false, error: 'Solo el dueño del bote puede invitar.' };
     if (!bitaCupo_(u, 'inv', 20)) return { ok: false, error: 'Ya invitaste a muchas personas hoy. Intenta mañana.' };
-    let para = '', nombre = String(d.nombre || '').trim().slice(0, 60);
+    let para = '', prov = '', nombre = String(d.nombre || '').trim().slice(0, 60);
     if (d.gente) { para = genteCodigos_(yo, [d.gente])[0] || ''; if (!para) return { ok: false, error: 'Esa persona ya no está en tu gente.' }; }
     if (d.prov) {
       const p = filasDe_('proveedores').find(r => String(r[0]) === String(d.prov) && si_(r[12])), ex = p && (extrasProveedores_()[String(p[0])] || {}).dueno; if (!p) return { ok: false, error: 'Esa marina ya no está en el Directorio.' };
       nombre = String(p[2]).slice(0, 60); const f = ex && filas_().find(x => ex.codigo ? String(x[2]) === ex.codigo : ex.correo && norm_(x[6]) === norm_(ex.correo)); para = f ? String(f[2]) : '';
-      if (!para) return { ok: false, sinCuenta: true, nombre: nombre, error: 'Esa marina todavía no entra a la app. Mándale el enlace por WhatsApp.' };
+      prov = String(p[0]); if (!para && !d.enlace) return { ok: false, sinCuenta: true, nombre: nombre, error: 'Esa marina todavía no entra a la app. Mándale el enlace por WhatsApp.' };
       if (para === yo) return { ok: false, error: 'Esa marina la inscribiste tú: ya ves toda la bitácora.' };
     }
     if (!para && rol === 'marina' && !nombre) return { ok: false, error: 'Escribe el nombre de la marina.' };
-    const clave = para ? '' : 'b' + Utilities.getUuid().replace(/-/g, ''); let nueva = false;
+    let clave = para ? '' : 'b' + Utilities.getUuid().replace(/-/g, ''); let nueva = false;
     const err = viajeConLock_(() => {
       const l = bitaRel_().filter(x => x.dueno === yo && x.bote === A.bote.id && (x.estado === 'aceptado' || x.estado === 'pendiente' || (x.estado === 'enlace' && x.vence > Date.now())));
       if (para && l.some(x => x.persona === para)) return '';
+      const ya = !para && prov && l.find(x => x.estado === 'enlace' && x.prov === prov); if (ya) { clave = ya.clave; return ''; }   // ya hay un enlace para esa marina: el mismo
       if (l.length >= BITA_MAX) return 'Este bote ya tiene ' + BITA_MAX + ' personas. Quita a alguien primero.';
-      bitaHoja_().appendRow([bitaId_('T'), yo, A.bote.id, rol, para, puntoTexto_(nombre, 60), para ? 'pendiente' : 'enlace', "'" + hoy_(), clave, para ? '' : Date.now() + BITA_DIAS * 864e5]); nueva = true; return '';
+      bitaHoja_().appendRow([bitaId_('T'), yo, A.bote.id, rol, para, puntoTexto_(nombre, 60), para ? 'pendiente' : 'enlace', "'" + hoy_(), clave, para ? '' : Date.now() + BITA_DIAS * 864e5, '', prov]); nueva = true; return '';
     });
     if (err) return { ok: false, error: err };
     if (para && nueva) bitaAvisa_([para], nombreCompleto_(u) + ' te invita', 'A llevar la bitácora de ' + A.bote.nombre + '. Toca para aceptar.', '');

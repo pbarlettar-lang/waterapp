@@ -4475,6 +4475,8 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "La marina ve, desde que acepta, salidas, regresos, lavadas, arreglos y daños, con las fotos del bote. También ve lo que siga malo desde antes. No ve el inventario, el destino, quién va a bordo, las tanqueadas, las compras ni los costos de otros.":"From the day it accepts, the marina sees departures, returns, washes, repairs and damage, with the boat photos. It also sees anything still broken from before. It doesn't see the inventory, destination, who is aboard, refuels, purchases or other people's costs.",
 "Cada marina ve solo sus propias cotizaciones. Solo tú las aceptas.":"Each marina sees only its own quotes. Only you accept them.",
 "Todos ven lo que anotas aquí, también las fotos. Los costos, las facturas y las cotizaciones solo los ven el dueño y quien los puso.":"Everyone here sees what you log, including photos. Only the owner and whoever added them see costs, invoices and quotes.",
+"Escribirle a la marina":"Message the marina",
+"todavía no tiene cuenta. Mándale el enlace para que entre y acepte.":"doesn't have an account yet. Send them the link to join and accept.",
 "Quién ve qué":"Who sees what",
 "Tú ves todo.":"You see everything.",
 "Tu capitán ve todo, también el inventario y lo de antes, menos los costos y las facturas que no puso él.":"Your captain sees everything, including the inventory and past entries, except costs and invoices they didn't add.",
