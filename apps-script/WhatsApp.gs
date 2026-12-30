@@ -171,7 +171,7 @@ function api_(e) {
     appInvitarEnlace: appInvitarEnlace, appInvitacion: appInvitacion, appInvitacionAceptar: appInvitacionAceptar,
     appGente: appGente, appGenteInvitar: appGenteInvitar, appGenteResponder: appGenteResponder, appGenteQuitar: appGenteQuitar,
     appViajeIniciar: appViajeIniciar, appViajeAvisar: appViajeAvisar, appViajePunto: appViajePunto, appViajeTerminar: appViajeTerminar, appViajeVer: appViajeVer, appViajeDemora: appViajeDemora, appAyudaPedir: appAyudaPedir, appAyudaVer: appAyudaVer, appAyudaParar: appAyudaParar, appReferidosCapitanes: appReferidosCapitanes,
-    appJuego: appJuego,
+    appJuego: appJuego, appReto: appReto,
     appJuegoTabla: appJuegoTabla,
     appPesca: appPesca, appPescaReportar: appPescaReportar, appPescaFoto: appPescaFoto, appPescaBorrar: appPescaBorrar, appPescaDenunciar: appPescaDenunciar, appPez: appPez,
     appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible,
