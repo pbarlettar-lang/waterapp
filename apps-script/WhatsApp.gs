@@ -213,7 +213,7 @@ const T = {
   productos: ['ID', 'Nombre', 'Categoría', 'Precio (COP)', 'Descripción', 'Foto (URL)', 'Vendedor', 'Activo (Sí/No)'],
   pauta: ['ID', 'Espacio (inicio/directorio/bitacora/checklist/tienda)', 'Marca', 'Título', 'Texto', 'Botón', 'Enlace', 'Activo (Sí/No)', 'Logo (URL)', 'Imagen (URL)'],
   calificaciones: ['Fecha', 'Código', 'Nombre', 'ID proveedor', 'Estrellas', 'Comentario'],
-  bitacora: ['Registrado', 'Código', 'Fecha', 'Tipo', 'Detalle', 'Horas de motor', 'Costo (COP)', 'Proveedor', 'ID bote', 'ID', 'Hora', 'Anotó', 'Rol', 'Destino', 'Personas', 'Archivos', 'Estado', 'Horas por motor', 'Fotos que faltaron'],
+  bitacora: ['Registrado', 'Código', 'Fecha', 'Tipo', 'Detalle', 'Horas de motor', 'Costo (COP)', 'Proveedor', 'ID bote', 'ID', 'Hora', 'Anotó', 'Rol', 'Destino', 'Personas', 'Archivos', 'Estado', 'Horas por motor', 'Fotos que faltaron', 'Horas usadas'],
   botes: ['Código', 'Nombre del bote', 'Tipo', 'Eslora', 'Motores', 'Horas de motor', 'Cambio de aceite cada (h)', 'Último cambio de aceite (h)', 'Contacto de emergencia', 'Celular contacto', 'Actualizado', 'ID', 'Velocidad crucero (nudos)', 'Gasto (L/h)', 'Tanque (L)', 'Matrícula', 'Quitado', 'Motores (horas y próximo mantenimiento)'],
   reservas: ['Fecha', 'Código', 'Nombre', 'Celular', 'ID', 'Lugar', 'Fecha deseada', 'Personas', 'Nota', 'Estado'],
   pedidos: ['Fecha', 'Código', 'Nombre', 'Celular', 'Productos', 'Total (COP)', 'Estado'],
