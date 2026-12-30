@@ -115,7 +115,7 @@ const JUEGO = (() => {
   const tabla = () => { const c = cod(); if (!T || T.c !== c) { const g = ls.get('wa_juego_t', null); T = g && g.c === c ? g : { c, semana: null, general: [], yo: {}, rangos: {}, pasa: [] }; tT = 0; } return T; };
   function traerT(fuerza) {
     const d = tabla(); if (pideT) return pideT; if (!S.token || !d.c || (!fuerza && Date.now() - tT < 6e5)) return Promise.resolve();
-    return pideT = api('appJuegoTabla', S.token).then(r => { if (!r || !r.ok) throw new Error('x'); if (T !== d) return; ['semana', 'general', 'yo', 'rangos', 'pasa'].forEach(k => { d[k] = r[k]; }); tT = Date.now(); ls.set('wa_juego_t', d); }).finally(() => { pideT = null; });
+    return pideT = api('appJuegoTabla', S.token).then(r => { if (!r || !r.ok) throw new Error('x'); if (T !== d) return; ['semana', 'general', 'yo', 'rangos', 'pasa', 'premio'].forEach(k => { d[k] = r[k]; }); tT = Date.now(); ls.set('wa_juego_t', d); }).finally(() => { pideT = null; });
   }
   /* junto al nombre en el muro: desde Timonel. En el perfil: rango y puntos */
   const rango = u => { const x = u && tabla().rangos[u]; return x && x[0] ? `<span class="jgR" title="${NIV[x[0]][0]}">${sello(x[0], 18)}</span>` : ''; };
@@ -125,9 +125,9 @@ const JUEGO = (() => {
     const d = tabla(); if (!d.semana) return `<div class="empty">${cargando}</div>`; const L = d[cual], m = d.yo[cual];
     return `${L.length ? L.map((x, i) => puesto(x, i + 1)).join('') : '<div class="empty">Esta semana nadie ha sumado todavía. Sé el primero.</div>'}${m && m.p < 7 ? '' : `<div class="jgYo">${m ? puesto(m, m.p) : `<a class="jgF" href="#/ganar"><span><strong>Todavía no sales en la tabla</strong><small>Entra a Crew y gana puntos</small></span><em>${IR}</em></a>`}</div>`}`;
   };
-  const posiciones = a => { cual = a === 'general' ? a : 'semana'; return `${cab('Posiciones', 'crew')}<div class="crSeg" style="margin:4px 18px 10px">${[['semana', 'Esta semana'], ['general', 'General']].map(([k, n]) => `<a href="#/tabla${k === 'semana' ? '' : '/general'}" class="${cual === k ? 'on' : ''}"${cual === k ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</div><div class="pad" id="jgTb" style="padding-bottom:120px">${pintaT()}</div>`; };
+  const posiciones = a => { cual = a === 'general' ? a : 'semana'; return `${cab('Posiciones', 'crew')}<div class="crSeg" style="margin:4px 18px 10px">${[['semana', 'Esta semana'], ['general', 'General']].map(([k, n]) => `<a href="#/tabla${k === 'semana' ? '' : '/general'}" class="${cual === k ? 'on' : ''}"${cual === k ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</div><div id="pmT"></div><div class="pad" id="jgTb" style="padding-bottom:120px">${pintaT()}</div>`; };
   posiciones.mount = () => {
-    const C = $('#jgTb'), pon = () => { if (C.isConnected) { C.innerHTML = pintaT(); CREW.fotos(C); } }; CREW.fotos(C);
+    const C = $('#jgTb'), pon = () => { if (C.isConnected) { C.innerHTML = pintaT(); CREW.fotos(C); premio(); } }, premio = () => { if (tabla().premio && cual === 'semana') PREMIO.montarTarjeta($('#pmT')); }; CREW.fotos(C); premio();
     traerT(true).then(pon).catch(() => { if (C.isConnected && !tabla().semana) C.innerHTML = falla; });
   };
   const copa = () => `<a class="ib" href="#/tabla" aria-label="Posiciones">${COPA('var(--gold)')}</a>`;

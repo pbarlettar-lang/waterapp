@@ -17,7 +17,8 @@ const JUEGO = { capitan: 50, invitado: 20, estrella: 10, crew: 5, crewDia: 3, co
 const juegoDia_ = ms => Math.floor((ms - 18e6) / 864e5);   // día de Colombia (UTC-5)
 const juegoMs_ = v => { const m = Date.parse(fmtF_(v).slice(0, 16).replace(' ', 'T') + ':00-05:00'); return isNaN(m) ? 0 : m; };
 
-/** código → lista de { k, n (puntos), f (milisegundos) y datos de cada tipo }. rec: lo dieron otros (sirve para el aviso). */
+/** código → lista de { k, n (puntos), f (milisegundos) y datos de cada tipo }. rec: lo dieron otros (sirve para el aviso).
+ *  w: quién calificó. Es SECRETO: solo lo usa Premio.gs para descartar trampas y nunca se entrega a la app. */
 function juegoTodos_() {
   const J = {}, pon = (c, e) => { if (c) (J[c] = J[c] || []).push(e); }, hechos = [];
   /* mapa */
@@ -31,7 +32,7 @@ function juegoTodos_() {
   puntosVotosFilas_(puntosVotosHoja_()).forEach(r => {
     const p = punto[String(r[0])], a = Number(r[2]) || 0, quien = String(r[1]), f = Number(r[3]) || 0; if (!p || !a || quien === p.c) return;
     const b = p.suma && a >= 4; if (b) buenos[r[0]] = (buenos[r[0]] || 0) + 1;
-    pon(p.c, { k: 'anclas', n: b && buenos[r[0]] <= PUNTAJE.votos ? PUNTAJE.voto : 0, f: f, a: a, t: p.t, ti: p.ti, id: String(r[0]), rec: true });
+    pon(p.c, { k: 'anclas', n: b && buenos[r[0]] <= PUNTAJE.votos ? PUNTAJE.voto : 0, f: f, a: a, w: quien, t: p.t, ti: p.ti, id: String(r[0]), rec: true });
     hechos.push({ c: quien, f: f });
   });
   /* fotos de los puntos: solo las que ya se ven, en puntos que siguen en el mapa */
@@ -51,7 +52,7 @@ function juegoTodos_() {
   rutasVotosVale_(RF).forEach(r => {
     const id = String(r[0]), p = ruta[id], a = Number(r[2]), quien = String(r[1]), f = Number(r[3]) || 0; if (quien === p.c) return;
     const b = p.suma && a >= 4; if (b) buenasR[id] = (buenasR[id] || 0) + 1;
-    pon(p.c, { k: 'anclasR', n: b && buenasR[id] <= RUTAS_PUNTAJE.votos ? RUTAS_PUNTAJE.voto : 0, f: f, a: a, t: p.t, id: id, rec: true });
+    pon(p.c, { k: 'anclasR', n: b && buenasR[id] <= RUTAS_PUNTAJE.votos ? RUTAS_PUNTAJE.voto : 0, f: f, a: a, w: quien, t: p.t, id: id, rec: true });
     hechos.push({ c: quien, f: f });
   });
   /* Crew */
@@ -64,7 +65,7 @@ function juegoTodos_() {
   crewF_(crewH_('v')).forEach(r => {
     const p = post[String(r[0])], v = Number(r[2]) || 0, quien = String(r[1]), f = Number(r[3]) || 0; if (!p || !v || quien === p.cod) return;
     const b = p.tipo !== 'historia' && (!p.nota || v >= 8); if (b) cool[p.id] = (cool[p.id] || 0) + 1;
-    pon(p.cod, { k: p.nota ? 'nota' : 'cool', n: b && cool[p.id] <= JUEGO.coolMax ? JUEGO.cool : 0, f: f, a: p.nota ? v : 0, de: p.nota ? '' : quien, ver: si_(r[4]), ti: p.tipo, t: p.lu, id: p.id, rec: true });
+    pon(p.cod, { k: p.nota ? 'nota' : 'cool', n: b && cool[p.id] <= JUEGO.coolMax ? JUEGO.cool : 0, f: f, a: p.nota ? v : 0, de: p.nota ? '' : quien, ver: si_(r[4]), w: quien, ti: p.tipo, t: p.lu, id: p.id, rec: true });
     if (p.tipo !== 'historia') hechos.push({ c: quien, f: f });
   });
   crewF_(crewH_('c')).map(crewCom_).forEach(c => {
@@ -149,7 +150,7 @@ function appJuegoTabla(token) {
     const tabla = i => L.filter(x => x[i] > 0).sort((a, b) => b[i] - a[i] || b[4] - a[4]), fila = i => x => { const o = { u: x[1], q: x[2], av: x[3], n: x[i], r: juegoRango_(x[4]) }; if (x[0] === yo) o.yo = true; return o; };
     const S = tabla(5), G = tabla(4), mio = (T, i) => { const p = T.findIndex(x => x[0] === yo); return p < 0 ? null : Object.assign({ p: p + 1 }, fila(i)(T[p])); };
     const pasa = g.pasa.filter(x => quien[x.c]).map(x => { const o = { k: x.k, q: quien[x.c][2], u: quien[x.c][1] }; ['r', 't', 'ti', 'id'].forEach(y => { if (x[y]) o[y] = x[y]; }); return o; });
-    return { ok: true, semana: S.slice(0, 50).map(fila(5)), general: G.slice(0, 50).map(fila(4)), yo: { semana: mio(S, 5), general: mio(G, 4) }, rangos: rangos, pasa: pasa };
+    return { ok: true, semana: S.slice(0, 50).map(fila(5)), general: G.slice(0, 50).map(fila(4)), yo: { semana: mio(S, 5), general: mio(G, 4) }, rangos: rangos, pasa: pasa, premio: premioPara_(u) };
   });
 }
 
