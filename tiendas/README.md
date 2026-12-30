@@ -17,7 +17,9 @@ En una Mac con Xcode:
 cd tiendas/ios && npm install && npx cap sync ios && npx cap open ios
 ```
 En Xcode: Signing & Capabilities → Team de ILTS S.A.S.; Product → Archive → Distribute App.
-Pendiente antes de enviar a Apple: notificaciones nativas (APNs + @capacitor/push-notifications), porque Web Push no funciona dentro de la app de iPhone, y una cuenta de prueba con código fijo para el revisor.
+Solo iPhone (TARGETED_DEVICE_FAMILY = 1), idioma base español, versión 1.0.0 (1).
+Cuenta de prueba del revisor: lista (PR 95).
+Pendiente antes de enviar a Apple: notificaciones nativas, porque Web Push no funciona dentro de la app de iPhone. Apps Script no habla HTTP/2 con APNs, así que el camino es Firebase Cloud Messaging (@capacitor/push-notifications + llave APNs .p8 subida a Firebase).
 
 ## Páginas que exigen las tiendas
 - Privacidad: `/privacidad/`

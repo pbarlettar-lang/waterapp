@@ -5,17 +5,19 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Water App usa tu ubicación para mostrarte el clima y el estado del mar donde estás, calcular tu ruta y enviar tu posición si activas el SOS.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Water App usa el micrófono solo cuando llamas por voz al Capitán Monkey.</string>
+	<string>Water App usa el micrófono cuando llamas por voz al Capitán Monkey o grabas un video para Crew.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Water App usa la cámara si quieres tomar una foto para tu perfil, tu bote o el logo de tu negocio.</string>
+	<string>Water App usa la cámara si quieres tomar una foto o un video para Crew, tu perfil, tu bote o el logo de tu negocio.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Water App abre tus fotos solo cuando eliges una imagen para subir, como el logo de tu negocio.</string>
+	<string>Water App abre tus fotos y videos solo cuando eliges uno para subir, por ejemplo a Crew o como logo de tu negocio.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Water App guarda en tus fotos las imágenes que decides descargar, como tu historia de socio o tu año en el mar.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>es</string>
 	<key>CFBundleDisplayName</key>
         <string>Water App</string>
 	<key>CFBundleExecutable</key>
