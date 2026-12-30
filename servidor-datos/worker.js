@@ -1,5 +1,5 @@
 /**
- * Water App – base de datos, etapa 1: Crew y puntaje. Corre en Cloudflare (Worker "waterapp-datos" + base D1 "waterapp-datos").
+ * Water App – base de datos. Etapa 1: Crew y puntaje. Etapa 2: mapa, rutas, cursos y mar. Corre en Cloudflare (Worker "waterapp-datos" + base D1 "waterapp-datos").
  *
  * En esta etapa la hoja de Google sigue siendo la principal: todo se guarda allá, Apps Script (Base.gs) manda aquí cada cambio y la app
  * lee de aquí porque es mucho más rápido. Si algo falla, la app vuelve sola a la hoja.
@@ -7,18 +7,19 @@
  * Papeles firmados con la clave que solo conocen los dos servidores (igual que servidor-chat):
  *   - base: quién soy (mi CU- y mi nombre corto). Lo da appBasePase y dura 7 días. Aquí solo se lee; nada se cambia con él.
  *   - int:  órdenes de Apps Script. Dura 2 minutos.
- * Las respuestas son idénticas a las de appCrew, appCrewPersonas, appCrewSeguidores y appJuego: prueba.mjs las compara una por una.
+ * Las respuestas son idénticas a las de las funciones de F (etapa 1: Crew y puntaje) y F2 (etapa 2: mapa, rutas, cursos y mar): prueba.mjs las compara una por una.
  * Si se cambia una de esas funciones, hay que cambiarla también aquí.
  *
  * Se configura en Cloudflare: DB (la base D1, creada con esquema.sql). La clave la registra prepararBase() UNA vez.
  */
 const COLS = {
-  persona: 'u,nom,ap,av,cap,est,dentro,acepto,amigo,adm,ciu', pub: 'id,u,q,tipo,t,lu,p,nota,est,mot,f,x,vid,dur,g,gc,pv,casa', voto: 'id,u,n,f,ver', com: 'id,post,u,q,t,est,f,a', etiq: 'post,u,est,de,f',
-  rep: 'tipo,id,de,est,sin', blq: 'a,b', sigue: 'a,b,si,f', retofoto: 'id,sem', noti: 'id,te,me,en,pu,re', guarda: 'u,id,f', vista: 'id,n', grupo: 'u,g,si', pfoto: 'punto,u,est,f', ruta: 'id,u,t,f', rvoto: 'id,u,a,f', punto: 'id,u,ti,t,est,f', pvoto: 'id,u,a,f', logro: 'u,k,n,f,a,id,t'
+  persona: 'u,nom,ap,av,cap,est,dentro,acepto,amigo,adm,ciu,cp', pub: 'id,u,q,tipo,t,lu,p,nota,est,mot,f,x,vid,dur,g,gc,pv,casa', voto: 'id,u,n,f,ver', com: 'id,post,u,q,t,est,f,a', etiq: 'post,u,est,de,f',
+  rep: 'tipo,id,de,est,sin', blq: 'a,b', sigue: 'a,b,si,f', retofoto: 'id,sem', noti: 'id,te,me,en,pu,re', guarda: 'u,id,f', vista: 'id,n', grupo: 'u,g,si', pfoto: 'punto,u,est,f,id,p', ruta: 'id,u,t,f,ve,d,p,q', rvoto: 'id,u,a,f', punto: 'id,u,ti,t,est,f,d,lat,lon,q', pvoto: 'id,u,a,f', logro: 'u,k,n,f,a,id,t',
+  gente: 'u,q,av,n,s', pasa: 'x', total: 'u,n', reporta: 'id,u', curso: 'u,k,n', cvis: 'u', tope: 'u,q,n,cap', mar: 'u,z,si', pron: 'z,dia,x'
 };
 for (const t in COLS) COLS[t] = COLS[t].split(',');
 const VIEJA = 40 * 6e4;   // Apps Script pone todo al día cada 10 minutos: si pasan 40 sin noticias, la app vuelve a la hoja
-const CREW = { MIN: 1, BAJA: 6, PAGINA: 12 }, JUEGO = { crew: 5, crewDia: 3, cool: 1, coolMax: 20, hacer: 1, hacerDia: 5, foto: 2, fotoDia: 5 }, PUNTAJE = { punto: 10, alDia: 5, voto: 2, votos: 10 }, RUTA = { ruta: 10, alDia: 3, voto: 2, votos: 10 }, MALO = { n: 3, prom: 2.5 };
+const CREW = { MIN: 1, BAJA: 6, PAGINA: 12 }, JUEGO = { crew: 5, crewDia: 3, cool: 1, coolMax: 20, hacer: 1, hacerDia: 5, foto: 2, fotoDia: 5 }, PUNTAJE = { punto: 10, alDia: 5, voto: 2, votos: 10 }, RUTA = { ruta: 10, alDia: 3, voto: 2, votos: 10 }, MALO = { n: 3, prom: 2.5 }, RANGOS = [0, 100, 300, 800, 2000, 5000], PUNTOS_MAX = 1500, RUTAS_LISTA = 300;
 const GRUPOS = ['kite', 'pesca', 'buceo', 'vela', 'surf'], CIUDADES = ['Barranquilla', 'Cartagena', 'Santa Marta', 'San Andrés', 'Coveñas', 'Tolú', 'Guatapé'];   // iguales a CrewGrupos.gs
 const CU = /^CU-[a-f0-9]{18}$/, DIA = 864e5, SEM = 6048e5;
 
@@ -198,7 +199,7 @@ async function juego(db, yo) {
     q(`SELECT m.f FROM com m JOIN pub p ON p.id=m.post WHERE m.u=?1 AND p.u<>?1 AND m.est='Publicado' AND ${VIVA} ORDER BY m.fila`, vive),
     q('SELECT k,n,f,a,id,t FROM logro WHERE u=?1 ORDER BY fila'), q(`SELECT u FROM persona WHERE u IN ${OCULTOS}`),
     q("SELECT x.punto AS id,x.f,p.t,p.ti FROM pfoto x JOIN punto p ON p.id=x.punto WHERE x.u=?1 AND x.est='Publicado' AND p.est='Publicado' ORDER BY x.f, x.fila"), q('SELECT a,f FROM sigue WHERE b=?1 AND si=1 ORDER BY fila'),
-    q('SELECT id,t,f FROM ruta WHERE u=?1 ORDER BY f, fila'), q('SELECT v.id,v.u,v.a,v.f FROM rvoto v JOIN ruta r ON r.id=v.id WHERE r.u=?1 ORDER BY v.fila'), q('SELECT v.f FROM rvoto v JOIN ruta r ON r.id=v.id WHERE v.u=?1 AND r.u<>?1')
+    q('SELECT id,t,f FROM ruta WHERE u=?1 AND ve=1 ORDER BY f, fila'), q('SELECT v.id,v.u,v.a,v.f FROM rvoto v JOIN ruta r ON r.id=v.id WHERE r.u=?1 ORDER BY v.fila'), q('SELECT v.f FROM rvoto v JOIN ruta r ON r.id=v.id WHERE v.u=?1 AND r.u<>?1')
   ])).map(x => x.results);
   /* mapa */
   const punto = {}, V = {}, dia = {}, buenos = {}; pv.forEach(v => { const x = V[v.id] = V[v.id] || { n: 0, s: 0 }; x.n++; x.s += v.a; });
@@ -231,7 +232,67 @@ async function juego(db, yo) {
   }) };
 }
 
-const F = { appCrew: crew, appCrewPersonas: personas, appCrewSeguidores: seguidores, appJuego: (db, yo) => juego(db, yo) };
+/* ---------- tabla de posiciones: la calcula Juego.gs cada 10 minutos; aquí se quitan los bloqueados y se busca mi puesto ---------- */
+const rango = n => RANGOS.reduce((a, x, i) => n >= x ? i : a, 0);
+async function tabla(db, yo) {
+  const [L, N] = (await db.batch([db.prepare(`SELECT u,q,av,n,s FROM gente WHERE u NOT IN ${OCULTOS} AND u NOT IN (SELECT b FROM blq WHERE a='*') ORDER BY fila`).bind(yo.u), db.prepare('SELECT x FROM pasa ORDER BY fila')])).map(x => x.results), rangos = {}, quien = {};
+  L.forEach(x => { quien[x.u] = x; rangos[x.u] = [rango(x.n), x.n]; });
+  const orden = k => L.filter(x => x[k] > 0).sort((a, b) => b[k] - a[k] || b.n - a.n), fila = k => x => { const o = { u: x.u, q: x.q, av: x.av, n: x[k], r: rango(x.n) }; if (x.u === yo.u) o.yo = true; return o; };
+  const S = orden('s'), G = orden('n'), mio = (T, k) => { const p = T.findIndex(x => x.u === yo.u); return p < 0 ? null : { p: p + 1, ...fila(k)(T[p]) }; };
+  const pasa = N.map(r => JSON.parse(r.x)).filter(x => quien[x.u]).map(x => { const o = { k: x.k, q: quien[x.u].q, u: x.u }; for (const y of ['r', 't', 'ti', 'id']) if (x[y]) o[y] = x[y]; return o; });
+  return { ok: true, semana: S.slice(0, 50).map(fila('s')), general: G.slice(0, 50).map(fila('n')), yo: { semana: mio(S, 's'), general: mio(G, 'n') }, rangos, pasa };
+}
+
+/* ---------- etapa 2: mapa, rutas, cursos y mar. Solo con BASE_MAPA prendida ---------- */
+/* Lo que solo ven los administradores (nombre completo, código, qué reportaron) no está en la base: su respuesta sale con parcial: true y la app la completa con la hoja. */
+const SOLO = { solo: true };   // esta consulta se le hace a la hoja; las demás siguen aquí
+const votosDe = (db, t, u) => db.prepare(`SELECT id, SUM(a<>0) AS n, SUM(a) AS s, SUM(a>=4) AS b, MAX(CASE WHEN u=?1 THEN a END) AS mio FROM ${t} GROUP BY id HAVING SUM(a<>0)>0`).bind(u);
+const malo = v => !!v && v.n >= MALO.n && v.s / v.n < MALO.prom, porId = l => Object.fromEntries(l.map(x => [x.id, x]));
+const autor = r => ({ q: r.gu ? r.ap || r.nom : r.q || '', u: r.acepto ? r.u : '' }), AUTOR = 'g.u AS gu, g.nom, g.ap, g.acepto, g.cp';
+const reportes = l => { const o = {}; l.forEach(r => { (o[r.id] = o[r.id] || []).push(r.u); }); return o; };
+async function puntos(db, yo) {
+  const u = yo.u, adm = !!yo.p.adm;
+  const [pt, v, rp, ft, tp] = (await db.batch([
+    db.prepare(`SELECT p.*, ${AUTOR}, COALESCE(t.n,0) AS pj FROM punto p LEFT JOIN persona g ON g.u=p.u LEFT JOIN total t ON t.u=p.u WHERE p.est='Publicado' ORDER BY p.fila DESC LIMIT ${PUNTOS_MAX}`), votosDe(db, 'pvoto', u),
+    db.prepare('SELECT id,u FROM reporta ORDER BY fila'),
+    db.prepare(`SELECT f.*, ${AUTOR} FROM pfoto f LEFT JOIN persona g ON g.u=f.u WHERE f.u NOT IN ${OCULTOS} AND (f.est='Publicado' OR (f.est IN ('En revisión','Escondido') AND (?2 OR f.u=?1))) ORDER BY f.fila`).bind(u, adm ? 1 : 0),
+    db.prepare("SELECT id,f FROM punto WHERE u=? AND est='Publicado' ORDER BY f, fila").bind(u)])).map(x => x.results);
+  const V = porId(v), R = reportes(rp), FT = {}, dia = {}; let mios = 0;
+  ft.forEach(f => { const o = { id: f.id, p: f.p, ...autor(f), f: f.f, mio: f.u === u }; if (f.est !== 'Publicado') o.est = f.est; if ((R[f.id] || []).includes(u)) o.yaRep = true; (FT[f.punto] = FT[f.punto] || []).push(o); });
+  tp.forEach(p => { const x = V[p.id], d = diaDe(p.f); if (malo(x)) return; dia[d] = (dia[d] || 0) + 1; if (dia[d] <= PUNTAJE.alDia) mios += PUNTAJE.punto + (x ? Math.min(x.b, PUNTAJE.votos) * PUNTAJE.voto : 0); });
+  const r = { ok: true, admin: adm, acepto: !!yo.p.acepto, puntaje: mios, lista: pt.map(p => {
+    const x = V[p.id], rep = R[p.id] || [], o = { id: p.id, t: p.ti, n: p.t, d: p.d, lat: p.lat, lon: p.lon, ...autor(p), cp: p.ap ? '' : p.cp || '', pj: p.pj, v: x ? x.n : 0, c: x ? uno(x.s / x.n) : 0, mv: x && x.mio || 0, malo: malo(x), f: p.f, mio: p.u === u, rep: rep.length, yaRep: rep.includes(u) };
+    if (FT[p.id]) o.ft = FT[p.id]; return o;
+  }) };
+  if (adm) r.parcial = true; return r;
+}
+const RUTAS = `SELECT r.*, ${AUTOR}, COALESCE(t.n,0) AS pj FROM ruta r LEFT JOIN persona g ON g.u=r.u LEFT JOIN total t ON t.u=r.u WHERE r.ve=1`;
+const rutaDe = (u, V, R) => r => { const v = V[r.id], rep = R[r.id] || []; return { id: r.id, n: r.t, d: r.d, p: JSON.parse(r.p || '[]'), ...autor(r), pj: r.pj, v: v ? v.n : 0, c: v ? uno(v.s / v.n) : 0, mv: v && v.mio || 0, malo: malo(v), f: r.f, mio: r.u === u, rep: rep.length, yaRep: rep.includes(u) }; };
+async function rutas(db, yo) {
+  const u = yo.u, [mias, l, v, rp] = (await db.batch([db.prepare('SELECT 1 AS x FROM ruta WHERE u=? AND ve=0 LIMIT 1').bind(u),
+    db.prepare(`${RUTAS} AND (r.u=?1 OR r.u NOT IN ${OCULTOS}) ORDER BY r.fila DESC LIMIT ${RUTAS_LISTA}`).bind(u), votosDe(db, 'rvoto', u), db.prepare('SELECT id,u FROM reporta ORDER BY fila')])).map(x => x.results);
+  if (mias.length) return SOLO;   // tiene rutas privadas o escondidas: esas no están aquí
+  const r = { ok: true, admin: !!yo.p.adm, lista: l.map(rutaDe(u, porId(v), reportes(rp))).filter(o => o.p.length > 1) }; if (yo.p.adm) r.parcial = true; return r;
+}
+async function ruta(db, yo, est, args) {
+  if (yo.p.adm) return SOLO; const id = String(args[0]);
+  const [l, v, rp] = (await db.batch([db.prepare(`${RUTAS} AND r.id=?`).bind(id), votosDe(db, 'rvoto', yo.u), db.prepare('SELECT id,u FROM reporta WHERE id=? ORDER BY fila').bind(id)])).map(x => x.results);
+  const r = l.length && rutaDe(yo.u, porId(v), reportes(rp))(l[0]); return r && r.p.length > 1 ? { ok: true, ruta: r } : SOLO;
+}
+async function cursos(db, yo) {
+  const [m, v, t] = (await db.batch([db.prepare('SELECT k,n FROM curso WHERE u=? ORDER BY fila').bind(yo.u), db.prepare('SELECT 1 AS x FROM cvis WHERE u=?').bind(yo.u), db.prepare('SELECT * FROM tope ORDER BY fila')])).map(x => x.results);
+  return { ok: true, mios: Object.fromEntries(m.map(x => [x.k, x.n])), visible: !!v.length, top: t.map(x => ({ nombre: x.q, estrellas: x.n, cap: !!x.cap, yo: x.u === yo.u })) };
+}
+/** Desde las 5 p. m. se muestra el de mañana, igual que en Mar.gs. Si el pronóstico de esa zona no ha llegado, contesta la hoja, que lo pide a Open-Meteo. */
+async function mar(db, yo, est, args) {
+  if (args[0]) return SOLO;
+  const h = new Date(Date.now() - 18e6), dia = new Date(+h + (h.getUTCHours() >= 17 ? DIA : 0)).toISOString().slice(0, 10), [e, p] = (await db.batch([db.prepare('SELECT z,si FROM mar WHERE u=?').bind(yo.u), db.prepare('SELECT p.x FROM pron p JOIN mar m ON m.z=p.z WHERE m.u=? AND p.dia=?').bind(yo.u, dia)])).map(x => x.results);
+  if (!e.length || !est.zonas || (e[0].z && !p.length)) return SOLO;
+  return { ok: true, zona: e[0].z, on: !!e[0].si, zonas: est.zonas, mar: p.length ? JSON.parse(p[0].x) : null };
+}
+
+const F = { appCrew: crew, appCrewPersonas: personas, appCrewSeguidores: seguidores, appJuego: (db, yo) => juego(db, yo), appJuegoTabla: tabla };
+const F2 = { appPuntos: puntos, appRutas: rutas, appRuta: ruta, appCursos: cursos, appMar: mar };
 const vuelve = x => ({ base: false, ...x });   // la app entiende: esta vez, pídeselo a la hoja
 
 export default {
@@ -246,12 +307,12 @@ export default {
       if (ruta === '/interno') { const o = cuerpo.length < 3e6 && await leerFirma(env, cuerpo, 'int'); return sale(o && o.op === 'poner' ? await poner(env.DB, o) : { ok: false, error: 'No autorizado.' }); }
       if (cuerpo.length > 4000) return sale(vuelve());
       const d = JSON.parse(cuerpo), y = await leerFirma(env, d.pase, 'base'); if (!y || !CU.test(y.u)) return sale(vuelve({ pase: true }));
-      if (!Object.hasOwn(F, d.fn)) return sale(vuelve());
+      const dos = Object.hasOwn(F2, d.fn); if (!dos && !Object.hasOwn(F, d.fn)) return sale(vuelve());
       const [e, p] = await env.DB.batch([env.DB.prepare('SELECT x,v FROM estado WHERE id=1'), env.DB.prepare('SELECT * FROM persona WHERE u=?').bind(y.u)]), E = e.results[0], P = p.results[0];
       if (!E || Date.now() - E.v > VIEJA) return sale(vuelve({ vieja: true })); if (!P) return sale(vuelve({ pase: true }));
-      const x = JSON.parse(E.x), si = m => m === 's' || (m === 'a' && !!P.adm); if (!si(x.modo)) return sale(vuelve({ pase: true })); if (x.cerrada) return sale(vuelve());
-      const r = await F[d.fn](env.DB, { u: y.u, q: y.q, p: P }, { sg: si(x.sg), men: si(x.men), vid: si(x.vid), news: si(x.news), reto: x.reto, retoMin: x.retoMin }, Array.isArray(d.args) ? d.args : []);
-      return sale(r ? { r } : vuelve());
+      const x = JSON.parse(E.x), si = m => m === 's' || (m === 'a' && !!P.adm); if (!si(x.modo)) return sale(vuelve({ pase: true })); if (dos && !si(x.mapa)) return sale(vuelve(SOLO)); if (x.cerrada) return sale(vuelve(dos ? SOLO : {}));
+      const r = await (dos ? F2 : F)[d.fn](env.DB, { u: y.u, q: y.q, p: P }, { sg: si(x.sg), men: si(x.men), vid: si(x.vid), news: si(x.news), reto: x.reto, retoMin: x.retoMin, zonas: x.zonas }, Array.isArray(d.args) ? d.args : []);
+      return sale(r === SOLO ? vuelve(SOLO) : r ? { r } : vuelve());
     } catch (e) { console.error(e); return sale(vuelve()); }
   }
 };

@@ -192,5 +192,6 @@ const TRAZOS = (() => {
   }
   const vista = a => a === NUEVA ? vNueva() : ES.test(a || '') ? vUna(a) : vLista();
   vista.mount = a => a === NUEVA ? mNueva() : ES.test(a || '') ? mUna(a) : mLista();
-  return { vista };
+  const completa = r => { datos().lista = r.lista; guarda(); };   // los administradores: lo que faltaba (base.js)
+  return { completa, vista };
 })();

@@ -225,6 +225,18 @@ La hoja sigue siendo la principal. `Base.gs` (nuevo) copia cada cambio a Cloudfl
 4. Propiedad `BASE_URL` (la del Worker, sin / al final). Ejecutar `prepararBase` UNA vez: crea la clave, copia los datos, crea el activador `baseReloj` (cada 10 minutos) y deja `BASE_CREW` = `Admin`.
 5. Probar con un administrador, comparar cuántas filas hay en cada lado y medir. Con el visto bueno de Paolo: `BASE_CREW` = `Sí`.
 
+### Etapa 2: mapa, rutas, cursos y mar de hoy (apagada)
+
+Va en los mismos archivos y no hace nada hasta prenderla: con `BASE_MAPA` vacía, ni las coordenadas ni las rutas ni los cursos salen de la hoja. Cambian también `Cursos.gs` (`cursosTop_`) y `Mar.gs` (`marZonas_`).
+Requisitos: la etapa 1 andando al menos una semana sin fallas y el visto bueno de Paolo para copiar estos datos.
+
+1. En `privacidad/index.html`, en la frase de Cloudflare, cambiar "de lo que haces en Crew y de tus puntos" por "de lo que haces en Crew, de tus puntos, de los puntos y las rutas que publicas en el mapa, de tus cursos y de la zona que elegiste para el mar de hoy". Publicarla antes de copiar.
+2. Ejecutar `prepararMapa` UNA vez: copia todo y deja `BASE_MAPA` = `Admin`. Probar el mapa, una ruta, cursos y el mar con un administrador.
+3. Con el visto bueno de Paolo: `BASE_MAPA` = `Sí`. `apagarMapa` la apaga y borra de la base lo que era de esta etapa; Crew y el puntaje siguen.
+
+Lo que se queda en la hoja: el nombre completo y lo que escribió quien reporta (a los administradores les llega un momento después), las rutas de solo enlace, y el registro de avisos, porque por ahí pasan también los del SOS: va en la etapa 5.
+Si se cambia `appPuntos`, `appRutas`, `appRuta`, `appCursos`, `appMar` o `appJuegoTabla`, cambiar también `servidor-datos/worker.js` y correr `prueba.mjs`.
+
 Para apagarla: ejecutar `apagarBase`. Si se cierra Crew con `CREW_CERRADA`, ejecutar también `baseReloj` para no esperar los 10 minutos.
 Los zarpes no van a la base: la app los pide aparte con `appZarpes` (`Zarpes.gs`), porque las copias de seguridad de 30 días guardarían cuándo alguien no está en su casa.
 Si se cambia `appCrew`, `appCrewPersonas`, `appCrewSeguidores` o `appJuego`, hay que cambiar lo mismo en `worker.js`. Lo dice la prueba: `node --experimental-sqlite servidor-datos/prueba.mjs`.
