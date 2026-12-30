@@ -44,6 +44,7 @@ const MAR = (() => {
 ${m ? `<p class="mayus" style="margin:12px 0 0;font-family:'Bowlby One',sans-serif;font-size:21px;line-height:1.2">${esc(m.estado)}</p>${m.nota ? `<p style="margin:6px 0 0;font-size:15px">${esc(m.nota)}</p>` : ''}<div class="olabox">${olaSVG(m.dg)}</div>` : `<p style="margin:12px 0 0;line-height:1.45">No pudimos traer el pronóstico. Intenta de nuevo en un rato.</p>`}</div>
 ${m ? `<div class="cd" style="margin-top:14px">${tramo('Mañana', m.am)}${tramo('Tarde', m.pm)}<p class="mut" style="margin:10px 0 0;font-size:13px;line-height:1.45">Lo más alto entre 6 a. m. y 6 p. m., en mar abierto. El número de color es la escala Douglas.</p></div>` : ''}
 ${(z => dimarBoton(z.lat, z.lon, m && m.fuerte))(D.zonas.find(z => z.k === D.zona))}
+<a class="cd lnk" href="#/live" style="margin-top:14px;align-items:center">${ic('wave','var(--aqua)',24)}<span style="flex:1"><strong style="display:block">Sea live</strong><span class="mut" style="font-size:14px">Mira cómo está ahora, o cuéntalo tú</span></span></a>
 ${fila()}
 <p class="mut" style="font-size:12px;margin:14px 0 0;text-align:center">Pronóstico de Open-Meteo, solo orientativo.</p>`;
     $('#marZ').onclick = () => modal(`<h2 class="t" style="font-size:22px;margin-bottom:10px">Tu zona</h2>${lista()}`, w => montarLista(w, () => { w.remove(); pinta(); }));

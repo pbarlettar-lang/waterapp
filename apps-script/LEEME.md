@@ -250,6 +250,11 @@ Pegar ANTES de unir el PR: `CorreoCodigo.gs` completo y, en `WhatsApp.gs`, solo 
 Topes: 100 puntos por ruta, 10 rutas al día. Con 3 reportes se esconde sola y ahí se avisa a los administradores, que la revisan desde la app (Rutas).
 Si alguien pide borrar su cuenta, borrar también sus filas de "Rutas" y "Rutas votos".
 
+## Sea live: cómo está el mar, contado por todos
+
+Cambian `Pesca.gs` y la guía de `CapitanApp.gs`; `WhatsApp.gs` no cambia (usa `appPesca(token, 'mar')` y `appPescaReportar` con `l`). Primero el servidor (versión nueva) y después la app.
+La pestaña "Pesca reportes" gana sola la columna L "Desde (p/m/a)": playa, muelle o en el agua; vacía = salió de Fishing. Sea live muestra todo reporte que diga cómo está el mar; Fishing, solo los suyos. El límite de 8 al día es uno solo para los dos.
+
 ## Fishing: reporte en vivo, Fish ID y vedas
 
 `Pesca.gs` es un archivo nuevo; cambian también `WhatsApp.gs` (`permitidas` y bloqueadas al revisor) y la guía de `CapitanApp.gs`. Primero el servidor (versión nueva) y después la app.
