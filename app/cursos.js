@@ -324,5 +324,5 @@ ${r == null ? '' : `<button class="btn w" id="apSig" style="margin-top:18px;min-
     };
     const o = $('#apOtra'); if (o) o.onclick = () => { E.ex = nuevoExamen(c); pintar(); };
   };
-  return { top3, montarTop3, vista, montar, abierto, total, estrella, titulo: id => (CURSOS.find(c => c.id === id) || { titulo: '' }).titulo };
+  return { dibujo: id => D[id], top3, montarTop3, vista, montar, abierto, total, estrella, titulo: id => (CURSOS.find(c => c.id === id) || { titulo: '' }).titulo };
 })();
