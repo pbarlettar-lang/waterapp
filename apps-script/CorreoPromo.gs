@@ -6,7 +6,7 @@
  * Solo a quienes tienen "Acepta novedades" = Sí. No repite: queda anotado en la pestaña "Correos novedades".
  * El plan gratis de Resend son 100 correos al día, compartidos con los códigos de ingreso y el SOS: por eso el tope.
  */
-const PROMO_LISTA = true;        // candado: en false no se envía a nadie más que a Paolo
+const PROMO_LISTA = false;       // candado: en false no se envía a nadie más que a Paolo
 const PROMO_DESDE = '2026-12-31';   // fecha que eligió Paolo: antes de ese día no sale nada
 const PROMO_LOTE = 'promo-krobi-2026-12';
 const PROMO_MAX_DIA = 50;
