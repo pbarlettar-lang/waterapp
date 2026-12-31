@@ -77,7 +77,7 @@
   }
 
   var CSS = '.hst-o{position:fixed;inset:0;z-index:9999;background:rgba(10,18,22,.88);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Barlow,system-ui,sans-serif;color:#ebe3d8}' +
-    '.hst-c{width:100%;max-width:400px;max-height:100%;overflow:auto;background:#1f5f8c;border-radius:12px;padding:18px;text-align:center;position:relative}' +
+    '.hst-c{width:100%;max-width:400px;max-height:100%;overflow:auto;background:#345c82;border-radius:12px;padding:18px;text-align:center;position:relative}' +
     '.hst-c h3{font:700 22px Barlow,sans-serif;margin:4px 36px 10px;color:#fff}' +
     '.hst-p{width:62%;aspect-ratio:9/16;border-radius:14px;background:#1f2a2f;display:flex;align-items:center;justify-content:center;margin:0 auto;overflow:hidden}' +
     '.hst-p img{width:100%;height:100%;object-fit:cover;display:block}' +

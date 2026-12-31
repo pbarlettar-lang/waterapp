@@ -9,7 +9,7 @@ window.PESCA = (() => {
   const css = document.createElement('style');
   css.textContent = `.psM{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.psM button{min-height:62px;border-radius:8px;border:2px solid var(--li);background:var(--ink2);color:var(--sand);font-weight:700;font-size:16px;cursor:pointer}.psM button.on{border-color:var(--c);background:var(--c);color:#1d1d1d}.psT{display:inline-block;border-radius:8px;padding:4px 12px;font-weight:800;font-size:16px;color:#1d1d1d}.psE{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.psE span{border:1.5px solid var(--aqua);color:var(--aqua);border-radius:8px;padding:3px 10px;font-weight:700;font-size:16px}.psR+.psR{margin-top:10px}.psF{display:block;width:100%;border-radius:8px;margin-top:10px;overflow:hidden;background:var(--ink2);color:var(--muted);text-align:center;font-size:16px}.psF:empty{min-height:120px}.psF img{display:block;width:100%;max-height:340px;object-fit:cover}.psV{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--li)}.psV>span:first-child{flex:1;min-width:0}.psV:first-child{border-top:0}.slO{display:flex;width:100%;align-items:center;gap:10px;min-height:62px;padding:8px 0;background:none;border:0;color:var(--sand);text-align:left;font:inherit;cursor:pointer}.psL{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:16px;min-height:44px;padding:0 4px;cursor:pointer}`;
   document.head.appendChild(css);
-  const MAR3 = { c: ['Calmado', '#bde682'], m: ['Movido', '#f5c451'], p: ['Peligroso', '#ff8a5c'] };
+  const MAR3 = { c: ['Calmado', '#88e874'], m: ['Movido', '#f5c451'], p: ['Peligroso', '#ff8a5c'] };
   /* clave: [nombre, nombre científico, talla recomendada en cm (0 = sin dato)]. Las claves son las mismas de PEZ_CLAVES (Pesca.gs).
      Tallas: AUNAP y Universidad del Magdalena, "Tamaños que deberíamos pescar" (2015), longitud total. Son recomendadas, no obligatorias. */
   const ESP = {
@@ -37,7 +37,7 @@ window.PESCA = (() => {
   const mmdd = ms => { const d = new Date(ms - 18e6); return (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };   // día de Colombia
   /* 'prohibida' todo el año · 'veda' hoy · 'fuera' de las fechas de veda (que no es un permiso) · 'vieja' si la lista lleva más de un año sin revisar */
   const estado = (v, ms = Date.now()) => ms > CADUCA ? 'vieja' : !v.d ? 'prohibida' : mmdd(ms) >= v.d && mmdd(ms) <= v.h ? 'veda' : 'fuera';
-  const EST = { prohibida: ['Todo el año', '#ff8a5c'], veda: ['En veda hoy', '#ff8a5c'], fuera: ['Sin veda hoy', '#ebe3d8'], vieja: ['Confirma', '#f5c451'] };
+  const EST = { prohibida: ['Todo el año', '#ff8a5c'], veda: ['En veda hoy', '#ff8a5c'], fuera: ['Sin veda hoy', '#dfd7cd'], vieja: ['Confirma', '#f5c451'] };
   const sello = v => { const s = EST[estado(v)]; return `<b class="psT" style="background:${s[1]};flex:none">${s[0]}</b>`; };
   const norma = v => `<a href="${v.l}" target="_blank" rel="noopener" style="font-size:15px;display:inline-block;padding:6px 0">${v.n}</a>`;
   const filaV = v => `<div class="psV"><span><strong style="display:block;font-size:17px">${v.t}</strong><span class="mut" style="font-size:16px;display:block">${v.z}</span>${v.f ? `<span style="font-size:16px;display:block;margin-top:4px">${v.f}</span>` : ''}<span style="font-size:16px;display:block;margin-top:4px;line-height:1.4">${v.q}</span>${norma(v)}</span>${sello(v)}</div>`;
@@ -67,7 +67,7 @@ window.PESCA = (() => {
   function pintaF() {
     const el = $('#psC'); if (!el || !D) return;
     const l = D.lista.filter(vive).sort((a, b) => b.f - a.f), mia = l.filter(r => r.z === D.zona), otras = l.filter(r => r.z !== D.zona), s = resumen(mia);
-    el.innerHTML = `<div class="wx"><div class="row" style="justify-content:space-between"><p style="margin:0;font-size:16px;font-weight:700">${ic('pin', '#10303d', 15)} <span>${D.zona ? esc(zonaN(D.zona)) : 'Escoge tu zona'}</span></p><button type="button" class="chg" id="psZ">Cambiar</button></div>
+    el.innerHTML = `<div class="wx"><div class="row" style="justify-content:space-between"><p style="margin:0;font-size:16px;font-weight:700">${ic('pin', '#262626', 15)} <span>${D.zona ? esc(zonaN(D.zona)) : 'Escoge tu zona'}</span></p><button type="button" class="chg" id="psZ">Cambiar</button></div>
     ${s.mar ? `<p style="margin:14px 0 0;font-size:16px">Los pescadores dicen que el mar está</p><p style="margin:2px 0 0;font-weight:700;font-size:27px;line-height:1.15">${MAR3[s.mar.m][0]}</p><p style="margin:2px 0 0;font-size:16px">${hace(s.mar.f)}</p>` : `<p style="margin:14px 0 0;font-size:18px;font-weight:700;line-height:1.35">${D.zona ? 'Nadie ha contado cómo está el mar en las últimas 6 horas.' : 'Así ves primero lo que pasa cerca de ti.'}</p>`}
     ${s.pica.length ? `<p style="margin:12px 0 0;font-size:16px">Está picando</p><p style="margin:2px 0 0;font-size:19px;font-weight:800;line-height:1.3">${s.pica.map(x => `<span>${nomE(x)}</span>`).join(', ')}</p>` : ''}
     <button type="button" class="btn w dk" id="psN" style="margin-top:16px;font-size:16px">+ Live report</button></div>
@@ -134,7 +134,7 @@ window.PESCA = (() => {
     const el = $('#slC'); if (!el || !D) return;
     const l = D.lista.filter(vive).sort((a, b) => b.f - a.f), mia = l.filter(r => r.z === D.zona), s = resumen(mia).mar, z = D.zonas.find(x => x.k === D.zona), pel = !!s && s.m === 'p';
     const otras = D.zonas.filter(x => x.k !== D.zona).map(x => { const a = l.filter(r => r.z === x.k); return { x, s: resumen(a).mar, n: a.length }; }).filter(o => o.s).sort((a, b) => b.s.f - a.s.f);
-    el.innerHTML = `<div class="wx"><div class="row" style="justify-content:space-between"><p style="margin:0;font-size:16px;font-weight:700">${ic('pin', '#10303d', 15)} <span>${z ? esc(z.n) : 'Escoge tu zona'}</span></p><button type="button" class="chg" id="slZ">Cambiar</button></div>
+    el.innerHTML = `<div class="wx"><div class="row" style="justify-content:space-between"><p style="margin:0;font-size:16px;font-weight:700">${ic('pin', '#262626', 15)} <span>${z ? esc(z.n) : 'Escoge tu zona'}</span></p><button type="button" class="chg" id="slZ">Cambiar</button></div>
     ${s ? `<p style="margin:14px 0 0;font-size:16px">La gente dice que el mar está</p><p style="margin:2px 0 0;font-weight:700;font-size:27px;line-height:1.15">${MAR3[s.m][0]}</p><p style="margin:2px 0 0;font-size:16px"><span>${hace(s.f)}</span> · <span>${DESDE[s.l || 'a'][1]}</span></p>` : ''}
     <p style="margin:16px 0 8px;font-size:18px;font-weight:700">¿Cómo está el mar ahí?</p>${tresM('')}</div>
     ${pel ? `<div class="alert" role="alert" style="margin-top:12px">${ic('aviso', 'var(--gold)', 24)}<span style="flex:1;font-size:16px;line-height:1.45">Alguien reportó peligro en esta zona. No entres al agua y hazle caso al salvavidas.</span></div>` : ''}

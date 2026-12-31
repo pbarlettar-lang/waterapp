@@ -19,10 +19,10 @@ const RIPA = (() => {
   const AYUDA_MAS = ['Cohetes de estrellas rojas, uno a uno y seguidos', 'Un disparo u otra detonación cada minuto, más o menos', 'Banderas N y C del Código Internacional de Señales', 'Llamas a bordo, por ejemplo algo ardiendo en un recipiente', 'Alerta por satélite o respondedor de radar', 'Tela naranja con un cuadrado negro y un círculo, o tinte en el agua, para que te vean desde el aire'];
 
   /* barco visto desde arriba, con la proa hacia "g" grados */
-  const bote = (x, y, g, c) => `<g transform="translate(${x} ${y}) rotate(${g})"><path d="M0-17C7-9 8 0 7 14H-7C-8 0-7-9 0-17z" fill="${c}" stroke="#10303d" stroke-width="1.5"/></g>`;
-  const flecha = (d, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7" marker-end="url(#rp${c === '#bde682' ? 'l' : 'b'})"/>`;
-  const dibujo = (t, k) => `<svg viewBox="0 0 150 130" role="img" aria-label="${t}" style="width:118px;flex-shrink:0;background:var(--sea);border-radius:8px"><defs><marker id="rpl" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#bde682"/></marker><marker id="rpb" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>${k}</svg>`;
-  const L = '#bde682', B = '#ffffff';
+  const bote = (x, y, g, c) => `<g transform="translate(${x} ${y}) rotate(${g})"><path d="M0-17C7-9 8 0 7 14H-7C-8 0-7-9 0-17z" fill="${c}" stroke="#262626" stroke-width="1.5"/></g>`;
+  const flecha = (d, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7" marker-end="url(#rp${c === '#88e874' ? 'l' : 'b'})"/>`;
+  const dibujo = (t, k) => `<svg viewBox="0 0 150 130" role="img" aria-label="${t}" style="width:118px;flex-shrink:0;background:var(--sea);border-radius:8px"><defs><marker id="rpl" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#88e874"/></marker><marker id="rpb" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>${k}</svg>`;
+  const L = '#88e874', B = '#ffffff';
   const PASO = [
     ['De frente', 'Los dos giran a su derecha (estribor) y se cruzan izquierda con izquierda.', 'Regla 14', dibujo('Dos lanchas de frente giran a su derecha', bote(75, 108, 0, L) + bote(75, 22, 180, B) + flecha('M80 86C104 74 106 54 104 36', L) + flecha('M70 44C46 56 44 76 46 94', B))],
     ['Se cruzan', 'Si ves al otro por tu derecha, cedes tú: frena o pasa por detrás, no por delante.', 'Regla 15', dibujo('La lancha verde cede al bote que ve por su derecha', bote(52, 106, 0, L) + bote(122, 42, 270, B) + flecha('M100 42H16', B) + flecha('M56 86C66 72 104 74 134 66', L))],
@@ -31,7 +31,7 @@ const RIPA = (() => {
   const ORDEN = ['Sin gobierno (no puede maniobrar)', 'Con maniobra limitada (dragas, buceo, remolques)', 'Pescando con redes u otras artes que lo frenan', 'De vela', 'De motor'];
   const REGLAS = [['Siempre atento', 'Alguien mira y escucha todo el tiempo.', 'Regla 5'], ['Velocidad segura', 'La que te deja parar a tiempo.', 'Regla 6'], ['Si dudas, hay riesgo', 'Maniobra con tiempo y que se note.', 'Reglas 7 y 8'], ['En un canal', 'Pégate a tu derecha y no estorbes a los barcos grandes.', 'Regla 9'], ['Si el otro no cede', 'Mantén rumbo y velocidad, pero actúa si no se aparta.', 'Regla 17']];
 
-  const luz = c => `<span aria-hidden="true" style="width:16px;height:16px;border-radius:50%;background:${c};border:1px solid #8a979d;box-shadow:0 0 10px ${c};flex-shrink:0"></span>`;
+  const luz = c => `<span aria-hidden="true" style="width:16px;height:16px;border-radius:50%;background:${c};border:1px solid #8d877f;box-shadow:0 0 10px ${c};flex-shrink:0"></span>`;
   const R = '#ff4a3d', V = '#3ddc6b', W = '#ffffff';
   const VES = [[[V, R], 'Verde y roja a la vez', 'Viene de frente. Gira a tu derecha.'], [[R], 'Roja', 'Ves su lado izquierdo. Si está a tu derecha, cedes tú.'], [[V], 'Verde', 'Ves su lado derecho. Si está a tu izquierda, cede el otro. Sigue atento.'], [[W], 'Solo blanca', 'Lo ves por detrás, está fondeado o es un bote pequeño. Apártate.']];
   const LLEVAS = [['Motor, menos de 12 m', 'Una blanca que se vea en todo el horizonte, más roja a la izquierda y verde a la derecha.'], ['Motor, menos de 7 m y hasta 7 nudos', 'Al menos la blanca. Roja y verde si es posible.'], ['Vela', 'Roja, verde y una blanca atrás.'], ['Remo', 'Al menos una linterna blanca lista para mostrarla a tiempo.'], ['Fondeado, menos de 50 m', 'De noche, una blanca que se vea en todo el horizonte. De día, una bola negra.']];
@@ -46,7 +46,7 @@ const RIPA = (() => {
   const lista = x => `<div class="list" style="gap:8px">${x.join('')}</div>`;
 
   const cuerpo = {
-    ayuda: () => `<div class="grid2" style="gap:8px;margin-bottom:12px"><a class="btn" href="tel:146" style="background:#fff;color:#10303d">${ic('phone', 'var(--ink)', 18)}Llamar al 146</a><a class="btn" href="#/sos" style="background:var(--red);color:#fff">Ir al SOS</a></div>
+    ayuda: () => `<div class="grid2" style="gap:8px;margin-bottom:12px"><a class="btn" href="tel:146" style="background:#fff;color:#262626">${ic('phone', '#262626', 18)}Llamar al 146</a><a class="btn" href="#/sos" style="background:var(--red);color:#fff">Ir al SOS</a></div>
 <p style="margin:0 0 12px;line-height:1.45">Cualquiera de estas señales dice "estoy en peligro y necesito ayuda". Usa las que tengas.</p>
 ${lista(AYUDA.map(a => fila(`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--aqua)" color="var(--aqua)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">${a[2]}</svg>`, a[0], a[1])))}
 <details class="det"><summary>Otras señales</summary><ul style="margin:0;padding-left:20px;line-height:1.6">${AYUDA_MAS.map(x => `<li>${x}</li>`).join('')}</ul></details>
@@ -65,7 +65,7 @@ ${h2('Con niebla o lluvia fuerte')}<p style="margin:0 0 10px;font-size:16px;line
 
   const html = tab => {
     const t = cuerpo[tab] ? tab : 'ayuda';
-    return `<div class="chips" role="tablist" style="padding-bottom:14px">${TABS.map(x => `<button class="ch" role="tab" aria-selected="${x[0] === t}" data-ripa="${x[0]}"${x[0] === t ? ' style="background:var(--aquaF);border-color:var(--aqua);color:#10303d"' : ''}>${x[1]}</button>`).join('')}</div>
+    return `<div class="chips" role="tablist" style="padding-bottom:14px">${TABS.map(x => `<button class="ch" role="tab" aria-selected="${x[0] === t}" data-ripa="${x[0]}"${x[0] === t ? ' style="background:var(--aquaF);border-color:var(--aqua);color:#262626"' : ''}>${x[1]}</button>`).join('')}</div>
 <div class="pad">${cuerpo[t]()}<p class="mut" style="font-size:14px;line-height:1.45;margin:22px 0 0">Resumen del RIPA (COLREG 1972) para embarcaciones pequeñas. No reemplaza el reglamento completo.</p></div>`;
   };
   const montar = () => { document.querySelectorAll('[data-ripa]').forEach(b => b.onclick = () => { document.querySelector('#ripa').innerHTML = html(b.dataset.ripa); window.scrollTo(0, 0); montar(); }); };

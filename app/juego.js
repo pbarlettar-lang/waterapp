@@ -13,11 +13,11 @@ const JUEGO = (() => {
   const galon = n => Array.from({ length: n }, (_, i) => `<path d="M31 ${70 - i * 8}h38" stroke-width="4.5"/>`).join('');
   const SELLO = [
     ['#c9c0b4', '<circle cx="50" cy="31" r="5.5" fill="none"/><path d="M50 37v35M38 46h24M28 56c1 11 10 17 22 17s21-6 22-17" fill="none"/>'],
-    ['#22b5e3', `<circle cx="50" cy="50" r="15" fill="none"/><circle cx="50" cy="50" r="4" stroke="none"/>${giro(8, a => `<path d="M50 44V24" transform="rotate(${a} 50 50)"/>`)}`],
-    ['#bde682', `<circle cx="50" cy="50" r="19" fill="none" stroke-width="2.5"/>${giro(4, a => `<path d="M50 22l6 22-6 6-6-6z" stroke="none" transform="rotate(${a} 50 50)"/>`)}${giro(4, a => `<path d="M50 35l3.5 11h-7z" stroke="none" transform="rotate(${a + 45} 50 50)"/>`)}`],
+    ['#00bae4', `<circle cx="50" cy="50" r="15" fill="none"/><circle cx="50" cy="50" r="4" stroke="none"/>${giro(8, a => `<path d="M50 44V24" transform="rotate(${a} 50 50)"/>`)}`],
+    ['#88e874', `<circle cx="50" cy="50" r="19" fill="none" stroke-width="2.5"/>${giro(4, a => `<path d="M50 22l6 22-6 6-6-6z" stroke="none" transform="rotate(${a} 50 50)"/>`)}${giro(4, a => `<path d="M50 35l3.5 11h-7z" stroke="none" transform="rotate(${a + 45} 50 50)"/>`)}`],
     ['#f5c451', astro(50, 38, 14) + galon(2), 1],
     ['#f5c451', astro(33, 36, 9) + astro(50, 31, 10) + astro(67, 36, 9) + galon(3), 1],
-    ['#f5797c', '<svg x="22" y="33" width="56" height="34" viewBox="686 376 546 312"><path stroke="none" d="M849.2 675.9C849.2 675.9 903.9 660 945.1 627.1 986.3 594.1 1034.5 610.6 1042.2 628.2 1042.2 628.2 999.8 622.4 1005.1 657.7 1009.8 688.8 1066.7 700.3 1123.7 667.3L1229 381.2C1214.8 379.8 1200.1 379 1184.9 379 989.3 379 781.6 501.8 689.3 663.5 719.3 680 775.5 699.8 849.2 675.9"/></svg>', 1]
+    ['#ff7376', '<svg x="22" y="33" width="56" height="34" viewBox="686 376 546 312"><path stroke="none" d="M849.2 675.9C849.2 675.9 903.9 660 945.1 627.1 986.3 594.1 1034.5 610.6 1042.2 628.2 1042.2 628.2 999.8 622.4 1005.1 657.7 1009.8 688.8 1066.7 700.3 1123.7 667.3L1229 381.2C1214.8 379.8 1200.1 379 1184.9 379 989.3 379 781.6 501.8 689.3 663.5 719.3 680 775.5 699.8 849.2 675.9"/></svg>', 1]
   ];
   const sello = (i, px, si = true) => { const [c, d, lleno] = SELLO[i], k = si ? c : '#8d877f', f = si && lleno, t = f ? '#2e2e2e' : k; return `<svg width="${px}" height="${px}" viewBox="0 0 100 100" aria-hidden="true" style="flex:none;display:block"><circle cx="50" cy="50" r="47" fill="${f ? c : '#262626'}" stroke="${k}" stroke-width="4"/><circle cx="50" cy="50" r="40" fill="none" stroke="${t}" stroke-width="1.8" stroke-dasharray="5 4"/><g fill="${t}" stroke="${t}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`; };
   const nivel = t => NIV.reduce((a, x, i) => t >= x[1] ? i : a, 0), miles = n => Number(n).toLocaleString(window.WA_LANG === 'en' ? 'en-US' : 'es-CO', { useGrouping: 'always' });

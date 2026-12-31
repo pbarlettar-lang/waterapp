@@ -36,7 +36,7 @@ const SENALES = (() => {
   /* lo que ve quien va al timón */
   const escena = entra => {
     const [iz, de] = entra ? ['verde', 'roja'] : ['roja', 'verde'];
-    return `<svg viewBox="0 0 340 214" role="img" aria-label="${entra ? 'Entrando al puerto: boya verde a la izquierda y roja a la derecha' : 'Saliendo al mar: boya roja a la izquierda y verde a la derecha'}" style="display:block;width:100%;border-radius:10px;background:#d5ecf4">
+    return `<svg viewBox="0 0 340 214" role="img" aria-label="${entra ? 'Entrando al puerto: boya verde a la izquierda y roja a la derecha' : 'Saliendo al mar: boya roja a la izquierda y verde a la derecha'}" style="display:block;width:100%;border-radius:10px;background:#e2f3f8">
 ${entra ? '<path d="M96 74h148v-14h-12V44h-20v10h-14V30h-22v24h-16V40h-22v20H96z" fill="#5d7f8d"/><path d="M112 74V38l30-8M112 38H98" stroke="#5d7f8d" stroke-width="4" fill="none"/>' : '<circle cx="170" cy="74" r="24" fill="#f5c451"/>'}
 <path d="M0 74h340v140H0z" fill="#22b5e3"/><path d="M152 74h36l84 140H68z" fill="#fff" opacity=".2"/>
 ${mini(iz, 112, 46, 28)}${mini(de, 200, 46, 28)}${mini(iz, 30, 60, 66)}${mini(de, 244, 60, 66)}
@@ -45,7 +45,7 @@ ${mini(iz, 112, 46, 28)}${mini(de, 200, 46, 28)}${mini(iz, 30, 60, 66)}${mini(de
   const rosa = () => `<svg viewBox="0 0 340 330" role="img" aria-label="Las cuatro boyas alrededor del peligro: norte arriba, este a la derecha, sur abajo y oeste a la izquierda" style="display:block;width:100%;border-radius:10px;background:#8fd6ec">
 <circle cx="170" cy="165" r="50" fill="#f5797c" opacity=".35"/><path d="M136 184l16-30 14 12 12-24 26 42z" fill="#4b4b4b"/>
 ${mini('n', 139, 8, 62)}${mini('s', 139, 224, 62)}${mini('o', 38, 117, 62)}${mini('e', 240, 117, 62)}
-<g font-family="Barlow" font-weight="800" font-size="19" fill="#10303d" text-anchor="middle"><text x="224" y="62">Norte</text><text x="222" y="290">Sur</text><text x="69" y="236">Oeste</text><text x="271" y="236">Este</text></g></svg>`;
+<g font-family="Barlow" font-weight="800" font-size="19" fill="#262626" text-anchor="middle"><text x="224" y="62">Norte</text><text x="222" y="290">Sur</text><text x="69" y="236">Oeste</text><text x="271" y="236">Este</text></g></svg>`;
 
   /* ---------- luz de noche con su ritmo real: destellos [inicio, duración, color] en segundos ---------- */
   const seg = (n, t0 = 0) => Array.from({ length: n }, (_, i) => [t0 + i, .4]);

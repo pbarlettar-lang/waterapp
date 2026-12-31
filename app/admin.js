@@ -1,6 +1,6 @@
 /* Water App – panel privado de analítica (solo administrador) */
 (function () {
-  const C = { s1: '#338ced', s2: '#e76624', s3: '#00a888', txt: '#263238', mut: '#4a5357', grid: '#d3d9db', surf: '#fbf8f3' };
+  const C = { s1: '#338ced', s2: '#e76624', s3: '#00a888', txt: '#262626', mut: '#4d4842', grid: '#d3d9db', surf: '#fbf8f3' };
   const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
   const NOMBRE_SEC = { inicio: 'Inicio', directorio: 'Directorio', prov: 'Perfil proveedor', herramientas: 'Herramientas', clima: 'Clima', ruta: 'Ruta y zarpe', checklist: 'Checklist', seguridad: 'Seguridad', bitacora: 'Bitácora', reservas: 'Reservas', tienda: 'Tienda', chat: 'Chat Capitán', sos: 'SOS', perfil: 'Perfil', login: 'Ingreso', 'chat-mensaje': 'Mensajes al Capitán', 'sos-activado': 'SOS activados' };
   let D = null, RC = null, F = { rango: '30', ciudad: '', perfil: '' }, charts = [], mapa = null;
@@ -55,7 +55,7 @@ ${panel('Registros por día', '<div style="height:220px"><canvas id="cReg" role=
 ${panel('Total de afiliados acumulado', '<div style="height:200px"><canvas id="cAcu" role="img" aria-label="Afiliados acumulados"></canvas></div>')}
 ${panel('Secciones más usadas', '<div style="height:280px"><canvas id="cSec" role="img" aria-label="Secciones más usadas"></canvas></div>')}
 ${panel('Mapa de calor: ¿cuándo usan la app?', '<div id="heat"></div>')}
-${panel('Mapa de calor: ¿dónde usan la app?', '<div id="mapa" style="height:300px;border-radius:8px;overflow:hidden;background:#24404a"></div><p class="mut" style="font-size:14px;margin:8px 0 0">Solo aparecen quienes dieron permiso de ubicación (clima, ruta o SOS). Ubicación aproximada, redondeada a ~1 km.</p>')}
+${panel('Mapa de calor: ¿dónde usan la app?', '<div id="mapa" style="height:300px;border-radius:8px;overflow:hidden;background:#454545"></div><p class="mut" style="font-size:14px;margin:8px 0 0">Solo aparecen quienes dieron permiso de ubicación (clima, ruta o SOS). Ubicación aproximada, redondeada a ~1 km.</p>')}
 ${panel('Uso de las funciones (en el rango)', lista([['Mensajes al Capitán', otros.chats], ['Calificaciones', otros.calificaciones], ['Registros de bitácora', otros.bitacora], ['Reservas', otros.reservas], ['Pedidos', otros.pedidos], ['Postulaciones de proveedores', otros.postulaciones], ['SOS', otros.sos]]))}
 ${panel('Perfil náutico', lista(cuenta(afAll, a => a.perfil), afAll.length))}
 ${panel('Ciudades', lista(cuenta(afAll, a => a.ciudad), afAll.length))}

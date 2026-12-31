@@ -73,7 +73,7 @@ const UBI = (() => {
     try { await cargarMapa(); } catch (e) { el.innerHTML = '<div class="empty">No pudimos abrir el mapa. Revisa tu señal.</div>'; return; }
     if (!el.isConnected) return; if (mapa) try { mapa.remove(); } catch (e) {}
     const m = mapa = L.map(el).setView([p.lat, p.lon], 12); MAPAS.fondo(m, true);
-    const k = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: '', iconSize: [44, 44], iconAnchor: [22, 22], html: `<span style="width:44px;height:44px;border-radius:50%;background:#10303d;border:3px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.45);box-sizing:border-box">${ic('bote', '#7fd6e6', 24)}</span>` }), title: b.nombre }).addTo(m);
+    const k = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: '', iconSize: [44, 44], iconAnchor: [22, 22], html: `<span style="width:44px;height:44px;border-radius:50%;background:#262626;border:3px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.45);box-sizing:border-box">${ic('bote', '#7fd6e6', 24)}</span>` }), title: b.nombre }).addTo(m);
     reloj = setInterval(async () => {
       if (!el.isConnected) return clearInterval(reloj); if (document.hidden) return;
       try { const n = await traer(); if (!el.isConnected) return; if (!n || !n.ubi || !n.ubi.p) { clearInterval(reloj); return render(); } p = n.ubi.p; k.setLatLng([p.lat, p.lon]); m.panTo([p.lat, p.lon]); $('#ubT').innerHTML = texto(p); } catch (e) { $('#ubT').innerHTML = texto(p); }

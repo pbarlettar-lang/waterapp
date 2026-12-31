@@ -6,8 +6,8 @@
    Pantallas: #/rutas (lista), #/rutas/nueva (trazar) y #/rutas/RU-… (una ruta). */
 const TRAZOS = (() => {
   const css = document.createElement('style');
-  css.textContent = `.rtI{display:flex;align-items:center;gap:14px;padding:12px;color:var(--sand);text-decoration:none}.rtI>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.rtI strong{display:block;font-size:17px;line-height:1.25}.rtI small{display:block;color:var(--muted);font-size:16px;margin-top:2px}.rtM{width:72px;height:72px;border-radius:8px;background:#17607d;flex:none;display:block}
-.rtV{display:flex;align-items:center;justify-content:center;width:44px;height:44px}.rtV i{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #0b6fa4;box-shadow:0 1px 5px rgba(0,0,0,.5)}.rtV.m i{width:14px;height:14px;border-width:2px;background:rgba(255,255,255,.75)}.rtV b{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:2.5px solid #fff;color:#10303d;font:800 13px/1 Barlow,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.45)}.rtV.mal i{border-color:var(--coral)}
+  css.textContent = `.rtI{display:flex;align-items:center;gap:14px;padding:12px;color:var(--sand);text-decoration:none}.rtI>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.rtI strong{display:block;font-size:17px;line-height:1.25}.rtI small{display:block;color:var(--muted);font-size:16px;margin-top:2px}.rtM{width:72px;height:72px;border-radius:8px;background:#345c82;flex:none;display:block}
+.rtV{display:flex;align-items:center;justify-content:center;width:44px;height:44px}.rtV i{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #345c82;box-shadow:0 1px 5px rgba(0,0,0,.5)}.rtV.m i{width:14px;height:14px;border-width:2px;background:rgba(255,255,255,.75)}.rtV b{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:2.5px solid #fff;color:#262626;font:800 13px/1 Barlow,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.45)}.rtV.mal i{border-color:var(--coral)}
 .mapa.rtE{height:max(230px,calc(100vh - 326px - var(--st) - env(safe-area-inset-bottom)));height:max(230px,calc(100dvh - 326px - var(--st) - env(safe-area-inset-bottom)));border-radius:0}.mapa.rtE .leaflet-container{cursor:crosshair}.mapa.rtD{height:min(46vh,380px);border-radius:0}`;
   document.head.appendChild(css);
   const NUEVA = 'nueva', MAX = 100, ES = /^RU-[a-z0-9]+$/;
@@ -48,11 +48,11 @@ const TRAZOS = (() => {
   addEventListener('online', () => { if (S.token) enviar(); });
 
   /* ---------- lista ---------- */
-  const mini = p => { const k = Math.cos(p[0][0] * Math.PI / 180), X = p.map(x => x[1] * k), Y = p.map(x => -x[0]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X) - x0, h = Math.max(...Y) - y0, e = 48 / (Math.max(w, h) || 1), q = p.map((_, i) => [(12 + (48 - w * e) / 2 + (X[i] - x0) * e).toFixed(1), (12 + (48 - h * e) / 2 + (Y[i] - y0) * e).toFixed(1)]), u = q[q.length - 1]; return `<svg class="rtM" viewBox="0 0 72 72" aria-hidden="true"><polyline points="${q.join(' ')}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${q[0][0]}" cy="${q[0][1]}" r="5" fill="#22b5e3" stroke="#fff" stroke-width="2"/><circle cx="${u[0]}" cy="${u[1]}" r="5" fill="#bde682" stroke="#fff" stroke-width="2"/></svg>`; };
+  const mini = p => { const k = Math.cos(p[0][0] * Math.PI / 180), X = p.map(x => x[1] * k), Y = p.map(x => -x[0]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X) - x0, h = Math.max(...Y) - y0, e = 48 / (Math.max(w, h) || 1), q = p.map((_, i) => [(12 + (48 - w * e) / 2 + (X[i] - x0) * e).toFixed(1), (12 + (48 - h * e) / 2 + (Y[i] - y0) * e).toFixed(1)]), u = q[q.length - 1]; return `<svg class="rtM" viewBox="0 0 72 72" aria-hidden="true"><polyline points="${q.join(' ')}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${q[0][0]}" cy="${q[0][1]}" r="5" fill="#00bae4" stroke="#fff" stroke-width="2"/><circle cx="${u[0]}" cy="${u[1]}" r="5" fill="#88e874" stroke="#fff" stroke-width="2"/></svg>`; };
   const ojo = r => !!r.esc || !!(S.datos.usuario.admin && r.rep);
   const estado = r => r.espera ? 'Se publica cuando vuelva la señal' : r.esc ? 'Escondida por reportes' : r.enl ? 'Solo con el enlace' : r.malo ? 'Mal calificada' : '';
   const renglon = r => { const e = estado(r); return `<a class="cd rtI" href="#/rutas/${esc(r.id)}"${ojo(r) ? ' style="border:1.5px solid var(--gold)"' : ''}>${mini(r.p)}<span><strong translate="no">${esc(r.n)}</strong><small>${una(millas(r))} mn${r.lejos != null ? ` · <span>${`a ${una(r.lejos)} mn de ti`}</span>` : ''}</small>${r.mio ? '' : `<small translate="no">${esc(r.q)}</small>`}${e ? `<small style="color:var(--gold)">${e}</small>` : ''}</span>${r.v ? `<span class="row" style="gap:4px;font-size:16px;flex:none">${ANCLA(16, r.malo ? 'var(--li)' : 'var(--gold)')}<span>${r.c}</span></span>` : ''}</a>`; };
-  const vLista = () => `${cab('Rutas', 'mapa')}<div class="pad"><a class="btn w" href="#/rutas/${NUEVA}" style="background:var(--limeF);color:#10303d">${ic('plus', 'var(--ink)', 18)}<span>Crear ruta</span></a><div id="rtC" style="margin-top:14px"></div></div>`;
+  const vLista = () => `${cab('Rutas', 'mapa')}<div class="pad"><a class="btn w" href="#/rutas/${NUEVA}" style="background:var(--limeF);color:#262626">${ic('plus', '#262626', 18)}<span>Crear ruta</span></a><div id="rtC" style="margin-top:14px"></div></div>`;
   function mLista() {
     const C = $('#rtC'); let carga = !datos().lista.length;
     const pinta = () => {
@@ -71,7 +71,7 @@ const TRAZOS = (() => {
   const borrador = () => { const b = ls.get('wa_trazo', null); return b && b.c === cod() ? b : null; };
   const vNueva = () => { const b = borrador(); return `${cab(b && b.edita ? 'Cambiar ruta' : 'Crear ruta', 'rutas')}<div class="mapa rtE"><div></div><button type="button" class="amp" id="rtB">Buscar lugar</button></div><div class="pad">
     <div id="rtT" role="status" style="min-height:66px;padding-top:12px"></div>
-    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn sec" id="rtU" disabled style="flex:1;padding:0 10px">Deshacer</button><button type="button" class="btn" id="rtG" disabled style="flex:1.4;background:var(--limeF);color:#10303d">Listo</button></div>
+    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn sec" id="rtU" disabled style="flex:1;padding:0 10px">Deshacer</button><button type="button" class="btn" id="rtG" disabled style="flex:1.4;background:var(--limeF);color:#262626">Listo</button></div>
     <button type="button" id="rtX" hidden style="display:block;margin:6px auto 0;min-height:44px;background:none;border:0;color:var(--sand);text-decoration:underline;font:600 15px Barlow,sans-serif;cursor:pointer"></button></div>`; };
   async function mNueva() {
     const caja = document.querySelector('#app .mapa'), B = borrador() || { c: cod(), id: nuevoId(), n: '', d: '', enl: false, p: [] }, atras = []; let rev = null, turno = 0, linea = null, capa = null;
@@ -84,13 +84,13 @@ const TRAZOS = (() => {
     const red = ll => [+ll.lat.toFixed(5), +ll.lng.toFixed(5)];
     const cambia = p => { if (p.length > MAX) return toast('Una ruta puede tener máximo 100 puntos.'); atras.push(B.p); if (atras.length > 60) atras.shift(); B.p = p; al(); };
     const al = () => { ls.set('wa_trazo', B.p.length || B.edita ? B : null); pinta(); revisa(); };
-    const trazo = p => { linea.clearLayers(); if (p.length < 2) return; const mal = rev && rev.p === p ? rev.mal : new Set(), o = { interactive: false }; L.polyline(p, { ...o, color: '#fff', weight: 8, opacity: .9 }).addTo(linea); p.slice(1).forEach((x, i) => L.polyline([p[i], x], { ...o, color: mal.has(i) ? '#e5484d' : '#0b6fa4', weight: 4 }).addTo(linea)); };
+    const trazo = p => { linea.clearLayers(); if (p.length < 2) return; const mal = rev && rev.p === p ? rev.mal : new Set(), o = { interactive: false }; L.polyline(p, { ...o, color: '#fff', weight: 8, opacity: .9 }).addTo(linea); p.slice(1).forEach((x, i) => L.polyline([p[i], x], { ...o, color: mal.has(i) ? '#e5484d' : '#345c82', weight: 4 }).addTo(linea)); };
     const punta = (h, cl) => L.divIcon({ className: '', iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="rtV${cl || ''}">${h}</div>` });
     function pinta() {
       if (!caja.isConnected) return; const p = B.p, n = p.length; capa.clearLayers(); trazo(p);
       const arrastra = (mk, arma) => { mk.on('drag', e => trazo(arma(red(e.target.getLatLng())))).on('dragend', e => cambia(arma(red(e.target.getLatLng())))); };
       p.forEach((x, i) => {
-        const mk = L.marker(x, { draggable: true, zIndexOffset: 1600 + (i === 0 || i === n - 1 ? 200 : 0), icon: punta(i === 0 ? '<b style="background:#22b5e3">A</b>' : i === n - 1 ? '<b style="background:#bde682">B</b>' : '<i></i>'), title: i === 0 ? 'Salida' : i === n - 1 ? 'Llegada' : 'Punto ' + (i + 1) }).addTo(capa);
+        const mk = L.marker(x, { draggable: true, zIndexOffset: 1600 + (i === 0 || i === n - 1 ? 200 : 0), icon: punta(i === 0 ? '<b style="background:#00bae4">A</b>' : i === n - 1 ? '<b style="background:#88e874">B</b>' : '<i></i>'), title: i === 0 ? 'Salida' : i === n - 1 ? 'Llegada' : 'Punto ' + (i + 1) }).addTo(capa);
         arrastra(mk, y => p.map((z, k) => k === i ? y : z));
         mk.on('click', () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn dk'; b.style.cssText = 'min-height:44px;padding:0 14px;font-size:14px'; b.textContent = 'Quitar este punto'; b.onclick = () => { m.closePopup(); cambia(p.filter((_, k) => k !== i)); }; L.popup({ closeButton: false, offset: [0, -14] }).setLatLng(x).setContent(b).openOn(m); });
       });
@@ -117,7 +117,7 @@ const TRAZOS = (() => {
     <form id="fRt"><label class="f">Nombre de la ruta<input class="in" name="n" maxlength="60" required placeholder="Ej. A Puerto Velero por fuera" value="${esc(B.n || idea)}"></label>
     <label class="f">Qué deben saber los demás (opcional)<textarea class="in" name="d" maxlength="400" placeholder="Ej. Con brisa fuerte, ábrete más de la costa.">${esc(B.d)}</textarea></label>
     <p style="margin:14px 0 8px;font-weight:600;font-size:16px">¿Quién la puede ver?</p><div class="grid2" style="gap:8px">${[['Todos', 0], ['Solo con el enlace', 1]].map(([x, v]) => `<button type="button" class="ch" data-e="${v}" style="min-height:48px;justify-content:center;padding:0 8px">${x}</button>`).join('')}</div>
-    <p class="mut" id="rtN" style="font-size:15px;line-height:1.45;margin:10px 0 0;min-height:38px"></p><button class="btn w" style="margin-top:12px;background:var(--limeF);color:#10303d"></button></form>`, m => {
+    <p class="mut" id="rtN" style="font-size:15px;line-height:1.45;margin:10px 0 0;min-height:38px"></p><button class="btn w" style="margin-top:12px;background:var(--limeF);color:#262626"></button></form>`, m => {
       const f = m.querySelector('#fRt'), b = f.querySelector('.btn'), pon = () => { f.querySelectorAll('[data-e]').forEach(x => { const s = !!+x.dataset.e === enl; x.classList.toggle('on', s); x.setAttribute('aria-pressed', s); }); f.querySelector('#rtN').textContent = nota(); b.textContent = B.edita ? 'Guardar cambios' : enl ? 'Guardar ruta' : 'Publicar ruta'; };
       if (f.n.value) f.n.blur(); f.querySelectorAll('[data-e]').forEach(x => x.onclick = () => { enl = !!+x.dataset.e; pon(); }); pon();
       f.oninput = () => { B.n = f.n.value; B.d = f.d.value; ls.set('wa_trazo', B); };
@@ -149,7 +149,7 @@ const TRAZOS = (() => {
       ${r.d ? `<p translate="no" style="margin:12px 0 0;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.d)}</p>` : ''}
       <div class="duo"><div><span>Distancia</span><strong>${una(L_)} mn</strong></div><div><span>${`Tiempo a ${vel} nudos`}</span><strong>${durac(L_ / vel)}</strong></div></div>
       <div id="rtA"></div>
-      <button type="button" class="btn aq w" id="rtZ" style="margin-top:14px">${ic('mira', '#10303d', 18)}<span>Navegar esta ruta</span></button>
+      <button type="button" class="btn aq w" id="rtZ" style="margin-top:14px">${ic('mira', '#262626', 18)}<span>Navegar esta ruta</span></button>
       ${r.espera ? '' : `<button type="button" class="btn sec w" id="rtS" style="margin-top:10px">${ic('send', 'var(--sand)', 18)}<span>Compartir</span></button>
       <div style="margin-top:14px;background:var(--ink2);border-radius:8px;padding:12px 14px"><div class="row" style="justify-content:space-between;gap:10px"><strong style="font-size:16px">${r.mio ? 'Así la califican' : r.mv ? 'Tu calificación' : '¿Te sirvió esta ruta?'}</strong><span class="mut" style="font-size:16px;white-space:nowrap">${r.v ? `<span>${r.c}</span> de 5 · ${r.v} ${r.v === 1 ? 'voto' : 'votos'}` : 'Sin calificar'}</span></div>${r.mio ? '' : `<div class="row" id="rtK" style="justify-content:center;gap:4px;margin-top:6px">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ${n === 1 ? 'ancla' : 'anclas'}" style="width:46px;height:46px;border:none;background:transparent;cursor:pointer">${ANCLA(32, n <= r.mv ? 'var(--gold)' : 'var(--li)')}</button>`).join('')}</div>`}</div>`}
       <p class="mut" style="margin:14px 0 0;font-size:15px;line-height:1.45">La hizo un afiliado y nadie la ha verificado. No mira la profundidad: confirma con la carta náutica antes de zarpar.</p>

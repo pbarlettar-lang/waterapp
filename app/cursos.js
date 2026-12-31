@@ -228,11 +228,11 @@ const APRENDE = (() => {
   const css = document.createElement('style');
   css.textContent = `.apOp{display:block;width:100%;text-align:left;background:var(--card);border:2px solid transparent;border-radius:10px;padding:15px 16px;min-height:56px;font-size:18px;font-weight:600;line-height:1.3;color:var(--sand);cursor:pointer}
 .apOp:disabled{cursor:default;opacity:.55}.apOp.si{border-color:var(--lime);opacity:1}.apOp.no{border-color:var(--red);opacity:1}
-.apSeg{display:flex;gap:5px;flex:1}.apSeg i{flex:1;height:7px;border-radius:6px;background:var(--li)}.apSeg i.on{background:var(--aquaF)}
+.apSeg{display:flex;gap:5px;flex:1}.apSeg i{flex:1;height:7px;border-radius:6px;background:rgba(0,0,0,.3)}.apSeg i.on{background:#fff}
 .apPop{animation:apPop .5s cubic-bezier(.3,1.6,.5,1) both}.apPop:nth-child(2){animation-delay:.18s}.apPop:nth-child(3){animation-delay:.36s}
 @keyframes apPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}@media (prefers-reduced-motion:reduce){.apPop{animation:none}}`;
   css.textContent += `.apPue{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}.apMed{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px}.apNom{font-size:16px;line-height:1.2;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}`;
-  css.textContent += `.nA,.nB,.nC,.nP,.nF{fill:none;stroke-linejoin:round}.nA{stroke:#10303d;stroke-width:17}.nB{stroke:#f3ead8;stroke-width:12}.nC{stroke:#c9b48c;stroke-width:12;stroke-dasharray:1.5 7.5}.nP{stroke:#ffc21f;stroke-width:12}.nF{stroke:#c9f58a;stroke-width:6;stroke-linecap:round}`;
+  css.textContent += `.nA,.nB,.nC,.nP,.nF{fill:none;stroke-linejoin:round}.nA{stroke:#262626;stroke-width:17}.nB{stroke:#f3ead8;stroke-width:12}.nC{stroke:#c9b48c;stroke-width:12;stroke-dasharray:1.5 7.5}.nP{stroke:#ffc21f;stroke-width:12}.nF{stroke:#c9f58a;stroke-width:6;stroke-linecap:round}`;
   document.head.appendChild(css);
   const barra = (i, n) => `<header class="top" style="gap:14px"><button class="ib back" id="apAtras" aria-label="Volver">${ic('back')}</button><span class="apSeg" role="img" aria-label="${i + 1} de ${n}">${Array.from({ length: n }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</span></header>`;
   const tabs = t => `<div role="tablist" class="row" style="background:var(--card);border-radius:10px;padding:4px;gap:0;margin-bottom:16px">${[['', 'Cursos'], ['top', 'Top']].map(x => `<a role="tab" aria-selected="${t === x[0]}" class="ch ${t === x[0] ? 'on' : ''}" href="#/aprende${x[0] ? '/' + x[0] : ''}" style="flex:1;justify-content:center;border:none">${x[1]}</a>`).join('')}</div>`;
@@ -240,13 +240,13 @@ const APRENDE = (() => {
   /* ---------- tarjeta de Inicio: los 3 primeros capitanes ---------- */
   /* Se guarda lo último visto para pintarla al instante; se vuelve a pedir pasados 10 minutos. */
   const guardarTop = () => { if (NUBE && NUBE.top) ls.set('wa_top3', NUBE.top.filter(x => x.cap).slice(0, 3).map(x => ({ nombre: x.nombre, estrellas: x.estrellas }))); if (NUBE) ls.set('wa_top3_t', { c: clave(), t: Date.now() }); };
-  const MEDALLA = [['#f5c451', '#10303d'], ['#d5dde0', '#10303d'], ['#d9925a', '#10303d']];
+  const MEDALLA = [['#f5c451', '#262626'], ['#d5dde0', '#262626'], ['#d9925a', '#262626']];
   const top3 = () => {
     const l = ls.get('wa_top3', []);
     const puesto = i => { const x = l[i]; if (!x) return `<span class="apPue"><span class="disp apMed" style="border:2px dashed #7d8b90;color:#9fb0b6">${i + 1}</span><span class="apNom" style="color:#9fb0b6">¿Tú?</span></span>`;
       const pos = l.filter(y => y.estrellas > x.estrellas).length, m = MEDALLA[pos];
       return `<span class="apPue"><span class="disp apMed" style="background:${m[0]};color:${m[1]}">${pos + 1}</span><strong class="apNom" translate="no">${esc(x.nombre)}</strong><span class="row" style="gap:4px;font-weight:800;font-size:16px">${x.estrellas}${estrella(16, true)}</span></span>`; };
-    return `<a href="#/aprende/top" style="display:block;margin-top:14px;padding:16px;border-radius:10px;background:#10303d;border:1.5px solid var(--gold);color:var(--sand);text-decoration:none">
+    return `<a href="#/aprende/top" style="display:block;margin-top:14px;padding:16px;border-radius:10px;background:#262626;border:1.5px solid var(--gold);color:var(--sand);text-decoration:none">
 <span class="row" style="justify-content:space-between"><span><span style="display:block;font-size:15px;font-weight:700;color:#f5c451">Escuela Water Pro</span><span class="disp" style="font-size:19px;line-height:1.2">Top de capitanes</span></span>${estrella(34, true)}</span>
 <span style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px">${[0, 1, 2].map(puesto).join('')}</span>
 <span style="display:block;margin-top:14px;text-align:center;font-weight:700;font-size:16px;color:var(--aqua)">${l.length ? 'Haz un curso y gana estrellas' : 'Estrena el top: haz un curso'} →</span></a>`;
@@ -270,7 +270,7 @@ ${CURSOS.map(c => `<a class="cd" href="#/aprende/${c.id}" style="display:block;p
     return `${cab(NOMBRE, 'herramientas')}<div class="pad">${tabs('top')}
 <div class="row" style="gap:8px;margin-bottom:14px">${[['cap', 'Capitanes'], ['todos', 'Todos']].map(x => `<button class="ch ${tabTop === x[0] ? 'on' : ''}" data-top="${x[0]}" aria-pressed="${tabTop === x[0]}">${x[1]}</button>`).join('')}</div>
 ${filas}
-${NUBE ? `<button class="cd row" id="apVis" role="switch" aria-checked="${vis}" style="width:100%;margin-top:16px;border:none;color:var(--sand);text-align:left;cursor:pointer;gap:12px"><span style="flex:1"><strong style="display:block">Aparecer en el top</strong><span class="mut" style="font-size:16px">${vis ? 'Todos en la app ven tu nombre y tus estrellas.' : 'Ahora nadie ve tu nombre.'}</span></span><span aria-hidden="true" style="width:52px;height:30px;border-radius:8px;background:${vis ? 'var(--limeF)' : '#8a979d'};padding:3px;display:flex;justify-content:${vis ? 'flex-end' : 'flex-start'}"><i style="width:24px;height:24px;border-radius:50%;background:#fff"></i></span></button>` : ''}
+${NUBE ? `<button class="cd row" id="apVis" role="switch" aria-checked="${vis}" style="width:100%;margin-top:16px;border:none;color:var(--sand);text-align:left;cursor:pointer;gap:12px"><span style="flex:1"><strong style="display:block">Aparecer en el top</strong><span class="mut" style="font-size:16px">${vis ? 'Todos en la app ven tu nombre y tus estrellas.' : 'Ahora nadie ve tu nombre.'}</span></span><span aria-hidden="true" style="width:52px;height:30px;border-radius:8px;background:${vis ? 'var(--limeF)' : '#8d877f'};padding:3px;display:flex;justify-content:${vis ? 'flex-end' : 'flex-start'}"><i style="width:24px;height:24px;border-radius:50%;background:#fff"></i></span></button>` : ''}
 <p class="mut" style="font-size:15px;line-height:1.45;margin:14px 0 0">Las estrellas muestran lo aprendido en los cursos, no la experiencia en el mar.</p></div>`;
   };
 
