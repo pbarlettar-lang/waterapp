@@ -17,15 +17,15 @@ function pendientesEntrar_() {
   const lim = Date.now() - ENTRAR_HORAS * 36e5, t = s => new Date(s.replace(' ', 'T') + ':00-05:00').getTime();
   return sinEntrar_().filter(p => !p.aviso && correoOk_(p.correo) && t(p.f) < lim).sort((a, b) => a.f < b.f ? 1 : -1);
 }
-function verCorreoEntrar() { const l = pendientesEntrar_(); console.log(l.length + ' por enviar\n' + l.map(p => p.f + ' · ' + p.n + ' · ' + p.correo + ' · ' + p.estado).join('\n')); }
-function pruebaCorreoEntrar() { const r = correoEntrarA_({ nombre: 'Paolo', correo: ADMIN_CORREO }, 'https://www.waterpro.com.co/app/#/hoy'); console.log('Prueba: ' + (r.ok ? 'enviada' : 'falló ' + r.error)); }
-function programarCorreoEntrar() {
+function verCorreoEntrar() { soloEditor_(); const l = pendientesEntrar_(); console.log(l.length + ' por enviar\n' + l.map(p => p.f + ' · ' + p.n + ' · ' + p.correo + ' · ' + p.estado).join('\n')); }
+function pruebaCorreoEntrar() { soloEditor_(); const r = correoEntrarA_({ nombre: 'Paolo', correo: ADMIN_CORREO }, 'https://www.waterpro.com.co/app/#/hoy'); console.log('Prueba: ' + (r.ok ? 'enviada' : 'falló ' + r.error)); }
+function programarCorreoEntrar() { soloEditor_();
   if (!ENTRAR_OK) return console.log('ENTRAR_OK está en false: falta el OK de Paolo.');
   quitarTrigger_('enviarCorreoEntrar');
   ScriptApp.newTrigger('enviarCorreoEntrar').timeBased().everyDays(1).atHour(10).create();
   console.log('Programado cada día hacia las 10 a. m. Pendientes: ' + pendientesEntrar_().length);
 }
-function quitarCorreoEntrar() { quitarTrigger_('enviarCorreoEntrar'); console.log('Correo de entrada frenado.'); }
+function quitarCorreoEntrar() { soloEditor_(); quitarTrigger_('enviarCorreoEntrar'); console.log('Correo de entrada frenado.'); }
 
 function enviarCorreoEntrar() {
   if (!ENTRAR_OK) return;

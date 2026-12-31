@@ -33,7 +33,7 @@ function chatSinc_() {
   PropertiesService.getScriptProperties().setProperty('CHAT_PENDIENTE', ok ? 'No' : 'Sí'); return ok;
 }
 /** Ejecutar UNA vez desde el editor, con CHAT_URL ya puesta: crea la clave y la registra en el Worker. CHAT_APP: la dirección /exec?api=1 que usa la app. */
-function prepararChat() {
+function prepararChat() { soloEditor_();
   const p = PropertiesService.getScriptProperties(); if (!chatP_('CHAT_URL') || !chatP_('CHAT_APP')) throw new Error('Faltan CHAT_URL y CHAT_APP.'); if (chatP_('CHAT_SECRETO')) throw new Error('Ya está preparado.');
   const s = [1, 2, 3, 4].map(() => Utilities.getUuid().replace(/-/g, '')).join(''), r = JSON.parse(UrlFetchApp.fetch(chatP_('CHAT_URL') + '/clave', { method: 'post', contentType: 'text/plain', muteHttpExceptions: true, payload: JSON.stringify({ s: s, app: chatP_('CHAT_APP') }) }).getContentText());
   if (!r.ok) throw new Error(r.error); p.setProperty('CHAT_SECRETO', s); console.log(chatSinc_() ? 'Listo: los dos servidores se reconocen.' : 'La clave quedó, pero falló la primera prueba.');
@@ -121,4 +121,4 @@ function crewBorrarSocial_(codigo) {
   CacheService.getScriptCache().remove('cu_' + crewPid_(codigo)); console.log('Listo: ' + codigo + ' ya no tiene mensajes ni seguidores.');
 }
 /** Para hacerlo desde el editor: escribir el código en la propiedad CREW_BORRAR y ejecutar esta función. */
-function borrarSocialDePropiedad() { const p = PropertiesService.getScriptProperties(), c = chatP_('CREW_BORRAR'); if (!/^WA-/.test(c)) throw new Error('Escribe el código en la propiedad CREW_BORRAR.'); crewBorrarSocial_(c); p.deleteProperty('CREW_BORRAR'); }
+function borrarSocialDePropiedad() { soloEditor_(); const p = PropertiesService.getScriptProperties(), c = chatP_('CREW_BORRAR'); if (!/^WA-/.test(c)) throw new Error('Escribe el código en la propiedad CREW_BORRAR.'); crewBorrarSocial_(c); p.deleteProperty('CREW_BORRAR'); }

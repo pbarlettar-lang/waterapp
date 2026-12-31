@@ -144,7 +144,7 @@ function baseReloj() {
   baseSinc_(Object.keys(BASE_TABLAS));
 }
 /** Ejecutar UNA vez desde el editor, con BASE_URL ya puesta: crea la clave, la registra y copia los datos. Queda en "Admin": solo la usan los administradores. */
-function prepararBase() {
+function prepararBase() { soloEditor_();
   const p = PropertiesService.getScriptProperties(); if (!baseP_('BASE_URL')) throw new Error('Falta BASE_URL.'); if (baseP_('BASE_SECRETO')) throw new Error('Ya está preparada.');
   const s = [1, 2, 3, 4].map(() => Utilities.getUuid().replace(/-/g, '')).join(''), r = JSON.parse(UrlFetchApp.fetch(baseP_('BASE_URL') + '/clave', { method: 'post', contentType: 'text/plain', muteHttpExceptions: true, payload: JSON.stringify({ s: s }) }).getContentText());
   if (!r.ok) throw new Error(r.error); p.setProperty('BASE_SECRETO', s); p.setProperty('BASE_CREW', 'Admin');
@@ -153,13 +153,13 @@ function prepararBase() {
   console.log('Listo: base copiada y prendida solo para administradores.');
 }
 /** Etapa 2. Ejecutar solo con el visto bueno de Paolo y con la etapa 1 ya andando: copia mapa, rutas, cursos y mar, y los prende solo para administradores. Para todos: BASE_MAPA = Sí. */
-function prepararMapa() {
+function prepararMapa() { soloEditor_();
   if (!baseLista_() || !baseModo_('BASE_CREW')) throw new Error('Primero va la etapa 1 (prepararBase).');
   const p = PropertiesService.getScriptProperties(); p.setProperty('BASE_MAPA', 'Admin');
   if (!baseSinc_(Object.keys(BASE_TABLAS), true)) { p.setProperty('BASE_MAPA', ''); throw new Error('Falló la copia y quedó apagada. Mira el registro.'); }
   console.log('Listo: mapa, rutas, cursos y mar en la base, solo para administradores.');
 }
 /** Apaga solo la etapa 2 y borra de la base lo que era de ella. Crew y el puntaje siguen. */
-function apagarMapa() { PropertiesService.getScriptProperties().setProperty('BASE_MAPA', ''); console.log(baseSinc_(Object.keys(BASE_TABLAS), true) ? 'Apagada y borrada de la base.' : 'Apagada aquí. Cloudflare no contestó: ejecútala otra vez.'); }
+function apagarMapa() { soloEditor_(); PropertiesService.getScriptProperties().setProperty('BASE_MAPA', ''); console.log(baseSinc_(Object.keys(BASE_TABLAS), true) ? 'Apagada y borrada de la base.' : 'Apagada aquí. Cloudflare no contestó: ejecútala otra vez.'); }
 /** La apaga ya mismo para todos: la app vuelve a la hoja en la siguiente consulta. */
-function apagarBase() { const p = PropertiesService.getScriptProperties(); p.setProperty('BASE_CREW', 'No'); try { baseManda_({ v: Date.now(), est: { modo: '' } }); console.log('Apagada.'); } catch (e) { console.log('Apagada aquí. Cloudflare no contestó; en máximo 40 minutos la app vuelve sola a la hoja. ' + e); } }
+function apagarBase() { soloEditor_(); const p = PropertiesService.getScriptProperties(); p.setProperty('BASE_CREW', 'No'); try { baseManda_({ v: Date.now(), est: { modo: '' } }); console.log('Apagada.'); } catch (e) { console.log('Apagada aquí. Cloudflare no contestó; en máximo 40 minutos la app vuelve sola a la hoja. ' + e); } }

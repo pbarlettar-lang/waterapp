@@ -514,7 +514,7 @@ function crewHistLimpiar_() {
   L.forEach(p => p.pv ? crewVideoBorrar_(p.id) : crewFotoBorrar_(p)); if (L.length) crewLock_(() => crewVistasLimpiar_(L.map(p => p.id))); return L.length;
 }
 /** Ejecutar UNA vez desde el editor, con el visto bueno de Paolo: prende los avisos para todos y revisa cada hora si quedó algo por avisar. Lo publicado hasta ahora no se avisa. */
-function prenderAvisosCrew() {
+function prenderAvisosCrew() { soloEditor_();
   PropertiesService.getScriptProperties().setProperty('CREW_AVISOS', 'Sí');
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'avisoCrewCadaHora').forEach(t => ScriptApp.deleteTrigger(t));
   PropertiesService.getScriptProperties().setProperty('CREW_AVISO', JSON.stringify({ t: Date.now(), dia: '', n: 0 }));

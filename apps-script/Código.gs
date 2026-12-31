@@ -8,6 +8,7 @@
 
 const MODELO = 'claude-haiku-5-5';      // modelo rápido y económico para el chat
 const MENSAJES_POR_DIA = 30;            // límite diario de mensajes por afiliado
+const CHAT_WEB_DIA = 300;               // tope diario, entre todos, del chat de la página web (el de la app no lo gasta)
 const ZONA = 'America/Bogota';
 const HOJA_ID = '1pn145E_oMxX_D3x4L0OditZtF4F246eo_hoHgv3QpY8'; // hoja "Water App – Afiliados" en pbarlettar@gmail.com
 
@@ -51,19 +52,21 @@ REGLAS FIJAS
 - Nunca pidas datos personales: el afiliado ya está registrado.`;
 
 /* ---------- Web app ---------- */
+/**
+ * SEGURIDAD: aquí nunca se devuelve HtmlService. Una página HTML de Apps Script le deja a cualquiera ejecutar, con google.script.run,
+ * TODAS las funciones del proyecto que no terminan en "_" (también las de mantenimiento). Con texto plano esa puerta no existe.
+ * La página vive en www.waterpro.com.co y entra solo por doPost → api_, que tiene su lista de funciones permitidas.
+ */
 function doGet(e) {
   const q = (e && e.parameter) || {};
   if (q['hub.mode']) return verificarWebhook_(e);          // verificación del webhook de WhatsApp (Meta)
-  if (q.p === 'privacidad') return paginaPrivacidad_();     // política de privacidad
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('Water App by Water Pro')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  return ContentService.createTextOutput(q.p === 'privacidad' ? 'Política de privacidad de Water App: https://www.waterpro.com.co/privacidad/'
+    : 'Water App está en https://www.waterpro.com.co');
 }
 
 /* ---------- Hojas ---------- */
 /** Imagen del Capitán Monkey: guardada en base64 en la pestaña "Assets" de la hoja. */
-function guardarImagenCapitan(url) {
+function guardarImagenCapitan(url) { soloEditor_();
   const b64 = Utilities.base64Encode(UrlFetchApp.fetch(url).getContent());
   const ss = SpreadsheetApp.openById(HOJA_ID);
   const sh = ss.getSheetByName('Assets') || ss.insertSheet('Assets');
@@ -75,7 +78,7 @@ function guardarImagenCapitan(url) {
   return partes.length + ' partes, ' + b64.length + ' caracteres';
 }
 
-function imagenCapitan() {
+function imagenCapitan() { soloEditor_();
   const ss = SpreadsheetApp.openById(HOJA_ID);
   const sh = ss.getSheetByName('Assets');
   if (!sh) return '';
@@ -83,7 +86,7 @@ function imagenCapitan() {
   return v ? 'data:image/jpeg;base64,' + v : '';
 }
 
-function instalarImagenCapitan() {
+function instalarImagenCapitan() { soloEditor_();
   Logger.log(guardarImagenCapitan('https://export-download.canva.com/tk0mk/DAHd8Gtk0mk/-1/0/0001-2570954988620204126.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUH7IWBH45X%2F20261216%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261216T164723Z&X-Amz-Expires=33185&X-Amz-Signature=4415b7f76df8046a5bb2caef03ba73742d41166dd2f05f1b24af49c1d728020b&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Thu%2C%2017%20Dec%202026%2002%3A00%3A28%20GMT'));
 }
 
@@ -180,16 +183,35 @@ function publico_(u) {
   return r;
 }
 
+/**
+ * SEGURIDAD: las funciones de mantenimiento (prender, apagar, probar, enviar) solo corren desde este editor.
+ * Para usar una: poner MANTENIMIENTO en true, guardar, ejecutarla, volver a false y guardar.
+ * NUNCA publicar una versión con true. Toda función de mantenimiento nueva empieza con soloEditor_();
+ */
+const MANTENIMIENTO = false;
+function soloEditor_() { if (!MANTENIMIENTO) throw new Error('Función de mantenimiento: pon MANTENIMIENTO en true en Código.gs, guarda y ejecútala otra vez.'); }
+/** Queda en true cuando la llamada entra por la puerta de la app (api_). */
+let POR_API_ = false;
+
 function ingresar(id) {
+  if (!POR_API_) return { ok: false };   // la página vieja de Apps Script ya no existe
   const u = buscar_(id);
   return u ? publico_(u) : { ok: false };
 }
 
+/** El chat de la página web, donde solo se conoce el código de socio: además del límite por persona tiene un tope diario entre todos. */
 function chatCapitan(codigo, mensajes) {
   const u = buscar_(codigo);
   if (!u) return { ok: false, error: 'Solo los afiliados pueden hablar con el Capitán.' };
+  const cache = CacheService.getScriptCache(), k = 'usoweb_' + Utilities.formatDate(new Date(), ZONA, 'yyyyMMdd'), n = Number(cache.get(k) || 0);
+  if (n >= CHAT_WEB_DIA) return { ok: false, error: 'Hoy hablé con muchísima gente por aquí. Entra a la app y seguimos: www.waterpro.com.co/app' };
+  cache.put(k, String(n + 1), 21600);
+  return chatCon_(u, mensajes);
+}
 
-  const cache = CacheService.getScriptCache();
+/** La conversación. El límite va por la persona (u.codigo), nunca por el texto que llegó: con espacios o el correo se podía saltar. */
+function chatCon_(u, mensajes) {
+  const codigo = u.codigo, cache = CacheService.getScriptCache();
   const clave = 'uso_' + codigo + '_' + Utilities.formatDate(new Date(), ZONA, 'yyyyMMdd');
   const usados = Number(cache.get(clave) || 0);
   if (usados >= MENSAJES_POR_DIA) {
@@ -205,6 +227,7 @@ function chatCapitan(codigo, mensajes) {
   const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
   if (!key) return { ok: false, error: 'El Capitán todavía no tiene radio (falta configurar la clave).' };
 
+  cache.put(clave, String(usados + 1), 21600);   // se cuenta antes de preguntar: varios mensajes a la vez también gastan
   const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
     method: 'post',
     contentType: 'application/json',
@@ -224,7 +247,6 @@ function chatCapitan(codigo, mensajes) {
   const data = JSON.parse(res.getContentText());
   const texto = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
 
-  cache.put(clave, String(usados + 1), 21600);
   try {
     chats_().appendRow([Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd HH:mm'), codigo, u.nombre,
       limpio_(msgs[msgs.length - 1].content, 1500), limpio_(texto, 3000)]);

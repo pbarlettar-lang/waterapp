@@ -155,7 +155,7 @@ function crewVideoReloj() {
   if (crewViFrenoNivel_() < 3 && crewViTodos_().some(v => v.est === 'Preparando')) crewViReloj_();
 }
 /** Se corre a mano una vez: vuelve a revisar, con estas reglas, los videos que esperaban a un administrador. */
-function crewVideoPonerAlDia() {
+function crewVideoPonerAlDia() { soloEditor_();
   const P = crewF_(crewH_('p')).filter(r => (r[4] === 'video' || r[7] === 'video') && String(r[11]) === 'En revisión').map(r => String(r[0])), L = crewViTodos_().filter(v => P.indexOf(v.id) >= 0 && /^(Listo|Preparando)$/.test(v.est));
   L.forEach(v => { if (v.est === 'Listo') { crewViPon_(v, 'ia', ''); crewViPon_(v, 'est', 'Preparando'); } }); crewVideoReloj();
   const Q = crewF_(crewH_('p')); console.log('Videos revisados de nuevo: ' + L.length + '. ' + L.map(v => { const r = Q.find(x => String(x[0]) === v.id); return r[11] + (r[12] ? ' (' + r[12] + ')' : ''); }).join(', '));
@@ -210,7 +210,7 @@ function crewVideoRevision_(p) {
 }
 
 /** Se corre a mano desde el editor: comprueba la llave de Mux y que acepte la subida (la pide y la cancela). No guarda nada. */
-function probarMuxCrew() {
+function probarMuxCrew() { soloEditor_();
   const n = (crewViMux_('get', 'assets?limit=100') || []).length, s = crewViMux_('post', 'uploads', crewViPide_('prueba'));
   const c = crewViMux_('put', 'uploads/' + s.id + '/cancel'); console.log('Mux conecta. Videos guardados: ' + n + '. Subida pedida: ' + !!s.url + '. Quedó: ' + (c && c.status));
 }
@@ -258,7 +258,7 @@ function crewVideoFreno() {
 }
 const crewVideoFrenoQuitar_ = () => ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'crewVideoFreno').forEach(t => ScriptApp.deleteTrigger(t));
 /** Se corre a mano una vez: deja el freno midiendo cada hora y muestra cómo va. */
-function prenderFrenoVideos() {
+function prenderFrenoVideos() { soloEditor_();
   crewVideoFrenoQuitar_(); ScriptApp.newTrigger('crewVideoFreno').timeBased().everyHours(1).create();
   const g = crewVideoFreno(); console.log('Freno encendido. ' + JSON.stringify(g) + '. Tope: ' + CREWVI_TOPE + ' minutos.');
 }

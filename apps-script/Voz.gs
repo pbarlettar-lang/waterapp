@@ -68,7 +68,7 @@ function crearHerramientaMar_(key, props) {
   return nuevo;
 }
 
-function crearAgenteCapitan() {
+function crearAgenteCapitan() { soloEditor_();
   const props = PropertiesService.getScriptProperties();
   const key = props.getProperty('ELEVENLABS_API_KEY');
   const voz = props.getProperty('ELEVENLABS_VOICE_ID');
@@ -104,7 +104,7 @@ function crearAgenteCapitan() {
 const SALUDO_SOS = 'Aquí el Capitán Monkey, estoy contigo. Primero: ¿todos tienen el chaleco salvavidas puesto?';
 
 /** Se corre UNA vez en el editor: le permite a la app cambiar solo el saludo de la llamada (para el SOS). */
-function activarSaludoSOS() {
+function activarSaludoSOS() { soloEditor_();
   const props = PropertiesService.getScriptProperties();
   const url = 'https://api.elevenlabs.io/v1/convai/agents/' + encodeURIComponent(props.getProperty('ELEVENLABS_AGENT_ID'));
   const h = { 'xi-api-key': props.getProperty('ELEVENLABS_API_KEY') };

@@ -449,7 +449,7 @@ function appBitaPase(token, ref) {
   });
 }
 /** Ejecutar UNA vez desde el editor, con ARCH_URL ya puesta: crea la clave y la registra en el Worker. */
-function prepararArchivos() {
+function prepararArchivos() { soloEditor_();
   const p = PropertiesService.getScriptProperties(); if (!archP_('ARCH_URL')) throw new Error('Falta ARCH_URL.'); if (archP_('ARCH_SECRETO')) throw new Error('Ya está preparado.');
   const s = [1, 2, 3, 4].map(() => Utilities.getUuid().replace(/-/g, '')).join(''), r = JSON.parse(UrlFetchApp.fetch(archP_('ARCH_URL') + '/clave', { method: 'post', contentType: 'text/plain', muteHttpExceptions: true, payload: s }).getContentText());
   if (!r.ok) throw new Error(r.error); p.setProperty('ARCH_SECRETO', s); console.log('Listo: los dos servidores se reconocen.');
@@ -468,4 +468,4 @@ function bitaBorrarCuenta_(codigo) {
   });
 }
 /** Para hacerlo desde el editor: escribir el código en la propiedad BITA_BORRAR y ejecutar esta función. */
-function borrarBitacoraDePropiedad() { const p = PropertiesService.getScriptProperties(), c = archP_('BITA_BORRAR'); if (!/^WA-/.test(c)) throw new Error('Escribe el código en la propiedad BITA_BORRAR.'); bitaBorrarCuenta_(c); p.deleteProperty('BITA_BORRAR'); }
+function borrarBitacoraDePropiedad() { soloEditor_(); const p = PropertiesService.getScriptProperties(), c = archP_('BITA_BORRAR'); if (!/^WA-/.test(c)) throw new Error('Escribe el código en la propiedad BITA_BORRAR.'); bitaBorrarCuenta_(c); p.deleteProperty('BITA_BORRAR'); }

@@ -19,7 +19,7 @@ const CORREOCREW_URL = 'https://www.waterpro.com.co/app/#/crew';
 
 const quitarTrigger_ = f => ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === f).forEach(t => ScriptApp.deleteTrigger(t));
 
-function programarAvisoCrew() {
+function programarAvisoCrew() { soloEditor_();
   if (PropertiesService.getScriptProperties().getProperty('CREW_LANZADO')) return console.log('El aviso ya salió: no se repite.');
   const cuando = new Date(AVISOCREW_HORA);
   if (cuando.getTime() < Date.now()) return console.log('Esa hora ya pasó: no se programa.');
@@ -27,7 +27,7 @@ function programarAvisoCrew() {
   ScriptApp.newTrigger('avisoCrewLanzamiento').timeBased().at(cuando).create();
   console.log('Programado para ' + Utilities.formatDate(cuando, ZONA, 'yyyy-MM-dd HH:mm') + '.');
 }
-function quitarAvisoCrew() { quitarTrigger_('avisoCrewLanzamiento'); console.log('Aviso de Crew frenado.'); }
+function quitarAvisoCrew() { soloEditor_(); quitarTrigger_('avisoCrewLanzamiento'); console.log('Aviso de Crew frenado.'); }
 function avisoCrewLanzamiento() {
   const p = PropertiesService.getScriptProperties();
   quitarTrigger_('avisoCrewLanzamiento');
@@ -37,11 +37,11 @@ function avisoCrewLanzamiento() {
   console.log(JSON.stringify(r));
 }
 
-function pruebaCorreoCrew() {
+function pruebaCorreoCrew() { soloEditor_();
   const r = correoCrewA_(ADMIN_CORREO, 'Paolo');
   console.log('Prueba: ' + (r.ok ? 'enviada' : 'falló ' + r.error) + ' · Destinatarios si se aprueba: ' + pendientesCorreoCrew_().lista.length);
 }
-function programarCorreoCrew() {
+function programarCorreoCrew() { soloEditor_();
   if (!CORREOCREW_OK) return console.log('CORREOCREW_OK está en false: falta el OK de Paolo.');
   quitarTrigger_('enviarCorreoCrew');
   ScriptApp.newTrigger('enviarCorreoCrew').timeBased().everyDays(1).atHour(21).create();
