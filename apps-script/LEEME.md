@@ -342,3 +342,17 @@ Todo permiso nuevo que dependa del correo de la persona debe usar `correoDe_(u)`
 6. Daños pendientes, cotizaciones y fotos del bote (`app/cotiza.js`, `app/fotos.js`, `appBitaCotizar`): la pestaña "Cotizaciones" y la columna "Fotos que faltaron" de "Bitácora" se crean solas. Un daño sigue pendiente mientras su "Estado" esté vacío; el arreglo escribe ahí "Arreglado ID". Los precios nunca van en los avisos ni le llegan al capitán. Las seis vistas de `FOTO_VISTAS` son las mismas de `fotos.js`: no cambiar sus claves. Las fotos del bote se suben a 1280 px; si crecen mucho, revisar el espacio de R2.
 7. WhatsApp de la marina: sale de su ficha en "Proveedores" (columna WhatsApp, activa), no hay otra lista. La ficha queda unida a la bitácora por la columna "Proveedor (ID)" de "Botes gente" (poner ese título en L1). Para que se pueda escoger al invitar, el Tipo de la ficha debe decir "Marina". Un cambio de número tarda hasta 10 minutos.
 8. Al eliminar una cuenta, ANTES de borrar sus filas de "Botes": poner el código en la propiedad `BITA_BORRAR` y ejecutar `borrarBitacoraDePropiedad`.
+
+## Avisos en la app de iPhone de la tienda (Firebase, APAGADO)
+
+La app de iPhone (Capacitor) no puede usar Web Push. Por eso recibe los avisos por Firebase Cloud Messaging.
+- Proyecto de Firebase: **water-app-91feb** (cuenta pbarlettar@gmail.com, plan gratis Spark, sin Analytics).
+- Push.gs: `enviarPush_` reparte. Los endpoints `fcm:<token>` van por `enviarFcm_`, que manda el mismo texto que `appPushUltimo` daría a ese celular.
+- Mientras no exista la propiedad `FCM_PROYECTO`, no se manda nada por Firebase. Nadie tiene tokens `fcm:` hasta que salga la app de la tienda.
+
+Para activarlo, cuando Apple apruebe la cuenta:
+1. En Apple Developer, crea una llave APNs (.p8) y súbela en Firebase › Configuración › Cloud Messaging › App de Apple.
+2. En appsscript.json, agrega `oauthScopes` con los permisos que el proyecto ya usa (Información general del editor) más `https://www.googleapis.com/auth/firebase.messaging`, y autoriza otra vez.
+3. Crea la propiedad `FCM_PROYECTO` = `water-app-91feb` y publica una versión nueva.
+4. Pruébalo con un aviso de prueba desde #/avisos en un iPhone con la app de TestFlight.
+- La app nativa no anota "recibido". "Abierto" tampoco se mide todavía.
