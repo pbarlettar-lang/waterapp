@@ -12,7 +12,7 @@ const BUSCAR = (() => {
   const SEC = [
     ['sos', 'SOS · Botón de pánico', 'Pide ayuda ya', 'shield', 'var(--coral)', 'auxilio emergencia ayuda socorro me hundo hundiendo naufragio accidente herido hombre al agua guardacostas 146 mayday panico rescate help emergency sinking'],
     ['mapa', 'Map', 'Dónde estoy y cómo llego', 'mira', 'var(--lime)', 'mapa gps ubicacion brujula velocidad nudos coordenadas satelite navegar location compass speed'],
-    ['bitacora', 'Bitácora del bote', 'Tú, tu capitán y tu marina, en un solo lugar', 'book', 'var(--coral)', 'libro registro dueno marina capitan salidas regresos zarpes mantenimiento lavadas arreglos facturas compras gastos inventario horas motor aceite danos malo cotizacion presupuesto fotos quote damage logbook maintenance invoice engine hours'],
+    ['bitacora', 'Bitácora del bote', 'Tú, tu capitán y tu marina, en un solo lugar', 'book', 'var(--coral)', 'libro registro dueno marina capitan salidas regresos zarpes salir volver salio volvio zarpar zarpo arribar arribo arribos llegar llegue mantenimiento lavadas arreglos facturas compras gastos inventario horas motor aceite danos malo cotizacion presupuesto fotos quote damage logbook maintenance invoice engine hours'],
     ['botes', 'My boats', 'Los datos de tu bote', 'bote', 'var(--aqua)', 'mis botes barco lancha yate velero jet ski matricula eslora boat vessel'],
     ['clima', 'Reporte del tiempo', 'Viento y olas por horas', 'wind', 'var(--aqua)', 'clima mar viento olas oleaje pronostico lluvia marea sol douglas weather wind waves forecast'],
     ['hoy', 'El mar de hoy', 'El aviso de cada mañana', 'sun', 'var(--gold)', 'notificacion aviso manana diario olas viento daily morning sea'],

@@ -37,6 +37,8 @@ const bitaHora_ = v => (v instanceof Date ? Utilities.formatDate(v, ZONA, 'HH:mm
 const bitaId_ = p => p + Utilities.getUuid().replace(/-/g, '').slice(0, 14);
 const bitaCupo_ = (u, k, max) => { const c = CacheService.getScriptCache(), q = 'bita_' + k + '_' + u.codigo, n = Number(c.get(q) || 0); if (n >= max) return false; c.put(q, String(n + 1), 21600); return true; };
 
+/** El bote ajeno con el que zarpa su capitán. Solo el nombre: los demás datos son del dueño. */
+function boteCapitan_(u, ref) { const A = /^B\d*$/.test(String(ref || 'B')) ? null : bitaAcceso_(u, ref); return A && A.rol === 'capitan' ? { nombre: A.bote.nombre } : null; }
 /** Qué puede hacer esta persona con ese bote: { rol, dueno, bote, desde } o null. ref: el ID del bote (si es suyo) o el de su relación. */
 function bitaAcceso_(u, ref, rel) {
   ref = String(ref || ''); const yo = String(u.codigo), mio = botesDe_(yo).find(b => b.id === ref);
@@ -211,7 +213,7 @@ function appBitaAnotar(token, ref, d) {
     });
     if (toca) motAvisa_(u, A, rel, toca);
     if (!repetido && (tipo === 'Zarpe' || tipo === 'Regreso')) ubiBorrar_(A.dueno, A.bote.id);
-    if (!repetido) try { bitaAvisar_(u, A, roto ? 'Daño' : tipo, t('detalle', 120), cuando, rel, roto ? A.bote.nombre + ' volvió con un daño' : ''); } catch (e) { console.error(e); }
+    if (!repetido) try { bitaAvisar_(u, A, roto ? 'Daño' : tipo, t('detalle', 120), cuando, rel, roto ? A.bote.nombre + ' arribó con un daño' : ''); } catch (e) { console.error(e); }
     return bitaTodo_(u, ref);
   });
 }
@@ -422,7 +424,7 @@ function bitaAvisar_(u, A, tipo, detalle, cuando, rel, titulo) {
   const quien = { Zarpe: ['dueno'], Regreso: ['dueno'], Compra: ['dueno'], Lavada: ['dueno', 'capitan'], Arreglo: ['dueno', 'capitan'], 'Daño': ['dueno', 'capitan', 'marina'], Pedido: ['marina', 'capitan'] }[tipo]; if (!quien) return;   // tanquear no avisa
   if (cuando.slice(0, 10) !== hoy_().slice(0, 10)) return;   // lo que se anota de otro día tampoco
   const b = A.bote.nombre, yo = String(u.codigo), G = rel.filter(x => x.estado === 'aceptado' && x.dueno === A.dueno && x.bote === A.bote.id), hayMarina = G.some(x => x.rol === 'marina'), mia = G.find(x => x.persona === yo), por = mia && mia.rol === 'marina' ? mia.nombre : nombreCompleto_(u);
-  const tit = titulo || { Zarpe: b + ' salió', Regreso: b + ' volvió', Lavada: b + ' quedó lavado', Arreglo: 'Arreglo en ' + b, Compra: 'Compra para ' + b, 'Daño': 'Daño en ' + b, Pedido: por + ' pide' }[tipo], txt = tipo === 'Pedido' ? b + ': ' + detalle : (detalle ? detalle + ' · ' : '') + 'Anotó ' + por;
+  const tit = titulo || { Zarpe: b + ' zarpó', Regreso: b + ' arribó', Lavada: b + ' quedó lavado', Arreglo: 'Arreglo en ' + b, Compra: 'Compra para ' + b, 'Daño': 'Daño en ' + b, Pedido: por + ' pide' }[tipo], txt = tipo === 'Pedido' ? b + ': ' + detalle : (detalle ? detalle + ' · ' : '') + 'Anotó ' + por;
   if (quien.indexOf('dueno') >= 0 && A.dueno !== yo) bitaAvisa_([A.dueno], tit, txt, A.bote.id);
   G.filter(x => x.persona !== yo && quien.indexOf(x.rol) >= 0 && !(tipo === 'Pedido' && x.rol === 'capitan' && (hayMarina && A.rol !== 'marina'))).slice(0, 4).forEach(x => bitaAvisa_([x.persona], tit, txt, x.id));
 }

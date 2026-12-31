@@ -248,7 +248,7 @@ function appProbarSOS(token, d) {
     const cache = CacheService.getScriptCache(), k = 'sosprueba_' + u.codigo, n = Number(cache.get(k) || 0);
     if (n >= 3) return { ok: false, error: 'Ya hiciste 3 pruebas. Intenta en una hora.' };
     cache.put(k, String(n + 1), 3600);
-    const b = boteDe_(u.codigo, d.bote), num = v => v === '' || v == null || !isFinite(Number(v)) ? null : Number(v);
+    const b = boteDe_(u.codigo, d.bote) || boteCapitan_(u, d.bote), num = v => v === '' || v == null || !isFinite(Number(v)) ? null : Number(v);
     const m = mensajeSOS_('alerta', { id: 'PRUEBA', lat: num(d.lat), lon: num(d.lon), bote: b ? b.nombre : '', personas: String(Number(d.personas) || ''), nombre: nombreCompleto_(u), cel: String(u.celular).replace(/\D/g, ''), correo: u.correo }, true);
     const r = enviarCorreosSOS_([u.correo], m, u.correo)[0];
     let app = false;
