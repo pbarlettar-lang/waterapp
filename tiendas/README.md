@@ -24,3 +24,9 @@ Pendiente antes de enviar a Apple: notificaciones nativas, porque Web Push no fu
 ## Páginas que exigen las tiendas
 - Privacidad: `/privacidad/`
 - Eliminar cuenta: `/eliminar-cuenta/` (y botón en Mi perfil, que deja la solicitud en el Buzón).
+
+### Avisos del iPhone (Firebase Cloud Messaging)
+- Plugin `@capacitor-firebase/messaging` 8.x (SPM). Proyecto Firebase `water-app-91feb`; `ios/App/App/GoogleService-Info.plist` ya está en el target.
+- `App.entitlements` (aps-environment production), Background Modes › Remote notifications y AppDelegate con los reenvíos de APNs.
+- En la Mac: `npm install && npx cap sync ios`, y en Xcode › Signing & Capabilities revisa que aparezca **Push Notifications**.
+- La web (`app/index.html`, módulo PUSH) detecta la app nativa y guarda `fcm:<token>` con appPushGuardar. El servidor está apagado hasta activarlo (ver apps-script/LEEME.md).

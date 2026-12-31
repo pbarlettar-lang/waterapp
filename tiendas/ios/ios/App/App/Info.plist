@@ -2,24 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Water App usa tu ubicación para mostrarte el clima y el estado del mar donde estás, calcular tu ruta y enviar tu posición si activas el SOS.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Water App usa el micrófono cuando llamas por voz al Capitán Monkey o grabas un video para Crew.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>Water App usa la cámara si quieres tomar una foto o un video para Crew, tu perfil, tu bote o el logo de tu negocio.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Water App abre tus fotos y videos solo cuando eliges uno para subir, por ejemplo a Crew o como logo de tu negocio.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Water App guarda en tus fotos las imágenes que decides descargar, como tu historia de socio o tu año en el mar.</string>
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
-  <key>CAPACITOR_DEBUG</key>
+	<key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>es</string>
 	<key>CFBundleDisplayName</key>
-        <string>Water App</string>
+	<string>Water App</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -34,27 +22,43 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Water App usa la cámara si quieres tomar una foto o un video para Crew, tu perfil, tu bote o el logo de tu negocio.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Water App usa tu ubicación para mostrarte el clima y el estado del mar donde estás, calcular tu ruta y enviar tu posición si activas el SOS.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Water App usa el micrófono cuando llamas por voz al Capitán Monkey o grabas un video para Crew.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Water App guarda en tus fotos las imágenes que decides descargar, como tu historia de socio o tu año en el mar.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Water App abre tus fotos y videos solo cuando eliges uno para subir, por ejemplo a Crew o como logo de tu negocio.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
-    <false/>
-    <key>UISceneConfigurations</key>
-    <dict>
-      <key>UIWindowSceneSessionRoleApplication</key>
-      <array>
-        <dict>
-            <key>UISceneConfigurationName</key>
-            <string>Default Configuration</string>
-            <key>UISceneDelegateClassName</key>
-            <string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
-            <key>UISceneStoryboardFile</key>
-            <string>Main</string>
-        </dict>
-      </array>
-    </dict>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
 	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

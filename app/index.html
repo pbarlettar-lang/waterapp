@@ -2816,9 +2816,24 @@ const PUSH = (() => {
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const soporta = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  // app de iPhone de la tienda (Capacitor): los avisos llegan por Firebase, no por Web Push
+  const FM = (() => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.FirebaseMessaging || null; } catch (e) { return null; } })();
+  const permNat = v => v === 'granted' || v === 'denied' ? v : 'default';
+  const soporta = !!FM || ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
   // 'granted' | 'default' | 'denied' | 'instalar' (iPhone sin instalar) | 'no'
-  const estado = () => soporta ? Notification.permission : (ios && !standalone ? 'instalar' : 'no');
+  const estado = () => FM ? ls.get('wa_fcm_perm', 'default') : soporta ? Notification.permission : (ios && !standalone ? 'instalar' : 'no');
+  if (FM) {
+    FM.checkPermissions().then(r => ls.set('wa_fcm_perm', permNat(r.receive))).catch(() => {});
+    // al tocar el aviso se abre la pantalla que trae
+    FM.addListener('notificationActionPerformed', e => { const u = e && e.notification && e.notification.data && e.notification.data.url; if (u && /^\/app\//.test(u)) location.href = u; }).catch(() => {});
+  }
+  async function guardarNat() {
+    const { token } = await FM.getToken();
+    const ep = 'fcm:' + token;
+    const r = await api('appPushGuardar', S.token, { endpoint: ep, keys: {} }, 'iphone-nativa');
+    if (!r.ok) throw new Error(r.error);
+    ls.set('wa_push_ep', ep); ls.set('wa_push_sync', hoy()); activo = true;
+  }
   const hoy = () => new Date().toISOString().slice(0, 10);
   const clave = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); s += '='.repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
   const dev = () => (ios ? 'iphone' : /Android/i.test(ua) ? 'android' : 'computador') + (standalone ? '-app' : '');
@@ -2831,13 +2846,14 @@ const PUSH = (() => {
     ls.set('wa_push_ep', j.endpoint); ls.set('wa_push_sync', hoy()); activo = true;
   }
   async function suscribir() {
+    if (FM) return guardarNat();
     const rg = await reg();
     let s = await rg.pushManager.getSubscription();
     if (!s) { const r = await api('appPushClave', S.token); if (!r.ok) throw new Error(r.error); s = await rg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave(r.clave) }); }
     await guardar(s);
   }
   // algunos Android (Chrome/Samsung en modo "silencioso") no muestran la pregunta y la promesa nunca responde
-  const pedirPermiso = () => new Promise(res => {
+  const pedirPermiso = () => FM ? FM.requestPermissions().then(r => { const v = permNat(r.receive); ls.set('wa_fcm_perm', v); return v; }, () => 'default') : new Promise(res => {
     let listo = false; const fin = v => { if (!listo) { listo = true; res(v); } };
     setTimeout(() => fin(Notification.permission === 'default' ? 'espera' : Notification.permission), 9000);
     try { const r = Notification.requestPermission(fin); if (r && r.then) r.then(fin, () => fin('default')); } catch (e) { fin('default'); }
@@ -2850,12 +2866,20 @@ const PUSH = (() => {
     await suscribir(); track('push-activado');
   }
   async function desactivar() {
+    if (FM) {
+      const ep = ls.get('wa_push_ep', '');
+      if (ep) await api('appPushQuitar', S.token, ep).catch(() => {});
+      await FM.deleteToken().catch(() => {});
+      ls.set('wa_push_ep', ''); ls.set('wa_push_off', 1); activo = false; return;
+    }
     const s = await (await reg()).pushManager.getSubscription();
     if (s) { await api('appPushQuitar', S.token, s.endpoint).catch(() => {}); await s.unsubscribe().catch(() => {}); }
     ls.set('wa_push_ep', ''); ls.set('wa_push_off', 1); activo = false;
   }
   async function sincronizar() {
+    if (FM) { try { ls.set('wa_fcm_perm', permNat((await FM.checkPermissions()).receive)); } catch (e) {} }
     if (!S.token || estado() !== 'granted' || ls.get('wa_push_off', 0)) return;
+    if (FM) { try { const { token } = await FM.getToken(); activo = true; if ('fcm:' + token !== ls.get('wa_push_ep', '') || ls.get('wa_push_sync', '') !== hoy()) await guardarNat(); } catch (e) { console.warn('push', e); } return; }
     try {
       const s = await (await reg()).pushManager.getSubscription();
       if (!s) return suscribir();

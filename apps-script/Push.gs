@@ -18,6 +18,7 @@
 const PUSH_SUJETO = 'https://www.waterpro.com.co';
 const PUSH_COLS = ['Fecha', 'Código', 'Nombre', 'Endpoint', 'Clave p256dh', 'Clave auth', 'Dispositivo', 'Activo (Sí/No)', 'Último error'];
 const AVISO_COLS = ['Fecha', 'ID', 'Título', 'Mensaje', 'Enlace', 'Tipo', 'Enviados', 'Fallidos', 'Enviado por'];
+const PUSH_FCM = /^fcm:[\w:-]{20,400}$/;   // app de iPhone de la tienda: token de Firebase Cloud Messaging
 const PUSH_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com|wns2-[a-z0-9-]+\.notify\.windows\.com)\//i;
 
 const pushHoja_ = () => hoja_('Push', PUSH_COLS);
@@ -36,7 +37,7 @@ function appPushClave(token) {
 function appPushGuardar(token, sub, dispositivo) {
   return conSesion_(token, u => {
     const ep = String(sub && sub.endpoint || '');
-    if (!PUSH_HOSTS.test(ep) || ep.length > 1000) return { ok: false, error: 'Suscripción no válida.' };
+    if (!(PUSH_HOSTS.test(ep) || PUSH_FCM.test(ep)) || ep.length > 1000) return { ok: false, error: 'Suscripción no válida.' };
     const k = sub.keys || {};
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
@@ -184,7 +185,45 @@ function probarPush() {
 
 /* ---------- Envío ---------- */
 
+/** Reparte: Web Push para la app web y Firebase para la app de iPhone de la tienda. Devuelve un resultado por endpoint, en el mismo orden. */
 function enviarPush_(endpoints, urgente, tema) {   // urgente: el SOS despierta el celular aunque esté en ahorro de batería
+  const out = new Array(endpoints.length), web = [], fcm = [];
+  endpoints.forEach((ep, i) => (PUSH_FCM.test(String(ep)) ? fcm : web).push(i));
+  if (web.length) enviarWebPush_(web.map(i => endpoints[i]), urgente, tema).forEach((r, j) => { out[web[j]] = r; });
+  if (fcm.length) enviarFcm_(fcm.map(i => String(endpoints[i])), urgente).forEach((r, j) => { out[fcm[j]] = r; });
+  return out;
+}
+
+/** Avisos a la app de iPhone por Firebase Cloud Messaging (API HTTP v1).
+ *  APAGADO hasta que exista la propiedad FCM_PROYECTO (water-app-91feb) y el permiso firebase.messaging (ver apps-script/LEEME.md).
+ *  El texto es el mismo que la app web lee con appPushUltimo, así cada persona recibe solo lo que es para ella. */
+function enviarFcm_(eps, urgente) {
+  const proyecto = PropertiesService.getScriptProperties().getProperty('FCM_PROYECTO');
+  if (!proyecto) return eps.map(() => ({ ok: false, code: 0 }));
+  const url = 'https://fcm.googleapis.com/v1/projects/' + proyecto + '/messages:send';
+  const auth = 'Bearer ' + ScriptApp.getOAuthToken(), out = [];
+  for (let i = 0; i < eps.length; i += 50) {
+    const lote = eps.slice(i, i + 50);
+    const reqs = lote.map(ep => {
+      const a = (appPushUltimo(ep) || {}).aviso || { titulo: 'Water App', texto: 'Tienes una novedad en Water App. Toca para verla.', url: '/app/' };
+      const msg = { token: ep.slice(4), notification: { title: String(a.titulo || 'Water App'), body: String(a.texto || '') },
+        data: { url: String(a.url || '/app/'), id: String(a.id || '') },
+        apns: { headers: { 'apns-priority': '10' }, payload: { aps: { sound: 'default', 'thread-id': 'wa-' + (a.id || 'aviso'), 'interruption-level': urgente ? 'time-sensitive' : 'active' } } } };
+      return { url: url, method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: auth }, payload: JSON.stringify({ message: msg }) };
+    });
+    let resp;
+    try { resp = UrlFetchApp.fetchAll(reqs); }
+    catch (e) { console.error(e); resp = lote.map(() => null); }
+    resp.forEach(r => {
+      let c = r ? r.getResponseCode() : 0;
+      if (r && c >= 300) { const t = r.getContentText(); console.warn('fcm ' + c + ' ' + t.slice(0, 200)); if (c === 404 || /UNREGISTERED/.test(t)) c = 410; }   // token vencido: se apaga como en Web Push
+      out.push({ ok: c >= 200 && c < 300, code: c });
+    });
+  }
+  return out;
+}
+
+function enviarWebPush_(endpoints, urgente, tema) {
   const k = clavesPush_(), jwts = {};
   const out = [];
   for (let i = 0; i < endpoints.length; i += 50) {
