@@ -51,5 +51,6 @@ const MOT = (() => {
   const leer = f => { const k = [0, 1, 2, 3].filter(i => 'mh' + i in f); return { motores: k.map(i => f['mh' + i]), mant: [0, 1, 2, 3].filter(i => f['mm' + i]) }; };
   const reg = r => { const n = r.mot ? r.mot.length : 0; return n > 1 ? r.mot.map((h, i) => h ? `<span>${nombre(i, n)}</span> <span>${h} horas</span>` : '').filter(Boolean).join(' · ') : r.horas ? `<span>${r.horas} horas de motor</span>` : ''; };
   const usadas = r => { const u = r.usa || [], n = u.length, v = u.filter(x => x != null); return !v.length ? '' : n < 2 || v.length === n && v.every(x => x === v[0]) ? `<span>${v[0] === 1 ? '1 hora en esta salida' : `${v[0]} horas en esta salida`}</span>` : u.map((x, i) => x == null ? '' : `<span>${nombre(i, n)}</span> <span>${x === 1 ? '1 hora en esta salida' : `${x} horas en esta salida`}</span>`).filter(Boolean).join(' · '); };
-  return { tarjeta, pantalla, montar, campos, hecho, elegir, leer, reg, vigila, raro, usadas };
+  const nombres = s => sabe(s) ? lista(s).map((x, i, l) => nombre(i, l.length)) : null;
+  return { nombres, tarjeta, pantalla, montar, campos, hecho, elegir, leer, reg, vigila, raro, usadas };
 })();
