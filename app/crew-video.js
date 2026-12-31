@@ -3,8 +3,8 @@
 const CREWVID = (() => {
   const SEG = 30, LARGO = 180, MAX_MB = 200, HLS = '/app/vendor/hls-1.7.5.min.js';
   const css = document.createElement('style');
-  css.textContent = `.cvB{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;color:#fff;cursor:pointer}.crF .cvB i{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#000a;display:grid;place-items:center}.crF .cvT{inset:auto 10px 10px auto;background:#000a;color:#fff;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;display:block}
-.crF video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}.crF video~.cvT{display:none}.cvP{display:block;width:100%;max-height:300px;border-radius:14px;margin-top:10px;background:#000}.cvR{width:100%;height:44px;accent-color:var(--gold);margin:6px 0 0}.cvL{display:flex;justify-content:space-between;gap:10px;font-size:14px}`;
+  css.textContent = `.cvB{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;color:#fff;cursor:pointer}.crF .cvB i{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#000a;display:grid;place-items:center}.crF .cvT{inset:auto 10px 10px auto;background:#000a;color:#fff;border-radius:8px;padding:3px 10px;font-size:15px;font-weight:700;display:block}
+.crF video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}.crF video~.cvT{display:none}.cvP{display:block;width:100%;max-height:300px;border-radius:8px;margin-top:10px;background:#000}.cvR{width:100%;height:44px;accent-color:var(--gold);margin:6px 0 0}.cvL{display:flex;justify-content:space-between;gap:10px;font-size:16px}`;
   document.head.appendChild(css);
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const tri = '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
@@ -67,7 +67,7 @@ const CREWVID = (() => {
   /* ---------- escoger y recortar ---------- */
   function campo(caja, cambia) {
     const o = { archivo: null, ini: 0, dur: 0, p: 1 }; let url = '';
-    caja.innerHTML = `<label class="crFi">${ic('plus', 'var(--aqua)', 20)}<span>Escoger video</span><input type="file" accept="video/*"></label><p class="mut" style="font-size:13px;margin:6px 0 0">Hasta 30 segundos. Mejor con wifi.</p><div></div>`;
+    caja.innerHTML = `<label class="crFi">${ic('plus', 'var(--aqua)', 20)}<span>Escoger video</span><input type="file" accept="video/*"></label><p class="mut" style="font-size:15px;margin:6px 0 0">Hasta 30 segundos. Mejor con wifi.</p><div></div>`;
     const T = caja.querySelector('.crFi span'), D = caja.lastElementChild;
     o.soltar = () => { if (url) URL.revokeObjectURL(url); url = ''; };
     caja.querySelector('input').onchange = e => {
@@ -84,7 +84,7 @@ const CREWVID = (() => {
         const r = R.firstElementChild, x = R.querySelector('strong'), pinta = () => { o.ini = +r.value; x.textContent = `${mmss(o.ini)} – ${mmss(o.ini + SEG)}`; };
         r.oninput = () => { pinta(); v.currentTime = o.ini; }; pinta();
       };
-      v.onerror = () => { if (!v.src) return; D.innerHTML = '<p class="mut" style="font-size:14px;margin:10px 0 0">Tu celular no muestra la vista previa, pero el video se puede subir. Si dura más de 30 segundos, sale el comienzo.</p>'; };
+      v.onerror = () => { if (!v.src) return; D.innerHTML = '<p class="mut" style="font-size:16px;margin:10px 0 0">Tu celular no muestra la vista previa, pero el video se puede subir. Si dura más de 30 segundos, sale el comienzo.</p>'; };
       v.src = url; cambia && cambia();
     };
     return o;
@@ -113,8 +113,8 @@ const CREWVID = (() => {
 
   /* lo que ve el administrador debajo del video, solo si la revisión automática no contestó o si alguien lo reportó */
   const revision = x => {
-    if (!x.vid) return '<p class="mut" style="margin:10px 0 0;font-size:14px">Se está preparando. En un momento lo puedes ver.</p>';
-    const f = (bien, t) => `<p style="margin:8px 0 0;font-size:14px;font-weight:600;color:${bien ? 'var(--lime)' : 'var(--gold)'}">${t}</p>`, a = x.ia || {};
+    if (!x.vid) return '<p class="mut" style="margin:10px 0 0;font-size:16px">Se está preparando. En un momento lo puedes ver.</p>';
+    const f = (bien, t) => `<p style="margin:8px 0 0;font-size:16px;font-weight:600;color:${bien ? 'var(--lime)' : 'var(--gold)'}">${t}</p>`, a = x.ia || {};
     return (a.ok === true ? f(1, 'Revisión automática: sin problema') : f(0, a.ok === false ? 'Revisión automática: tiene dudas' : 'La revisión automática no pudo leerlo')) + (a.oyo ? '' : f(0, 'No se revisó el sonido: escúchalo antes de publicar'));
   };
   return { marco, story, okId, campo, subir, seguir, revision, parar, viendo: () => !!activo };

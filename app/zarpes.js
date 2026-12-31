@@ -3,11 +3,11 @@
    No es el zarpe oficial ni activa el aviso de llegada: eso empieza al tocar "Voy a zarpar" en Revisar mi ruta. */
 const ZARPES = (() => {
   const css = document.createElement('style');
-  css.textContent = `.zaT{margin:2px 0 16px}.zaT h2{margin:0 18px 10px;font-size:18px;font-weight:400}.zaL{display:flex;gap:10px;overflow-x:auto;padding:0 18px 2px;scrollbar-width:none}.zaL::-webkit-scrollbar{display:none}
-.zaC{flex:none;width:248px;display:flex;align-items:center;gap:13px;border:0;border-radius:18px;background:var(--sea);color:var(--sand);padding:12px 14px 12px 12px;font:inherit;text-align:left;cursor:pointer}.zaC:only-child{width:100%}.zaC>span:last-child{flex:1;min-width:0;line-height:1.3}.zaC strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;overflow-wrap:anywhere}.zaC small{display:block;font-size:14px;color:#c9d6da;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.zaF{flex:none;width:58px;border-radius:13px;background:var(--sand);color:#10303d;text-align:center;padding:7px 0 8px;line-height:1.1}.zaF b{display:block;font-family:'Bowlby One',sans-serif;font-weight:400;font-size:24px}.zaF i{display:block;font-style:normal;font-weight:700;font-size:13px}.zaF.hoy{background:var(--gold)}
-.zaQ{display:flex;align-items:center;gap:11px;color:var(--sand);text-decoration:none;margin-top:14px}.zaQ .crI{flex:none}.zaD p{margin:12px 0 0;line-height:1.45;overflow-wrap:anywhere}.zaB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.zaB button{min-height:48px;border:1.5px solid #6a6a6a;border-radius:14px;background:none;color:var(--sand);font:inherit;font-weight:700;cursor:pointer;padding:6px}.zaB button[aria-pressed=true]{background:var(--sand);border-color:var(--sand);color:#10303d}
-.zaS{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:8px;cursor:pointer}.zaS input{width:22px;height:22px;flex:none;accent-color:var(--aqua)}.zaP{margin:18px 0 0;font-weight:600;font-size:14px}`;
+  css.textContent = `.zaT{margin:2px 0 16px}.zaT h2{margin:0 18px 10px;font-size:20px;font-weight:700}.zaL{display:flex;gap:10px;overflow-x:auto;padding:0 18px 2px;scrollbar-width:none}.zaL::-webkit-scrollbar{display:none}
+.zaC{flex:none;width:248px;display:flex;align-items:center;gap:13px;border:0;border-radius:10px;background:var(--sea);color:var(--sand);padding:12px 14px 12px 12px;font:inherit;text-align:left;cursor:pointer}.zaC:only-child{width:100%}.zaC>span:last-child{flex:1;min-width:0;line-height:1.3}.zaC strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:18px;overflow-wrap:anywhere}.zaC small{display:block;font-size:16px;color:#c9d6da;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zaF{flex:none;width:58px;border-radius:8px;background:#fff;color:#262626;text-align:center;padding:7px 0 8px;line-height:1.1}.zaF b{display:block;font-weight:700;font-size:24px}.zaF i{display:block;font-style:normal;font-weight:700;font-size:15px}.zaF.hoy{background:var(--goldF)}
+.zaQ{display:flex;align-items:center;gap:11px;color:var(--sand);text-decoration:none;margin-top:14px}.zaQ .crI{flex:none}.zaD p{margin:12px 0 0;line-height:1.45;overflow-wrap:anywhere}.zaB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.zaB button{min-height:48px;border:1.5px solid #8d877f;border-radius:8px;background:none;color:var(--sand);font:inherit;font-weight:700;cursor:pointer;padding:6px}.zaB button[aria-pressed=true]{background:#fff;border-color:var(--sand);color:#262626}
+.zaS{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:8px;cursor:pointer}.zaS input{width:22px;height:22px;flex:none;accent-color:var(--aqua)}.zaP{margin:18px 0 0;font-weight:600;font-size:16px}`;
   document.head.appendChild(css);
   const FR = [['madrugada', 'Madrugada', 'en la madrugada'], ['mañana', 'Mañana', 'en la mañana'], ['tarde', 'Tarde', 'en la tarde'], ['noche', 'Noche', 'en la noche']];
   const NOTA = 'No es el zarpe oficial. Ese se tramita ante la Capitanía de Puerto, cuando aplique.';
@@ -26,19 +26,19 @@ const ZARPES = (() => {
   /* ---------- un zarpe ---------- */
   function ver(id) {
     const z = vigentes().find(x => x.id === id); if (!z) return pinta(); const hoy = z.f === hoyISO(), adm = S.datos.usuario.admin, s = RUTAS.SITIOS.find(x => CREW.llano(x.n) === CREW.llano(z.d));
-    const quien = z.mio ? `<p class="mut" style="font-size:15px">${z.todos ? 'Lo ve todo Crew' : 'Lo ve solo tu gente'}</p>` : `<a class="zaQ" href="#/crew/${esc(z.u)}" data-close>${CREW.cara(z.q, z.av)}<span style="line-height:1.25"><strong translate="no">${esc(z.q)}</strong>${z.cap ? '<small style="display:block;color:var(--gold);font-weight:700;font-size:14px">Capitán</small>' : ''}</span></a>`;
+    const quien = z.mio ? `<p class="mut" style="font-size:16px">${z.todos ? 'Lo ve todo Crew' : 'Lo ve solo tu gente'}</p>` : `<a class="zaQ" href="#/crew/${esc(z.u)}" data-close>${CREW.cara(z.q, z.av)}<span style="line-height:1.25"><strong translate="no">${esc(z.q)}</strong>${z.cap ? '<small style="display:block;color:var(--gold);font-weight:700;font-size:16px">Capitán</small>' : ''}</span></a>`;
     const buena = () => `<span style="display:inline-flex;align-items:center;gap:9px">${ic('wave', 'currentColor', 22)}<span>${z.v ? 'Good vibes enviadas' : 'Good vibes'}</span></span>`;
     modal(`${CREW.cabeza('Next zarpe')}<div class="zaD">${quien}
-      <h3 class="disp" translate="no" style="font-size:25px;font-weight:400;line-height:1.15;margin:16px 0 0;overflow-wrap:anywhere">${esc(z.d)}</h3>
+      <h3 class="disp" translate="no" style="font-size:25px;line-height:1.15;margin:16px 0 0;overflow-wrap:anywhere">${esc(z.d)}</h3>
       <p style="font-size:18px;font-weight:600"><span>${hoy ? 'Hoy' : largo(z.f)}</span>, <span>${cuando(z)}</span></p>
       ${z.de ? `<p><span class="mut">Sale de</span> <span translate="no">${esc(z.de)}</span></p>` : ''}${z.t ? `<p translate="no">${esc(z.t)}</p>` : ''}
       ${z.mio && z.n ? `<p style="display:flex;gap:9px">${ic('wave', 'var(--aqua)', 22)}<span style="flex:1"><span>Te mandan good vibes:</span> <span translate="no">${esc(z.quienes.join(', '))}</span></span></p>` : ''}
       ${z.estado ? '<p style="color:var(--gold)">Varias personas lo reportaron y está escondido mientras lo revisamos.</p>' : ''}
-      ${z.mio ? `<button type="button" class="btn aq w" data-ru style="margin-top:18px">Revisar mi ruta</button><p class="mut" style="font-size:14px">El día que salgas, toca “Voy a zarpar” en tu ruta. Ahí escoges quién te ve en vivo y a quién avisarle si no confirmas que llegaste. Publicarlo aquí no lo activa.</p>
+      ${z.mio ? `<button type="button" class="btn aq w" data-ru style="margin-top:18px">Revisar mi ruta</button><p class="mut" style="font-size:16px">El día que salgas, toca “Voy a zarpar” en tu ruta. Ahí escoges quién te ve en vivo y a quién avisarle si no confirmas que llegaste. Publicarlo aquí no lo activa.</p>
       <div style="display:flex;gap:10px;margin-top:14px">${z.estado ? '' : '<button type="button" class="btn sec" data-ed style="flex:1">Edit</button>'}<button type="button" class="btn sec" data-qu style="flex:1">Delete</button></div>`
       : `${z.estado ? '' : `<button type="button" class="btn ${z.v ? 'sec' : 'aq'} w" data-bm aria-pressed="${!!z.v}" style="margin-top:18px">${buena()}</button>`}${adm && z.estado ? '<button type="button" class="btn sec w" data-ok style="margin-top:10px">Está OK, mostrarlo</button>' : ''}${adm ? '<button type="button" class="btn sec w" data-qu style="margin-top:10px">Delete</button>' : ''}
       <div style="display:flex;justify-content:space-between;margin-top:10px"><button type="button" class="crL" data-re style="padding-left:0">Report</button><button type="button" class="crL" data-bl style="padding-right:0">Block</button></div>`}
-      <p class="mut" style="font-size:13px">${NOTA}</p></div>`, m => {
+      <p class="mut" style="font-size:15px">${NOTA}</p></div>`, m => {
       CREW.fotos(m); const q = x => m.querySelector(x), haz = (b, f) => { if (b) b.onclick = async () => { b.disabled = true; try { await f(b); } catch (e) { toast(e.message); if (e.falta) { m.remove(); CREW.ponZarpes(CREW.zarpes().filter(x => x.id !== id)); pinta(); } else b.disabled = false; } }; };
       const seguro = (b, txt) => { if (b.dataset.s) return true; b.dataset.s = 1; b.textContent = txt; b.disabled = false; return false; };
       if (q('[data-ru]')) q('[data-ru]').onclick = () => { m.remove(); if (s) RT.d = s; location.hash = '#/ruta'; };
@@ -63,12 +63,12 @@ const ZARPES = (() => {
       <label class="f">¿A dónde vas?<input class="in" name="d" maxlength="60" list="zaSi" autocomplete="off" placeholder="Ej. Cholón" value="${esc(z ? z.d : '')}"></label><datalist id="zaSi" translate="no">${RUTAS.SITIOS.filter(x => x.t !== 'guardacostas' && x.t !== 'combustible').map(x => `<option value="${esc(x.n)}">`).join('')}</datalist>
       <label class="f">¿Qué día sales?<input class="in" type="date" name="f" min="${hoyISO()}" max="${hoyISO(60)}" value="${z ? z.f : ''}"></label>
       <div id="zaFr"><p class="zaP">¿En qué parte del día?</p><div class="zaB">${ops('fr', FR, fr)}</div></div>
-      <p class="zaP">¿Quién lo puede ver?</p><div class="zaB">${ops('ve', [['0', 'Solo mi gente'], ['1', 'Todo Crew']], todos ? '1' : '0')}</div><p id="zaVe" style="margin:10px 0 0;font-size:14px;line-height:1.45"></p>
+      <p class="zaP">¿Quién lo puede ver?</p><div class="zaB">${ops('ve', [['0', 'Solo mi gente'], ['1', 'Todo Crew']], todos ? '1' : '0')}</div><p id="zaVe" style="margin:10px 0 0;font-size:16px;line-height:1.45"></p>
       <details class="det" style="margin-top:12px"${z && (z.h || z.de || z.t) ? ' open' : ''}><summary><span>Add details (opcional)</span></summary>
       <label class="zaS"><input type="checkbox" name="ch"${z && z.h ? ' checked' : ''}><span>Mostrar la hora exacta</span></label><input class="in" type="time" name="h" aria-label="Hora exacta" value="${z && z.h ? z.h : ''}">
       <label class="zaS"><input type="checkbox" name="cd"${z && z.de ? ' checked' : ''}><span>Mostrar de dónde salgo</span></label><input class="in" name="de" maxlength="60" autocomplete="off" aria-label="De dónde sales" placeholder="Ej. Club de Pesca" value="${esc((z && z.de) || '')}">
       <label class="f">Nota<textarea class="in" name="t" maxlength="200" style="min-height:70px" placeholder="Ej. Vamos a pescar en familia">${esc((z && z.t) || '')}</textarea></label></details>${CREW.acepta()}
-      <p class="mut" style="font-size:14px;line-height:1.45;margin:14px 0 0">${NOTA} Se borra solo al terminar ese día.</p>
+      <p class="mut" style="font-size:16px;line-height:1.45;margin:14px 0 0">${NOTA} Se borra solo al terminar ese día.</p>
       <button class="btn aq w" style="margin-top:14px">${z ? 'Save' : 'Post'}</button></form>`, m => {
       CREW.sinTeclado(); const f = m.querySelector('form'), b = f.querySelector('.btn.aq'), V = m.querySelector('#zaVe');
       const pintaF = () => {

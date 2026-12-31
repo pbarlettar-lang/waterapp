@@ -9,7 +9,7 @@ const APRENDE = (() => {
 
   /* ---------- dibujos ---------- */
   const cielo = '#bfe6f2', mar = '#1f94bd', mar2 = '#14708f', arena = '#ecd9b0', tinta = '#10303d', coral = '#f5797c';
-  const dib = (alt, k) => `<svg viewBox="0 0 320 180" role="img" aria-label="${alt}" style="display:block;width:100%;border-radius:18px;background:${cielo}">${k}</svg>`;
+  const dib = (alt, k) => `<svg viewBox="0 0 320 180" role="img" aria-label="${alt}" style="display:block;width:100%;border-radius:10px;background:${cielo}">${k}</svg>`;
   const agua = (y, c) => `<path d="M0 ${y}q20-9 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0V180H0z" fill="${c}"/>`;
   const gente = (x, y, c) => `<circle cx="${x}" cy="${y - 17}" r="7" fill="#8a5a3c"/><path d="M${x - 9} ${y + 6}v-9a9 9 0 0118 0v9z" fill="${c}"/>`;
   const lancha = (x, y, k) => `<g transform="translate(${x} ${y})">${k || ''}<path d="M-74 0H80C74 20 58 30 40 30H-58C-66 30-72 18-74 0z" fill="#fff"/><path d="M-72 8H77L73 16H-69z" fill="${coral}"/></g>`;
@@ -223,33 +223,33 @@ const APRENDE = (() => {
   }
 
   /* ---------- piezas ---------- */
-  const estrella = (t, on, cls) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" aria-hidden="true"${cls ? ` class="${cls}"` : ''}><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z" fill="${on ? '#f5c451' : '#555'}"/></svg>`;
+  const estrella = (t, on, cls) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" aria-hidden="true"${cls ? ` class="${cls}"` : ''}><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z" fill="${on ? '#f5c451' : '#cdd4d7'}"/></svg>`;
   const fila = (n, t, cls) => `<span role="img" aria-label="${n} de 3 estrellas" style="display:inline-flex;gap:${t > 30 ? 10 : 3}px">${[0, 1, 2].map(i => estrella(t, i < n, cls && i < n ? cls : '')).join('')}</span>`;
   const css = document.createElement('style');
-  css.textContent = `.apOp{display:block;width:100%;text-align:left;background:var(--card);border:2px solid transparent;border-radius:16px;padding:15px 16px;min-height:56px;font-size:17px;font-weight:600;line-height:1.3;color:var(--sand);cursor:pointer}
+  css.textContent = `.apOp{display:block;width:100%;text-align:left;background:var(--card);border:2px solid transparent;border-radius:10px;padding:15px 16px;min-height:56px;font-size:18px;font-weight:600;line-height:1.3;color:var(--sand);cursor:pointer}
 .apOp:disabled{cursor:default;opacity:.55}.apOp.si{border-color:var(--lime);opacity:1}.apOp.no{border-color:var(--red);opacity:1}
-.apSeg{display:flex;gap:5px;flex:1}.apSeg i{flex:1;height:7px;border-radius:9px;background:#4a4a4a}.apSeg i.on{background:var(--aqua)}
+.apSeg{display:flex;gap:5px;flex:1}.apSeg i{flex:1;height:7px;border-radius:6px;background:rgba(0,0,0,.3)}.apSeg i.on{background:#fff}
 .apPop{animation:apPop .5s cubic-bezier(.3,1.6,.5,1) both}.apPop:nth-child(2){animation-delay:.18s}.apPop:nth-child(3){animation-delay:.36s}
 @keyframes apPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}@media (prefers-reduced-motion:reduce){.apPop{animation:none}}`;
-  css.textContent += `.apPue{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}.apMed{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px}.apNom{font-size:14px;line-height:1.2;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}`;
-  css.textContent += `.nA,.nB,.nC,.nP,.nF{fill:none;stroke-linejoin:round}.nA{stroke:#10303d;stroke-width:17}.nB{stroke:#f3ead8;stroke-width:12}.nC{stroke:#c9b48c;stroke-width:12;stroke-dasharray:1.5 7.5}.nP{stroke:#ffc21f;stroke-width:12}.nF{stroke:#c9f58a;stroke-width:6;stroke-linecap:round}`;
+  css.textContent += `.apPue{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}.apMed{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px}.apNom{font-size:16px;line-height:1.2;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}`;
+  css.textContent += `.nA,.nB,.nC,.nP,.nF{fill:none;stroke-linejoin:round}.nA{stroke:#262626;stroke-width:17}.nB{stroke:#f3ead8;stroke-width:12}.nC{stroke:#c9b48c;stroke-width:12;stroke-dasharray:1.5 7.5}.nP{stroke:#ffc21f;stroke-width:12}.nF{stroke:#c9f58a;stroke-width:6;stroke-linecap:round}`;
   document.head.appendChild(css);
   const barra = (i, n) => `<header class="top" style="gap:14px"><button class="ib back" id="apAtras" aria-label="Volver">${ic('back')}</button><span class="apSeg" role="img" aria-label="${i + 1} de ${n}">${Array.from({ length: n }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</span></header>`;
-  const tabs = t => `<div role="tablist" class="row" style="background:var(--card);border-radius:999px;padding:4px;gap:0;margin-bottom:16px">${[['', 'Cursos'], ['top', 'Top']].map(x => `<a role="tab" aria-selected="${t === x[0]}" class="ch ${t === x[0] ? 'on' : ''}" href="#/aprende${x[0] ? '/' + x[0] : ''}" style="flex:1;justify-content:center;border:none">${x[1]}</a>`).join('')}</div>`;
+  const tabs = t => `<div role="tablist" class="row" style="background:var(--card);border-radius:10px;padding:4px;gap:0;margin-bottom:16px">${[['', 'Cursos'], ['top', 'Top']].map(x => `<a role="tab" aria-selected="${t === x[0]}" class="ch ${t === x[0] ? 'on' : ''}" href="#/aprende${x[0] ? '/' + x[0] : ''}" style="flex:1;justify-content:center;border:none">${x[1]}</a>`).join('')}</div>`;
 
   /* ---------- tarjeta de Inicio: los 3 primeros capitanes ---------- */
   /* Se guarda lo último visto para pintarla al instante; se vuelve a pedir pasados 10 minutos. */
   const guardarTop = () => { if (NUBE && NUBE.top) ls.set('wa_top3', NUBE.top.filter(x => x.cap).slice(0, 3).map(x => ({ nombre: x.nombre, estrellas: x.estrellas }))); if (NUBE) ls.set('wa_top3_t', { c: clave(), t: Date.now() }); };
-  const MEDALLA = [['#f5c451', '#10303d'], ['#d5dde0', '#10303d'], ['#d9925a', '#10303d']];
+  const MEDALLA = [['#f5c451', '#262626'], ['#d5dde0', '#262626'], ['#d9925a', '#262626']];
   const top3 = () => {
     const l = ls.get('wa_top3', []);
     const puesto = i => { const x = l[i]; if (!x) return `<span class="apPue"><span class="disp apMed" style="border:2px dashed #7d8b90;color:#9fb0b6">${i + 1}</span><span class="apNom" style="color:#9fb0b6">¿Tú?</span></span>`;
       const pos = l.filter(y => y.estrellas > x.estrellas).length, m = MEDALLA[pos];
-      return `<span class="apPue"><span class="disp apMed" style="background:${m[0]};color:${m[1]}">${pos + 1}</span><strong class="apNom" translate="no">${esc(x.nombre)}</strong><span class="row" style="gap:4px;font-weight:800;font-size:15px">${x.estrellas}${estrella(16, true)}</span></span>`; };
-    return `<a href="#/aprende/top" style="display:block;margin-top:14px;padding:16px;border-radius:18px;background:#10303d;border:1.5px solid #e3b64a;color:var(--sand);text-decoration:none">
-<span class="row" style="justify-content:space-between"><span><span style="display:block;font-size:13px;font-weight:700;color:#f5c451">Escuela Water Pro</span><span class="disp" style="font-size:19px;line-height:1.2">Top de capitanes</span></span>${estrella(34, true)}</span>
+      return `<span class="apPue"><span class="disp apMed" style="background:${m[0]};color:${m[1]}">${pos + 1}</span><strong class="apNom" translate="no">${esc(x.nombre)}</strong><span class="row" style="gap:4px;font-weight:800;font-size:16px">${x.estrellas}${estrella(16, true)}</span></span>`; };
+    return `<a href="#/aprende/top" style="display:block;margin-top:14px;padding:16px;border-radius:10px;background:#262626;border:1.5px solid var(--gold);color:var(--sand);text-decoration:none">
+<span class="row" style="justify-content:space-between"><span><span style="display:block;font-size:15px;font-weight:700;color:#f5c451">Escuela Water Pro</span><span class="disp" style="font-size:19px;line-height:1.2">Top de capitanes</span></span>${estrella(34, true)}</span>
 <span style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px">${[0, 1, 2].map(puesto).join('')}</span>
-<span style="display:block;margin-top:14px;text-align:center;font-weight:700;font-size:15px;color:var(--aqua)">${l.length ? 'Haz un curso y gana estrellas' : 'Estrena el top: haz un curso'} →</span></a>`;
+<span style="display:block;margin-top:14px;text-align:center;font-weight:700;font-size:16px;color:var(--aqua)">${l.length ? 'Haz un curso y gana estrellas' : 'Estrena el top: haz un curso'} →</span></a>`;
   };
   const montarTop3 = async () => {
     const g = ls.get('wa_top3_t', null), e = Date.now() - (g && g.c === clave() ? g.t : nubeT); if (e >= 0 && e < 10 * 60e3) return;
@@ -259,19 +259,19 @@ const APRENDE = (() => {
 
   /* ---------- pantallas ---------- */
   const lista = () => `${cab(NOMBRE, 'herramientas', `<span class="row" style="gap:6px;font-weight:800;font-size:18px">${estrella(24, true)}<span>${total()}</span></span>`)}<div class="pad">${tabs('')}<div class="list">
-${CURSOS.map(c => `<a class="cd" href="#/aprende/${c.id}" style="display:block;padding:0;overflow:hidden;color:var(--sand);text-decoration:none">${D[c.portada].replace('border-radius:18px', 'border-radius:0;height:150px').replace('role=', 'preserveAspectRatio="xMidYMid slice" role=')}<span class="row" style="padding:14px 16px;justify-content:space-between"><span><strong style="display:block;font-size:19px">${c.titulo}</strong><span class="mut" style="font-size:14px">${c.sub}</span></span>${fila(de(c.id), 24)}</span></a>`).join('')}</div>
-<p class="mut" style="font-size:13px;line-height:1.45;margin:16px 0 0">Son cursos para aprender. No reemplazan una licencia ni un certificado oficial.</p></div>`;
+${CURSOS.map(c => `<a class="cd" href="#/aprende/${c.id}" style="display:block;padding:0;overflow:hidden;color:var(--sand);text-decoration:none">${D[c.portada].replace('border-radius:10px', 'border-radius:0;height:150px').replace('role=', 'preserveAspectRatio="xMidYMid slice" role=')}<span class="row" style="padding:14px 16px;justify-content:space-between"><span><strong style="display:block;font-size:19px">${c.titulo}</strong><span class="mut" style="font-size:16px">${c.sub}</span></span>${fila(de(c.id), 24)}</span></a>`).join('')}</div>
+<p class="mut" style="font-size:15px;line-height:1.45;margin:16px 0 0">Son cursos para aprender. No reemplazan una licencia ni un certificado oficial.</p></div>`;
 
   const top = () => {
     const l = NUBE && NUBE.top ? NUBE.top.filter(x => tabTop === 'todos' || x.cap) : null;
     const filas = !l ? `<div class="empty" id="apVacio">Cargando el top…</div>` : !l.length ? `<div class="empty">Aún no hay nadie aquí.<br><span>Haz un curso y estrena el top.</span></div>`
-      : `<div class="list" style="gap:8px">${l.slice(0, 20).map(x => { const pos = 1 + l.filter(y => y.estrellas > x.estrellas).length; return `<div class="cd row" style="padding:10px 14px;gap:12px;border:2px solid ${x.yo ? 'var(--aqua)' : 'transparent'}"><span class="disp" style="width:30px;text-align:center;font-size:${pos < 4 ? 24 : 17}px;color:${pos < 4 ? 'var(--gold)' : 'var(--muted)'}">${pos}</span><span style="flex:1;min-width:0"><strong translate="no" style="display:block;overflow-wrap:anywhere">${esc(x.nombre)}</strong>${tabTop === 'todos' && x.cap ? '<span class="mut" style="font-size:13px">Capitán</span>' : ''}</span><span class="row" style="gap:5px;font-weight:800;font-size:17px">${x.estrellas}${estrella(20, true)}</span></div>`; }).join('')}</div>`;
+      : `<div class="list" style="gap:8px">${l.slice(0, 20).map(x => { const pos = 1 + l.filter(y => y.estrellas > x.estrellas).length; return `<div class="cd row" style="padding:10px 14px;gap:12px;border:2px solid ${x.yo ? 'var(--aqua)' : 'transparent'}"><span class="disp" style="width:30px;text-align:center;font-size:${pos < 4 ? 24 : 17}px;color:${pos < 4 ? 'var(--gold)' : 'var(--muted)'}">${pos}</span><span style="flex:1;min-width:0"><strong translate="no" style="display:block;overflow-wrap:anywhere">${esc(x.nombre)}</strong>${tabTop === 'todos' && x.cap ? '<span class="mut" style="font-size:15px">Capitán</span>' : ''}</span><span class="row" style="gap:5px;font-weight:800;font-size:18px">${x.estrellas}${estrella(20, true)}</span></div>`; }).join('')}</div>`;
     const vis = !!(NUBE && NUBE.visible);
     return `${cab(NOMBRE, 'herramientas')}<div class="pad">${tabs('top')}
 <div class="row" style="gap:8px;margin-bottom:14px">${[['cap', 'Capitanes'], ['todos', 'Todos']].map(x => `<button class="ch ${tabTop === x[0] ? 'on' : ''}" data-top="${x[0]}" aria-pressed="${tabTop === x[0]}">${x[1]}</button>`).join('')}</div>
 ${filas}
-${NUBE ? `<button class="cd row" id="apVis" role="switch" aria-checked="${vis}" style="width:100%;margin-top:16px;border:none;color:inherit;text-align:left;cursor:pointer;gap:12px"><span style="flex:1"><strong style="display:block">Aparecer en el top</strong><span class="mut" style="font-size:14px">${vis ? 'Todos en la app ven tu nombre y tus estrellas.' : 'Ahora nadie ve tu nombre.'}</span></span><span aria-hidden="true" style="width:52px;height:30px;border-radius:99px;background:${vis ? 'var(--lime)' : '#666'};padding:3px;display:flex;justify-content:${vis ? 'flex-end' : 'flex-start'}"><i style="width:24px;height:24px;border-radius:50%;background:#fff"></i></span></button>` : ''}
-<p class="mut" style="font-size:13px;line-height:1.45;margin:14px 0 0">Las estrellas muestran lo aprendido en los cursos, no la experiencia en el mar.</p></div>`;
+${NUBE ? `<button class="cd row" id="apVis" role="switch" aria-checked="${vis}" style="width:100%;margin-top:16px;border:none;color:var(--sand);text-align:left;cursor:pointer;gap:12px"><span style="flex:1"><strong style="display:block">Aparecer en el top</strong><span class="mut" style="font-size:16px">${vis ? 'Todos en la app ven tu nombre y tus estrellas.' : 'Ahora nadie ve tu nombre.'}</span></span><span aria-hidden="true" style="width:52px;height:30px;border-radius:8px;background:${vis ? 'var(--limeF)' : '#8d877f'};padding:3px;display:flex;justify-content:${vis ? 'flex-end' : 'flex-start'}"><i style="width:24px;height:24px;border-radius:50%;background:#fff"></i></span></button>` : ''}
+<p class="mut" style="font-size:15px;line-height:1.45;margin:14px 0 0">Las estrellas muestran lo aprendido en los cursos, no la experiencia en el mar.</p></div>`;
   };
 
   let E = null;   // curso abierto: { id, paso, ex: { q, i, ok, elegida } }
@@ -280,18 +280,18 @@ ${NUBE ? `<button class="cd row" id="apVis" role="switch" aria-checked="${vis}" 
 
   const leccion = c => { const l = c.lecciones[E.paso], n = c.lecciones.length, fin = E.paso === n - 1; return `${barra(E.paso, n)}<div class="pad">${D[l[0]]}
 <h1 class="t" style="margin:20px 0 10px">${l[1]}</h1><div style="font-size:18px;line-height:1.5">${l[2].split(/(?<=[.?]) /).map(f => `<p style="margin:0 0 8px">${f}</p>`).join('')}</div>
-<button class="btn w" id="apSig" style="margin-top:14px;min-height:54px;font-size:15px">${fin ? 'Hacer el examen' : 'Siguiente'}</button>
-${fin ? `<details class="det" style="margin-top:12px"><summary>Fuentes</summary><p class="mut" style="margin:0;font-size:14px;line-height:1.5">${c.fuentes}</p></details>` : ''}</div>`; };
+<button class="btn w" id="apSig" style="margin-top:14px;min-height:54px;font-size:16px">${fin ? 'Hacer el examen' : 'Siguiente'}</button>
+${fin ? `<details class="det" style="margin-top:12px"><summary>Fuentes</summary><p class="mut" style="margin:0;font-size:16px;line-height:1.5">${c.fuentes}</p></details>` : ''}</div>`; };
 
   const pregunta = () => { const x = E.ex, q = x.q[x.i], r = x.elegida; return `${barra(x.i, N_EXAMEN)}<div class="pad">${q.dib ? D[q.dib].replace(/aria-label="[^"]*"/, 'aria-label="Dibujo de un nudo"').replace('width:100%', 'width:100%;max-height:30vh') : ''}
 <h1 style="margin:10px 0 18px;font-size:23px;line-height:1.3">${q.t}</h1><div class="list" style="gap:10px">${q.ops.map((o, k) => `<button class="apOp ${r == null ? '' : o === q.ok ? 'si' : k === r ? 'no' : ''}" data-op="${k}" ${r == null ? '' : 'disabled'}>${o}</button>`).join('')}</div>
-<div aria-live="polite">${r == null ? '' : `<p style="margin:18px 0 0;font-size:17px;line-height:1.45"><strong style="display:block;color:${q.ops[r] === q.ok ? 'var(--lime)' : 'var(--coral)'}">${q.ops[r] === q.ok ? '¡Correcto!' : 'No era esa.'}</strong><span>${q.por}</span></p>`}</div>
-${r == null ? '' : `<button class="btn w" id="apSig" style="margin-top:18px;min-height:54px;font-size:15px">${x.i === N_EXAMEN - 1 ? 'Ver mis estrellas' : 'Siguiente'}</button>`}</div>`; };
+<div aria-live="polite">${r == null ? '' : `<p style="margin:18px 0 0;font-size:18px;line-height:1.45"><strong style="display:block;color:${q.ops[r] === q.ok ? 'var(--lime)' : 'var(--coral)'}">${q.ops[r] === q.ok ? '¡Correcto!' : 'No era esa.'}</strong><span>${q.por}</span></p>`}</div>
+${r == null ? '' : `<button class="btn w" id="apSig" style="margin-top:18px;min-height:54px;font-size:16px">${x.i === N_EXAMEN - 1 ? 'Ver mis estrellas' : 'Siguiente'}</button>`}</div>`; };
 
   const resultado = () => { const n = estrellasPor(E.ex.ok); return `<div class="pad" style="text-align:center;padding-top:calc(56px + var(--st))"><div>${fila(n, 78, 'apPop')}</div>
 <h1 class="t" style="margin:26px 0 8px;font-size:30px">${['¡Casi!', '¡Buen comienzo!', '¡Muy bien!', '¡Perfecto!'][n]}</h1><p style="margin:0;font-size:18px">${E.ex.ok} de ${N_EXAMEN} correctas</p>
-<p class="mut" style="margin:10px 0 26px;font-size:16px;line-height:1.45">${n === 3 ? 'Ganaste todas las estrellas de este curso.' : n ? 'Repite el examen cuando quieras: cuenta tu mejor resultado.' : 'Con 3 correctas ganas tu primera estrella.'}</p>
-<div class="list">${n < 3 ? `<button class="btn w" id="apOtra" style="min-height:54px;font-size:15px">Repetir el examen</button>` : ''}<a class="btn w ${n < 3 ? 'sec' : ''}" href="#/aprende/top" style="min-height:54px;font-size:15px">Ver el top</a><a href="#/aprende" style="padding:12px;color:var(--sand)">Volver a los cursos</a></div></div>`; };
+<p class="mut" style="margin:10px 0 26px;font-size:17px;line-height:1.45">${n === 3 ? 'Ganaste todas las estrellas de este curso.' : n ? 'Repite el examen cuando quieras: cuenta tu mejor resultado.' : 'Con 3 correctas ganas tu primera estrella.'}</p>
+<div class="list">${n < 3 ? `<button class="btn w" id="apOtra" style="min-height:54px;font-size:16px">Repetir el examen</button>` : ''}<a class="btn w ${n < 3 ? 'sec' : ''}" href="#/aprende/top" style="min-height:54px;font-size:16px">Ver el top</a><a href="#/aprende" style="padding:12px;color:var(--sand)">Volver a los cursos</a></div></div>`; };
 
   const abierto = arg => arg === 'top' || !!curso(arg);   // aquí se esconde la burbuja del Capitán: taparía los botones
   const vista = arg => {

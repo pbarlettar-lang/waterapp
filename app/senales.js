@@ -30,45 +30,45 @@ const SENALES = (() => {
     especial: () => boya('pilar', [[Y, 0, 1]], TOPE.equis()), naufragio: () => boya('pilar', rayas(6, AZ, Y), TOPE.cruz(), 1),
     der: () => boya('lata', [[V, 0, .34], [R, .34, .67], [V, .67, 1]], TOPE.lata(V)), izq: () => boya('cono', [[R, 0, .4], [V, .4, .72], [R, .72, 1]], TOPE.cono(R))
   };
-  const lam = (k, t) => `<svg viewBox="0 0 80 124" role="img" aria-label="${t}" style="width:78px;flex-shrink:0;background:#d5ecf4;border-radius:12px"><rect y="108" width="80" height="16" fill="#22b5e3"/>${B[k]()}<path d="M0 112q10-6 20 0t20 0 20 0 20 0v12H0z" fill="#22b5e3"/></svg>`;
+  const lam = (k, t) => `<svg viewBox="0 0 80 124" role="img" aria-label="${t}" style="width:78px;flex-shrink:0;background:#d5ecf4;border-radius:8px"><rect y="108" width="80" height="16" fill="#22b5e3"/>${B[k]()}<path d="M0 112q10-6 20 0t20 0 20 0 20 0v12H0z" fill="#22b5e3"/></svg>`;
   const mini = (k, x, y, w) => `<svg x="${x}" y="${y}" width="${w}" height="${w * 1.55}" viewBox="0 0 80 124">${B[k]()}</svg>`;
 
   /* lo que ve quien va al timón */
   const escena = entra => {
     const [iz, de] = entra ? ['verde', 'roja'] : ['roja', 'verde'];
-    return `<svg viewBox="0 0 340 214" role="img" aria-label="${entra ? 'Entrando al puerto: boya verde a la izquierda y roja a la derecha' : 'Saliendo al mar: boya roja a la izquierda y verde a la derecha'}" style="display:block;width:100%;border-radius:16px;background:#d5ecf4">
+    return `<svg viewBox="0 0 340 214" role="img" aria-label="${entra ? 'Entrando al puerto: boya verde a la izquierda y roja a la derecha' : 'Saliendo al mar: boya roja a la izquierda y verde a la derecha'}" style="display:block;width:100%;border-radius:10px;background:#e2f3f8">
 ${entra ? '<path d="M96 74h148v-14h-12V44h-20v10h-14V30h-22v24h-16V40h-22v20H96z" fill="#5d7f8d"/><path d="M112 74V38l30-8M112 38H98" stroke="#5d7f8d" stroke-width="4" fill="none"/>' : '<circle cx="170" cy="74" r="24" fill="#f5c451"/>'}
 <path d="M0 74h340v140H0z" fill="#22b5e3"/><path d="M152 74h36l84 140H68z" fill="#fff" opacity=".2"/>
 ${mini(iz, 112, 46, 28)}${mini(de, 200, 46, 28)}${mini(iz, 30, 60, 66)}${mini(de, 244, 60, 66)}
 <path d="M170 138c26 18 40 44 46 76h-92c6-32 20-58 46-76z" fill="#bde682" stroke="#10303d" stroke-width="2"/><path d="M170 150v52" stroke="#10303d" stroke-width="2" stroke-dasharray="4 5"/></svg>`;
   };
-  const rosa = () => `<svg viewBox="0 0 340 330" role="img" aria-label="Las cuatro boyas alrededor del peligro: norte arriba, este a la derecha, sur abajo y oeste a la izquierda" style="display:block;width:100%;border-radius:16px;background:#8fd6ec">
+  const rosa = () => `<svg viewBox="0 0 340 330" role="img" aria-label="Las cuatro boyas alrededor del peligro: norte arriba, este a la derecha, sur abajo y oeste a la izquierda" style="display:block;width:100%;border-radius:10px;background:#8fd6ec">
 <circle cx="170" cy="165" r="50" fill="#f5797c" opacity=".35"/><path d="M136 184l16-30 14 12 12-24 26 42z" fill="#4b4b4b"/>
 ${mini('n', 139, 8, 62)}${mini('s', 139, 224, 62)}${mini('o', 38, 117, 62)}${mini('e', 240, 117, 62)}
-<g font-family="Barlow" font-weight="800" font-size="19" fill="#10303d" text-anchor="middle"><text x="224" y="62">Norte</text><text x="222" y="290">Sur</text><text x="69" y="236">Oeste</text><text x="271" y="236">Este</text></g></svg>`;
+<g font-family="Barlow" font-weight="800" font-size="19" fill="#262626" text-anchor="middle"><text x="224" y="62">Norte</text><text x="222" y="290">Sur</text><text x="69" y="236">Oeste</text><text x="271" y="236">Este</text></g></svg>`;
 
   /* ---------- luz de noche con su ritmo real: destellos [inicio, duración, color] en segundos ---------- */
   const seg = (n, t0 = 0) => Array.from({ length: n }, (_, i) => [t0 + i, .4]);
   const RIT = { fl3: [3, [[0, .6]]], q: [1, [[0, .4]]], q3: [10, seg(3)], q6: [15, [...seg(6), [6.4, 2.2]]], q9: [15, seg(9)], dos: [6, [[0, .6], [1.6, .6]]], larga: [10, [[0, 2.5]]], uno: [4, [[0, .7]]], alt: [3, [[0, 1, '#4d9bff'], [1.5, 1, '#ffd23d']]], mix: [9, [[0, .5], [1.2, .5], [4.4, .5]]] };
   const estilo = () => `<style>${Object.entries(RIT).map(([k, [T, ds]]) => { const p = s => +(s / T * 100).toFixed(2) + '%';
     return `@keyframes sr-${k}{0%{opacity:.08}${ds.map(([a, d, c]) => `${p(a)},${p(a + d - .01)}{opacity:1${c ? ';background:' + c : ''}}${p(a + d)}{opacity:.08${c ? ';background:' + c : ''}}`).join('')}100%{opacity:.08}}.sr-${k}{animation:sr-${k} ${T}s step-end infinite}`; }).join('')}
-.slz{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;line-height:1.35;color:var(--muted)}.slz b{width:26px;height:26px;border-radius:50%;background:#0d1c24;display:flex;align-items:center;justify-content:center;flex-shrink:0}.slz i{width:12px;height:12px;border-radius:50%}
+.slz{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;line-height:1.35;color:var(--muted)}.slz b{width:26px;height:26px;border-radius:50%;background:#0d1c24;display:flex;align-items:center;justify-content:center;flex-shrink:0}.slz i{width:12px;height:12px;border-radius:50%}
 @media (prefers-reduced-motion:reduce){.slz i{animation:none!important}}
-.fr{background:#fff;color:#2e2e2e;border-radius:18px;padding:16px;font-size:19px;line-height:1.4;font-weight:600}.fr p{margin:0 0 9px}.fr p:last-child{margin:0}.fr mark{background:#d9f2ae;color:#24400c;border-radius:6px;padding:1px 6px}.fr .hr{display:block;font-size:13px;font-weight:500;color:#5b5b5b}
-.btn[hidden]{display:none}.abc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.abc div{background:var(--card);border-radius:14px;padding:10px 6px;text-align:center}.abc b{display:block;font-size:24px;line-height:1.1;color:var(--lime)}.abc span{font-size:15px;font-weight:600}</style>`;
+.fr{background:#fff;color:#2e2e2e;border-radius:10px;padding:16px;font-size:19px;line-height:1.4;font-weight:600}.fr p{margin:0 0 9px}.fr p:last-child{margin:0}.fr mark{background:#d9f2ae;color:#24400c;border-radius:6px;padding:1px 6px}.fr .hr{display:block;font-size:15px;font-weight:500;color:#5b5b5b}
+.btn[hidden]{display:none}.abc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.abc div{background:var(--card);border-radius:8px;padding:10px 6px;text-align:center}.abc b{display:block;font-size:24px;line-height:1.1;color:var(--lime)}.abc span{font-size:16px;font-weight:600}</style>`;
   const luz = (r, c, t) => `<span class="slz"><b aria-hidden="true"><i class="sr-${r}" style="background:${c}"></i></b><span>${t}</span></span>`;
   const h2 = t => `<h2 style="font-size:20px;line-height:1.25;margin:26px 0 6px">${t}</h2>`;
   const p = t => `<p style="margin:0 0 12px;line-height:1.45">${t}</p>`;
-  const fila = (k, t, d, l) => `<div class="cd" style="display:flex;padding:12px;gap:14px;align-items:center">${lam(k, t)}<span style="flex:1;font-size:15px;line-height:1.4"><strong style="display:block;font-size:17px">${t}</strong><span>${d}</span>${l}</span></div>`;
+  const fila = (k, t, d, l) => `<div class="cd" style="display:flex;padding:12px;gap:14px;align-items:center">${lam(k, t)}<span style="flex:1;font-size:16px;line-height:1.4"><strong style="display:block;font-size:18px">${t}</strong><span>${d}</span>${l}</span></div>`;
   const lista = x => `<div class="list" style="gap:8px">${x.join('')}</div>`;
-  const pie = t => `<p class="mut" style="font-size:12px;line-height:1.45;margin:22px 0 0">${t}</p>`;
+  const pie = t => `<p class="mut" style="font-size:14px;line-height:1.45;margin:22px 0 0">${t}</p>`;
 
   /* ---------- boyas ---------- */
   let entra = true;
-  const canal = () => `<div class="row" role="tablist" style="background:var(--card);border-radius:999px;padding:4px;gap:0;margin-bottom:10px">${[[1, 'Entrando al puerto'], [0, 'Saliendo al mar']].map(x => `<button role="tab" aria-selected="${!!x[0] === entra}" class="ch ${!!x[0] === entra ? 'on' : ''}" data-ent="${x[0]}" style="flex:1;justify-content:center;border:none">${x[1]}</button>`).join('')}</div>${escena(entra)}
+  const canal = () => `<div class="row" role="tablist" style="background:var(--card);border-radius:10px;padding:4px;gap:0;margin-bottom:10px">${[[1, 'Entrando al puerto'], [0, 'Saliendo al mar']].map(x => `<button role="tab" aria-selected="${!!x[0] === entra}" class="ch ${!!x[0] === entra ? 'on' : ''}" data-ent="${x[0]}" style="flex:1;justify-content:center;border:none">${x[1]}</button>`).join('')}</div>${escena(entra)}
 <p style="margin:12px 0 0;font-size:18px;line-height:1.4;font-weight:700">${entra ? 'Roja a tu derecha, verde a tu izquierda.' : 'Roja a tu izquierda, verde a tu derecha.'}</p>`;
   const boyas = () => `<div id="canal">${canal()}</div>
-<p class="mut" style="margin:6px 0 14px;font-size:14px;line-height:1.45">Así es en Colombia (Región B). En Europa y otras regiones los colores van al revés.</p>
+<p class="mut" style="margin:6px 0 14px;font-size:16px;line-height:1.45">Así es en Colombia (Región B). En Europa y otras regiones los colores van al revés.</p>
 ${lista([
     fila('roja', 'Roja', 'Con forma o tope de cono. Entrando, déjala a tu derecha.', luz('fl3', '#ff4a3d', 'De noche: luz roja')),
     fila('verde', 'Verde', 'Con forma o tope de cilindro. Entrando, déjala a tu izquierda.', luz('fl3', '#3ddc6b', 'De noche: luz verde'))])}
@@ -76,7 +76,7 @@ ${lista([
     fila('der', 'Verde con franja roja', 'El canal principal sigue a la derecha. Entrando, trátala como verde.', luz('mix', '#3ddc6b', 'De noche: verde, 2 destellos y luego 1')),
     fila('izq', 'Roja con franja verde', 'El canal principal sigue a la izquierda. Entrando, trátala como roja.', luz('mix', '#ff4a3d', 'De noche: roja, 2 destellos y luego 1'))])}</details>
 ${h2('Negra y amarilla: hay un peligro cerca')}${p('Pasa por el lado que dice su nombre. Mira la brújula para saber cuál es.')}${rosa()}
-<p class="mut" style="margin:10px 0 12px;font-size:14px;line-height:1.45">Truco: las puntas de los conos señalan dónde va lo negro.</p>
+<p class="mut" style="margin:10px 0 12px;font-size:16px;line-height:1.45">Truco: las puntas de los conos señalan dónde va lo negro.</p>
 ${lista([
     fila('n', 'Norte', 'Pasa al norte de la boya. Conos hacia arriba.', luz('q', '#fff', 'Blanca, destellos seguidos')),
     fila('e', 'Este', 'Pasa al este de la boya. Conos base con base.', luz('q3', '#fff', 'Blanca, 3 destellos')),
@@ -87,7 +87,7 @@ ${h2('Las otras que puedes ver')}${lista([
     fila('segura', 'Aguas seguras', 'Hay agua navegable a su alrededor. Suele marcar el centro o la entrada del canal.', luz('larga', '#fff', 'Blanca, por ejemplo 1 larga cada 10 segundos')),
     fila('especial', 'Zona especial', 'Marca algo especial: tuberías, cables, cultivos o zonas de recreo. Busca en la carta qué es.', luz('uno', '#ffd23d', 'De noche: luz amarilla')),
     fila('naufragio', 'Naufragio reciente', 'Hay un barco hundido hace poco. Aléjate.', luz('alt', '#4d9bff', 'Azul y amarilla, una y otra'))])}
-<div class="alert" style="margin-top:16px"><span style="font-size:15px;line-height:1.45"><strong>No te fíes solo de la boya.</strong> Puede estar apagada, corrida o faltar. Confirma con la carta y la profundidad.</span></div>
+<div class="alert" style="margin-top:16px"><span style="font-size:16px;line-height:1.45"><strong>No te fíes solo de la boya.</strong> Puede estar apagada, corrida o faltar. Confirma con la carta y la profundidad.</span></div>
 ${pie('Fuentes: Manual de Ayudas a la Navegación para Colombia, de la DIMAR, y sistema de boyas de la IALA. No reemplaza la carta náutica.')}`;
 
   /* ---------- radio ---------- */
@@ -115,7 +115,7 @@ ${pie('Fuentes: Manual de Ayudas a la Navegación para Colombia, de la DIMAR, y 
   };
   const hayEn = () => window.WA_LANG !== 'en' && !!FRE[tipo];
   const frase = () => { const x = FR[tipo], en = hayEn() && enIngles;
-    return `<p style="margin:0 0 12px;line-height:1.45;font-size:16px;border-left:5px solid ${x.c};padding-left:12px">${x.cuando}</p>${hayEn() ? `<div class="row" role="tablist" style="background:var(--card);border-radius:999px;padding:4px;gap:0;margin-bottom:10px">${[[0, 'Español'], [1, 'English']].map(y => `<button role="tab" translate="no" aria-selected="${!!y[0] === en}" class="ch ${!!y[0] === en ? 'on' : ''}" data-idi="${y[0]}" style="flex:1;justify-content:center;border:none">${y[1]}</button>`).join('')}</div>` : ''}<div class="fr">${en ? FRE[tipo]() : x.f()}</div>
+    return `<p style="margin:0 0 12px;line-height:1.45;font-size:17px;border-left:5px solid ${x.c};padding-left:12px">${x.cuando}</p>${hayEn() ? `<div class="row" role="tablist" style="background:var(--card);border-radius:10px;padding:4px;gap:0;margin-bottom:10px">${[[0, 'Español'], [1, 'English']].map(y => `<button role="tab" translate="no" aria-selected="${!!y[0] === en}" class="ch ${!!y[0] === en ? 'on' : ''}" data-idi="${y[0]}" style="flex:1;justify-content:center;border:none">${y[1]}</button>`).join('')}</div>` : ''}<div class="fr">${en ? FRE[tipo]() : x.f()}</div>
 ${tipo === 'mayday' || tipo === 'pan' ? `<button class="btn sec" id="snPos" style="margin-top:10px;width:100%" ${S.pos && Date.now() - (S.posT || 0) < 600e3 ? 'hidden' : ''}>${ic('pin')}<span>Poner mi ubicación</span></button>` : ''}
 ${x.extra ? `<p style="margin:12px 0 0;line-height:1.45">${x.extra}</p>` : ''}
 ${tipo === 'mayday' ? `<a class="btn w" href="tel:146" style="margin-top:12px;background:var(--red);color:#fff;min-height:52px">${ic('phone', '#fff')}<span>Con señal, llama también al 146</span></a>` : ''}`; };
@@ -138,7 +138,7 @@ ${pie('Fuentes: Resolución 434 de 2018 de la DIMAR y guía de radio para botes 
   const alfabeto = () => { const b = BOTES.elegido(), n = escrito != null ? escrito : (b && b.nombre) || '';
     return `<label class="f">Nombre de tu bote<input class="in" id="snNom" maxlength="30" autocomplete="off" value="${esc(n)}" placeholder="Escribe el nombre"></label><div class="fr" id="snDel" style="margin-top:10px" aria-live="polite">${deletrea(n)}</div>
 ${h2('De la A a la Z')}<div class="abc">${ABC.map(w => `<div translate="no"><b>${w[0]}</b><span>${w}</span></div>`).join('')}</div>
-<p class="mut" style="margin:12px 0 0;font-size:14px;line-height:1.45">La Ñ no está en el alfabeto internacional: usa la N.</p>`; };
+<p class="mut" style="margin:12px 0 0;font-size:16px;line-height:1.45">La Ñ no está en el alfabeto internacional: usa la N.</p>`; };
 
   /* ---------- banderas ---------- */
   const FA = '#1f5fc0', FY = '#ffd21f', FR_ = '#e0322d', FN = '#1d1d1d';
@@ -159,7 +159,7 @@ ${h2('De la A a la Z')}<div class="abc">${ABC.map(w => `<div translate="no"><b>$
   };
   const bandera = (l, w = 60) => `<svg viewBox="0 0 60 48" width="${w}" height="${w * .8}" role="img" aria-label="Bandera ${l}" style="flex-shrink:0;display:block;overflow:hidden;border-radius:3px">${PANO[l]}</svg>`;
   const BAND = { A: 'Tengo buzos abajo. Pasa lejos y despacio.', B: 'Llevo, cargo o descargo mercancía peligrosa.', C: 'Sí.', D: 'Mantente lejos: maniobro con dificultad.', E: 'Giro a mi derecha.', F: 'Estoy averiado. Comunícate conmigo.', G: 'Necesito un piloto. En pesca: recojo redes.', H: 'Llevo piloto a bordo.', I: 'Giro a mi izquierda.', J: 'Mantente lejos: tengo fuego o una fuga, con carga peligrosa.', K: 'Quiero comunicarme contigo.', L: 'Para tu barco ya.', M: 'Estoy detenido, sin avanzar.', N: 'No.', O: 'Persona al agua.', P: 'En puerto: todos a bordo, vamos a zarpar. En pesca: mis redes se engancharon.', Q: 'Sin enfermos a bordo. Pido permiso de entrada.', R: 'Sola no tiene significado.', S: 'Estoy dando atrás.', T: 'Mantente lejos: pesco en pareja con otro barco.', U: 'Vas hacia un peligro.', V: 'Necesito ayuda.', W: 'Necesito ayuda médica.', X: 'Detén lo que haces y espera mis señales.', Y: 'Mi ancla está garreando.', Z: 'Necesito un remolcador. En pesca: lanzo redes.' };
-  const bFila = (ls, t, d) => `<div class="cd" style="display:flex;padding:12px;gap:14px;align-items:center"><span style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">${ls.map(l => bandera(l, 74)).join('')}</span><span style="flex:1;font-size:15px;line-height:1.4"><strong style="display:block;font-size:17px">${t}</strong><span>${d}</span></span></div>`;
+  const bFila = (ls, t, d) => `<div class="cd" style="display:flex;padding:12px;gap:14px;align-items:center"><span style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">${ls.map(l => bandera(l, 74)).join('')}</span><span style="flex:1;font-size:16px;line-height:1.4"><strong style="display:block;font-size:18px">${t}</strong><span>${d}</span></span></div>`;
   const banderas = () => `${p('Cada bandera es una letra, y sola ya dice algo.')}${lista([
     bFila(['A'], 'Buzos abajo', 'Pasa lejos y despacio. También puedes ver una roja con franja blanca diagonal: quiere decir lo mismo.'),
     bFila(['O'], 'Persona al agua', 'Baja la velocidad, mira bien el agua y ayuda si puedes.'),
@@ -167,15 +167,15 @@ ${h2('De la A a la Z')}<div class="abc">${ABC.map(w => `<div translate="no"><b>$
     bFila(['W'], 'Necesita ayuda médica', 'Llámalo por el canal 16 y avisa al 146.'),
     bFila(['N', 'C'], 'Socorro', 'La N encima de la C: está en peligro y necesita ayuda inmediata.'),
     bFila(['U'], 'Vas hacia un peligro', 'Frena y revisa tu rumbo y la carta.')])}
-${h2('Todas, de la A a la Z')}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${ABC.map(w => `<div class="cd" style="padding:12px">${bandera(w[0], 64)}<strong translate="no" style="display:block;margin-top:8px;font-size:16px">${w[0]} · ${w}</strong><span style="display:block;font-size:14px;line-height:1.35">${BAND[w[0]]}</span></div>`).join('')}</div>
+${h2('Todas, de la A a la Z')}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${ABC.map(w => `<div class="cd" style="padding:12px">${bandera(w[0], 64)}<strong translate="no" style="display:block;margin-top:8px;font-size:17px">${w[0]} · ${w}</strong><span style="display:block;font-size:16px;line-height:1.35">${BAND[w[0]]}</span></div>`).join('')}</div>
 ${pie('Fuente: Código Internacional de Señales. Los textos están resumidos en palabras sencillas.')}`;
 
   /* ---------- marcas de día: figuras negras en lo alto del barco (RIPA) ---------- */
   const FIG = { b: y => `<circle cx="40" cy="${y}" r="8.5" fill="${N}"/>`, r: y => `<path d="M40 ${y - 11}L49 ${y}L40 ${y + 11}L31 ${y}z" fill="${N}"/>`, c: y => `<path d="M31 ${y - 8}h18L40 ${y + 9}z" fill="${N}"/>`, x: y => `<path d="M31 ${y - 17}h18L40 ${y}l9 17H31l9-17z" fill="${N}"/>`, l: y => `<rect x="33" y="${y - 12}" width="14" height="24" fill="${N}"/>` };
   const marca = (f, t) => { const n = f.length, y0 = n === 1 ? 40 : n === 2 ? 28 : 17;
-    return `<svg viewBox="0 0 80 124" role="img" aria-label="${t}" style="width:78px;flex-shrink:0;background:#d5ecf4;border-radius:12px"><path d="M40 6v84" stroke="#5d7f8d" stroke-width="2.5"/>${[...f].map((k, i) => FIG[k](y0 + i * 23)).join('')}<path d="M28 86h24v10H28z" fill="#fff" stroke="#10303d"/><path d="M8 96h64l-8 18H16z" fill="#f5797c" stroke="#10303d"/><path d="M0 110q10-6 20 0t20 0 20 0 20 0v14H0z" fill="#22b5e3"/></svg>`; };
-  const mFila = (f, t, d, n) => `<div class="cd" style="display:flex;padding:12px;gap:14px;align-items:center">${marca(f, t)}<span style="flex:1;font-size:15px;line-height:1.4"><strong style="display:block;font-size:17px">${t}</strong><span>${d}</span><span class="mut" style="display:block;font-size:13px;margin-top:6px">${n}</span></span></div>`;
-  const draga = () => `<svg viewBox="0 0 320 120" role="img" aria-label="Draga: dos bolas en el lado tapado y dos rombos en el lado libre" style="display:block;width:100%;background:#d5ecf4;border-radius:12px"><path d="M0 92h320v28H0z" fill="#22b5e3"/><path d="M78 74h164l-14 28H92z" fill="#f5797c" stroke="#10303d"/><path d="M140 48h40v26h-40z" fill="#fff" stroke="#10303d"/><path d="M104 74V10M216 74V10" stroke="#5d7f8d" stroke-width="3"/><g fill="${N}"><circle cx="104" cy="24" r="10"/><circle cx="104" cy="50" r="10"/><path d="M216 11l11 13-11 13-11-13zM216 38l11 13-11 13-11-13z"/></g><path d="M22 38l32 32M54 38L22 70" stroke="#e0322d" stroke-width="8" stroke-linecap="round"/><path d="M262 56l14 14 26-32" fill="none" stroke="#17914a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    return `<svg viewBox="0 0 80 124" role="img" aria-label="${t}" style="width:78px;flex-shrink:0;background:#d5ecf4;border-radius:8px"><path d="M40 6v84" stroke="#5d7f8d" stroke-width="2.5"/>${[...f].map((k, i) => FIG[k](y0 + i * 23)).join('')}<path d="M28 86h24v10H28z" fill="#fff" stroke="#10303d"/><path d="M8 96h64l-8 18H16z" fill="#f5797c" stroke="#10303d"/><path d="M0 110q10-6 20 0t20 0 20 0 20 0v14H0z" fill="#22b5e3"/></svg>`; };
+  const mFila = (f, t, d, n) => `<div class="cd" style="display:flex;padding:12px;gap:14px;align-items:center">${marca(f, t)}<span style="flex:1;font-size:16px;line-height:1.4"><strong style="display:block;font-size:18px">${t}</strong><span>${d}</span><span class="mut" style="display:block;font-size:15px;margin-top:6px">${n}</span></span></div>`;
+  const draga = () => `<svg viewBox="0 0 320 120" role="img" aria-label="Draga: dos bolas en el lado tapado y dos rombos en el lado libre" style="display:block;width:100%;background:#d5ecf4;border-radius:8px"><path d="M0 92h320v28H0z" fill="#22b5e3"/><path d="M78 74h164l-14 28H92z" fill="#f5797c" stroke="#10303d"/><path d="M140 48h40v26h-40z" fill="#fff" stroke="#10303d"/><path d="M104 74V10M216 74V10" stroke="#5d7f8d" stroke-width="3"/><g fill="${N}"><circle cx="104" cy="24" r="10"/><circle cx="104" cy="50" r="10"/><path d="M216 11l11 13-11 13-11-13zM216 38l11 13-11 13-11-13z"/></g><path d="M22 38l32 32M54 38L22 70" stroke="#e0322d" stroke-width="8" stroke-linecap="round"/><path d="M262 56l14 14 26-32" fill="none" stroke="#17914a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const marcas = () => `${p('De día, estas figuras negras colgadas en lo alto dicen qué está haciendo un barco.')}${lista([
     mFila('b', 'Fondeado', 'Está anclado. Pásale por un lado, lejos del cabo del ancla.', 'Una bola'),
     mFila('c', 'Vela con motor', 'Lleva velas, pero también va con motor: cuenta como barco de motor.', 'Un cono con la punta abajo'),
@@ -185,8 +185,8 @@ ${pie('Fuente: Código Internacional de Señales. Los textos están resumidos en
     mFila('brb', 'Maniobra limitada', 'Está trabajando y no puede apartarse. Hazlo tú.', 'Bola, rombo y bola'),
     mFila('l', 'Limitado por su calado', 'Es un barco hondo que no puede salirse del canal. No le estorbes.', 'Un cilindro'),
     mFila('bbb', 'Varado', 'Tocó fondo. Cuidado: ahí hay poca agua.', 'Tres bolas')])}
-${h2('Si ves una draga')}<div class="cd" style="padding:12px">${draga()}<p style="margin:12px 0 0;font-size:15px;line-height:1.45">Pasa por el lado de los <strong>dos rombos</strong>. En el lado de las <strong>dos bolas</strong> hay un obstáculo.</p></div>
-${h2('Qué debes mostrar tú')}<div class="cd" style="padding:6px 14px">${[['Fondeado', 'Una bola adelante. Con menos de 7 metros solo es obligatoria en canales, fondeaderos o por donde pasan otros barcos.'], ['Vela y motor', 'El cono. Con menos de 12 metros no es obligatorio.'], ['Con buzos', 'La bandera A rígida, de 1 metro de alto por lo menos y visible por todos lados. También en botes pequeños.']].map(x => `<div style="padding:9px 0;font-size:15px;line-height:1.4"><strong style="display:block">${x[0]}</strong><span>${x[1]}</span></div>`).join('')}</div>
+${h2('Si ves una draga')}<div class="cd" style="padding:12px">${draga()}<p style="margin:12px 0 0;font-size:16px;line-height:1.45">Pasa por el lado de los <strong>dos rombos</strong>. En el lado de las <strong>dos bolas</strong> hay un obstáculo.</p></div>
+${h2('Qué debes mostrar tú')}<div class="cd" style="padding:6px 14px">${[['Fondeado', 'Una bola adelante. Con menos de 7 metros solo es obligatoria en canales, fondeaderos o por donde pasan otros barcos.'], ['Vela y motor', 'El cono. Con menos de 12 metros no es obligatorio.'], ['Con buzos', 'La bandera A rígida, de 1 metro de alto por lo menos y visible por todos lados. También en botes pequeños.']].map(x => `<div style="padding:9px 0;font-size:16px;line-height:1.4"><strong style="display:block">${x[0]}</strong><span>${x[1]}</span></div>`).join('')}</div>
 ${pie('Fuente: RIPA (COLREG 1972), Reglas 24 a 28 y 30. No reemplaza el reglamento completo.')}`;
 
   /* ---------- inglés para hablar con barcos grandes ---------- */
@@ -199,8 +199,8 @@ ${pie('Fuente: RIPA (COLREG 1972), Reglas 24 a 28 y 30. No reemplaza el reglamen
   ];
   const voz = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   const dice = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .8; const v = speechSynthesis.getVoices(); u.voice = v.find(x => /^en/i.test(x.lang) && x.localService) || v.find(x => /^en/i.test(x.lang)) || null; speechSynthesis.speak(u); } catch (e) {} };
-  const ingles = () => `${window.WA_LANG === 'en' ? '<style>.solo-es{display:none!important}</style>' : ''}${p(voz() ? 'Toca una frase para oírla. Debajo está cómo suena.' : 'Debajo de cada frase está cómo suena.')}${ING.map(g => `${h2(g[0])}<div class="list" style="gap:8px">${g[1].map(f => `<button type="button" class="cd" data-voz="${esc(f[0])}" style="display:block;width:100%;text-align:left;border:none;color:inherit;font:inherit;padding:13px 14px;cursor:pointer"><strong translate="no" style="display:block;font-size:19px;line-height:1.3">${f[0]}</strong><span translate="no" class="solo-es" style="display:block;font-size:14px;color:var(--lime);margin-top:3px">${f[2]}</span><span translate="no" style="display:block;font-size:15px;margin-top:3px" class="mut">${f[1]}</span></button>`).join('')}</div>`).join('')}
-<div class="alert" style="margin-top:16px"><span style="font-size:15px;line-height:1.45"><strong>Hablar no reemplaza maniobrar.</strong> <span>Un barco grande tarda mucho en parar o girar. Apártate con tiempo, aunque no te conteste.</span></span></div>
+  const ingles = () => `${window.WA_LANG === 'en' ? '<style>.solo-es{display:none!important}</style>' : ''}${p(voz() ? 'Toca una frase para oírla. Debajo está cómo suena.' : 'Debajo de cada frase está cómo suena.')}${ING.map(g => `${h2(g[0])}<div class="list" style="gap:8px">${g[1].map(f => `<button type="button" class="cd" data-voz="${esc(f[0])}" style="display:block;width:100%;text-align:left;border:none;color:var(--sand);font:inherit;padding:13px 14px;cursor:pointer"><strong translate="no" style="display:block;font-size:19px;line-height:1.3">${f[0]}</strong><span translate="no" class="solo-es" style="display:block;font-size:16px;color:var(--lime);margin-top:3px">${f[2]}</span><span translate="no" style="display:block;font-size:16px;margin-top:3px" class="mut">${f[1]}</span></button>`).join('')}</div>`).join('')}
+<div class="alert" style="margin-top:16px"><span style="font-size:16px;line-height:1.45"><strong>Hablar no reemplaza maniobrar.</strong> <span>Un barco grande tarda mucho en parar o girar. Apártate con tiempo, aunque no te conteste.</span></span></div>
 <a class="cd lnk" href="#/senales/radio" style="margin-top:14px;align-items:center"><strong>¿Es una emergencia? Ve al MAYDAY</strong></a>
 ${pie('Basado en las frases normalizadas de la OMI para comunicaciones marítimas (SMCP).')}`;
 
@@ -215,7 +215,7 @@ ${pie('Basado en las frases normalizadas de la OMI para comunicaciones marítima
   ART.marcas = () => '<svg viewBox="0 0 160 84" aria-hidden="true"><path d="M80 2v52" stroke="#fff" stroke-width="3"/><g fill="#1d1d1d" stroke="#fff" stroke-width="2"><circle cx="80" cy="11" r="8"/><path d="M80 19l9 10-9 10-9-10z"/><circle cx="80" cy="47" r="8"/></g><path d="M40 58h80l-12 16H52z" fill="#fff"/><path d="M0 76q13-8 26 0t26 0 26 0 26 0 26 0 30 0v8H0z" fill="#22b5e3"/></svg>';
   const tile = (h, a, t, d, f) => `<a class="dt" href="#/${h}"><span class="art" style="background:${f};padding-bottom:12px">${ART[a]()}</span><strong>${t}</strong><span class="mut">${d}</span></a>`;
   const inicio = () => `<div class="dg">${tile('senales/boyas', 'boyas', 'Boyas', 'Por qué lado pasar', 'linear-gradient(160deg,#1d5f86,#123a52)')}${tile('senales/radio', 'radio', 'Radio VHF', 'Qué decir por el canal 16', 'linear-gradient(160deg,#35508f,#1c2b55)')}${tile('senales/alfabeto', 'abc', 'Alfabeto', 'Alfa, Bravo, Charlie', 'linear-gradient(160deg,#14606b,#0d3440)')}${tile('ripa/luces', 'luces', 'Luces y sonidos', 'Qué significan', 'linear-gradient(160deg,#5b4a86,#33284f)')}${tile('senales/banderas', 'band', 'Banderas', 'Qué dice cada una', 'linear-gradient(160deg,#35508f,#1c2b55)')}${tile('senales/marcas', 'marcas', 'Marcas de día', 'Qué hace cada barco', 'linear-gradient(160deg,#3f7f96,#1d4a5c)')}</div>
-<p class="mut" style="text-align:center;font-size:14px;margin:16px 0 0">Funciona sin internet</p>`;
+<p class="mut" style="text-align:center;font-size:16px;margin:16px 0 0">Funciona sin internet</p>`;
 
   const PAG = { boyas: ['Boyas', boyas], radio: ['Radio VHF', radio], alfabeto: ['Alfabeto', alfabeto], banderas: ['Banderas', banderas], marcas: ['Marcas de día', marcas], ingles: ['Radio en inglés', ingles] };
   const vista = a => { const x = PAG[a]; return `${cab(x ? x[0] : 'Señales', a === 'ingles' ? 'senales/radio' : x ? 'senales' : 'herramientas')}${estilo()}<div class="pad" id="senales">${x ? x[1]() : inicio()}</div>`; };

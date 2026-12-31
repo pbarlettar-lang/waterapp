@@ -26,7 +26,7 @@ const MAPAS = (() => {
       const c = L.control({ position: 'bottomleft' });
       c.onAdd = () => {
         b = L.DomUtil.create('button', ''); b.type = 'button';
-        b.style.cssText = 'background:#10303d;color:#fff;border:2px solid #fff;border-radius:99px;min-height:44px;padding:0 14px;font:700 14px Barlow,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.4)';
+        b.style.cssText = 'background:#262626;color:#fff;border:2px solid #fff;border-radius:8px;min-height:44px;padding:0 14px;font:700 14px Barlow,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.4)';
         L.DomEvent.disableClickPropagation(b);
         b.onclick = () => { const x = !sat; try { localStorage.setItem('wa_fondo', x ? 'sat' : 'mapa'); } catch (e) {} pon(x, true); };
         return b;

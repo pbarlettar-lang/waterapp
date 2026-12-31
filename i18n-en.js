@@ -434,6 +434,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Hubo un problema. Intenta de nuevo.":"Something went wrong. Please try again.",
 "Se me enredó la línea, marinero. Inténtalo otra vez en un momentico.":"My line got tangled, sailor. Give it another try in a moment.",
 "Instalar Water App":"Install Water App",
+"Pregunta":"Ask",
 "Hablar con el Capitán Monkey":"Talk to Captain Monkey",
 "¿Te ayudo, marinero?":"Need a hand, sailor?",
 "Sin calificaciones":"No ratings yet",

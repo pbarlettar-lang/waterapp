@@ -4,7 +4,7 @@
    2) Del celular hacia Crew (Android, con la app instalada): sw.js guarda lo que mandaron y aquí se abre "Publicar en Crew" con eso ya puesto. En iPhone lo tendrá que hacer la app de la App Store. */
 const COMPARTIR = (() => {
   const css = document.createElement('style');
-  css.textContent = `.coV{position:relative;display:grid;place-items:center;min-height:170px;margin-top:14px;border-radius:16px;overflow:hidden;background:var(--ink2);color:var(--muted);text-align:center}.coV img,.coV video{display:block;width:100%;max-height:44vh;object-fit:contain}.coV b{position:absolute;right:10px;top:10px;background:#000a;color:#fff;border-radius:99px;padding:3px 11px;font-size:13px}.coN{font-size:14px;line-height:1.45;margin:12px 0 0;color:var(--muted)}`;
+  css.textContent = `.coV{position:relative;display:grid;place-items:center;min-height:170px;margin-top:14px;border-radius:10px;overflow:hidden;background:var(--ink2);color:var(--muted);text-align:center}.coV img,.coV video{display:block;width:100%;max-height:44vh;object-fit:contain}.coV b{position:absolute;right:10px;top:10px;background:#000a;color:#fff;border-radius:8px;padding:3px 11px;font-size:15px}.coN{font-size:16px;line-height:1.45;margin:12px 0 0;color:var(--muted)}`;
   document.head.appendChild(css);
   const CACHE = 'wa-recibir', LIMITE = 36e5, WEB = 'waterpro.com.co';
   const cabeza = x => `<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:21px">${x}</h2><button type="button" class="ib" data-close aria-label="Cerrar">✕</button></div>`;
@@ -96,7 +96,7 @@ const COMPARTIR = (() => {
       if (!fotos.length && !hayVideo) { toast('Por ahora solo recibimos fotos.'); borrar(); return; }
       const vi = !fotos.length; publicar(vi ? 'video' : 'foto'); const f = document.querySelector('#crF'); if (!f) return;
       if (d.texto && !/https?:|www\./i.test(d.texto)) f.t.value = d.texto.slice(0, 300);
-      f.querySelector('.btn.aq').insertAdjacentHTML('beforebegin', `<label class="crK" style="border:1.5px solid var(--gold);border-radius:14px;padding:12px"><input type="checkbox" required><span>${vi ? 'Este video es mío o su dueño me dio permiso' : fotos.length > 1 ? 'Estas fotos son mías o su dueño me dio permiso' : 'Esta foto es mía o su dueño me dio permiso'}</span></label>`);
+      f.querySelector('.btn.aq').insertAdjacentHTML('beforebegin', `<label class="crK" style="border:1.5px solid var(--gold);border-radius:8px;padding:12px"><input type="checkbox" required><span>${vi ? 'Este video es mío o su dueño me dio permiso' : fotos.length > 1 ? 'Estas fotos son mías o su dueño me dio permiso' : 'Esta foto es mía o su dueño me dio permiso'}</span></label>`);
       poner(f.querySelector(vi ? '#crVi input' : '#crFi1 input'), vi ? [video] : fotos); track('crew-recibir', vi ? 'video' : 'foto'); borrar();
     } catch (e) { console.warn(e); } finally { ocupado = false; }
   }

@@ -77,15 +77,15 @@
   }
 
   var CSS = '.hst-o{position:fixed;inset:0;z-index:9999;background:rgba(10,18,22,.88);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Barlow,system-ui,sans-serif;color:#ebe3d8}' +
-    '.hst-c{width:100%;max-width:400px;max-height:100%;overflow:auto;background:#2e2e2e;border-radius:22px;padding:18px;text-align:center;position:relative}' +
-    '.hst-c h3{font:400 20px "Bowlby One",sans-serif;margin:4px 36px 10px;color:#fff}' +
+    '.hst-c{width:100%;max-width:400px;max-height:100%;overflow:auto;background:#345c82;border-radius:12px;padding:18px;text-align:center;position:relative}' +
+    '.hst-c h3{font:700 22px Barlow,sans-serif;margin:4px 36px 10px;color:#fff}' +
     '.hst-p{width:62%;aspect-ratio:9/16;border-radius:14px;background:#1f2a2f;display:flex;align-items:center;justify-content:center;margin:0 auto;overflow:hidden}' +
     '.hst-p img{width:100%;height:100%;object-fit:cover;display:block}' +
-    '.hst-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:999px;background:#bde682;color:#1f2a2f;font:400 15px "Bowlby One",sans-serif;letter-spacing:.03em;cursor:pointer;text-decoration:none}' +
+    '.hst-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:10px;background:#bde682;color:#1f2a2f;font:700 17px Barlow,sans-serif;cursor:pointer;text-decoration:none}' +
     '.hst-b.s{background:transparent;border:1.5px solid #ebe3d8;color:#ebe3d8;font:700 15px Barlow,sans-serif}' +
     '.hst-b[disabled]{opacity:.6}' +
     '.hst-x{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;color:#ebe3d8;font-size:28px;cursor:pointer}' +
-    '.hst-t{font-size:14px;line-height:1.4;margin:12px 0 0;color:#c9c0b4}';
+    '.hst-t{font-size:14px;line-height:1.4;margin:12px 0 0;color:#dce9f2}';
 
   var abierto = null;
   function abrir(d, alCerrar) {
