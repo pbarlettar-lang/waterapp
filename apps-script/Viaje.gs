@@ -48,7 +48,7 @@ function appViajeIniciar(token, d) {
     d = d || {}; const de = d.destino || {}, lat = viajeNum_(de.lat, 90), lon = viajeNum_(de.lon, 180);
     if (lat == null || lon == null) return { ok: false, error: 'Elige primero tu destino.' };
     const ruta = (Array.isArray(d.ruta) ? d.ruta : []).slice(0, 400).map(p => [viajeNum_((p || [])[0], 90), viajeNum_((p || [])[1], 180)]).filter(p => p[0] != null && p[1] != null);
-    const ahora = Date.now(), min = viajeNum_(d.minutos, 4320), bote = boteDe_(u.codigo, d.bote);
+    const ahora = Date.now(), min = viajeNum_(d.minutos, 4320), bote = boteDe_(u.codigo, d.bote) || boteCapitan_(u, d.bote);
     const datos = { nombre: String(u.nombre || '').trim().slice(0, 40), bote: bote ? bote.nombre.slice(0, 60) : '', destino: { n: String(de.n || 'Destino').slice(0, 80), lat: lat, lon: lon }, ruta: ruta, llega: min > 0 ? ahora + min * 6e4 : null };
     const con = d.con || {}, cels = (Array.isArray(con.contactos) ? con.contactos : []).map(dig_);
     datos.con = genteCodigos_(u.codigo, con.gente).slice(0, 30);

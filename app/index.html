@@ -1299,7 +1299,7 @@ const navViaje = v => `${cab('Map','inicio')}<div class="navT"><div id="vjEst" c
 ${navMapa(true)}<div class="pad"><div id="vjLleg"></div>
 <div class="duo"><div><span>Te faltan</span><strong id="vjFalta">--</strong></div><div><span>Llegas</span><strong id="vjHora">--</strong></div></div>
 ${navCoord}
-${navBotones(`<button type="button" class="btn aq" id="vjLlegue">Ya llegué</button>`)}
+${navBotones(`<button type="button" class="btn aq" id="vjLlegue"><span style="display:block;line-height:1.2"><span style="display:block">Arribar</span><small style="display:block;font:600 13px Barlow,sans-serif;letter-spacing:0;margin-top:2px">Ya llegué</small></span></button>`)}
 <p style="margin:18px 0 0;font-size:15px"><span class="mut">Hacia</span> <strong>${esc(v.destino.n)}</strong></p>
 <p style="margin:4px 0 0;font-size:15px"><span class="mut">Llegada prevista:</span> <strong id="vjPrev"></strong> <button type="button" id="vjCam" style="min-height:44px;padding:0 8px;background:none;border:0;color:var(--aqua);text-decoration:underline;font:600 15px Barlow,sans-serif;cursor:pointer">Cambiar</button></p>
 <div id="vjAv"></div>
@@ -1386,7 +1386,7 @@ const VIAJE = (() => {
   const pantalla = async () => { try { if (!luz && navigator.wakeLock && !document.hidden) { const l = await navigator.wakeLock.request('screen'); if (id == null) return l.release(); luz = l; l.addEventListener('release', () => { luz = null; }); } } catch (e) {} };
   const prende = () => { if (!v || document.hidden || !navigator.geolocation) return; if (id == null) id = navigator.geolocation.watchPosition(punto, falla, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 }); pantalla(); };
   const apaga = () => { if (id != null) navigator.geolocation.clearWatch(id); id = null; if (luz) luz.release().catch(() => {}); luz = null; };
-  const fin = () => { apaga(); v = null; ls.set('wa_viaje', null); avisa(); };
+  const fin = () => { apaga(); v = null; BOTES.aplica(S.datos); ls.set('wa_viaje', null); avisa(); };
   /* un celular quieto puede no mandar posiciones nuevas: cada minuto se pide una */
   /* el servidor les avisa a los elegidos; si no hay señal se reintenta, y a quien ya le llegó no se le repite */
   let avisando = false;
@@ -1422,12 +1422,11 @@ const VIAJE = (() => {
   setInterval(pulso, 20000); setTimeout(() => { if (v && S.token) { prende(); pulso(); } }, 1500);
   return {
     get v() { return v; }, link, barra, enviar, tarde, oir: f => { oyente = f; },
-    async iniciar(d, tz, minutos, con, vg, bita) {
-      const bt = BOTES.elegido();
+    async iniciar(d, tz, minutos, con, vg, bita, bt) {
       const r = await api('appViajeIniciar', S.token, { destino: { n: d.n, lat: d.lat, lon: d.lon }, ruta: tz.pts.map(p => [+p.lat.toFixed(4), +p.lon.toFixed(4)]), minutos, con: { gente: con.gente.map(x => x.id), contactos: con.contactos.map(c => c.cel) }, bote: (bt || {}).id || '', llegada: !!vg, comunidad: !!(vg && vg.com) });
       if (!r.ok) throw new Error(r.error || 'No pudimos empezar. Intenta de nuevo.');
-      v = { clave: r.clave, bita: bita ? bita.ref : '', bote: bt ? { id: bt.id, nombre: bt.nombre, eslora: bt.eslora, matricula: bt.matricula } : null, destino: { n: d.n, lat: d.lat, lon: d.lon }, pts: tz.pts.map(p => ({ lat: p.lat, lon: p.lon })), agua: !!tz.agua, inicio: Date.now(), llega: Date.now() + minutos * 6e4, cola: [], ult: null, envio: 0, gente: con.gente.map(x => x.nombre), vigila: r.vigila || null, avisa: vg ? vg.nombres : [], avisar: con.gente.length + con.contactos.filter(c => c.correo).length > 0 };
-      guarda(); prende(); if (S.fix && Date.now() - S.fix.visto < 15000) punto(S.fix); pulso(); track('viaje-iniciar');   // pulso: un celular quieto puede no mandar posiciones nuevas
+      v = { clave: r.clave, bita: bita ? bita.ref : '', bote: bt ? { id: bt.id, cap: bt.cap, nombre: bt.nombre, eslora: bt.eslora, matricula: bt.matricula } : null, destino: { n: d.n, lat: d.lat, lon: d.lon }, pts: tz.pts.map(p => ({ lat: p.lat, lon: p.lon })), agua: !!tz.agua, inicio: Date.now(), llega: Date.now() + minutos * 6e4, cola: [], ult: null, envio: 0, gente: con.gente.map(x => x.nombre), vigila: r.vigila || null, avisa: vg ? vg.nombres : [], avisar: con.gente.length + con.contactos.filter(c => c.correo).length > 0 };
+      BOTES.aplica(S.datos); guarda(); prende(); if (S.fix && Date.now() - S.fix.visto < 15000) punto(S.fix); pulso(); track('viaje-iniciar');   // pulso: un celular quieto puede no mandar posiciones nuevas
     },
     /* devuelven true si salió y false si quedó guardado para cuando haya señal */
     async terminar(llego) { try { await cerrarViaje(llego); return true; } catch (e) { if (!e.red || !llego || !v) throw e; v.pend = { llego: true }; guarda(); avisa(); return false; } },
@@ -1631,11 +1630,12 @@ V.gente.mount = async () => {
   if (Date.now() - (GENTE.t || 0) > 15000) { GENTE.t = Date.now(); const a = JSON.stringify(miGente()); try { await GENTE.traer(); } catch (e) { return; } if (location.hash === '#/gente' && JSON.stringify(miGente()) !== a && !document.querySelector('.modal')) render(); }
 };
 /* Antes de compartir se elige a quién avisar y se dice qué se comparte y hasta cuándo */
-function zarpar(d, tz, minutos, sinBote) {
-  const bt = BOTES.elegido(); if (!bt && !sinBote && !BOTES.otro) return BOTES.elegir(b => { if ($('#tB') && b) $('#tB').textContent = b.nombre; zarpar(d, tz, minutos, !b); }, true);
+function zarpar(d, tz, minutos, sinBote, cap) {
+  const elige = () => BOTES.elegir(b => { if ($('#tB') && b) $('#tB').textContent = b.nombre; zarpar(d, tz, minutos, !b, b && b.cap ? b : null); }, true);
+  const bt = cap || (sinBote ? null : BOTES.elegido()); if (!bt && !sinBote && !BOTES.otro) return elige();
   modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">¿A quién le avisamos?</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
   <p class="mut" style="margin:8px 0 0;font-size:15px;line-height:1.45">Verán en vivo hacia dónde vas y por dónde vas. Si activas el SOS, les avisamos a ellos y a tus contactos de emergencia.</p>
-  ${bt ? `<p class="row" style="margin:10px 0 0;gap:8px;font-size:15px">${ic('bote','var(--aqua)',20)}<span><span>Vas en</span> <strong translate="no">${esc(bt.nombre)}</strong></span></p>` : ''}<div id="vjA" style="margin-top:8px"></div><div id="vjMas"></div><div id="vjVg"></div>${BITA.viaje.caja(bt)}
+  ${bt ? `<p class="row" style="margin:10px 0 0;gap:8px;font-size:15px">${ic('bote','var(--aqua)',20)}<span><span>Vas en</span> <strong translate="no">${esc(bt.nombre)}</strong></span>${BITA.viaje.lleva().length ? '<button type="button" id="vjOtro" style="margin-left:auto;background:none;border:none;min-height:44px;padding:0 4px;font:inherit;font-weight:700;color:var(--aqua);cursor:pointer">Cambiar</button>' : ''}</p>` : ''}<div id="vjA" style="margin-top:8px"></div><div id="vjMas"></div><div id="vjVg"></div>${BITA.viaje.caja(bt)}
   <details class="det" style="margin-top:6px"><summary><span>Qué comparto y hasta cuándo</span></summary><ul style="margin:4px 0 8px;padding-left:20px;line-height:1.5;font-size:14px"><li>Verán tu nombre, tu bote, tu destino, por dónde vas y a qué velocidad.</li><li>Quien tenga el enlace puede verlo. Mándalo solo a quien le tengas confianza.</li><li>Se apaga cuando toques “Ya llegué”. Si se te olvida, vence 24 horas después de tu última posición o de la hora de llegada.</li></ul></details>
   <div class="row" style="margin-top:14px;gap:12px;align-items:flex-start;background:var(--ink2);border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px">${ic('mira','var(--gold)')}<p style="margin:0;flex:1;font-size:14px;line-height:1.4">Deja la app abierta y la pantalla encendida. Si la cierras o te quedas sin señal, verán tu última posición y hace cuánto fue.</p></div>
   <button class="btn aq w" id="vjYa" style="margin-top:16px">Zarpar</button>`, m => {
@@ -1654,9 +1654,10 @@ function zarpar(d, tz, minutos, sinBote) {
       vj.innerHTML = `<div class="cd" style="margin-top:12px;padding:12px 14px"><strong style="display:block">Llegas hacia las ${hora12(ll)}</strong><p style="margin:4px 0 0;font-size:14px;line-height:1.45">${q.length ? `A esa hora te preguntamos si llegaste. Si a las ${hora12(ll + vg.ale * 6e4)} no has respondido, les avisamos con tu última posición a: <span translate="no">${esc(nombresTxt(q))}</span>.` : 'A esa hora te preguntamos si llegaste. No tenemos a quién avisarle si no respondes: <a href="#/contactos" data-close style="color:var(--aqua)">registra un contacto con correo</a>.'}</p>${RT.ap ? '<p class="mut" style="margin:8px 0 0;font-size:14px;line-height:1.45">Es una hora aproximada, porque no sabemos la velocidad de tu bote. Si vas más lento, toca “Me demoro más” durante el viaje.</p>' : ''}${em ? `<label class="row" style="margin-top:10px;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="vjCom"${com ? ' checked' : ''} style="width:22px;height:22px;flex-shrink:0;accent-color:var(--aqua)"><span style="font-size:14px;line-height:1.4">Después de eso, un contacto de emergencia puede pedir ayuda a todos los usuarios de la app, con mi nombre, mi bote y mi última posición.</span></label>` : ''}</div>`;
       const c = vj.querySelector('#vjCom'); if (c) c.onchange = () => { com = c.checked; }; };
     pinta(); if (S.datos) GENTE.traer().then(() => caja.isConnected && pinta()).catch(() => {}); GENTE.agregar(m.querySelector('#vjMas'), pinta);
+    const ot = m.querySelector('#vjOtro'); if (ot) ot.onclick = () => { m.remove(); elige(); };
     BITA.viaje.montar(m, bt); const b = m.querySelector('#vjYa'); b.onclick = async () => {
       const bita = BITA.viaje.leer(m, bt); if (bita === false) return; b.disabled = true; b.textContent = 'Preparando tu viaje…';
-      try { const p = await posicion(12000) || (S.posNo ? null : await posicion(7000, true)); if (!p) { m.remove(); return sinPermiso(); } const l = lista(), si = l.filter(x => marca[x.k]); await VIAJE.iniciar(d, tz, minutos, { gente: si.filter(x => x.g).map(x => x.g), contactos: si.filter(x => x.c).map(x => x.c) }, vg ? { com: com && l.some(x => x.c), nombres: quienes() } : null, bita); BITA.viaje.sale(bita, d.n); ls.set('wa_viaje_com', com); ls.set('wa_viaje_con', l.map(x => (marca[x.k] ? '' : '-') + x.k)); m.remove(); location.hash = '#/viaje'; }
+      try { const p = await posicion(12000) || (S.posNo ? null : await posicion(7000, true)); if (!p) { m.remove(); return sinPermiso(); } const l = lista(), si = l.filter(x => marca[x.k]); await VIAJE.iniciar(d, tz, minutos, { gente: si.filter(x => x.g).map(x => x.g), contactos: si.filter(x => x.c).map(x => x.c) }, vg ? { com: com && l.some(x => x.c), nombres: quienes() } : null, bita, bt); BITA.viaje.sale(bita, d.n); ls.set('wa_viaje_com', com); ls.set('wa_viaje_con', l.map(x => (marca[x.k] ? '' : '-') + x.k)); m.remove(); location.hash = '#/viaje'; }
       catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Zarpar'; } }; });
 }
 /* "Me demoro más": nueva hora de llegada */
@@ -1682,7 +1683,7 @@ function montarViaje(v) {
   $('#vjWa').onclick = () => manda('');
   document.querySelectorAll('[data-vjc]').forEach(b => b.onclick = () => manda(telWa(contactosTel()[+b.dataset.vjc].cel)));
   $('#vjCopia').onclick = async () => { try { await navigator.clipboard.writeText(VIAJE.link()); toast('Enlace copiado.'); } catch (e) { modal(`<h2 class="disp" style="margin:0;font-size:18px">Copia este enlace</h2><input class="in" readonly value="${esc(VIAJE.link())}"><button class="btn w" data-close style="margin-top:12px">Listo</button>`, m => m.querySelector('input').select()); } };
-  const cierra = (b, llego) => async () => { const t = b.textContent; b.disabled = true; b.textContent = 'Cerrando…'; const bi = llego && v.bita; try { if (!await VIAJE.terminar(llego)) { b.disabled = false; b.textContent = t; return; } toast(llego ? '¡Bienvenido a puerto! Ya no se ve tu ubicación.' : 'Dejaste de compartir tu ubicación.'); if (bi) BITA.viaje.llega(bi); else location.hash = '#/'; } catch (e) { toast(e.message); b.disabled = false; b.textContent = t; } };
+  const cierra = (b, llego) => async () => { const t = b.innerHTML; b.disabled = true; b.textContent = 'Cerrando…'; const bi = llego && v.bita; try { if (!await VIAJE.terminar(llego)) { b.disabled = false; b.innerHTML = t; return; } toast(llego ? '¡Bienvenido a puerto! Ya no se ve tu ubicación.' : 'Dejaste de compartir tu ubicación.'); if (bi) BITA.viaje.llega(bi); else location.hash = '#/'; } catch (e) { toast(e.message); b.disabled = false; b.innerHTML = t; } };
   $('#vjLlegue').onclick = cierra($('#vjLlegue'), true); $('#vjPara').onclick = cierra($('#vjPara'), false); $('#vjCam').onclick = masTiempo;
   VIAJE.oir(est); est();
 }
