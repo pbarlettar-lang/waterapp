@@ -142,7 +142,7 @@ const PUNTOS = (() => {
   function ver(id, luego) {
     const p = todos().find(x => x.id === id); if (!p) return;
     const adm = S.datos.usuario.admin;
-    modal(`${cabeza('Punto en el mapa')}<div style="margin-top:14px">${ficha(p)}</div>${tira(p)}
+    modal(`${cabeza('Punto en el mapa')}<div style="margin-top:14px">${ficha(p)}</div>${p.t === 'peligro' ? '' : `<button type="button" class="btn aq w" id="pIr" style="margin-top:14px">${ic('route', '#10303d', 18)}<span>Ir hacia allá</span></button>`}${tira(p)}
     ${p.espera ? '<p class="mut" style="margin:12px 0 0;font-size:14px">Se publica cuando vuelva la señal</p>' : `<div class="row" style="gap:10px;margin-top:12px;align-items:center">${ic('user', 'var(--aqua)', 22)}<span style="flex:1;min-width:0;font-size:15px"><span>Lo puso</span> ${p.u ? `<a href="#/crew/${esc(p.u)}" data-close style="color:var(--aqua);font-weight:700" translate="no">${esc(p.q)}</a>` : `<strong translate="no">${esc(p.q)}</strong>`}${p.pj ? `<span class="mut" style="display:block;font-size:13px"><span>${JUEGO.nivelDe(p.pj)}</span> · <span>${p.pj} puntos</span></span>` : ''}</span><span class="mut" style="font-size:14px">${fecha(p.f)}</span></div>`}
     <p class="mut" style="margin:8px 0 0;font-size:14px">${coordTxt(p)}</p>
     ${p.espera ? '' : `<div style="margin-top:12px;background:var(--ink2);border-radius:14px;padding:12px 14px"><div class="row" style="justify-content:space-between;gap:10px"><strong style="font-size:15px">${p.mio ? 'Así lo califican' : p.mv ? 'Tu calificación' : '¿Te sirvió este punto?'}</strong><span class="mut" style="font-size:14px;white-space:nowrap">${p.v ? `<span>${p.c}</span> de 5 · ${p.v} ${p.v === 1 ? 'voto' : 'votos'}` : 'Sin calificar'}</span></div>${p.mio ? '' : `<div class="row" id="pVota" style="justify-content:center;gap:4px;margin-top:6px">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ${n === 1 ? 'ancla' : 'anclas'}" style="width:46px;height:46px;border:none;background:transparent;cursor:pointer">${ANCLA(32, n <= p.mv ? '#f5c451' : '#777')}</button>`).join('')}</div>`}</div>`}
@@ -152,7 +152,8 @@ const PUNTOS = (() => {
     ${p.mio || p.yaRep || p.espera ? (p.yaRep ? '<p style="margin:14px 0 0;font-size:14px">Ya nos avisaste. Gracias, lo vamos a revisar.</p>' : '') : `<form id="fRep" hidden><label class="f">¿Qué está mal? (opcional)<textarea class="in" name="x" maxlength="200" placeholder="Ej. Ya no está, o queda más al norte"></textarea></label><button class="btn aq w" style="margin-top:12px">Enviar aviso</button></form><button type="button" class="btn sec w" id="pRep" style="margin-top:14px">Este punto está mal</button>`}
     ${p.mio || adm ? '<button type="button" class="btn sec w" id="pQuita" style="margin-top:10px">Quitar del mapa</button>' : ''}`, m => {
       document.activeElement && document.activeElement.blur();
-      const r = m.querySelector('#pRep'), f = m.querySelector('#fRep'), q = m.querySelector('#pQuita'), fo = m.querySelector('#pFoto');
+      const r = m.querySelector('#pRep'), f = m.querySelector('#fRep'), q = m.querySelector('#pQuita'), fo = m.querySelector('#pFoto'), ir = m.querySelector('#pIr');
+      if (ir) ir.onclick = () => irHacia({ n: nombre(p), lat: p.lat, lon: p.lon }, ir);   // a un peligro no se le ofrece ruta
       pideFotos(m); m.querySelectorAll('[data-ft]').forEach(x => x.onclick = () => { m.remove(); verFoto(p, x.dataset.ft, luego); });
       if (fo) setTimeout(() => fo.blur());   // modal() enfoca el primer campo
       if (fo) fo.onchange = async () => { const a = fo.files[0]; if (!a) return; const s = fo.previousElementSibling, antes = s.textContent; s.textContent = 'Preparando la foto…'; try { const x = await CREW.achicar(a); if (m.isConnected) { m.remove(); subirFoto(p, x, luego); } } catch (e) { toast('No pudimos abrir esa foto. Prueba con otra.'); s.textContent = antes; fo.value = ''; } };
@@ -189,6 +190,7 @@ const PUNTOS = (() => {
   }
 
   /* pantalla de administradores: primero los reportados */
+  let alLlegar = null;
   const vista = () => S.datos.usuario.admin ? `${cab('Puntos del mapa', 'perfil')}<div class="pad" id="ptAdm"><div class="empty">Cargando los puntos…</div></div>` : `${cab('Puntos del mapa', 'mapa')}<div class="empty">Solo los administradores pueden ver esta lista.</div>`;
   vista.mount = async () => {
     if (!S.datos.usuario.admin) return; const C = $('#ptAdm');
@@ -203,8 +205,11 @@ const PUNTOS = (() => {
       C.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => ver(b.dataset.ver, pintaLista));
       C.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await api('appPuntoOk', S.token, b.dataset.ok); if (!r.ok && !r.falta) throw new Error(r.error); await traer(true); pintaLista(); } catch (e) { toast(e.message); b.disabled = false; } });
     };
+    alLlegar = pintaLista;
     try { if (pide) await pide.catch(() => {}); await traer(true); } catch (e) { toast(e.message); }
     pintaLista();
   };
-  return { capa, registrar, vista, abrir, lista, tipo: k => T[k] || T.otro };
+  /* los administradores: lo que faltaba (base.js) */
+  const completa = r => { const d = datos(); d.lista = r.lista; guarda(); repinta(); if (alLlegar) alLlegar(); };
+  return { completa, capa, registrar, vista, abrir, lista, tipo: k => T[k] || T.otro };
 })();

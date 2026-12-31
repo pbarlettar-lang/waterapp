@@ -239,7 +239,7 @@ const APRENDE = (() => {
 
   /* ---------- tarjeta de Inicio: los 3 primeros capitanes ---------- */
   /* Se guarda lo último visto para pintarla al instante; se vuelve a pedir pasados 10 minutos. */
-  const guardarTop = () => { if (NUBE && NUBE.top) ls.set('wa_top3', NUBE.top.filter(x => x.cap).slice(0, 3).map(x => ({ nombre: x.nombre, estrellas: x.estrellas }))); };
+  const guardarTop = () => { if (NUBE && NUBE.top) ls.set('wa_top3', NUBE.top.filter(x => x.cap).slice(0, 3).map(x => ({ nombre: x.nombre, estrellas: x.estrellas }))); if (NUBE) ls.set('wa_top3_t', { c: clave(), t: Date.now() }); };
   const MEDALLA = [['#f5c451', '#10303d'], ['#d5dde0', '#10303d'], ['#d9925a', '#10303d']];
   const top3 = () => {
     const l = ls.get('wa_top3', []);
@@ -252,7 +252,7 @@ const APRENDE = (() => {
 <span style="display:block;margin-top:14px;text-align:center;font-weight:700;font-size:15px;color:var(--aqua)">${l.length ? 'Haz un curso y gana estrellas' : 'Estrena el top: haz un curso'} →</span></a>`;
   };
   const montarTop3 = async () => {
-    if (Date.now() - nubeT < 10 * 60e3) return;
+    const g = ls.get('wa_top3_t', null), e = Date.now() - (g && g.c === clave() ? g.t : nubeT); if (e >= 0 && e < 10 * 60e3) return;
     await sincronizar();
     const el = $('#top3'); if (el) el.innerHTML = top3();
   };
@@ -324,5 +324,5 @@ ${r == null ? '' : `<button class="btn w" id="apSig" style="margin-top:18px;min-
     };
     const o = $('#apOtra'); if (o) o.onclick = () => { E.ex = nuevoExamen(c); pintar(); };
   };
-  return { top3, montarTop3, vista, montar, abierto, total, estrella, titulo: id => (CURSOS.find(c => c.id === id) || { titulo: '' }).titulo };
+  return { cursos: () => CURSOS.map(c => ({ id: c.id, titulo: c.titulo, sub: c.sub, palabras: (c.lecciones || []).map(l => l[1] || '').join(' ') })), dibujo: id => D[id], top3, montarTop3, vista, montar, abierto, total, estrella, titulo: id => (CURSOS.find(c => c.id === id) || { titulo: '' }).titulo };
 })();

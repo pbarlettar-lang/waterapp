@@ -53,6 +53,8 @@ function zarpesPara_(u) {
   });
 }
 const zarpesOk_ = u => ({ ok: true, zarpes: zarpesPara_(u) });
+/** Con la base de datos prendida (Base.gs), appCrew llega de allá sin zarpes: dicen cuándo alguien no está en su casa y no deben quedar en copias de seguridad. La app los pide aquí aparte. */
+function appZarpes(token) { return conSesion_(token, u => crewCerrada_() ? CREW_ERR.cer : zarpesOk_(u)); }
 /** Busca uno que esta persona pueda ver y le pasa a fn la hoja, el número de fila y el zarpe, con el candado tomado. */
 function zarpeEn_(u, id, fn) {
   const c = zarpeCon_(u);

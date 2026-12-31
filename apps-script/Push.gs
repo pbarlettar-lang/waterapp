@@ -85,7 +85,7 @@ function appPushUltimo(endpoint) {
   };
   let ch = null; try { ch = chatAvisoDe_(sub[1]); } catch (e) { console.error(e); }   // los mensajes van aparte (CrewChat.gs)
   if (ch && (!r || hora(ch.ms) >= String(r[1]))) { const u = urgente(); return { ok: true, aviso: u ? aviso(u) : ch.aviso }; }
-  if (r && /^(Crew|Mar$)/.test(r[5])) r = urgente() || r;
+  if (r && (/^(Crew|Mar$)/.test(r[5]) || String(r[8]) === 'Bitácora')) r = urgente() || r;
   return { ok: true, aviso: r ? (String(r[5]) === 'Mar' ? mar : aviso(r)) : null };
 }
 

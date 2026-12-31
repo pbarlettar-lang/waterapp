@@ -98,6 +98,13 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px;white-space:nowrap}
 @media(max-width:560px){.somos .fila{gap:12px;padding:14px 0 16px}.somos .dato{flex-direction:column;align-items:flex-start;gap:6px;font-size:14px}.somos .dato span{max-width:none}.somos b{font-size:44px}.somos img{width:38px}}
 .pronto-box{display:flex;gap:12px;align-items:flex-start;background:#2e2e2e;color:#dfd7cd;border-left:6px solid oklch(87.9% .163 137.5);border-radius:16px;padding:14px 16px;margin:18px 0;font-size:15px;line-height:1.45}
 .pronto-box b{display:block;font:800 15px Inter,sans-serif;color:oklch(87.9% .163 137.5);letter-spacing:.03em;margin-bottom:2px}
+/* lo que no es indispensable queda plegado: la página es más corta y nada se pierde */
+.mas>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 14px;border:1.5px dashed currentColor;font:600 15px Inter,sans-serif}
+.mas>summary::-webkit-details-marker{display:none}.mas>summary::after{content:"+";font-size:24px;line-height:1}.mas[open]>summary::after{content:"–"}
+.mas-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding-top:14px}
+#tips .mas,#eventos .mas{margin-top:18px}#eventos .mas>summary{color:#dfd7cd}
+#fReg .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.mas-in{grid-template-columns:1fr}}
 </style>
 <a class="somos" href="#afiliate"><div class="fila"><span class="ya-somos">Ya somos</span><div class="dato"><b id="nAfiliados">125</b><span>en la familia Water Pro</span></div><img src="marca/aleta.svg" alt="" width="46" height="26"><div class="dato"><b id="nProveedores">16</b><span>proveedores a bordo</span></div><u>Únete →</u></div></a>
 
@@ -115,6 +122,54 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px;white-space:nowrap}
   </div>
 <span class="ola" aria-hidden="true"></span>
 </header>
+
+<section id="afiliate" class="band">
+  <div class="wrap form-grid">
+    <div>
+      <span class="kick">Es gratis</span><h2>Únete a la familia Water Pro</h2>
+      <p>Crea tu cuenta en un minuto y recibe tu número de fundador.</p>
+<div class="pronto-box" role="note"><div><b>Próximamente gran lanzamiento</b>Tú entras antes que nadie.</div></div>
+    </div>
+    <div>
+      <div id="notaCapitan" hidden style="background:#333;color:#dfd7cd;padding:14px 16px;margin-bottom:14px;font-size:16px;line-height:1.45"><b style="color:#00bae4;font-size:18px">¡Capitán, bienvenido!</b><br><b>Paso 1:</b> crea tu cuenta aquí (1 minuto).<br><b>Paso 2:</b> te llevamos directo a tu perfil de capitán para subir tu foto y tu licencia.<br><a href="/app/#/capitanes/unirme" style="color:#00bae4;font-weight:700">¿Ya tienes cuenta? Entra aquí →</a></div>
+      <form id="fReg" novalidate>
+        <div class="full persona-nota" role="note"><b>👤 Usa tu nombre, no el de tu empresa.</b> <span>Tu negocio lo inscribes después, en la app.</span></div>
+        <div class="full dos"><label>Nombre<input id="nombre" name="nombre" autocomplete="given-name" required></label>
+        <label>Apellido<input id="apellido" name="apellido" autocomplete="family-name" required></label></div>
+        <label>Celular (WhatsApp)<input id="celular" name="celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="+57 300 000 0000" required></label>
+        <label>Correo<input id="correo" name="correo" type="email" autocomplete="email" required></label>
+        <div class="full dos"><label>País<select id="pais" name="pais" required></select></label>
+        <label>Ciudad<input id="ciudad" name="ciudad" autocomplete="address-level2" required></label></div>
+        <fieldset class="full">
+          <legend>¿Cómo vives el agua?</legend>
+          <div class="chips" id="perfiles"></div>
+        </fieldset>
+        <details class="full mas"><summary>Más sobre ti (opcional)</summary><div class="mas-in">
+        <label>¿Tienes embarcación?<select id="embarcacion" name="embarcacion"><option value="">Elige una opción</option><option>Sí, propia</option><option>Comparto una</option><option>No, pero quiero tener</option><option>No</option></select></label>
+        <label>Tipo de embarcación (opcional)<input id="tipoEmb" name="tipoEmb" placeholder="Lancha 24 pies, velero, jet ski…"></label>
+        <label class="full">¿Cómo te enteraste de Water App?<select id="fuente" name="fuente"><option value="">Elige una opción</option><option>Instagram</option><option>WhatsApp</option><option>Un amigo me invitó</option><option>Marina o club náutico</option><option>Evento</option><option>Otro</option></select></label>
+        <label class="full check"><input type="checkbox" id="okVoluntario" name="okVoluntario"><span>Quiero ser voluntario de la Fundación Water Pro.</span></label>
+        </div></details>
+        <div class="full" id="autoriza"><h3 style="margin:8px 0 14px;font-size:20px">Tu permiso, una sola vez</h3><div id="auCaja"></div></div>
+        <p class="err full" id="errReg" role="alert"></p>
+        <div class="full"><button class="btn" id="bReg" type="button" style="width:100%">Acepto todo y subo a bordo</button><button class="btn alt" id="bElegir" type="button" style="width:100%;margin-top:10px;color:var(--deep);border-color:var(--deep)">Escoger qué acepto</button></div>
+      </form>
+      <div id="exito" hidden>
+        <h3>¡Bienvenido a bordo, <span id="exNombre"></span>!</h3>
+        <p>Tu número de fundador es</p>
+        <div class="num" id="exNum"></div>
+        <div class="share"><a class="btn" id="bApp" href="/app/" style="background:#00bae4;width:100%;text-align:center">Entrar a la app ahora →</a></div>
+        <p id="exAuto" role="status" style="font-size:15px"></p>
+        <p>Tu código de socio: <strong id="exCod"></strong>. Comparte tu enlace e invita a tu tripulación: <span id="exRef"></span></p>
+        <div class="share"><input id="exLink" readonly aria-label="Tu enlace para invitar"><button class="btn" id="bCopiar" type="button">Copiar enlace</button></div>
+        <div class="share"><button class="btn" id="bHistoria" type="button" style="background:#88e874">Compártelo en tu historia</button></div>
+        <div class="persona-nota" style="margin-top:16px"><b>🏢 ¿Tienes un negocio?</b> Ya con tu cuenta, inscríbelo como proveedor: <a href="/app/#/directorio/inscribir" style="font-weight:700;color:#0b6f93">Inscribir mi empresa →</a></div>
+        <p style="font-size:15px">Síguenos en Instagram para enterarte primero del gran lanzamiento: <a href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="font-weight:700">@waterprofest</a></p>
+        <div class="pronto-box" role="note" style="text-align:left"><div><b>Próximamente gran lanzamiento</b>Como eres de la familia Water Pro, ya estás adentro antes que nadie. Algunas partes aún las estamos terminando: cuéntanos qué te hace falta en el Buzón de sugerencias de la app.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section id="app" class="band">
   <div class="wrap">
@@ -268,6 +323,7 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px;white-space:nowrap}
       <span class="kick">Seguridad</span><h2>Tips de navegación del Capitán Monkey</h2>
     </div>
     <div class="tips-g" id="tipsG"></div>
+    <details class="mas"><summary>Ver los otros 6 tips</summary><div class="tips-g" id="tipsM"></div></details>
     <div class="sos"><b>Emergencia en el mar</b><span>Radio VHF canal 16</span><span>Armada de Colombia: línea 146</span><span>Emergencias: 123</span></div>
   </div>
 </section>
@@ -293,8 +349,8 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px;white-space:nowrap}
     <div class="ev-intro">
       <span class="kick">Agenda</span><h2>Los mejores eventos náuticos</h2>
     </div>
-    <ul class="evs" id="evs"></ul>
-    <p class="nota">Fechas de 2027 por confirmar con cada organizador.</p>
+    <details class="mas"><summary>Ver toda la agenda</summary><ul class="evs" id="evs"></ul>
+    <p class="nota">Fechas de 2027 por confirmar con cada organizador.</p></details>
   </div>
 </section>
 
@@ -326,51 +382,6 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px}
 .btn.alt{background:#fff;color:var(--deep)}
 @media(max-width:760px){.form-grid{grid-template-columns:1fr}form{grid-template-columns:1fr}}
 </style>
-<section id="afiliate" class="band">
-  <div class="wrap form-grid">
-    <div>
-      <span class="kick">Es gratis</span><h2>Únete a la familia Water Pro</h2>
-      <p>Crea tu cuenta en un minuto y recibe tu número de fundador.</p>
-<div class="pronto-box" role="note"><div><b>Próximamente gran lanzamiento</b>Tú entras antes que nadie.</div></div>
-    </div>
-    <div>
-      <div id="notaCapitan" hidden style="background:#333;color:#dfd7cd;padding:14px 16px;margin-bottom:14px;font-size:16px;line-height:1.45"><b style="color:#00bae4;font-size:18px">¡Capitán, bienvenido!</b><br><b>Paso 1:</b> crea tu cuenta aquí (1 minuto).<br><b>Paso 2:</b> te llevamos directo a tu perfil de capitán para subir tu foto y tu licencia.<br><a href="/app/#/capitanes/unirme" style="color:#00bae4;font-weight:700">¿Ya tienes cuenta? Entra aquí →</a></div>
-      <form id="fReg" novalidate>
-        <div class="full persona-nota" role="note"><b>👤 Usa tu nombre, no el de tu empresa.</b> <span>Tu negocio lo inscribes después, en la app.</span></div>
-        <label>Nombre<input id="nombre" name="nombre" autocomplete="given-name" required></label>
-        <label>Apellido<input id="apellido" name="apellido" autocomplete="family-name" required></label>
-        <label>Celular (WhatsApp)<input id="celular" name="celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="+57 300 000 0000" required></label>
-        <label>Correo<input id="correo" name="correo" type="email" autocomplete="email" required></label>
-        <label>País<select id="pais" name="pais" required></select></label>
-        <label>Ciudad<input id="ciudad" name="ciudad" autocomplete="address-level2" required></label>
-        <fieldset class="full">
-          <legend>¿Cómo vives el agua?</legend>
-          <div class="chips" id="perfiles"></div>
-        </fieldset>
-        <label>¿Tienes embarcación?<select id="embarcacion" name="embarcacion"><option value="">Elige una opción</option><option>Sí, propia</option><option>Comparto una</option><option>No, pero quiero tener</option><option>No</option></select></label>
-        <label>Tipo de embarcación (opcional)<input id="tipoEmb" name="tipoEmb" placeholder="Lancha 24 pies, velero, jet ski…"></label>
-        <label class="full">¿Cómo te enteraste de Water App?<select id="fuente" name="fuente"><option value="">Elige una opción</option><option>Instagram</option><option>WhatsApp</option><option>Un amigo me invitó</option><option>Marina o club náutico</option><option>Evento</option><option>Otro</option></select></label>
-        <label class="full check"><input type="checkbox" id="okVoluntario" name="okVoluntario"><span>Quiero ser voluntario de la Fundación Water Pro.</span></label>
-        <div class="full" id="autoriza"><h3 style="margin:8px 0 14px;font-size:20px">Tu permiso, una sola vez</h3><div id="auCaja"></div></div>
-        <p class="err full" id="errReg" role="alert"></p>
-        <div class="full"><button class="btn" id="bReg" type="button" style="width:100%">Acepto todo y subo a bordo</button><button class="btn alt" id="bElegir" type="button" style="width:100%;margin-top:10px;color:var(--deep);border-color:var(--deep)">Escoger qué acepto</button></div>
-      </form>
-      <div id="exito" hidden>
-        <h3>¡Bienvenido a bordo, <span id="exNombre"></span>!</h3>
-        <div class="pronto-box" role="note" style="text-align:left"><div><b>Próximamente gran lanzamiento</b>Como eres de la familia Water Pro, ya estás adentro antes que nadie. Algunas partes aún las estamos terminando: cuéntanos qué te hace falta en el Buzón de sugerencias de la app.</div></div>
-        <p>Tu número de fundador es</p>
-        <div class="num" id="exNum"></div>
-        <p>Tu código: <strong id="exCod"></strong>. Comparte tu enlace e invita a tu tripulación: <span id="exRef"></span></p>
-        <div class="share"><input id="exLink" readonly aria-label="Tu enlace para invitar"><button class="btn" id="bCopiar" type="button">Copiar enlace</button></div>
-        <div class="share"><button class="btn" id="bHistoria" type="button" style="background:#88e874">Compártelo en tu historia</button></div>
-        <div class="persona-nota" style="margin-top:16px"><b>🏢 ¿Tienes un negocio?</b> Ya con tu cuenta, inscríbelo como proveedor: <a href="/app/#/directorio/inscribir" style="font-weight:700;color:#0b6f93">Inscribir mi empresa →</a></div>
-        <div class="share"><a class="btn" id="bApp" href="/app/" style="background:#00bae4">Entrar a la app ahora →</a></div>
-        <p style="font-size:15px">Síguenos en Instagram para enterarte primero del gran lanzamiento: <a href="https://www.instagram.com/waterprofest/" target="_blank" rel="noopener" style="font-weight:700">@waterprofest</a></p>
-        <p id="exAuto" style="font-size:14px;opacity:.85"></p>
-      </div>
-    </div>
-  </div>
-</section>
 
 <style>
 #capitan{background:#333333;color:#fff}
@@ -675,7 +686,7 @@ const ACCIONES = [
   {t:'01 · Preservación', d:'Madera náufraga convertida en señales.'},
   {t:'02 · Conciencia', d:'Menos plástico y basura en su lugar.'},
   {t:'03 · Seguridad', d:'Señales y educación para todos en el agua.'},
-  {t:'Súmate a una jornada', d:'Marca “voluntario” al registrarte.'}
+  {t:'Súmate a una jornada', d:'Marca “voluntario” en “Más sobre ti” al registrarte.'}
 ];
 $('acciones').innerHTML = ACCIONES.map(a => `<li><b>${a.t}</b><p>${a.d}</p></li>`).join('');
 
@@ -690,7 +701,8 @@ const TIPSNAV = [
   {t:'Mantenimiento al día', d:'Enjuaga el motor con agua dulce y revisa aceite, filtros y batería.'},
   {t:'Deja el mar mejor', d:'Trae tu basura y recoge la que encuentres.'}
 ];
-$('tipsG').innerHTML = TIPSNAV.map((x,i) => `<div class="tip"><span class="n">${i+1}</span><h3>${x.t}</h3><p>${x.d}</p></div>`).join('');
+const TIPH = TIPSNAV.map((x,i) => `<div class="tip"><span class="n">${i+1}</span><h3>${x.t}</h3><p>${x.d}</p></div>`);
+$('tipsG').innerHTML = TIPH.slice(0, 3).join(''); $('tipsM').innerHTML = TIPH.slice(3).join('');
 
 const EVENTOS = [
   {c:'Enero a marzo', l:'Cartagena', t:'Campeonato de Vela del Caribe', d:'Regatas en la bahía y travesías a las islas.', u:'https://www.eluniversal.com.co/deportes/2026/01/18/villano-y-oh-la-la-lideran-la-primera-valida-del-campeonato-de-vela-del-caribe/'},
@@ -701,7 +713,7 @@ const EVENTOS = [
 ];
 $('evs').innerHTML = EVENTOS.map(e => `<li class="${e.wp?'wp':''}"><div class="cuando">${e.c}<small>${e.l}</small></div><div><h3>${e.t}</h3><p>${e.d}</p>${e.u?`<a href="${e.u}" target="_blank" rel="noopener">${e.ver||'Ver fuente'}</a>`:''}</div></li>`).join('');
 
-$('evs').insertAdjacentHTML('beforebegin', `<a id="agenda-feria" href="https://cccartagena.com/events/feria-internacional-colombia-nautica-2027/" target="_blank" rel="noopener" style="display:block;margin:0 0 18px;border-radius:0;overflow:hidden;text-decoration:none;color:#fff;background:#333 linear-gradient(180deg,rgba(30,30,30,.25),rgba(30,30,30,.92)),url('https://cccartagena.com/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-25-at-5.09.37-PM.jpeg') center/cover;padding:26px 22px;min-height:220px;position:relative"><span style="position:absolute;top:16px;right:16px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.6);border-radius:0;padding:3px 10px">Destacado</span><span style="display:block;font-weight:800;font-family:Inter,sans-serif;font-size:13px;letter-spacing:.08em;color:#88e874;margin-top:70px">9 AL 12 DE JULIO 2027 · CARTAGENA</span><span style="display:block;font-weight:800;font-family:Inter,sans-serif;font-size:28px;line-height:1.05;margin-top:6px">Feria Internacional Colombia Náutica 2027</span><span style="display:inline-flex;margin-top:14px;color:#333;background:#00bae4;border-radius:0;padding:10px 18px;font-weight:700">Ver la feria →</span></a>`);
+$('evs').parentNode.insertAdjacentHTML('beforebegin', `<a id="agenda-feria" href="https://cccartagena.com/events/feria-internacional-colombia-nautica-2027/" target="_blank" rel="noopener" style="display:block;margin:0 0 18px;border-radius:0;overflow:hidden;text-decoration:none;color:#fff;background:#333 linear-gradient(180deg,rgba(30,30,30,.25),rgba(30,30,30,.92)),url('https://cccartagena.com/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-25-at-5.09.37-PM.jpeg') center/cover;padding:26px 22px;min-height:220px;position:relative"><span style="position:absolute;top:16px;right:16px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.6);border-radius:0;padding:3px 10px">Destacado</span><span style="display:block;font-weight:800;font-family:Inter,sans-serif;font-size:13px;letter-spacing:.08em;color:#88e874;margin-top:70px">9 AL 12 DE JULIO 2027 · CARTAGENA</span><span style="display:block;font-weight:800;font-family:Inter,sans-serif;font-size:28px;line-height:1.05;margin-top:6px">Feria Internacional Colombia Náutica 2027</span><span style="display:inline-flex;margin-top:14px;color:#333;background:#00bae4;border-radius:0;padding:10px 18px;font-weight:700">Ver la feria →</span></a>`);
 
 const PERFILES = ['Navegación / lancha','Vela','Surf','Kitesurf','Wingfoil','Paddle (SUP)','Buceo / snorkel','Pesca deportiva','Jet ski','Kayak','Soy proveedor náutico'];
 $('perfiles').innerHTML = PERFILES.map((p,i) => `<label><input type="checkbox" id="perf${i}" value="${p}">${p}</label>`).join('');
@@ -787,7 +799,7 @@ $('bReg').addEventListener('click', async () => {
   const aut = auElegir ? AUTORIZA.leer($('auCaja'), 'registro') : AUTORIZA.todo('registro');
   const v = id => $(id).value.trim();
   const perfiles = PERFILES.filter((p,i) => $('perf'+i).checked);
-  const d = {nombre:v('nombre'), apellido:v('apellido'), celular:v('celular'), correo:v('correo'), pais:v('pais'), ciudad:v('ciudad'), perfiles: perfiles.join(', '), embarcacion:v('embarcacion'), tipoEmb:v('tipoEmb'), fuente:v('fuente'), aut, okNoticias: aut.nov, okVoluntario:$('okVoluntario').checked, okLista: aut.com, ref: refDe};
+  const d = {nombre:v('nombre'), apellido:v('apellido'), celular:v('celular'), correo:v('correo'), pais:v('pais'), ciudad:v('ciudad'), perfiles: perfiles.join(', '), embarcacion:v('embarcacion'), tipoEmb:v('tipoEmb'), fuente:v('fuente'), aut, okNoticias: aut.nov, okVoluntario:$('okVoluntario').checked, okLista: aut.com, ref: refDe, directo: !ls.get('wa_token')};   // directo: la cuenta nueva entra sin código, salvo que en este celular ya haya otra cuenta abierta
   let err = '';
   if (!d.nombre || !d.apellido) err = 'Escribe tu nombre y apellido.';
   else if (/\b(s\.?\s?a\.?\s?s\.?|sas|ltda|s\.?a\.?|inc|llc|corp|boats?|marine|nautic[ao]?s?|n[aá]utica|tours?|concierge|group|grupo|club|charters?|yachts?|servicios|empresa|company|store|tienda)\b/i.test(d.nombre + ' ' + d.apellido)) err = 'Parece el nombre de una empresa. Tu cuenta es personal: escribe tu nombre y apellido. Tu negocio lo inscribes después en la app con “Inscribir mi empresa”.';
@@ -825,14 +837,15 @@ function mostrarExito(r){
   $('exCod').textContent = r.codigo;
   $('exRef').textContent = r.repetido ? 'ya tenías cuenta, aquí tienes tus datos.' : (r.referidos ? 'ya has invitado a ' + r.referidos + '.' : 'cada amigo que se una con tu enlace cuenta para ti.');
   $('exLink').value = r.link || '';
-  const url = '/app/?id=' + encodeURIComponent(r.correo || r.codigo || '') + (MODO_CAPITAN ? '#/capitanes/unirme' : '');
+  if (r.token) { ls.set('wa_token', r.token); ls.del('wa_cache'); ls.del('wa_pend'); delete r.token; r.dentro = true; }
+  const url = (r.dentro ? '/app/' : '/app/?id=' + encodeURIComponent(r.correo || r.codigo || '')) + (MODO_CAPITAN ? '#/capitanes/unirme' : '');
   if (MODO_CAPITAN) $('bApp').textContent = 'Seguir: mi perfil de capitán →';
   $('bApp').href = url;
   let n = 6; clearTimeout(tReg);
-  const tick = () => { $('exAuto').textContent = 'Te llevamos a la app en ' + n + ' s… allá te llega un código a tu correo para entrar.'; if (n-- <= 0) location.href = url; else tReg = setTimeout(tick, 1000); }; tick();
+  const tick = () => { $('exAuto').textContent = r.dentro ? 'Ya estás adentro. Abrimos la app en ' + n + ' s…' : 'Te llevamos a la app en ' + n + ' s… allá te llega un código a tu correo para entrar.'; if (n-- <= 0) location.href = url; else tReg = setTimeout(tick, 1000); }; tick();
   $('bHistoria').onclick = () => {
     // mientras comparte su historia no lo mandamos a la app
-    clearTimeout(tReg); $('exAuto').textContent = 'Cuando termines, toca "Entrar a la app ahora". Allá te llega un código a tu correo para entrar.';
+    clearTimeout(tReg); $('exAuto').textContent = r.dentro ? 'Cuando termines, toca "Entrar a la app ahora".' : 'Cuando termines, toca "Entrar a la app ahora". Allá te llega un código a tu correo para entrar.';
     if (window.HISTORIA) HISTORIA.abrir({ nombre: r.nombre, numero: r.numero, link: r.link });
   };
 }

@@ -23,10 +23,10 @@ const JUEGO = (() => {
   const nivel = t => NIV.reduce((a, x, i) => t >= x[1] ? i : a, 0), miles = n => Number(n).toLocaleString(window.WA_LANG === 'en' ? 'en-US' : 'es-CO', { useGrouping: 'always' });
   let D = null, t = 0, pide = null, reloj = 0, texto = '';
   const cod = () => S.datos && S.datos.usuario && S.datos.usuario.codigo;
-  const datos = () => { const c = cod(); if (!D || D.c !== c) { const g = ls.get('wa_juego', null); D = g && g.c === c ? g : { c, total: null, lista: [] }; t = 0; } return D; };
+  const datos = () => { const c = cod(); if (!D || D.c !== c) { const g = ls.get('wa_juego', null); D = g && g.c === c ? g : { c, total: null, lista: [] }; t = Math.min(D.tg || 0, Date.now()); } return D; };
   function traer(fuerza) {
     const d = datos(); if (pide) return pide; if (!S.token || !d.c || (!fuerza && Date.now() - t < 6e5)) return Promise.resolve();
-    return pide = api('appJuego', S.token).then(r => { if (!r || !r.ok) throw new Error((r && r.error) || 'No pudimos cargar tus puntos.'); if (D !== d || d.c !== cod()) return; Object.assign(d, { total: r.total, hoy: r.hoy, lista: r.lista, rec: r.rec || 0 }); t = Date.now(); puntico(); ls.set('wa_juego', d); }).finally(() => { pide = null; });
+    return pide = api('appJuego', S.token).then(r => { if (!r || !r.ok) throw new Error((r && r.error) || 'No pudimos cargar tus puntos.'); if (D !== d || d.c !== cod()) return; Object.assign(d, { total: r.total, hoy: r.hoy, lista: r.lista, rec: r.rec || 0 }); t = d.tg = Date.now(); puntico(); ls.set('wa_juego', d); }).finally(() => { pide = null; });
   }
   /* se guarda aparte lo último que la persona ya vio, para poder decirle cuánto subió */
   const visto = n => { const v = ls.get('wa_juego_v', null), mio = v && v.c === cod() ? v.n : null; if (n != null) ls.set('wa_juego_v', { c: cod(), n }); return mio; };
@@ -81,6 +81,7 @@ const JUEGO = (() => {
     ruta: (e, g) => [caja(ic('route', 'var(--lime)')), g.length > 1 ? `<span>${`Compartiste ${g.length} rutas`}</span>` : `<span>Compartiste una ruta:</span> <b translate="no">${esc(e.t)}</b>`, g.length > 1 ? '#/rutas' : '#/rutas/' + e.id, ''],
     anclasR: (e, g) => [caja(ANCLA(22, 'var(--gold)')), `<span>${g.length > 1 ? `${g.length} personas calificaron tu ruta` : 'Calificaron tu ruta'}</span> <b translate="no">${esc(e.t)}</b><span>:</span> <b>${g.map(x => x.a).join(', ')}</b> <span>${g.length === 1 && e.a === 1 ? 'ancla' : 'anclas'}</span>`, '#/rutas/' + e.id, caja(ic('route', 'var(--lime)'))],
     crew: (e, g) => [caja(ic('foto', 'var(--aqua)')), `<span>${g.length > 1 ? `Publicaste ${g.length} veces en Crew` : { foto: 'Publicaste una foto', video: 'Publicaste un video' }[e.ti] || 'Contaste una anécdota'}</span>`, aPost(e), g.length > 1 ? '' : mini(e)],
+    reto: e => [caja(ic('star', 'var(--gold)')), `<span>${e.a ? `Completaste ${e.a} días seguidos de Daily challenge` : 'Respondiste el Daily challenge'}</span>`, '#/reto', ''],
     hacer: () => [caja(ic('chat', 'var(--sand)')), '<span>Comentaste o calificaste</span>', '#/crew', ''],
     escuela: e => [caja(APRENDE.estrella(22, true)), `<span>${e.a === 1 ? 'Ganaste 1 estrella en' : `Ganaste ${e.a} estrellas en`}</span> <b>${APRENDE.titulo(e.id)}</b>`, '#/aprende', ''],
     invitado: e => [caja(ic('user', 'var(--aqua)')), `<b translate="no">${esc(e.t)}</b> <span>entró con tu invitación</span>`, '', ''],
@@ -112,10 +113,10 @@ const JUEGO = (() => {
   /* ---------- tabla de posiciones, rango junto al nombre y "Está pasando" ---------- */
   const COPA = c => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v6a5 5 0 01-10 0zM7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 15v3M8.5 20.5h7M10 18h4"/></svg>`, IR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   let T = null, tT = 0, pideT = null, cual = 'semana', turno = 0, gira = 0;
-  const tabla = () => { const c = cod(); if (!T || T.c !== c) { const g = ls.get('wa_juego_t', null); T = g && g.c === c ? g : { c, semana: null, general: [], yo: {}, rangos: {}, pasa: [] }; tT = 0; } return T; };
+  const tabla = () => { const c = cod(); if (!T || T.c !== c) { const g = ls.get('wa_juego_t', null); T = g && g.c === c ? g : { c, semana: null, general: [], yo: {}, rangos: {}, pasa: [] }; tT = Math.min(T.tg || 0, Date.now()); } return T; };
   function traerT(fuerza) {
     const d = tabla(); if (pideT) return pideT; if (!S.token || !d.c || (!fuerza && Date.now() - tT < 6e5)) return Promise.resolve();
-    return pideT = api('appJuegoTabla', S.token).then(r => { if (!r || !r.ok) throw new Error('x'); if (T !== d) return; ['semana', 'general', 'yo', 'rangos', 'pasa'].forEach(k => { d[k] = r[k]; }); tT = Date.now(); ls.set('wa_juego_t', d); }).finally(() => { pideT = null; });
+    return pideT = api('appJuegoTabla', S.token).then(r => { if (!r || !r.ok) throw new Error('x'); if (T !== d) return; ['semana', 'general', 'yo', 'rangos', 'pasa'].forEach(k => { d[k] = r[k]; }); tT = d.tg = Date.now(); ls.set('wa_juego_t', d); }).finally(() => { pideT = null; });
   }
   /* junto al nombre en el muro: desde Timonel. En el perfil: rango y puntos */
   const rango = u => { const x = u && tabla().rangos[u]; return x && x[0] ? `<span class="jgR" title="${NIV[x[0]][0]}">${sello(x[0], 18)}</span>` : ''; };
@@ -141,8 +142,8 @@ const JUEGO = (() => {
   const montarPasando = () => { clearInterval(gira); const pon = () => { const E = $('#jgPasa'); if (!E) return clearInterval(gira); E.innerHTML = pasando(); }; pon(); traerT().then(pon).catch(() => {}); gira = setInterval(() => { if (document.hidden) return; turno++; pon(); }, 6000); };
 
   const ganar = () => `${cab('Cómo ganar', 'juego')}<div class="pad">${[
-    [ic('user', 'var(--lime)'), 'Traer a un capitán aprobado', 50, '#/perfil'], [ic('user', 'var(--aqua)'), 'Invitar a alguien que entra', 20, '#/'], [ic('pin', 'var(--lime)'), 'Marcar un punto en el mapa', 10, '#/mapa'], [ic('route', 'var(--lime)'), 'Compartir una ruta hecha por ti', 10, '#/rutas'], [APRENDE.estrella(22, true), 'Cada estrella de la Escuela', 10, '#/aprende'],
-    [ic('foto', 'var(--aqua)'), 'Publicar en Crew', 5, '#/crew'], [ANCLA(22, 'var(--gold)'), 'Que tu punto o tu ruta reciba 4 o 5 anclas', 2, '#/mapa'], [ic('foto', 'var(--lime)'), 'Subir una foto a un punto del mapa', 2, '#/mapa'], [ic('wave', 'var(--aqua)'), 'Recibir un Cool o una nota de 8 a 10', 1, '#/crew'], [ic('chat', 'var(--sand)'), 'Comentar o calificar', 1, '#/crew']
+    [ic('user', 'var(--lime)'), 'Traer a un capitán aprobado', 50, '#/perfil'], [ic('user', 'var(--aqua)'), 'Invitar a alguien que entra', 20, '#/perfil'], [ic('pin', 'var(--lime)'), 'Marcar un punto en el mapa', 10, '#/mapa'], [ic('route', 'var(--lime)'), 'Compartir una ruta hecha por ti', 10, '#/rutas'], [APRENDE.estrella(22, true), 'Cada estrella de la Escuela', 10, '#/aprende'], [ic('star', 'var(--gold)'), 'Responder el Daily challenge 7 días seguidos', 5, '#/reto'],
+    [ic('foto', 'var(--aqua)'), 'Publicar en Crew', 5, '#/crew'], [ANCLA(22, 'var(--gold)'), 'Que tu punto o tu ruta reciba 4 o 5 anclas', 2, '#/mapa'], [ic('foto', 'var(--lime)'), 'Subir una foto a un punto del mapa', 2, '#/mapa'], [ic('star', 'var(--gold)'), 'Acertar el Daily challenge', 2, '#/reto'], [ic('wave', 'var(--aqua)'), 'Recibir un Cool o una nota de 8 a 10', 1, '#/crew'], [ic('chat', 'var(--sand)'), 'Comentar o calificar', 1, '#/crew']
   ].map(([i, x, n, h]) => `<a class="jgI" href="${h}">${caja(i)}<span><strong>${x}</strong></span><b>${n}</b></a>`).join('')}
   <p class="mut" style="font-size:14px;line-height:1.45;margin:18px 0 0">Hay un máximo por día. Si algo se borra, sus puntos se restan.</p></div>`;
 

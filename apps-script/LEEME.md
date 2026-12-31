@@ -213,6 +213,34 @@ Seguir (`CrewSeguir.gs`) vive en la hoja. Los mensajes (`CrewChat.gs`) viven en 
 
 Para apagar: borrar `CREW_MENSAJES` o `CREW_SEGUIR`. Al eliminar una cuenta: `CREW_BORRAR` = código WA- y ejecutar `borrarSocialDePropiedad` ANTES de borrar la fila de "Afiliados".
 
+## Base de datos, etapa 1: Crew y puntaje
+
+La hoja sigue siendo la principal. `Base.gs` (nuevo) copia cada cambio a Cloudflare, en `servidor-datos/`: Worker `waterapp-datos` + base D1 `waterapp-datos`, aparte de `waterapp-chat`. La app lee de allá con `app/base.js`; si algo falla, vuelve sola a la hoja. No toca el ingreso ni el SOS.
+
+**Antes de copiar datos reales hace falta el visto bueno de Paolo y el plan de US$5 al mes activado por Paolo.**
+
+1. Cloudflare: crear la base D1 `waterapp-datos` y correr `esquema.sql`; crear el Worker con `worker.js` y unirle la base como `DB`. No conectar waterpro.com.co.
+2. Publicar la política de privacidad nueva (va en esta misma versión de la app).
+3. Apps Script: archivo nuevo `Base.gs`; cambian `Zarpes.gs` (`appZarpes`) y dos líneas de `WhatsApp.gs` (`appBasePase` y `appZarpes` en `permitidas` y la llamada a `baseDespues_`). Versión nueva.
+4. Propiedad `BASE_URL` (la del Worker, sin / al final). Ejecutar `prepararBase` UNA vez: crea la clave, copia los datos, crea el activador `baseReloj` (cada 10 minutos) y deja `BASE_CREW` = `Admin`.
+5. Probar con un administrador, comparar cuántas filas hay en cada lado y medir. Con el visto bueno de Paolo: `BASE_CREW` = `Sí`.
+
+### Etapa 2: mapa, rutas, cursos y mar de hoy (apagada)
+
+Va en los mismos archivos y no hace nada hasta prenderla: con `BASE_MAPA` vacía, ni las coordenadas ni las rutas ni los cursos salen de la hoja. Cambian también `Cursos.gs` (`cursosTop_`) y `Mar.gs` (`marZonas_`).
+Requisitos: la etapa 1 andando al menos una semana sin fallas y el visto bueno de Paolo para copiar estos datos.
+
+1. En `privacidad/index.html`, en la frase de Cloudflare, cambiar "de lo que haces en Crew y de tus puntos" por "de lo que haces en Crew, de tus puntos, de los puntos y las rutas que publicas en el mapa, de tus cursos y de la zona que elegiste para el mar de hoy". Publicarla antes de copiar.
+2. Ejecutar `prepararMapa` UNA vez: copia todo y deja `BASE_MAPA` = `Admin`. Probar el mapa, una ruta, cursos y el mar con un administrador.
+3. Con el visto bueno de Paolo: `BASE_MAPA` = `Sí`. `apagarMapa` la apaga y borra de la base lo que era de esta etapa; Crew y el puntaje siguen.
+
+Lo que se queda en la hoja: el nombre completo y lo que escribió quien reporta (a los administradores les llega un momento después), las rutas de solo enlace, y el registro de avisos, porque por ahí pasan también los del SOS: va en la etapa 5.
+Si se cambia `appPuntos`, `appRutas`, `appRuta`, `appCursos`, `appMar` o `appJuegoTabla`, cambiar también `servidor-datos/worker.js` y correr `prueba.mjs`.
+
+Para apagarla: ejecutar `apagarBase`. Si se cierra Crew con `CREW_CERRADA`, ejecutar también `baseReloj` para no esperar los 10 minutos.
+Los zarpes no van a la base: la app los pide aparte con `appZarpes` (`Zarpes.gs`), porque las copias de seguridad de 30 días guardarían cuándo alguien no está en su casa.
+Si se cambia `appCrew`, `appCrewPersonas`, `appCrewSeguidores` o `appJuego`, hay que cambiar lo mismo en `worker.js`. Lo dice la prueba: `node --experimental-sqlite servidor-datos/prueba.mjs`.
+
 ## My boats: varios botes por persona
 
 `Botes.gs` es un archivo nuevo (trae `appBote`, que salió de `WhatsApp.gs`). Cambian `WhatsApp.gs` (`appDatos`, `appBitacora` y `appBoteQuitar` en `permitidas`), `Viaje.gs`, `Llegada.gs`, `ContactosSOS.gs` y la guía de `CapitanApp.gs`. Primero el servidor (versión nueva) y después la app.
@@ -250,6 +278,11 @@ Pegar ANTES de unir el PR: `CorreoCodigo.gs` completo y, en `WhatsApp.gs`, solo 
 Topes: 100 puntos por ruta, 10 rutas al día. Con 3 reportes se esconde sola y ahí se avisa a los administradores, que la revisan desde la app (Rutas).
 Si alguien pide borrar su cuenta, borrar también sus filas de "Rutas" y "Rutas votos".
 
+## Sea live: cómo está el mar, contado por todos
+
+Cambian `Pesca.gs` y la guía de `CapitanApp.gs`; `WhatsApp.gs` no cambia (usa `appPesca(token, 'mar')` y `appPescaReportar` con `l`). Primero el servidor (versión nueva) y después la app.
+La pestaña "Pesca reportes" gana sola la columna L "Desde (p/m/a)": playa, muelle o en el agua; vacía = salió de Fishing. Sea live muestra todo reporte que diga cómo está el mar; Fishing, solo los suyos. El límite de 8 al día es uno solo para los dos.
+
 ## Fishing: reporte en vivo, Fish ID y vedas
 
 `Pesca.gs` es un archivo nuevo; cambian también `WhatsApp.gs` (`permitidas` y bloqueadas al revisor) y la guía de `CapitanApp.gs`. Primero el servidor (versión nueva) y después la app.
@@ -280,3 +313,32 @@ La pestaña "Perfiles cambios" se crea sola: guarda cada dato antes y después. 
 
 Para agregar un medio, sumarlo a `NOTI_MEDIOS` con su dominio: solo se aceptan enlaces de ese dominio. Lo que se quita con "Quitar de News" no vuelve a salir.
 Lo de Water Pro va con el código `WATERPRO`; la columna "Revisado por" dice quién del equipo lo publicó, y la app no lo muestra.
+
+## Daily challenge: pregunta del día y racha
+
+`Reto.gs` es un archivo nuevo; cambian `Juego.gs` (una línea en `juegoTodos_` y otra en `appJuego`), `WhatsApp.gs` (`appReto` en `permitidas`) y la guía de `CapitanApp.gs`. En la app: `reto.js` y `reto-banco.js` (preguntas y dibujos). Primero el servidor (versión nueva) y después la app.
+La pestaña "Reto diario" se crea sola, con un renglón por persona. No necesita activador ni manda avisos. Al borrar una cuenta, borrar también su renglón.
+La pregunta sale del número de día: con 70 preguntas, se repiten cada 70 días. Para agregar, sumarlas a `P` en `reto-banco.js` y su inglés a `i18n-en.js`.
+
+## Entrar sin código al inscribirse y correo para quien no ha entrado (30 de diciembre de 2026)
+
+1. Archivos nuevos `Entrada.gs` y `CorreoEntrar.gs`. Cambian `Código.gs` (`registrar`), `WhatsApp.gs` (`permitidas`, `T.sesiones`, `appPedirCodigo`, `appVerificar`, `sesion_`, `esAdmin_`, `appMisPostulaciones`, `appDatos`, `appAdmin`), `CorreoCodigo.gs` (devuelve por dónde salió), `Licencias.gs`, `Proveedores.gs` y `PerfilProveedor.gs` (usan `correoDe_`). Las columnas de Sesiones pasan de tres a cuatro sin tocar lo que hay; la pestaña "Ingresos" se crea sola.
+2. Primero el servidor (versión nueva) y después la app y la página. La página vieja sigue funcionando: sin `directo` se pide código.
+3. Después de publicar, pedir UN código real y hacer UNA inscripción de prueba.
+4. Apagar la entrada directa sin publicar: propiedad del script `ENTRADA_DIRECTA` = `No`.
+5. Correo: `pruebaCorreoEntrar`, `verCorreoEntrar` y, con el OK de Paolo, `ENTRAR_OK = true` y `programarCorreoEntrar`. Necesita que el paso 2 esté publicado, porque el botón usa `appEntrarEnlace`.
+
+Todo permiso nuevo que dependa del correo de la persona debe usar `correoDe_(u)`, nunca `u.correo`: quien entró al inscribirse todavía no ha demostrado que el correo es suyo.
+
+## Bitácora del bote compartida, archivos e inventario
+
+`BitacoraBote.gs` es un archivo nuevo; cambian `WhatsApp.gs` (`permitidas`, columnas de `T.bitacora`, `REVISOR_BLOQUEADAS_` y la bitácora de `appDatos`), `Push.gs` (un aviso de la bitácora nunca tapa un SOS) y la guía de `CapitanApp.gs`. En la app: `bitacora.js` e `inventario.js`. Las pestañas "Botes gente" e "Inventario" se crean solas, y las columnas nuevas de "Bitácora" se agregan al final.
+
+1. Primero el servidor (versión nueva) y después la app. Sin el paso 2 todo funciona menos los archivos: la app no muestra esos botones.
+2. Archivos (con el OK de Paolo, porque R2 cobra después de 10 GB): en Cloudflare, crear el bucket R2 privado `waterapp-archivos` y el Worker `waterapp-archivos` con `servidor-archivos/worker.js`, enlazando el bucket como `ARCHIVOS`. Poner la propiedad del script `ARCH_URL` con la dirección del Worker, sin barra al final, y enseguida ejecutar UNA vez `prepararArchivos`. No abrir el bucket al público.
+3. Lista de equipo: está en `app/inventario.js` (`LISTA`), con su norma. Nada entra sin fuente oficial de la DIMAR. Si la norma cambia, no reutilizar una clave para otra cosa: los inventarios guardados usan esas claves.
+4. Dónde está el bote (`app/ubicacion.js`, `appBitaUbicar`): el permiso es por marina, columna "Ubicación" de "Botes gente" (se escribe sola; si la pestaña ya existía, poner ese título en K1). La última posición vive solo en CacheService, máximo 6 horas; no pasarla a la hoja sin cambiar la política de privacidad.
+5. Horas de los motores (`app/motores.js`, `appBitaMotores`): se guardan en la columna "Motores" de "Botes" (se crea sola). Las tres columnas viejas (horas, cada cuánto, último cambio) quedan con el motor al que le falta menos; cambiarlas a mano en la hoja ya no tiene efecto cuando esa columna está llena.
+6. Daños pendientes, cotizaciones y fotos del bote (`app/cotiza.js`, `app/fotos.js`, `appBitaCotizar`): la pestaña "Cotizaciones" y la columna "Fotos que faltaron" de "Bitácora" se crean solas. Un daño sigue pendiente mientras su "Estado" esté vacío; el arreglo escribe ahí "Arreglado ID". Los precios nunca van en los avisos ni le llegan al capitán. Las seis vistas de `FOTO_VISTAS` son las mismas de `fotos.js`: no cambiar sus claves. Las fotos del bote se suben a 1280 px; si crecen mucho, revisar el espacio de R2.
+7. WhatsApp de la marina: sale de su ficha en "Proveedores" (columna WhatsApp, activa), no hay otra lista. La ficha queda unida a la bitácora por la columna "Proveedor (ID)" de "Botes gente" (poner ese título en L1). Para que se pueda escoger al invitar, el Tipo de la ficha debe decir "Marina". Un cambio de número tarda hasta 10 minutos.
+8. Al eliminar una cuenta, ANTES de borrar sus filas de "Botes": poner el código en la propiedad `BITA_BORRAR` y ejecutar `borrarBitacoraDePropiedad`.
