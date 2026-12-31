@@ -223,7 +223,7 @@ const APRENDE = (() => {
   }
 
   /* ---------- piezas ---------- */
-  const estrella = (t, on, cls) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" aria-hidden="true"${cls ? ` class="${cls}"` : ''}><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z" fill="${on ? '#f5c451' : '#555'}"/></svg>`;
+  const estrella = (t, on, cls) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" aria-hidden="true"${cls ? ` class="${cls}"` : ''}><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z" fill="${on ? '#f5c451' : '#cdd4d7'}"/></svg>`;
   const fila = (n, t, cls) => `<span role="img" aria-label="${n} de 3 estrellas" style="display:inline-flex;gap:${t > 30 ? 10 : 3}px">${[0, 1, 2].map(i => estrella(t, i < n, cls && i < n ? cls : '')).join('')}</span>`;
   const css = document.createElement('style');
   css.textContent = `.apOp{display:block;width:100%;text-align:left;background:var(--card);border:2px solid transparent;border-radius:10px;padding:15px 16px;min-height:56px;font-size:18px;font-weight:600;line-height:1.3;color:var(--sand);cursor:pointer}
