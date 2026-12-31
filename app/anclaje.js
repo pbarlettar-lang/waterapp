@@ -55,10 +55,10 @@ const BRUJULA = (() => {
   function grande(pts) {
     activar(); track('brujula');
     modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">Brújula</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
-    <div class="brjG">${rosa()}</div><p style="margin:12px 0 0;text-align:center"><strong class="disp" id="brG" style="font-weight:400;font-size:38px;line-height:1">--</strong> <strong id="brL" style="font-size:20px"></strong></p>
-    <p id="brF" class="mut" style="margin:6px 0 0;text-align:center;font-size:15px;line-height:1.4" role="status"></p>
-    <p id="brS" style="margin:10px 0 0;text-align:center;font-size:15px;font-weight:700" hidden><span style="color:var(--lime)" aria-hidden="true">▲</span> <span>Rumbo a seguir</span> <span id="brSg"></span></p>
-    <p class="mut" style="margin:14px 0 0;font-size:13px;line-height:1.45">Navegando usamos el rumbo del GPS. Quieto usamos la brújula del celular, que se desvía cerca del motor, parlantes o metales: no reemplaza la del bote. Los grados son del norte verdadero, como en el mapa.</p>`, m => {
+    <div class="brjG">${rosa()}</div><p style="margin:12px 0 0;text-align:center"><strong class="disp" id="brG" style="font-size:38px;line-height:1">--</strong> <strong id="brL" style="font-size:20px"></strong></p>
+    <p id="brF" class="mut" style="margin:6px 0 0;text-align:center;font-size:16px;line-height:1.4" role="status"></p>
+    <p id="brS" style="margin:10px 0 0;text-align:center;font-size:16px;font-weight:700" hidden><span style="color:var(--lime)" aria-hidden="true">▲</span> <span>Rumbo a seguir</span> <span id="brSg"></span></p>
+    <p class="mut" style="margin:14px 0 0;font-size:15px;line-height:1.45">Navegando usamos el rumbo del GPS. Quieto usamos la brújula del celular, que se desvía cerca del motor, parlantes o metales: no reemplaza la del bote. Los grados son del norte verdadero, como en el mapa.</p>`, m => {
       const c = m.querySelector('.brjG'), q = s => m.querySelector(s), pon = (e, t) => { if (e._t !== t) { e._t = t; e.textContent = t; } };
       anima(c, () => { const { r, s } = mueve(c, pts);
         pon(q('#brG'), r ? grados(r.g) : '--'); pon(q('#brL'), r ? rumbo(r.g) : '');
@@ -100,9 +100,9 @@ const VELO = (() => {
     track('velocimetro');
     modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">Velocímetro</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
     <div class="velG"><svg viewBox="0 0 200 158" aria-hidden="true" translate="no"><path d="${arco(240)}" stroke="#4a4a4a"/><path class="a" stroke="#22b5e3"/><g></g></svg><div><strong class="disp" id="veN" translate="no">--</strong><span id="veU"></span></div></div>
-    <p style="margin:6px 0 0;text-align:center;font-size:16px"><span class="mut">Máxima</span> <strong id="veM" translate="no"></strong></p>
+    <p style="margin:6px 0 0;text-align:center;font-size:17px"><span class="mut">Máxima</span> <strong id="veM" translate="no"></strong></p>
     <div class="row" style="justify-content:center;margin-top:14px" role="group" aria-label="Unidad"><button type="button" class="ch" data-u="kn">Nudos</button><button type="button" class="ch" data-u="km">km/h</button></div>
-    <p class="mut" style="margin:14px 0 0;font-size:13px;line-height:1.45">Es la velocidad sobre el fondo, según el GPS. Con corriente puede ser distinta a la de la corredera del bote.</p>`, m => {
+    <p class="mut" style="margin:14px 0 0;font-size:15px;line-height:1.45">Es la velocidad sobre el fondo, según el GPS. Con corriente puede ser distinta a la de la corredera del bote.</p>`, m => {
       const q = s => m.querySelector(s), G = q('.velG'); let T = 0;
       const pinta = () => { const n = ahora(), k = tope(); pon(q('#veN'), num(n)); pon(q('#veU'), uni()); pon(q('#veM'), max ? num(max) : '--'); if (k !== T) { T = k; G.querySelector('g').innerHTML = marcas(k); }
         const a = Math.min(1, (km() ? (n || 0) * KM : n || 0) / k) * 240, d = arco(a); if (G._d !== d) { G._d = d; G.querySelector('.a').setAttribute('d', d); G.querySelector('.a').style.opacity = a > 0.5 ? 1 : 0; } };
@@ -209,8 +209,8 @@ const ANCLAJE = (() => {
     if (!debe()) { if (aviso) aviso.remove(); aviso = null; return; }
     if (!aviso) {
       aviso = document.createElement('div'); aviso.id = 'anAl'; aviso.setAttribute('role', 'alertdialog'); aviso.setAttribute('aria-modal', 'true'); aviso.setAttribute('aria-labelledby', 'anT');
-      aviso.innerHTML = `${ic('anchor', '#fff', 64)}<h2 class="disp" id="anT"></h2><p id="anD" style="font-size:21px;font-weight:700"></p><p id="anQ" style="font-size:17px"></p>
-      <button type="button" class="btn w" id="anSon" style="background:#f5c451" hidden>Activar el sonido</button><button type="button" class="btn w" id="anOk" style="background:#fff;color:#7a1216;min-height:64px;font-size:16px">Ya lo vi, silenciar</button><button type="button" class="btn w" id="anNo" style="background:transparent;border:2px solid #fff;color:#fff"><span>Apagar la alarma del ancla</span></button>`;
+      aviso.innerHTML = `${ic('anchor', '#fff', 64)}<h2 class="disp" id="anT"></h2><p id="anD" style="font-size:21px;font-weight:700"></p><p id="anQ" style="font-size:18px"></p>
+      <button type="button" class="btn w" id="anSon" style="background:#f5c451" hidden>Activar el sonido</button><button type="button" class="btn w" id="anOk" style="background:#fff;color:#7a1216;min-height:64px;font-size:17px">Ya lo vi, silenciar</button><button type="button" class="btn w" id="anNo" style="background:transparent;border:2px solid #fff;color:#fff"><span>Apagar la alarma del ancla</span></button>`;
       document.body.append(aviso);
       aviso.querySelector('#anOk').onclick = () => { if (!v) return; if (v.alarma === 'bateria' || v.alarma === 'mueve' && v.dist <= v.radio) quita(); else { v.callada = Date.now() + SILENCIO; v.calladaA = v.dist || 0; guarda(); toast('Silenciada. Si sigue igual, vuelve a sonar en 3 minutos.'); } suena(); pinta(); };
       aviso.querySelector('#anSon').onclick = () => probar(); dosToques(aviso.querySelector('#anNo'), levantar); aviso.querySelector('#anOk').focus();
@@ -231,18 +231,18 @@ const ANCLAJE = (() => {
   const cuenta = (i, t) => `<div class="cta2"><button type="button" class="ib" data-${i}="-5" aria-label="Menos">−</button><strong id="${i}">${t}</strong><button type="button" class="ib" data-${i}="5" aria-label="Más">+</button></div>`;
   const vista = () => {
     if (!v) { const cabo = ls.get('wa_cabo', 30);
-      return `${cab('Alarma de ancla', 'mapa')}<div class="pad"><p style="margin:0;font-size:16px;line-height:1.45">Toca “Anclé aquí” justo cuando el ancla llegue al fondo. Si el bote se aleja, suena una alarma.</p>
-<div class="cd" style="margin-top:14px"><p style="margin:0;font-weight:700">Cabo o cadena que soltaste</p>${cuenta('anC', cabo + ' m')}<p id="anR" style="margin:10px 0 0;font-size:15px;text-align:center">Te avisamos si te alejas más de ${m0(radioDe(cabo))}</p><p class="mut" style="margin:4px 0 0;font-size:13px;text-align:center">Es tu cabo, más el largo del bote y 10 m por el error del GPS.</p></div>
-<div class="row" style="margin-top:14px;gap:12px;align-items:flex-start;background:var(--ink2);border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px">${ic('bell', 'var(--gold)')}<div style="flex:1;font-size:15px;line-height:1.4"><strong style="display:block">Solo suena con Water App abierta y la pantalla encendida</strong><span>Si bloqueas el celular, cambias de app o se acaba la batería, no vigila. Déjalo cargando y con el volumen alto.</span></div></div>
-<p id="anP" class="mut" style="margin:14px 0 0;text-align:center;font-size:15px" role="status">Buscando tu ubicación…</p>
-<button type="button" class="btn aq w" id="anYa" style="margin-top:10px;min-height:60px;font-size:16px" disabled>${ic('anchor', '#10303d', 22)}<span>Anclé aquí</span></button>
-<p class="mut" style="font-size:13px;line-height:1.45;margin:12px 0 0">El GPS puede fallar varios metros. Es una ayuda y no reemplaza la guardia: si el sitio o el clima no dan confianza, deja a alguien despierto.</p></div>`; }
-    return `${cab('Alarma de ancla', 'mapa')}<div class="pad"><div id="anPro"></div><div class="cd" style="text-align:center"><span class="mut" style="font-size:14px">Distancia al ancla</span><strong class="disp" id="anDi" style="display:block;font-weight:400;font-size:44px;line-height:1.15">--</strong><div class="bar" style="margin-top:6px"><i id="anBa" style="width:0"></i></div><p id="anLi" style="margin:8px 0 0;font-size:15px"></p></div>
-<div class="mapa full" style="height:min(34vh,320px);margin-top:12px"><div></div></div><p class="mut" style="font-size:13px;margin:8px 0 0;text-align:center">Si soltaste el ancla en otro punto, arrástrala en el mapa.</p>
+      return `${cab('Alarma de ancla', 'mapa')}<div class="pad"><p style="margin:0;font-size:17px;line-height:1.45">Toca “Anclé aquí” justo cuando el ancla llegue al fondo. Si el bote se aleja, suena una alarma.</p>
+<div class="cd" style="margin-top:14px"><p style="margin:0;font-weight:700">Cabo o cadena que soltaste</p>${cuenta('anC', cabo + ' m')}<p id="anR" style="margin:10px 0 0;font-size:16px;text-align:center">Te avisamos si te alejas más de ${m0(radioDe(cabo))}</p><p class="mut" style="margin:4px 0 0;font-size:15px;text-align:center">Es tu cabo, más el largo del bote y 10 m por el error del GPS.</p></div>
+<div class="row" style="margin-top:14px;gap:12px;align-items:flex-start;background:var(--ink2);border:1.5px solid var(--gold);border-radius:8px;padding:12px 14px">${ic('bell', 'var(--gold)')}<div style="flex:1;font-size:16px;line-height:1.4"><strong style="display:block">Solo suena con Water App abierta y la pantalla encendida</strong><span>Si bloqueas el celular, cambias de app o se acaba la batería, no vigila. Déjalo cargando y con el volumen alto.</span></div></div>
+<p id="anP" class="mut" style="margin:14px 0 0;text-align:center;font-size:16px" role="status">Buscando tu ubicación…</p>
+<button type="button" class="btn aq w" id="anYa" style="margin-top:10px;min-height:60px;font-size:17px" disabled>${ic('anchor', '#10303d', 22)}<span>Anclé aquí</span></button>
+<p class="mut" style="font-size:15px;line-height:1.45;margin:12px 0 0">El GPS puede fallar varios metros. Es una ayuda y no reemplaza la guardia: si el sitio o el clima no dan confianza, deja a alguien despierto.</p></div>`; }
+    return `${cab('Alarma de ancla', 'mapa')}<div class="pad"><div id="anPro"></div><div class="cd" style="text-align:center"><span class="mut" style="font-size:16px">Distancia al ancla</span><strong class="disp" id="anDi" style="display:block;font-size:44px;line-height:1.15">--</strong><div class="bar" style="margin-top:6px"><i id="anBa" style="width:0"></i></div><p id="anLi" style="margin:8px 0 0;font-size:16px"></p></div>
+<div class="mapa full" style="height:min(34vh,320px);margin-top:12px"><div></div></div><p class="mut" style="font-size:15px;margin:8px 0 0;text-align:center">Si soltaste el ancla en otro punto, arrástrala en el mapa.</p>
 <div id="anEst" class="anEst"></div>
 <div class="cd" style="margin-top:12px;padding:12px 16px"><div class="row" style="justify-content:space-between"><span style="font-weight:700">Límite</span>${cuenta('anL', m0(v.radio))}</div></div>
-<p style="margin:12px 0 0;font-size:14px;line-height:1.45"><strong>No bloquees el celular ni cambies de app:</strong> <span>dejaría de vigilar. Mantenlo cargando y con el volumen alto.</span></p>
-<div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn sec" id="anPru" style="flex:1;padding:0 10px;font-size:12px">Probar sonido</button><button type="button" class="btn aq" id="anFin" style="flex:1;padding:0 10px;font-size:12px"><span>Levanté el ancla</span></button></div></div>`;
+<p style="margin:12px 0 0;font-size:16px;line-height:1.45"><strong>No bloquees el celular ni cambies de app:</strong> <span>dejaría de vigilar. Mantenlo cargando y con el volumen alto.</span></p>
+<div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn sec" id="anPru" style="flex:1;padding:0 10px;font-size:14px">Probar sonido</button><button type="button" class="btn aq" id="anFin" style="flex:1;padding:0 10px;font-size:14px"><span>Levanté el ancla</span></button></div></div>`;
   };
   async function montar() {
     oyente = null; if (!v) return montarAntes();
