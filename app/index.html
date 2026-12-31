@@ -93,6 +93,13 @@ textarea.in{min-height:90px;resize:vertical}
 .hta{display:flex;flex-direction:column;gap:3px;background:var(--card);border-radius:18px;padding:14px;color:var(--sand);text-decoration:none;min-width:0}
 .hta svg,.hta img{margin-bottom:7px}.hta small{font-size:13px;line-height:1.3;color:var(--muted)}
 .gru{margin:24px 0 0;font-size:18px;font-weight:700}
+/* Tools: fondo de mar con cuadros claros y un color por grupo (opción A, escogida por Paolo) */
+html:has(.hts),body:has(.hts){background:#345c82}
+.hts{min-height:100vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='120'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='3'%3E%3Cpath d='M0 20q45-26 90 0t90 0 90 0 90 0M0 60q45-26 90 0t90 0 90 0 90 0M0 100q45-26 90 0t90 0 90 0 90 0'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(180deg,#0b7fae 0%,#2a6c97 420px,#345c82 900px)}
+.hts .t,.hts .gru{color:#fff}
+.hts .hta,.hts .htS{background:#f4eee6;color:#2e2e2e;border-radius:20px;box-shadow:0 4px 0 rgba(16,48,61,.28)}.hts .hta small,.hts .htS .mut{color:#565049}
+.hts .htS .ico{background:var(--red)}
+.hic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:9px;overflow:hidden;color:#10303d;background:var(--g)}.hta .hic svg,.hta .hic img{margin:0}
 details.sec{margin-top:12px;background:var(--ink2);border:1px solid #444;border-radius:18px}
 details.sec>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer}details.sec>summary::-webkit-details-marker{display:none}
 details.sec>summary small{display:block;font-size:13px;color:var(--muted);margin-top:2px}details.sec>summary>svg:last-child{transition:transform .2s;transform:rotate(-90deg);flex-shrink:0}details.sec[open]>summary>svg:last-child{transform:rotate(90deg)}
@@ -1229,15 +1236,15 @@ function reservar(p) {
 
 /* herramientas */
 V.herramientas = () => {
-  const t = (i, ti, d, h, c) => `<a class="hta" href="#/${h}">${h === 'dimar' ? '<img src="/app/dimar.png" alt="" width="30" height="30" style="border-radius:8px">' : ic(i, c || 'var(--aqua)', 30)}<strong>${ti}</strong><small>${d}</small></a>`;
-  const g = (n, l) => `<h2 class="gru">${n}</h2><div class="g2">${l.join('')}</div>`;
-  return `${cab('Tools')}<div class="pad">
-<a class="cd lnk" href="#/seguridad" style="align-items:center"><span class="ico">${ic('shield','var(--coral)',24)}</span><span style="flex:1"><strong style="display:block">Seguridad y botón de pánico</strong><span class="mut" style="font-size:14px">Recomendaciones y SOS a Guardacostas</span></span></a>
-${g('Tu bote', [t('book','Bitácora del bote','Con tu capitán y tu marina','bitacora','var(--coral)'), t('bote','My boats','Los datos de tu bote','botes')])}
-${g('Antes de salir', [t('wind','Reporte del tiempo','Viento y olas por horas','clima'), t('route','Revisar mi ruta','Distancia, mar y gasolina','ruta'), t('check','Checklist','Que no se quede nada','checklist','var(--lime)'), t('','DIMAR','Zarpe y pronóstico oficial','dimar')])}
-${g('En el agua', [t('mira','Map','Dónde estoy y mi ancla','mapa','var(--lime)'), t('wave','Sea live','La gente cuenta cómo está','live'), t('pez','Fishing','Qué está picando y vedas','pesca'), t('pin','Rutas de la gente','Navega las de los demás','rutas','var(--lime)')])}
-${g('Aprende', [t('star','Escuela Water Pro','Cursos cortos con estrellas','aprende','var(--gold)'), t('radio','Señales','Boyas, banderas y radio','senales','var(--gold)')])}
-${ad('checklist')}</div>`;
+  const t = (i, ti, d, h) => `<a class="hta" href="#/${h}">${h === 'dimar' ? '<span class="hic"><img src="/app/dimar.png" alt="" width="44" height="44"></span>' : `<span class="hic">${ic(i, 'currentColor', 26)}</span>`}<strong>${ti}</strong><small>${d}</small></a>`;
+  const g = (n, c, l) => `<section style="--g:${c}"><h2 class="gru">${n}</h2><div class="g2">${l.join('')}</div></section>`;
+  return `<div class="hts">${cab('Tools')}<div class="pad">
+<a class="cd lnk htS" href="#/seguridad" style="align-items:center"><span class="ico">${ic('shield','#fff',24)}</span><span style="flex:1"><strong style="display:block">Seguridad y botón de pánico</strong><span class="mut" style="font-size:14px">Recomendaciones y SOS a Guardacostas</span></span></a>
+${g('Tu bote', '#f5c451', [t('book','Bitácora del bote','Con tu capitán y tu marina','bitacora'), t('bote','My boats','Los datos de tu bote','botes')])}
+${g('Antes de salir', '#22b5e3', [t('wind','Reporte del tiempo','Viento y olas por horas','clima'), t('route','Revisar mi ruta','Distancia, mar y gasolina','ruta'), t('check','Checklist','Que no se quede nada','checklist'), t('','DIMAR','Zarpe y pronóstico oficial','dimar')])}
+${g('En el agua', '#bde682', [t('mira','Map','Dónde estoy y mi ancla','mapa'), t('wave','Sea live','La gente cuenta cómo está','live'), t('pez','Fishing','Qué está picando y vedas','pesca'), t('pin','Rutas de la gente','Navega las de los demás','rutas')])}
+${g('Aprende', '#cfc3b2', [t('star','Escuela Water Pro','Cursos cortos con estrellas','aprende'), t('radio','Señales','Boyas, banderas y radio','senales')])}
+${ad('checklist')}</div></div>`;
 };
 
 /* aprende: cursos, exámenes, estrellas y top (cursos.js) */
