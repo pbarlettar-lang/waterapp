@@ -6,7 +6,8 @@
  * Solo a quienes tienen "Acepta novedades" = Sí. No repite: queda anotado en la pestaña "Correos novedades".
  * El plan gratis de Resend son 100 correos al día, compartidos con los códigos de ingreso y el SOS: por eso el tope.
  */
-const PROMO_LISTA = false;       // candado: en false no se envía a nadie más que a Paolo
+const PROMO_LISTA = false;        // candado: en false no se envía a nadie más que a Paolo
+const PROMO_DESDE = '2026-12-31';   // fecha que eligió Paolo: antes de ese día no sale nada
 const PROMO_LOTE = 'promo-krobi-2026-12';
 const PROMO_MAX_DIA = 50;
 const PROMO_IMG = 'https://www.waterpro.com.co/app/pauta/krobi-correo.jpg';
@@ -57,6 +58,7 @@ function pendientesPromo_() {
 }
 
 function enviarCorreoPromo() {
+  if (hoy_().slice(0, 10) < PROMO_DESDE) return console.log('Todavía no: empieza el ' + PROMO_DESDE + '.');
   if (!PROMO_LISTA) return console.log('PROMO_LISTA está en false: falta el OK de Paolo.');
   const p = pendientesPromo_(), t0 = Date.now(); let cupo = PROMO_MAX_DIA - p.hoy, ok = 0, mal = 0;
   for (const a of p.lista) {

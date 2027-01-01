@@ -8,3 +8,5 @@ exclude:
   - servidor-datos
   - respaldo
   - .github
+  - .claude
+  - CLAUDE.md
