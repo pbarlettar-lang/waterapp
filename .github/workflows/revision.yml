@@ -1,0 +1,21 @@
+# Revisión automática de cada PR: la misma de .claude/skills/publicar. Solo lee; no publica ni cambia nada.
+name: Revisión antes de publicar
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node .claude/skills/publicar/revisar.mjs
+      - run: node servidor-chat/prueba.mjs
+      - run: node servidor-datos/prueba.mjs
