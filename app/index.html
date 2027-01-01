@@ -383,9 +383,11 @@ const cab = (titulo, back, extra) => `<header class="top">${back ? `<a class="ib
 
 /* ---------- analítica de uso ---------- */
 const EVQ = [];
+/* Muchas tabletas Android se presentan como un computador ("sitio de escritorio"): se reconocen porque son Linux con pantalla táctil. */
+const ES_ANDROID = /Android/i.test(navigator.userAgent) || (/Linux/.test(navigator.platform) && navigator.maxTouchPoints > 1 && !/CrOS/.test(navigator.userAgent));
 function track(sec, det) {
   if (!S.token) return;
-  const mob = /Mobi|Android|iPhone/i.test(navigator.userAgent), app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const mob = ES_ANDROID || /Mobi|iPhone/i.test(navigator.userAgent), app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   EVQ.push({ s: sec, d: det || '', t: Date.now(), dev: (mob ? 'celular' : 'computador') + (app ? '-app' : '') });   // sin ubicación: en Google Play se declara solo para funciones de la app
   if (EVQ.length >= 10) flushEv();
 }
@@ -423,6 +425,10 @@ setInterval(() => {
 const adBono = a => { const m = /\/discount\/([^/?#]+)/i.exec(String(a.url || '')); return m ? decodeURIComponent(m[1]) : ''; };
 const esBono = a => !!adBono(a) || /^https:\/\/wa\.me\/.*bono/i.test(String(a.url || '')); // bono que se pide por WhatsApp: sin código a la vista
 document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('a[data-pauta]'); if (c) { track('Pauta', c.dataset.pauta); flushEv(); } });
+/* Ninguna imagen rota a la vista: si una no carga se esconde, y se vuelve a pedir cuando regresa la señal. */
+addEventListener('error', e => { const i = e.target; if (i instanceof HTMLImageElement && !i.onerror && i.getAttribute('src') && !i.closest('.leaflet-container')) { i.dataset.rota = 1; i.style.visibility = 'hidden'; } }, true);
+document.addEventListener('load', e => { const i = e.target; if (i instanceof HTMLImageElement && i.dataset.rota) { delete i.dataset.rota; i.style.visibility = ''; } }, true);
+addEventListener('online', () => document.querySelectorAll('img[data-rota]').forEach(i => { i.src = i.src; }));
 /* Si el logo no carga, sale el nombre de la marca y no el ícono de imagen rota. */
 function adSinLogo(img) { const s = document.createElement('strong'); s.style.letterSpacing = '.12em'; s.textContent = img.alt.toUpperCase(); img.replaceWith(s); }
 function adCard(a) {
@@ -697,7 +703,7 @@ function sinPermiso() {
   if (!S.posNo) return toast('No encontramos tu ubicación. Revisa que el GPS esté prendido e intenta de nuevo.');
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const pasos = ios ? ['Abre <strong>Ajustes</strong> del iPhone', 'Toca <strong>Privacidad y seguridad</strong> y luego <strong>Localización</strong>', /CriOS/.test(ua) ? 'Toca <strong>Chrome</strong>' : 'Toca <strong>Sitios web de Safari</strong>', 'Elige <strong>Al usar la app</strong>']
-    : app && /Android/.test(ua) ? ['Mantén presionado el ícono de <strong>Water App</strong>', 'Toca <strong>Información de la app</strong>', 'Toca <strong>Permisos</strong> y luego <strong>Ubicación</strong>', 'Elige <strong>Permitir</strong>']
+    : app && ES_ANDROID ? ['Mantén presionado el ícono de <strong>Water App</strong>', 'Toca <strong>Información de la app</strong>', 'Toca <strong>Permisos</strong> y luego <strong>Ubicación</strong>', 'Elige <strong>Permitir</strong>']
     : ['Toca el ícono a la izquierda de la dirección', 'Toca <strong>Permisos</strong>', 'Permite la <strong>Ubicación</strong>'];
   modal(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="margin:0;font-size:20px">Activa tu ubicación</h2><button class="ib" data-close aria-label="Cerrar">✕</button></div>
   <ol style="margin:14px 0 0;padding-left:22px;line-height:1.9;font-size:16px">${pasos.map(p => `<li>${p}</li>`).join('')}</ol>
@@ -2767,7 +2773,7 @@ const INST = (() => {
   const box = $('#inst'), ua = navigator.userAgent;
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const android = /Android/i.test(ua), movil = ios || android;
+  const android = ES_ANDROID, movil = ios || android;
   const enApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Snapchat|LinkedInApp|Twitter|TikTok|musical_ly|GSA\//i.test(ua) || (android && /; wv\)/.test(ua)) || (ios && !/Safari\//.test(ua));
   const iosOtro = ios && /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
   let ev = null, modo = 'mini';   // sola sale chiquita; los pasos, al tocarla
@@ -2823,7 +2829,7 @@ const PUSH = (() => {
   const estado = () => soporta ? Notification.permission : (ios && !standalone ? 'instalar' : 'no');
   const hoy = () => new Date().toISOString().slice(0, 10);
   const clave = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); s += '='.repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
-  const dev = () => (ios ? 'iphone' : /Android/i.test(ua) ? 'android' : 'computador') + (standalone ? '-app' : '');
+  const dev = () => (ios ? 'iphone' : ES_ANDROID ? 'android' : 'computador') + (standalone ? '-app' : '');
   const reg = () => navigator.serviceWorker.ready;
   let activo = false;
   async function guardar(s) {
@@ -2878,9 +2884,9 @@ const PUSH = (() => {
   // el celular las tiene bloqueadas o no mostró la pregunta: se explican los pasos en los ajustes
   const pasosAjustes = () => ios
     ? ['Abre <strong>Ajustes</strong> del iPhone', 'Baja y toca <strong>Water App</strong>', 'Toca <strong>Notificaciones</strong>', 'Activa <strong>Permitir notificaciones</strong>']
-    : /Android/i.test(ua) && standalone
+    : ES_ANDROID && standalone
     ? ['Mantén presionado el ícono de <strong>Water App</strong>', 'Toca <strong>Información de la app</strong> (ⓘ)', 'Toca <strong>Notificaciones</strong>', 'Actívalas y vuelve a la app']
-    : /Android/i.test(ua)
+    : ES_ANDROID
     ? ['Toca el ícono a la izquierda de la dirección (candado o ajustes)', 'Toca <strong>Permisos</strong> o <strong>Notificaciones</strong>', 'Elige <strong>Permitir</strong>', 'Vuelve aquí y toca <strong>Ya las activé</strong>']
     : ['Haz clic en el candado junto a la dirección', 'Busca <strong>Notificaciones</strong>', 'Elige <strong>Permitir</strong>', 'Vuelve aquí y toca <strong>Ya las activé</strong>'];
   // motivo: 'bloq' (bloqueadas) o 'sinPregunta' (el celular no mostró la pregunta)
