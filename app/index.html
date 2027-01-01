@@ -206,7 +206,7 @@ body.bloq{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 #inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:536px;margin:0 auto;background:#10303d;border:1.5px solid var(--aqua);border-radius:18px;padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #inst[hidden]{display:none}
 /* en el SOS y en el chat el aviso de instalar taparía la caja de texto */
-body.sin-inst #inst,body.otra-pag #inst:not(.pedido),body.en-codigo #inst,body.en-codigo .pad>[role=note]{display:none!important}
+body.sin-inst #inst,body.otra-pag #inst:not(.pedido),body.en-codigo #inst,body.en-codigo .pad>[role=note],body.en-codigo #invNo,body.en-codigo #invNo+p{display:none!important}
 body.en-codigo .capL{width:84px!important;height:84px!important;margin-top:14px!important}
 nav.tabs:not([hidden]) ~ #inst{bottom:calc(78px + env(safe-area-inset-bottom))}
 #inst img{width:48px;height:48px;border-radius:12px;flex-shrink:0}
@@ -754,9 +754,13 @@ V.login = () => `
 <div class="pad" style="padding-top:calc(40px + var(--st));text-align:center;position:relative"><div style="position:absolute;top:calc(12px + var(--st));right:18px">${WA_LANG_BTN()}</div>
 <img src="${LOGO}" alt="Water App by Water Pro" style="height:86px;width:auto">
 <img class="capL" src="${CAP}" alt="" style="display:block;width:130px;height:130px;border-radius:50%;object-fit:cover;margin:22px auto 0;border:4px solid var(--aqua)">
-<h1 class="t" style="margin-top:18px">¡Buena mar, marinero!</h1>
+${INVITA.hay() ? `<h1 class="t" style="margin-top:18px">Te invitaron a la bitácora de un bote</h1>
+<div id="invNo"><p style="line-height:1.5;font-size:17px">¿Es tu primera vez? Crea tu cuenta gratis. Al terminar te mostramos la invitación.</p>
+<a class="btn aq w" id="invCrear" href="/#afiliate">Crear mi cuenta gratis</a>
+<h2 class="disp" style="font-size:20px;margin:28px 0 6px">¿Ya tienes cuenta?</h2></div>
+<p class="mut" style="line-height:1.5;margin:0">Entra con tu correo o celular. Te enviamos un código a tu correo.</p>` : `<h1 class="t" style="margin-top:18px">¡Buena mar, marinero!</h1>
 <p class="mut" style="line-height:1.5">Entra con el correo o celular con el que te afiliaste. Te enviamos un código a tu correo.</p>
-${PRONTO()}
+${PRONTO()}`}
 <form id="f1" style="text-align:left">
 <label class="f">Correo o celular<input class="in" name="id" autocomplete="username" required placeholder="tu@correo.com o 300 000 0000"></label>
 <button class="btn w" style="margin-top:14px">Enviarme el código</button>
@@ -769,17 +773,29 @@ ${PRONTO()}
 <button class="btn w" style="margin-top:14px">Entrar</button>
 <button type="button" id="otro" class="btn sec w" style="margin-top:10px">Usar otro correo</button>
 </form>
-<p style="margin-top:26px">¿Aún no eres afiliado? <a href="/#afiliate">Afíliate gratis</a></p>
+${INVITA.hay() ? '' : '<p style="margin-top:26px">¿Aún no eres afiliado? <a href="/#afiliate">Afíliate gratis</a></p>'}
 </div>`;
+/* Invitación a la bitácora de un bote (#/bitacora/inv-CLAVE): se guarda hasta que la persona la vea, así cree la cuenta en la página, entre con código o por el botón del correo. La lee también /index.html (wa_inv). */
+const INVITA = (() => {
+  let ya = false;   // se abre sola una vez cada vez que se abre la app: así nunca encierra a nadie
+  const es = h => /^#\/bitacora\/inv-[\w-]+$/.test(h);
+  return {
+    guardar: h => { if (es(h)) ls.set('wa_inv', { h, t: Date.now() }); },
+    hay: () => { const i = ls.get('wa_inv', null); return i && es(i.h) && Date.now() - i.t < 6048e5 ? i.h : ''; },   // 7 días, como la invitación
+    vista: () => { ls.set('wa_inv', null); const d = ls.get('wa_dest', null); if (d && es(d.h)) ls.set('wa_dest', null); },
+    abrir() { const h = !ya && !S.sos && /^(#\/?(inicio|hoy)?)?$/.test(location.hash) ? this.hay() : ''; if (!h) return false; ya = true; location.replace(h); return true; }
+  };
+})();
 async function adentro(token) {
   S.token = token; ls.set('wa_token', token); ls.set('wa_pend', null);
-  const dd = ls.get('wa_dest', null); ls.set('wa_dest', null); location.hash = dd && Date.now() - dd.t < 864e5 ? dd.h : '#/';
+  const dd = ls.get('wa_dest', null); ls.set('wa_dest', null); location.hash = dd && dd.h.startsWith('#/sos') && Date.now() - dd.t < 864e5 ? dd.h : INVITA.hay() || (dd && Date.now() - dd.t < 864e5 ? dd.h : '#/');
   await render(); PUSH.sincronizar();
 }
 V.login.mount = () => {
   let id = '';
   /* Con el código en camino queda solo lo necesario: el aviso de instalar tapaba la casilla del código. */
   const paso2 = si => { $('#f1').classList.toggle('hide', si); $('#f2').classList.toggle('hide', !si); document.body.classList.toggle('en-codigo', si); };
+  const rf = new URLSearchParams(location.search).get('ref'); if (/^WA-[A-Z0-9]{3,6}$/.test(rf || '')) ls.set('wa_ref', { c: rf, t: Date.now() });   // quién lo invitó: lo usa la página al crear la cuenta
   const qs = new URLSearchParams(location.search), pre = qs.get('id'), lu = qs.get('u'), lc = qs.get('c'), enl = qs.get('e');
   const pend = ls.get('wa_pend', null);
   if (navigator.standalone === true) $('#pistaApp').classList.remove('hide');
@@ -2736,7 +2752,8 @@ async function render() {
   document.body.classList.remove('en-codigo');
   document.body.classList.toggle('sin-inst', !!S.token && /^#\/(sos\b|chat\b|ripa\b|senales\b|ancla\b|mapa\b|viaje\b|rutas\/.|aprende\/.)/.test(location.hash));
   document.body.classList.toggle('otra-pag', !!S.token && !/^(#\/?(inicio)?)?$/.test(location.hash));   // el aviso de instalar solo sale en Inicio
-  if (!S.token) { if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
+  if (!S.token) { INVITA.guardar(location.hash); if (/^#\/./.test(location.hash)) ls.set('wa_dest', { h: location.hash, t: Date.now() }); tabs.hidden = true; CAPFAB.ver(false); app.innerHTML = V.login(); V.login.mount(); return; }
+  if (INVITA.abrir()) return;   // el cambio de dirección vuelve a pintar
   if (!S.datos) {
     const c = ls.get('wa_cache', null); if (c && c.usuario) S.datos = BOTES.aplica(c);
     if (!S.datos) app.innerHTML = `<div class="empty" style="padding-top:40vh">Cargando Water App…</div>`;
