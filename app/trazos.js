@@ -54,16 +54,16 @@ const TRAZOS = (() => {
   const renglon = r => { const e = estado(r); return `<a class="cd rtI" href="#/rutas/${esc(r.id)}"${ojo(r) ? ' style="border:1.5px solid var(--gold)"' : ''}>${mini(r.p)}<span><strong translate="no">${esc(r.n)}</strong><small>${una(millas(r))} mn${r.lejos != null ? ` · <span>${`a ${una(r.lejos)} mn de ti`}</span>` : ''}</small>${r.mio ? '' : `<small translate="no">${esc(r.q)}</small>`}${e ? `<small style="color:var(--gold)">${e}</small>` : ''}</span>${r.v ? `<span class="row" style="gap:4px;font-size:14px;flex:none">${ANCLA(16, r.malo ? '#777' : '#f5c451')}<span>${r.c}</span></span>` : ''}</a>`; };
   const vLista = () => `${cab('Rutas', 'mapa')}<div class="pad"><a class="btn w" href="#/rutas/${NUEVA}" style="background:var(--lime);color:var(--ink)">${ic('plus', 'var(--ink)', 18)}<span>Crear ruta</span></a><div id="rtC" style="margin-top:14px"></div></div>`;
   function mLista() {
-    const C = $('#rtC'); let carga = !datos().lista.length;
+    const C = $('#rtC'); let carga = !datos().lista.length, fallo = false;
     const pinta = () => {
       if (!C.isConnected) return; const T = todas(), hayMias = T.some(r => r.mio), otras = T.some(r => !r.mio); if (!hayMias) mias = false;
       const l = T.filter(r => !mias || r.mio).map(r => ({ ...r, lejos: S.pos ? RUTAS.junto(S.pos, pts(r.p)).d : null }));
       l.sort((a, b) => ojo(b) - ojo(a) || !!a.malo - !!b.malo || (S.pos ? a.lejos - b.lejos : b.f - a.f));
       C.innerHTML = (hayMias && otras ? `<div class="row" style="margin-bottom:12px;gap:8px">${[['Todas', false], ['Mis rutas', true]].map(([x, v]) => `<button type="button" class="ch${v === mias ? ' on' : ''}" data-m="${v ? 1 : ''}" aria-pressed="${v === mias}" style="min-height:44px">${x}</button>`).join('')}</div>` : '')
-        + (l.length ? `<div class="list">${l.map(renglon).join('')}</div><p class="mut" style="font-size:13px;line-height:1.45;margin:14px 0 0">Las hacen los afiliados y nadie las ha verificado.</p>` : `<div class="empty">${carga ? 'Cargando las rutas…' : 'Todavía no hay rutas. Haz la primera.'}</div>`);
+        + (l.length ? `<div class="list">${l.map(renglon).join('')}</div><p class="mut" style="font-size:13px;line-height:1.45;margin:14px 0 0">Las hacen los afiliados y nadie las ha verificado.</p>` : `<div class="empty">${carga ? 'Cargando las rutas…' : fallo ? 'No pudimos conectarnos. Revisa tu señal e intenta de nuevo.' : 'Todavía no hay rutas. Haz la primera.'}</div>`);
       C.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mias = !!b.dataset.m; pinta(); });
     };
-    pinta(); enviar().then(() => traer()).then(() => { carga = false; pinta(); }).catch(e => { carga = false; pinta(); if (!datos().lista.length) toast(e.message); });
+    pinta(); enviar().then(() => traer()).then(() => { carga = false; pinta(); }).catch(() => { carga = false; fallo = true; pinta(); });
   }
 
   /* ---------- trazar ---------- */

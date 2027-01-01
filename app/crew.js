@@ -75,7 +75,7 @@ const CREW = (() => {
 
   /* ---------- fotos ---------- */
   const CACHE = 'wa-crew-fotos', llave = i => '/crew-foto/' + i;
-  const pon = (i, src) => { mem.set(i, src); document.querySelectorAll(`[data-foto="${i}"]`).forEach(e => { const ca = e.classList.contains('crI'); if (!src) { if (ca) return; e.innerHTML = '<span>No pudimos cargar la foto</span>'; return; } const im = new Image(); im.alt = e.dataset.alt || ''; im.src = src; e.replaceChildren(im); }); };
+  const pon = (i, src) => { mem.set(i, src); document.querySelectorAll(`[data-foto="${i}"]`).forEach(e => { const ca = e.classList.contains('crI'); if (!src) { if (ca) return; e.innerHTML = '<span>No pudimos cargar la foto</span>'; e.dataset.malo = 1; return; } delete e.dataset.malo; const im = new Image(); im.alt = e.dataset.alt || ''; im.src = src; e.replaceChildren(im); }); };
   async function baja() {
     if (bajando) return; bajando = true;
     try {
@@ -105,6 +105,9 @@ const CREW = (() => {
   const mira = 'IntersectionObserver' in window ? new IntersectionObserver(l => { l.forEach(x => { if (x.isIntersecting) { mira.unobserve(x.target); pedirFoto(x.target.dataset.foto); } }); }, { rootMargin: '600px' }) : null;
   const pedirFoto = i => { if (mem.has(i)) pon(i, mem.get(i)); else { cola.add(i); baja(); } };
   const fotos = raiz => raiz.querySelectorAll('[data-foto]:not([data-ya])').forEach(e => { e.dataset.ya = 1; if (mem.has(e.dataset.foto) || !mira) pedirFoto(e.dataset.foto); else mira.observe(e); });
+  /* las fotos que fallaron por falta de señal se piden otra vez al volver la señal o al regresar a la app */
+  const otraVez = () => { if (S.token && navigator.onLine !== false) document.querySelectorAll('[data-foto][data-malo]').forEach(e => { delete e.dataset.malo; e.innerHTML = '<span>Cargando foto…</span>'; pedirFoto(e.dataset.foto); }); };
+  addEventListener('online', otraVez); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') otraVez(); });
   const marco = (p, alto, toca) => p.tipo === 'video' || p.video ? CREWVID.marco(p, alto, toca) : toca && p.x ? `<span style="display:block"><span class="crCa"><span class="crCb" tabindex="0" role="group" aria-label="Fotos de esta publicación">${Array.from({ length: p.x + 1 }, (_, i) => cuadroFoto(p, alto, i ? p.id + '~' + (i + 1) : p.id)).join('')}</span><span class="crNn" translate="no">1/${p.x + 1}</span><button type="button" class="crFl" data-fl="-1" aria-label="Foto anterior">‹</button><button type="button" class="crFl" data-fl="1" aria-label="Foto siguiente">›</button></span><span class="crPp" aria-hidden="true">${Array.from({ length: p.x + 1 }, (_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</span></span>` : cuadroFoto(p, alto, p.id);
   const cuadroFoto = (p, alto, i) => `<span class="crF" style="${alto || `aspect-ratio:1/${p.p}`}" data-foto="${esc(i)}" data-alt="${esc(p.t || 'Foto de Crew')}"><span>Cargando foto…</span></span>`;
 
