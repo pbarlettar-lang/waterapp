@@ -1118,6 +1118,8 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Abre Google Play":"Open Google Play",
 "Water App en Google Play":"Water App on Google Play",
 "Descargar":"Download",
+"Ya estamos en Google Play":"We're on Google Play",
+"Descárgala":"Get it",
 "Es gratis. En Android se baja de Google Play.":"It's free. On Android, get it from Google Play.",
 "Busca “Water App by Water Pro”.":"Search for “Water App by Water Pro”.",
 "Ábrela y entra":"Open it and sign in",
