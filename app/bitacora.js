@@ -90,12 +90,12 @@ ${hay ? `<div class="chips" style="padding:16px 0 0">${[['', 'Todo'], ['Compra',
 <details class="det" style="margin-top:14px"><summary><span>Quién ve qué</span></summary><ul style="padding-left:20px;line-height:1.5;font-size:15px;margin:0"><li>Tú ves todo.</li><li>Tu capitán ve todo, también el inventario y lo de antes, menos los costos y las facturas que no puso él, y los precios de las cotizaciones.</li><li>La marina ve, desde que acepta, salidas, regresos, lavadas, arreglos y daños, con las fotos del bote. También ve lo que siga malo desde antes. No ve el inventario, el destino, quién va a bordo, las tanqueadas, las compras ni los costos de otros.</li><li>Cada marina ve solo sus propias cotizaciones. Solo tú las aceptas.</li><li>La marina ve dónde está el bote solo si tú o tu capitán lo permiten, y lo pueden quitar cuando quieran.</li><li>Si quitas a alguien, lo que anotó se queda en tu bote.</li></ul></details>
 <button type="button" class="btn sec w" id="biE" style="margin-top:10px;border:none">Editar datos del bote</button>`;
   }
-  const link = c => `${location.origin}/app/#/bitacora/inv-${c}`;
+  const link = c => `${location.origin}/app/${(/\?ref=WA-[A-Z0-9]+$/.exec(S.datos.usuario.link || '') || [''])[0]}#/bitacora/inv-${c}`;
   /* WhatsApp directo a la marina, con el número del Directorio */
   const escribir = (x, b) => { const u = S.datos.usuario.nombre || '', en = window.WA_LANG === 'en'; return `https://wa.me/${waNum(x.wa)}?text=` + encodeURIComponent(en ? `Hi, I'm ${u}. I'm writing about the boat ${b.nombre}.` : `Hola, soy ${u}. Te escribo por el bote ${b.nombre}.`); };
   function wa(c, rol, bote, num) {
-    const en = window.WA_LANG === 'en', reg = S.datos.usuario.link || location.origin;
-    return `https://wa.me/${num ? waNum(num) : ''}?text=` + encodeURIComponent(en ? `Let's keep the logbook of ${bote} in Water App: trips, washes and repairs, with photos. Accept here: ${link(c)}\n\nNo account yet? Join free first: ${reg}` : `Vamos a llevar la bitácora de ${bote} en Water App: salidas, lavadas y arreglos, con fotos. Acepta aquí: ${link(c)}\n\n¿No tienes cuenta? Afíliate gratis primero: ${reg}`);
+    const en = window.WA_LANG === 'en';
+    return `https://wa.me/${num ? waNum(num) : ''}?text=` + encodeURIComponent(en ? `Let's keep the logbook of ${bote} in Water App: trips, washes and repairs, with photos. Tap here to accept: ${link(c)}\n\nNo account yet? You can create it free right there.` : `Vamos a llevar la bitácora de ${bote} en Water App: salidas, lavadas y arreglos, con fotos. Toca aquí para aceptar: ${link(c)}\n\n¿No tienes cuenta? Ahí mismo la creas gratis.`);
   }
 
   /* ---------- acciones ---------- */
@@ -133,7 +133,7 @@ ${hay ? `<div class="chips" style="padding:16px 0 0">${[['', 'Todo'], ['Compra',
   async function enlace(c, clave) {
     let r; const dice = t => { if (c.isConnected) c.innerHTML = `<div class="cd" style="padding:18px;line-height:1.5"><p style="margin:0">${t}</p><a class="btn aq w" href="#/bitacora" style="margin-top:14px">Ir a la bitácora</a></div>`; };
     try { r = await api('appBita', S.token, '', clave); } catch (e) { return dice('No pudimos conectarnos. Revisa tu señal y abre el enlace otra vez.'); }
-    if (!r.ok) return dice(esc(r.error)); if (r.enlace.mia) return dice('Esta es tu invitación. Mándasela a la otra persona para que la acepte.');
+    INVITA.vista(); if (!r.ok) return dice(esc(r.error)); if (r.enlace.mia) return dice('Esta es tu invitación. Mándasela a la otra persona para que la acepte.');
     if (!c.isConnected) return; c.innerHTML = invita(r.enlace); botones(c, 'inv-');
     c.querySelector('[data-no]').onclick = () => { location.hash = '#/'; };
   }

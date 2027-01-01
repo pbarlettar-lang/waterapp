@@ -132,6 +132,7 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px;white-space:nowrap}
     </div>
     <div>
       <div id="notaCapitan" hidden style="background:#333;color:#dfd7cd;padding:14px 16px;margin-bottom:14px;font-size:16px;line-height:1.45"><b style="color:#00bae4;font-size:18px">¡Capitán, bienvenido!</b><br><b>Paso 1:</b> crea tu cuenta aquí (1 minuto).<br><b>Paso 2:</b> te llevamos directo a tu perfil de capitán para subir tu foto y tu licencia.<br><a href="/app/#/capitanes/unirme" style="color:#00bae4;font-weight:700">¿Ya tienes cuenta? Entra aquí →</a></div>
+      <div id="notaInvita" hidden style="background:#333;color:#dfd7cd;padding:14px 16px;margin-bottom:14px;font-size:17px;line-height:1.45"><b style="color:#00bae4;font-size:19px">Te invitaron a la bitácora de un bote</b><br><span>Crea tu cuenta aquí. Al terminar te mostramos la invitación.</span></div>
       <form id="fReg" novalidate>
         <div class="full persona-nota" role="note"><b>👤 Usa tu nombre, no el de tu empresa.</b> <span>Tu negocio lo inscribes después, en la app.</span></div>
         <div class="full dos"><label>Nombre<input id="nombre" name="nombre" autocomplete="given-name" required></label>
@@ -733,6 +734,9 @@ const norm = s => String(s||'').trim().toLowerCase();
 const digits = s => String(s||'').replace(/\D/g,'').slice(-10);
 let sample = null, refDe = '';
 // enlace para capitanes (waterpro.com.co/capitan): después de crear la cuenta va directo al formulario de capitán
+// llegó por una invitación a la bitácora de un bote (la guarda la app): la app la abre sola al entrar
+const INVITADO = () => { const i = ls.get('wa_inv'); return !!(i && i.h && Date.now() - i.t < 6048e5); };
+$('notaInvita').hidden = !INVITADO();
 const MODO_CAPITAN = /[?&]capitan\b/.test(location.search) || location.hash === '#capitan';
 if (MODO_CAPITAN) { const nc = document.getElementById('notaCapitan'); if (nc) nc.hidden = false; if (location.hash === '#capitan') history.replaceState(null, '', location.pathname + location.search + '#afiliate'); setTimeout(() => document.getElementById('notaCapitan')?.scrollIntoView({block:'start'}), 300); }
 
@@ -839,6 +843,7 @@ function mostrarExito(r){
   $('exLink').value = r.link || '';
   if (r.token) { ls.set('wa_token', r.token); ls.del('wa_cache'); ls.del('wa_pend'); delete r.token; r.dentro = true; }
   const url = (r.dentro ? '/app/' : '/app/?id=' + encodeURIComponent(r.correo || r.codigo || '')) + (MODO_CAPITAN ? '#/capitanes/unirme' : '');
+  if (INVITADO() && !MODO_CAPITAN) $('bApp').textContent = 'Ver la invitación →';
   if (MODO_CAPITAN) $('bApp').textContent = 'Seguir: mi perfil de capitán →';
   $('bApp').href = url;
   let n = 6; clearTimeout(tReg);
