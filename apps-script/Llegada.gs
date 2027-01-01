@@ -35,7 +35,7 @@ function llegadaConfig_() {
   return Date.now() - Number(PropertiesService.getScriptProperties().getProperty('LLEGADA_VIVE') || 0) < 30 * 6e4 ? llegadaTiempos_() : null;
 }
 /** Ejecutar UNA vez desde el editor. */
-function crearRevisionLlegadas() {
+function crearRevisionLlegadas() { soloEditor_();
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'revisarLlegadas').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('revisarLlegadas').timeBased().everyMinutes(5).create();
   revisarLlegadas();

@@ -88,7 +88,7 @@ function armarContextoCapitan_() {
 }
 
 /** Para probar en el editor: muestra en el registro lo que el Capitán recibe. */
-function verContextoCapitan() {
+function verContextoCapitan() { soloEditor_();
   CacheService.getScriptCache().remove('cap_ctx');
   console.log(contextoCapitan_());
 }
@@ -130,14 +130,14 @@ function actualizarVozCapitan_(forzar) {
 }
 
 /** Para correr a mano en el editor: pone al día la voz del Capitán ya mismo. */
-function actualizarVozCapitan() { console.log(actualizarVozCapitan_(true)); }
+function actualizarVozCapitan() { soloEditor_(); console.log(actualizarVozCapitan_(true)); }
 
 // La regla vieja (de antes de que hubiera proveedores) que quedó en el prompt del agente de voz.
 const REGLA_VIEJA_PROVEEDORES_ = /- Water App está en etapa de lanzamiento\. NUNCA inventes nombres de proveedores[^\n]*/;
 const REGLA_NUEVA_PROVEEDORES_ = '- NUNCA inventes nombres de proveedores, talleres, marinas, capitanes, teléfonos, precios, descuentos, fechas exactas de eventos, eventos distintos a los de tu lista ni promociones. Los proveedores y capitanes que SÍ existen están en la sección WATER APP EN VIVO: recomiéndalos con nombre propio.';
 
 /** Prueba en el editor (no toca a los usuarios): lo que respondería el Capitán con los datos en vivo. */
-function probarCapitanEnVivo() {
+function probarCapitanEnVivo() { soloEditor_();
   CacheService.getScriptCache().remove('cap_ctx');
   const preguntas = ['Capi, ¿dónde puedo comprar repuestos para mi motor?', '¿Qué proveedores tienes?', 'Necesito alquilar un bote en Cartagena',
     'Necesito un capitán en Barranquilla para el sábado', 'Se me dañó el motor intraborda en Cartagena, ¿a quién llamo?',

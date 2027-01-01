@@ -289,19 +289,19 @@ function correoRedes_(correo, empresa, id, sinLogo) {
 }
 
 /** PRUEBA: manda los dos correos (certificación y redes) solo a ADMIN_CORREO, para revisarlos antes de enviar a proveedores. */
-function pruebaCorreosCertificado() {
+function pruebaCorreosCertificado() { soloEditor_();
   correoRedes_(ADMIN_CORREO, 'LP BOATS', 'PV-261218203635', false);
 }
 
 /** Muestra a Juan Camilo (admin) los correos que ahora reciben los proveedores. */
-function muestraCorreosJuanCamilo() {
+function muestraCorreosJuanCamilo() { soloEditor_();
   const jc = 'gerencia.snapideas@gmail.com';
   correoCertificado_(jc, 'LP BOATS', 'PV-261218203635', '18 de diciembre de 2026');
   correoRedes_(jc, 'LP BOATS', 'PV-261218203635', false);
 }
 
 /** Envío único (19 dic 2026): correo de imagen para redes a los 4 ya certificados, con copia a ADMIN_CORREO. */
-function reenviarRedesCertificados() {
+function reenviarRedesCertificados() { soloEditor_();
   const lista = [
     ['luchopuello@hotmail.com', 'LP BOATS', 'PV-261218203635', false],
     ['jdavidlb@outlook.com', 'Audioboa Marine & Car', 'PV-261218221419', false],

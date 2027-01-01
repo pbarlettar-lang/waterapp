@@ -139,7 +139,7 @@ function appPez(token, foto) {
 }
 
 /** Se corre UNA vez desde el editor: Fish ID para todos, con el tope que aprobó Paolo (29 de diciembre de 2026). Para apagarlo, borrar PEZ_IA. */
-function prenderFishID() {
+function prenderFishID() { soloEditor_();
   PropertiesService.getScriptProperties().setProperties({ PEZ_IA: 'Sí', PEZ_MODELO: 'claude-sonnet-5-6', PEZ_MES: '500' });
   console.log('Fish ID prendido para todos, máximo 500 fotos al mes.');
 }

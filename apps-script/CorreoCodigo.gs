@@ -123,7 +123,7 @@ function revisarCorreoDiario() {
 }
 
 /** Ejecutar UNA vez desde el editor para crear el activador diario (8 a. m.). */
-function crearRevisionDiariaCorreo() {
+function crearRevisionDiariaCorreo() { soloEditor_();
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'revisarCorreoDiario').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('revisarCorreoDiario').timeBased().everyDays(1).atHour(8).create();
 }
