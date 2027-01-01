@@ -9,7 +9,7 @@
  * Sale SIEMPRE de @waterpro.com.co por Resend; si falla, se detiene. Queda en "Correos novedades"; el tope por noche se comparte
  * con los demás correos masivos para dejarles cupo a los códigos de ingreso.
  */
-const ANDROID_OK = false;   // en false solo sale la prueba
+const ANDROID_OK = true;   // OK de Paolo: 31 dic 2026, 9:02 p. m. En false solo sale la prueba
 const ANDROID_LOTE = 'android-2027-01';
 const ANDROID_AVISO_HORA = '2027-01-01T10:00:00-05:00';
 const ANDROID_MAX_DIA = 58;
