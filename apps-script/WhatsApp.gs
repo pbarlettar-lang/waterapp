@@ -13,7 +13,7 @@ const WA_API = 'https://graph.facebook.com/v21.0/';
 const SITIO = 'https://www.waterpro.com.co';
 
 /** Ejecutar UNA vez desde el editor: crea las claves del webhook y muestra la URL que va en Meta. */
-function configurarWhatsApp() {
+function configurarWhatsApp() { soloEditor_();
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty('WA_VERIFY')) p.setProperty('WA_VERIFY', 'wa-' + Utilities.getUuid());
   if (!p.getProperty('WA_HOOK_KEY')) p.setProperty('WA_HOOK_KEY', Utilities.getUuid().replace(/-/g, ''));
@@ -90,7 +90,7 @@ function atenderMensaje_(m, nombrePerfil) {
   const hist = JSON.parse(cache.get(kHist) || '[]');
   hist.push({ role: 'user', content: String(texto).slice(0, 1500) });
 
-  const r = chatCapitan(u.codigo, hist);
+  const r = chatCon_(u, hist);
   if (!r.ok) {
     enviarWA_(de, r.error);
     hist.pop();
@@ -131,36 +131,9 @@ function marcarLeido_(id) {
   });
 }
 
-/** Página de privacidad que exige Meta: <URL de la app>?p=privacidad */
-function paginaPrivacidad_() {
-  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Política de privacidad – Water App by Water Pro</title>
-<style>body{font-family:Barlow,Arial,sans-serif;max-width:760px;margin:0 auto;padding:28px 20px;color:#333;line-height:1.55;background:#f4f0eb}
-h1,h2{font-family:"Arial Black",Arial,sans-serif}h1{font-size:28px}h2{font-size:18px;margin-top:28px}a{color:#0b7fa8}</style></head><body>
-<h1>Política de tratamiento de datos personales – Water App by Water Pro</h1>
-<p><b>Responsable:</b> ILTS S.A.S., NIT 901.085.717-5, Calle 93 #43-41, Barranquilla, Colombia, operadora de Water App by Water Pro.
-Contacto: fundacionwaterpro@gmail.com. Última actualización: diciembre de 2026.</p>
-<h2>1. Qué datos recogemos</h2>
-<p>Los que nos das al afiliarte (nombre, apellido, celular, correo, país, ciudad, perfil náutico y datos de tu embarcación),
-los mensajes que le escribes al Capitán Monkey en la página o por WhatsApp, y el nombre de perfil y número que WhatsApp nos comparte cuando nos escribes.</p>
-<h2>2. Para qué los usamos</h2>
-<p>Para registrarte en la comunidad Water App, responderte por chat y por WhatsApp, avisarte del lanzamiento, eventos y jornadas de la Fundación Water Pro
-(solo si lo autorizaste) y mejorar el servicio. No vendemos tus datos.</p>
-<h2>3. Con quién los compartimos</h2>
-<p>Con los proveedores que hacen funcionar el servicio: Google (almacenamiento), Meta / WhatsApp (mensajería) y Anthropic (el asistente con inteligencia artificial
-que responde como Capitán Monkey). Ellos procesan los datos solo para prestar ese servicio.</p>
-<h2>4. Tus derechos</h2>
-<p>Según la Ley 1581 de 2012 y el Decreto 1377 de 2013, puedes conocer, actualizar, rectificar y pedir que eliminemos tus datos, y revocar tu autorización.
-Escríbenos a fundacionwaterpro@gmail.com o por el WhatsApp de Water App con el asunto "Mis datos". Respondemos en los plazos de la ley.</p>
-<h2>5. Seguridad y conservación</h2>
-<p>Guardamos los datos en cuentas protegidas y solo el tiempo necesario para las finalidades anteriores o mientras sigas en la comunidad.</p>
-<p><a href="${SITIO}">Volver a Water App</a></p></body></html>`;
-  return HtmlService.createHtmlOutput(html).setTitle('Política de privacidad – Water App by Water Pro')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
-}
-
 /** API para la página publicada fuera de Google (GitHub Pages): POST ?api=1 con {fn, args}. */
 function api_(e) {
+  POR_API_ = true;
   const permitidas = { contar: contar, contarProveedores: contarProveedores, registrar: registrar, ingresar: ingresar, appEntrarEnlace: appEntrarEnlace, chatCapitan: chatCapitan,
     appPedirCodigo: appPedirCodigo, appVerificar: appVerificar, appDatos: appDatos, appCalificar: appCalificar,
     appBote: appBote, appBoteQuitar: appBoteQuitar, appBitacora: appBitacora, appBita: appBita, appBitaAnotar: appBitaAnotar, appBitaMarcar: appBitaMarcar, appBitaInvitar: appBitaInvitar, appBitaResponder: appBitaResponder, appBitaQuitar: appBitaQuitar, appBitaPase: appBitaPase, appBitaInventario: appBitaInventario, appBitaUbicar: appBitaUbicar, appBitaMotores: appBitaMotores, appBitaCotizar: appBitaCotizar, appReservar: appReservar, appPedido: appPedido, appSOS: appSOS, appSOSChat: appSOSChat,
@@ -229,7 +202,7 @@ const hoy_ = () => Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd HH:mm');
 const avisar_ = (asunto, cuerpo) => { try { MailApp.sendEmail(ADMIN_CORREO, '[Water App] ' + asunto, cuerpo); } catch (e) { console.error(e); } };
 
 /** Instala las pestañas (ejecutar una vez desde el editor). */
-function instalarApp() { Object.keys(T).forEach(H); }
+function instalarApp() { soloEditor_(); Object.keys(T).forEach(H); }
 
 /* ---------- Cuenta de demostración para revisores de las tiendas ----------
    Se activa con las propiedades REVISOR_CORREO y REVISOR_CODIGO (borrarlas la apaga).
@@ -256,7 +229,7 @@ function appPedirCodigo(id) {
   const cache = CacheService.getScriptCache();
   const intentos = Number(cache.get('otpn_' + u.codigo) || 0);
   if (intentos >= 5) return { ok: false, error: 'Pediste muchos códigos. Intenta en 10 minutos.' };
-  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  const otp = String(100000 + parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 12), 16) % 900000);   // al azar de verdad: Math.random se puede adivinar
   const anterior = cache.get('otp_' + u.codigo);
   if (anterior) cache.put('otpp_' + u.codigo, anterior, 600); // el código anterior sigue sirviendo
   cache.put('otp_' + u.codigo, otp, 600);
@@ -264,19 +237,27 @@ function appPedirCodigo(id) {
   cache.remove('otpf_' + u.codigo); // código nuevo = intentos nuevos
   try { ingresoNota_(u.codigo, 'Pidió código', correoCodigo_(u, otp)); }
   catch (e) {
-    console.error(e); ingresoNota_(u.codigo, 'Código no salió', String(e)); cache.put('otpn_' + u.codigo, String(intentos), 600);   // no salió: ese intento no cuenta
+    console.error(e); ingresoNota_(u.codigo, 'Código no salió', String(e));   // el pedido cuenta aunque no salga: si no, con el correo agotado se podían probar códigos sin límite
     return { ok: false, error: 'Hoy entró muchísima gente y no pudimos enviar tu código. Tu cuenta está guardada: intenta más tarde.' };
   }
   const c = String(u.correo), at = c.indexOf('@');
   return { ok: true, correo: c.slice(0, 2) + '•••' + c.slice(at) };
 }
 
+const OTP_HORA = 15;   // códigos malos por hora y por cuenta
 function appVerificar(id, otp) {
   const u = buscar_(id);
   if (!u) return { ok: false, error: 'Afiliado no encontrado.' };
   const cache = CacheService.getScriptCache();
   const fallos = Number(cache.get('otpf_' + u.codigo) || 0);
   if (fallos >= 5) return { ok: false, error: 'Demasiados intentos. Pide un código nuevo en 10 minutos.' };
+  /* Tope por hora y por cuenta, que un código nuevo no borra. Se anota antes de comparar para que no sirva mandar muchos a la vez. */
+  const kh = 'otph_' + u.codigo + '_' + Math.floor(Date.now() / 36e5), lock = LockService.getScriptLock(), mio = lock.tryLock(5000);   // si está ocupado sigue: el ingreso nunca se cae por esto
+  let van; try { van = Number(cache.get(kh) || 0) + 1; if (van <= OTP_HORA) cache.put(kh, String(van), 3600); } finally { if (mio) lock.releaseLock(); }
+  if (van > OTP_HORA) {
+    if (!cache.get('otpa_' + u.codigo)) { cache.put('otpa_' + u.codigo, '1', 21600); try { pushAdmins_('Seguridad: muchos códigos malos', 'Alguien falló ' + OTP_HORA + ' veces el código de ' + u.codigo + '. La cuenta quedó protegida por una hora.', '/app/#/admin'); } catch (e) { console.error(e); } }
+    return { ok: false, error: 'Demasiados intentos. Por seguridad, espera una hora y pide un código nuevo.' };
+  }
   const dado = String(otp).replace(/\D/g, '');
   /* Cuenta de prueba para los revisores de Google Play y App Store: solo ese correo, con el código fijo de las propiedades REVISOR_CORREO y REVISOR_CODIGO. Sin esas propiedades no hace nada. */
   const pr = PropertiesService.getScriptProperties(), revCorreo = String(pr.getProperty('REVISOR_CORREO') || '').trim().toLowerCase(), revCodigo = String(pr.getProperty('REVISOR_CODIGO') || '').replace(/\D/g, '');
@@ -285,7 +266,7 @@ function appVerificar(id, otp) {
     cache.put('otpf_' + u.codigo, String(fallos + 1), 600); ingresoNota_(u.codigo, 'Código incorrecto', '');
     return { ok: false, error: 'Código incorrecto.' };
   }
-  cache.removeAll(['otp_' + u.codigo, 'otpp_' + u.codigo, 'otpf_' + u.codigo, 'otpn_' + u.codigo]);
+  cache.removeAll(['otp_' + u.codigo, 'otpp_' + u.codigo, 'otpf_' + u.codigo, 'otpn_' + u.codigo, kh]);
   try { cerrarSinConfirmar_(u.codigo); } catch (e) { console.error('cerrarSinConfirmar_: ' + e); }
   const token = nuevoToken_();
   H('sesiones').appendRow([token, u.codigo, hoy_(), 'código']);
@@ -434,7 +415,7 @@ ${SENALES_RIPA}
 - Si dice que fue una falsa alarma o que ya está a salvo, alégrate, confirma y pídele que avise al 146 si había llamado.`;
 
 /** Prueba en el editor: respuestas del Capitán en un SOS. No registra ni avisa a nadie. */
-function probarRespuestasSOS() {
+function probarRespuestasSOS() { soloEditor_();
   const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
   const out = ['No tengo radio, ¿cómo hago para que me vean? Tengo una linterna y un pito', 'Entra agua al bote', 'Tengo bengalas, ¿las prendo ya? No veo a nadie', 'Alguien cayó al agua', 'Fue una falsa alarma, estamos bien'].map(q => {
     const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
@@ -477,7 +458,7 @@ function appSOSChat(token, idSOS, mensajes, lat, lon) {
 }
 
 function appChat(token, mensajes) {
-  return conSesion_(token, u => chatCapitan(u.codigo, mensajes));
+  return conSesion_(token, u => chatCon_(u, mensajes));
 }
 
 function appPostular(d, token) {
@@ -493,7 +474,7 @@ function appPostular(d, token) {
 
 
 /** Prueba que el permiso de correo esté activo (no envía nada). */
-function probarPermisoCorreo() { Logger.log('Correos disponibles hoy: ' + MailApp.getRemainingDailyQuota()); }
+function probarPermisoCorreo() { soloEditor_(); Logger.log('Correos disponibles hoy: ' + MailApp.getRemainingDailyQuota()); }
 
 
 /* ---------- Analítica: eventos de uso y panel privado del administrador ---------- */

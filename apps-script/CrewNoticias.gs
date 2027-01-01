@@ -143,12 +143,12 @@ function buscarNoticias() {
   catch (e) { const f = (Number(props.getProperty('NOTI_FALLAS')) || 0) + 1; props.setProperty('NOTI_FALLAS', String(f)); console.error('News: ' + e); if (f === 3) pushAdmins_('Crew: News no se está actualizando', 'Falló tres veces seguidas: ' + String(e.message || e).slice(0, 80), '/app/#/crew/news'); return 0; }
 }
 /** No publica nada: muestra en el registro qué medios contestaron y qué saldría. */
-function probarNoticias() { console.log(notiFeeds_().map(n => n.me + ': ' + n.t).join('\n')); const L = notiBusca_(3); console.log(L.length ? L.map(x => '[' + x.te + '] ' + x.t + '\n' + x.re + '\n' + (x.lu ? x.lu + ' · ' : '') + x.me + ' · ' + x.en).join('\n\n') : 'Ninguna pasó el filtro.'); return L.length; }
+function probarNoticias() { soloEditor_(); console.log(notiFeeds_().map(n => n.me + ': ' + n.t).join('\n')); const L = notiBusca_(3); console.log(L.length ? L.map(x => '[' + x.te + '] ' + x.t + '\n' + x.re + '\n' + (x.lu ? x.lu + ' · ' : '') + x.me + ' · ' + x.en).join('\n\n') : 'Ninguna pasó el filtro.'); return L.length; }
 const notiSinActivadores_ = () => ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'buscarNoticias').forEach(t => ScriptApp.deleteTrigger(t));
 /** Ejecutar UNA vez, con el visto bueno de Paolo: prende News para todos, publica las primeras y deja los tres activadores del día. */
-function prenderNoticias() {
+function prenderNoticias() { soloEditor_();
   PropertiesService.getScriptProperties().setProperty('CREW_NEWS', 'Sí'); notiSinActivadores_();
   [7, 12, 17].forEach(h => ScriptApp.newTrigger('buscarNoticias').timeBased().everyDays(1).atHour(h).create());
   console.log('News prendida para todos. Salieron ' + notiPublica_(NOTI_DIA) + ' noticias.');
 }
-function apagarNoticias() { PropertiesService.getScriptProperties().setProperty('CREW_NEWS', ''); notiSinActivadores_(); console.log('News apagada. Lo que publicó Water Pro sigue en Crew.'); }
+function apagarNoticias() { soloEditor_(); PropertiesService.getScriptProperties().setProperty('CREW_NEWS', ''); notiSinActivadores_(); console.log('News apagada. Lo que publicó Water Pro sigue en Crew.'); }

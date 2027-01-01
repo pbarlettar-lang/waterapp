@@ -21,7 +21,7 @@ const CORREO_NOV_COLS = ['Fecha', 'Lote', 'Código', 'Correo', 'Estado'];
 const CORREO_NOV_MAX_DIA = 60;   // Resend gratis = 100 correos/día: se dejan ~40 libres para los códigos de ingreso
 const URL_APP_CORREO_ = 'https://www.waterpro.com.co/app/';
 
-function pruebaCorreoCertificados() {
+function pruebaCorreoCertificados() { soloEditor_();
   const provs = certificadosNuevos_();
   if (!provs.length) return console.log('No hay proveedores certificados nuevos para anunciar.');
   const r = correoCertificadosA_(ADMIN_CORREO, 'Paolo', provs);
@@ -29,7 +29,7 @@ function pruebaCorreoCertificados() {
 }
 
 /** Prueba del aviso push "Nuevo proveedor Water Pro Certified" (del último certificado): solo a los celulares de ADMIN_CORREO. */
-function pruebaPushCertificado() {
+function pruebaPushCertificado() { soloEditor_();
   const yo = filas_().find(f => norm_(f[6]) === norm_(ADMIN_CORREO));
   const sh = H('proveedores'), n = sh.getLastRow();
   const filas = sh.getRange(2, 1, n - 1, T.proveedores.length).getValues();
@@ -39,7 +39,7 @@ function pruebaPushCertificado() {
   console.log(JSON.stringify(enviarAviso_({ codigo: String(yo[2]), nombre: String(yo[3]) }, a.titulo, a.texto, a.url, true)) + ' · ' + a.titulo + ' · ' + a.texto);
 }
 
-function enviarCorreoCertificados() {
+function enviarCorreoCertificados() { soloEditor_();
   const provs = certificadosNuevos_();
   if (!provs.length) return console.log('No hay proveedores certificados nuevos para anunciar.');
   const lote = provs.map(p => p.id).sort().join(',');

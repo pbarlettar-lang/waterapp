@@ -204,7 +204,7 @@ function revisarLicencias() {
 }
 
 /** Prueba: los dos correos, solo a Paolo. No le escribe a ningún capitán. */
-function probarAvisoLicencia() {
+function probarAvisoLicencia() { soloEditor_();
   [30, 0].forEach(d => {
     const v = Utilities.formatDate(new Date(Date.parse(licHoy_() + 'T12:00:00Z') + d * 864e5), ZONA, 'yyyy-MM-dd'), m = licMensaje_('Paolo', v);
     enviarCorreoProv_(ADMIN_CORREO, '[Prueba] ' + m.asunto, m.texto, m.html);
@@ -212,7 +212,7 @@ function probarAvisoLicencia() {
 }
 
 /** Ejecutar UNA vez desde el editor, con el OK de Paolo a la prueba: prende los avisos (9 a. m.). */
-function prenderAvisosLicencia() {
+function prenderAvisosLicencia() { soloEditor_();
   PropertiesService.getScriptProperties().setProperty('LICENCIA_AVISOS', 'Sí');
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'revisarLicencias').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('revisarLicencias').timeBased().everyDays(1).atHour(9).inTimezone(ZONA).create();

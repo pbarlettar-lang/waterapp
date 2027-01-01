@@ -170,7 +170,7 @@ function avisoJuego() {
   try { return enviarAviso_({ codigo: '', nombre: 'Juego' }, '¡Ganaste puntos en Water App!', 'Toca para ver quién te los dio.', '/app/#/actividad', false, '', false, para).enviados || 0; } catch (e) { console.error(e); return 0; }
 }
 /** Ejecutar UNA vez desde el editor. Lo ganado hasta ahora no se avisa. */
-function prenderAvisosJuego() {
+function prenderAvisosJuego() { soloEditor_();
   PropertiesService.getScriptProperties().setProperty('JUEGO_AVISO', String(Date.now()));
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'avisoJuego').forEach(t => ScriptApp.deleteTrigger(t));
   [12, 18].forEach(h => ScriptApp.newTrigger('avisoJuego').timeBased().everyDays(1).atHour(h).inTimezone(ZONA).create());

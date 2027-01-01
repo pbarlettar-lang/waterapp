@@ -117,7 +117,7 @@ function zonasCapitan_(hoy) {
 }
 
 /** Prueba en el editor (no toca a los usuarios): preguntas de riesgos como las que hacen los afiliados. */
-function probarRiesgosCapitan() {
+function probarRiesgosCapitan() { soloEditor_();
   CacheService.getScriptCache().remove('cap_ctx');
   let ctx = contextoCapitan_();
   if (ctx.indexOf(REGLAS_ZONAS_CAPITAN) < 0) ctx += '\n\n' + zonasCapitan_('');   // si CapitanApp.gs todavía no las incluye

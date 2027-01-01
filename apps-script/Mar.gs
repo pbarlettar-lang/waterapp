@@ -169,13 +169,13 @@ function marAviso_(id, codigo) {
 }
 
 /* ---------- Instalar, parar y probar (desde el editor) ---------- */
-function quitarAvisoMar() { ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'enviarMarDeHoy').forEach(t => ScriptApp.deleteTrigger(t)); }
-function crearAvisoMar() {
+function quitarAvisoMar() { soloEditor_(); ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'enviarMarDeHoy').forEach(t => ScriptApp.deleteTrigger(t)); }
+function crearAvisoMar() { soloEditor_();
   quitarAvisoMar();
   [[6, 0], [6, 45], [7, 30]].forEach(h => ScriptApp.newTrigger('enviarMarDeHoy').timeBased().atHour(h[0]).nearMinute(h[1]).everyDays(1).inTimezone(ZONA).create());
 }
 /** No envía nada: muestra los textos de todas las zonas y cuántas personas recibirían cada una. */
-function probarMar() {
+function probarMar() { soloEditor_();
   const est = marEstados_(), n = {}, p = marPronostico_(Object.keys(MAR_ZONAS)), vistos = {};
   let sin = 0;
   pushFilas_().filter(r => si_(r[7])).forEach(r => { const c = String(r[1]), e = est[c]; if (vistos[c]) return; vistos[c] = 1; if (e && e.on) n[e.zona] = (n[e.zona] || 0) + 1; else sin++; });
@@ -183,7 +183,7 @@ function probarMar() {
   console.log('Con notificaciones pero sin zona o apagado: ' + sin);
 }
 /** Manda el aviso de su zona solo a los celulares del administrador. */
-function probarMarEnMiCelular() {
+function probarMarEnMiCelular() { soloEditor_();
   const u = buscar_(ADMIN_CORREO), z = (marEstados_()[u.codigo] || {}).zona || 'barranquilla', p = marPronostico_([z])[z];
   if (!p) throw new Error('Sin pronóstico.');
   console.log(enviarAviso_(u, p.titulo, p.texto, MAR_URL, true));

@@ -16,13 +16,13 @@ const PROMO_TIENDA = 'https://krobi.co/collections/all';   // descuento por cant
 const PROMO_BOTON = { texto: 'Pedir mi bono por WhatsApp', nota: 'KROBI te da tu código por el chat.',
   url: 'https://wa.me/' + PROMO_WA + '?text=' + encodeURIComponent('¡Hola! Vengo de Water App, soy socio fundador y quiero mi bono.') };
 
-function pruebaCorreoPromo() {
+function pruebaCorreoPromo() { soloEditor_();
   const r = correoPromoA_(ADMIN_CORREO, 'Paolo');
   console.log('Prueba a ' + ADMIN_CORREO + ': ' + (r.ok ? 'enviada' : 'falló ' + r.error));
 }
 
 /** Muestra pedida por Paolo antes del envío general: solo a estos códigos. Queda anotada, así no se les repite. */
-function muestraCorreoPromo() {
+function muestraCorreoPromo() { soloEditor_();
   const p = pendientesPromo_();
   ['WA-YRIG6', 'WA-2QEWC', 'WA-NO1PR'].forEach(c => {
     const a = p.lista.find(x => x.codigo === c);
@@ -34,7 +34,7 @@ function muestraCorreoPromo() {
   });
 }
 
-function programarCorreoPromo() {
+function programarCorreoPromo() { soloEditor_();
   if (!PROMO_LISTA) return console.log('PROMO_LISTA está en false: falta el OK de Paolo.');
   quitarTriggerPromo_();
   ScriptApp.newTrigger('enviarCorreoPromo').timeBased().everyDays(1).atHour(21).create();

@@ -60,7 +60,7 @@ function appCrewSeguidores(token, cu) {
 const crewSeguidoresNuevos_ = () => crewF_(crewSegH_()).filter(r => r[2] === 'Sí').map(r => ({ c: String(r[1]), de: String(r[0]), f: Number(r[3]) || 0 }));
 
 /** Ejecutar UNA vez desde el editor, con el visto bueno de Paolo: guarda quiénes son amigos desde el primer día y prende seguir para todos. */
-function prenderSeguirCrew() {
+function prenderSeguirCrew() { soloEditor_();
   const n = crewLock_(() => { const sh = crewAmigosH_(); if (sh.getLastRow() > 1) return sh.getLastRow() - 1; const F = filas_(), rev = crewRevisor_(F), l = F.map(f => String(f[2])).filter(c => c && c !== rev); if (l.length) sh.getRange(2, 1, l.length, 2).setValues(l.map(c => [c, hoy_()])); return l.length; });
   PropertiesService.getScriptProperties().setProperty('CREW_SEGUIR', 'Sí'); console.log('Listo: ' + n + ' personas arrancan siguiéndose.');
 }

@@ -176,7 +176,7 @@ function appPushCertificado(token, id, prueba) {
 }
 
 /** Para probar desde el editor: crea las claves si faltan y muestra cuántos suscritos hay. */
-function probarPush() {
+function probarPush() { soloEditor_();
   const k = clavesPush_();
   console.log('Clave pública: ' + k.publica);
   console.log('Suscripciones activas: ' + pushFilas_().filter(r => si_(r[7])).length);
