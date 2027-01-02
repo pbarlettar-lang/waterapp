@@ -136,28 +136,30 @@ const APRENDE = (() => {
     ],
     fuentes: 'DIMAR: recomendaciones de temporada 2026-2027 y Resolución 0094 de 2020 (banderas). NOAA: corrientes de resaca.'
   }, {
-    id: 'agua', titulo: 'Cuida el agua', sub: 'Consejos de la CRA · 3 minutos', portada: 'cienaga',
+    id: 'agua', titulo: 'Cuida el agua del Atlántico', sub: '6 lecciones · 3 minutos', portada: 'cienaga', cra: true,
     lecciones: [
-      ['cienaga', 'La CRA y tú', 'La CRA es la autoridad ambiental del departamento del Atlántico. Conserva, recupera y protege sus recursos naturales. Tú también puedes ayudar, con cosas sencillas de todos los días.'],
-      ['bolsa', 'Tu basura vuelve contigo', 'Lleva una bolsa y guarda ahí tus residuos. No los botes al suelo, al arroyo ni al agua: la basura tapa los arroyos. Usa menos plástico de un solo uso y recicla lo que se pueda.'],
-      ['manglar', 'Cuida el mangle', 'El mangle frena la erosión de la costa y es criadero de peces. El Atlántico perdió casi el 14 % de sus manglares en 40 años. No lo cortes ni le botes basura.'],
-      ['hicotea', 'Déjalos libres', 'La iguana y la hicotea son animales silvestres. No las compres, no te comas su carne ni sus huevos y no las tengas en casa. Cazarlas y venderlas es un delito ambiental.'],
-      ['llave', 'Ahorra agua y evita el fuego', 'Cierra la llave cuando no la estés usando. No hagas fogatas en la naturaleza. En época seca el agua escasea y hay más riesgo de incendio.'],
+      ['cienaga', 'El agua del Atlántico', 'En Bocas de Ceniza, el río Magdalena se encuentra con el mar Caribe. El departamento también tiene ciénagas, arroyos y el Guájaro, su embalse más grande. La CRA cuida esta naturaleza, y tú puedes ayudar.'],
+      ['bolsa', 'Tu basura vuelve contigo', 'Lleva una bolsa y guarda ahí tus residuos. No los botes a los arroyos: se tapan. El arroyo León y el arroyo Grande llegan a la ciénaga de Mallorquín.'],
+      ['manglar', 'El mangle de Mallorquín', 'Vive del agua dulce del río y del agua salada del mar. Frena la erosión de la costa y es criadero de peces. El Atlántico perdió casi el 14 % de sus manglares en 40 años. No lo cortes ni le botes basura.'],
+      ['hicotea', 'Déjalos libres', 'La iguana, la hicotea y el mico tití cabeciblanco son animales silvestres. No los compres, no los caces y no los tengas en casa: es un delito ambiental. El tití vive en el parque Los Rosales, en Luruaco, y está en peligro crítico de extinción.'],
+      ['llave', 'Ahorra agua y evita el fuego', 'En época seca baja el agua de las ciénagas y hay más riesgo de incendio. Cierra la llave cuando no la estés usando. No hagas fogatas en la naturaleza.'],
       ['avisa', 'Si ves un daño, avisa', 'Cuéntalo en “Denuncias”, aquí en la app, con tu nombre o anónimo. Di qué pasa, dónde y desde cuándo. Una foto ayuda mucho. La línea gratis de la CRA es 01 8000 931 075.']
     ],
     preguntas: [
-      ['¿Qué hace la CRA?', ['Protege la naturaleza del Atlántico', 'Vende agua en botella', 'Organiza paseos en lancha'], 'Es la autoridad ambiental del departamento.'],
-      ['Terminas de comer en la playa. ¿Qué haces con la basura?', ['La guardo en mi bolsa y me la llevo', 'La entierro en la arena', 'La dejo junto a una palmera'], 'Lo que llevas vuelve contigo.'],
-      ['¿Qué pasa cuando la gente bota basura a un arroyo?', ['El arroyo se tapa', 'El agua la limpia', 'No pasa nada'], 'La CRA pide no botar residuos a los arroyos para que no se tapen.'],
-      ['¿Para qué le sirve el mangle a la costa?', ['Frena la erosión', 'Hace más salada el agua', 'Trae más viento'], 'Es una barrera natural que protege la orilla.'],
-      ['¿Qué nace y crece entre las raíces del mangle?', ['Peces', 'Corales de colores', 'Nada, es solo barro'], 'El manglar es criadero de peces. Por eso también ayuda a los pescadores.'],
-      ['Te ofrecen huevos de iguana en la carretera. ¿Qué haces?', ['No los compro', 'Compro pocos', 'Los compro si están frescos'], 'Si nadie compra, nadie las caza.'],
-      ['¿Puedes tener una hicotea de mascota?', ['No, es un animal silvestre', 'Sí, si tiene una pecera grande', 'Sí, si es pequeña'], 'En una casa nunca tendrá su hábitat. Además, es un delito.'],
-      ['¿Cuál de estas cosas ahorra agua?', ['Cerrar la llave si no la uso', 'Lavar el carro más seguido', 'Regar el jardín al mediodía'], 'Es lo más fácil y lo puedes hacer hoy mismo.'],
-      ['Estás en el monte en época seca. ¿Prendes una fogata?', ['No, puede causar un incendio', 'Sí, si es pequeña', 'Sí, si la hago cerca del agua'], 'La CRA recomienda no hacer fogatas en espacios naturales.'],
-      ['Ves un tubo que bota agua sucia a la ciénaga. ¿Qué ayuda más?', ['Contar qué pasa y dónde, con una foto', 'Tapar el tubo yo mismo', 'Esperar a que otro avise'], 'Con el lugar y una foto es más fácil revisar.']
+      ['¿Dónde se encuentra el río Magdalena con el mar Caribe?', ['En Bocas de Ceniza', 'En Puerto Velero', 'En Santa Verónica'], 'Queda en Barranquilla, junto a la ciénaga de Mallorquín.'],
+      ['¿Cuál es el embalse más grande del Atlántico?', ['El Guájaro', 'El Cisne', 'El Totumo'], 'Está en el sur, entre Luruaco, Repelón, Manatí y Sabanalarga.'],
+      ['¿Quién es la autoridad ambiental del departamento del Atlántico?', ['La CRA', 'La DIMAR', 'Los bomberos'], 'Conserva, recupera y protege los recursos naturales del departamento.'],
+      ['¿Qué agua necesita el mangle de la ciénaga de Mallorquín?', ['Dulce del río y salada del mar', 'Solo salada del mar', 'Solo la de la lluvia'], 'Si se tapa la entrada del río, al mangle no le llega agua dulce.'],
+      ['Alguien bota basura al arroyo León. ¿A dónde puede llegar?', ['A la ciénaga de Mallorquín', 'Al embalse del Guájaro', 'A ninguna parte'], 'El arroyo León lleva su agua a esa ciénaga.'],
+      ['¿Qué ayuda a frenar la erosión en la costa del Atlántico?', ['El mangle', 'Las fogatas', 'Los carros en la playa'], 'Es una barrera natural, y también es criadero de peces.'],
+      ['¿Qué mico vive en el parque Los Rosales, en Luruaco?', ['El tití cabeciblanco', 'El gorila', 'El chimpancé'], 'Está en peligro crítico de extinción. Por eso la CRA declaró ese parque.'],
+      ['En una carretera del Atlántico te ofrecen huevos de iguana. ¿Qué haces?', ['No los compro', 'Compro pocos', 'Los compro si están frescos'], 'Si nadie compra, nadie las caza.'],
+      ['Encuentras una hicotea cerca del río Magdalena. ¿Te la llevas a la casa?', ['No, es un animal silvestre', 'Sí, si tengo una pecera grande', 'Sí, si es pequeña'], 'Ese es su hogar. Tenerla en casa es un delito.'],
+      ['¿Qué pez soltó la CRA en Santo Tomás, Sabanagrande y Ponedera?', ['Bocachico', 'Atún', 'Salmón'], 'En diciembre de 2026 soltó 600 mil, para ayudar a mil pescadores.'],
+      ['Paseas por un bosque seco del Atlántico en verano. ¿Prendes una fogata?', ['No, puede causar un incendio', 'Sí, si es pequeña', 'Sí, si hay poco viento'], 'La CRA recomienda no hacer fogatas en espacios naturales.'],
+      ['Ves un tubo que bota agua sucia a la ciénaga de Mallorquín. ¿Qué ayuda más?', ['Contar qué pasa y dónde, con una foto', 'Tapar el tubo yo mismo', 'Esperar a que otro avise'], 'Con el lugar y una foto es más fácil revisar.']
     ],
-    fuentes: 'CRA, Corporación Autónoma Regional del Atlántico, página oficial: misión, recomendaciones por lluvias y por el fenómeno de El Niño, campañas de Carnaval y de Semana Santa, y noticias sobre el manglar de Mallorquín. El resumen es de Water App.'
+    fuentes: 'CRA, Corporación Autónoma Regional del Atlántico, página oficial: misión, documentación de los cuerpos de agua, recomendaciones por lluvias y por el fenómeno de El Niño, campaña de Semana Santa, y noticias sobre Mallorquín, Los Rosales, las hicoteas y el bocachico. Alcaldía de Barranquilla: Bocas de Ceniza.'
   }, {
     id: 'paso', titulo: 'Quién da paso', sub: '6 lecciones · 4 minutos', portada: 'cruce',
     lecciones: [
@@ -234,6 +236,10 @@ const APRENDE = (() => {
     ],
     fuentes: 'BoatUS (Tying It All Together), Animated Knots y Boat-Ed. Los dibujos son de Water Pro.'
   }];
+  /* Patrocinio de la CRA (Paolo, 2 de enero de 2027): se apaga con la misma propiedad del servidor que en Denuncias, DENUNCIAS_PATRO = No. */
+  const patro = c => c.cra && !(S.datos && S.datos.denPatro === false);
+  const logoCRA = (w, x) => `<img src="/app/cra.png" alt="Logo de la CRA" width="${w}" height="${Math.round(w * 1.06)}" style="box-sizing:border-box;padding:${Math.round(w / 12)}px;background:#fff;border-radius:12px;object-fit:contain;${x || ''}">`;
+  const firma = c => patro(c) ? `<div class="row" style="justify-content:center;gap:12px;margin-top:22px">${logoCRA(64)}<strong style="font-size:16px">Patrocinado por la CRA</strong></div>` : '';
   const curso = id => CURSOS.find(c => c.id === id);
 
   /* ---------- estrellas: se guardan en el celular y en la cuenta ---------- */
@@ -293,7 +299,7 @@ const APRENDE = (() => {
 
   /* ---------- pantallas ---------- */
   const lista = () => `${cab(NOMBRE, 'herramientas', `<span class="row" style="gap:6px;font-weight:800;font-size:18px">${estrella(24, true)}<span>${total()}</span></span>`)}<div class="pad">${tabs('')}<div class="list">
-${CURSOS.map(c => `<a class="cd" href="#/aprende/${c.id}" style="display:block;padding:0;overflow:hidden;color:var(--sand);text-decoration:none">${D[c.portada].replace('border-radius:18px', 'border-radius:0;height:150px').replace('role=', 'preserveAspectRatio="xMidYMid slice" role=')}<span class="row" style="padding:14px 16px;justify-content:space-between"><span><strong style="display:block;font-size:19px">${c.titulo}</strong><span class="mut" style="font-size:14px">${c.sub}</span></span>${fila(de(c.id), 24)}</span></a>`).join('')}</div>
+${CURSOS.map(c => `<a class="cd" href="#/aprende/${c.id}" style="display:block;position:relative;padding:0;overflow:hidden;color:var(--sand);text-decoration:none">${patro(c) ? logoCRA(64, 'position:absolute;top:10px;right:10px;box-shadow:0 1px 6px #0004') : ''}${D[c.portada].replace('border-radius:18px', 'border-radius:0;height:150px').replace('role=', 'preserveAspectRatio="xMidYMid slice" role=')}<span class="row" style="padding:14px 16px;justify-content:space-between"><span><strong style="display:block;font-size:19px">${c.titulo}</strong><span class="mut" style="font-size:14px">${c.sub}</span>${patro(c) ? '<strong style="display:block;font-size:14px;margin-top:3px">Patrocinado por la CRA</strong>' : ''}</span>${fila(de(c.id), 24)}</span></a>`).join('')}</div>
 <p class="mut" style="font-size:13px;line-height:1.45;margin:16px 0 0">Son cursos para aprender. No reemplazan una licencia ni un certificado oficial.</p></div>`;
 
   const top = () => {
@@ -315,7 +321,7 @@ ${NUBE ? `<button class="cd row" id="apVis" role="switch" aria-checked="${vis}" 
   const leccion = c => { const l = c.lecciones[E.paso], n = c.lecciones.length, fin = E.paso === n - 1; return `${barra(E.paso, n)}<div class="pad">${D[l[0]]}
 <h1 class="t" style="margin:20px 0 10px">${l[1]}</h1><div style="font-size:18px;line-height:1.5">${l[2].split(/(?<=[.?]) /).map(f => `<p style="margin:0 0 8px">${f}</p>`).join('')}</div>
 <button class="btn w" id="apSig" style="margin-top:14px;min-height:54px;font-size:15px">${fin ? 'Hacer el examen' : 'Siguiente'}</button>
-${fin ? `<details class="det" style="margin-top:12px"><summary>Fuentes</summary><p class="mut" style="margin:0;font-size:14px;line-height:1.5">${c.fuentes}</p></details>` : ''}</div>`; };
+${fin ? `<details class="det" style="margin-top:12px"><summary>Fuentes</summary><p class="mut" style="margin:0;font-size:14px;line-height:1.5">${c.fuentes}</p></details>` : ''}${firma(c)}</div>`; };
 
   const pregunta = () => { const x = E.ex, q = x.q[x.i], r = x.elegida; return `${barra(x.i, N_EXAMEN)}<div class="pad">${q.dib ? D[q.dib].replace(/aria-label="[^"]*"/, 'aria-label="Dibujo de un nudo"').replace('width:100%', 'width:100%;max-height:30vh') : ''}
 <h1 style="margin:10px 0 18px;font-size:23px;line-height:1.3">${q.t}</h1><div class="list" style="gap:10px">${q.ops.map((o, k) => `<button class="apOp ${r == null ? '' : o === q.ok ? 'si' : k === r ? 'no' : ''}" data-op="${k}" ${r == null ? '' : 'disabled'}>${o}</button>`).join('')}</div>
@@ -325,7 +331,7 @@ ${r == null ? '' : `<button class="btn w" id="apSig" style="margin-top:18px;min-
   const resultado = () => { const n = estrellasPor(E.ex.ok); return `<div class="pad" style="text-align:center;padding-top:calc(56px + var(--st))"><div>${fila(n, 78, 'apPop')}</div>
 <h1 class="t" style="margin:26px 0 8px;font-size:30px">${['¡Casi!', '¡Buen comienzo!', '¡Muy bien!', '¡Perfecto!'][n]}</h1><p style="margin:0;font-size:18px">${E.ex.ok} de ${N_EXAMEN} correctas</p>
 <p class="mut" style="margin:10px 0 26px;font-size:16px;line-height:1.45">${n === 3 ? 'Ganaste todas las estrellas de este curso.' : n ? 'Repite el examen cuando quieras: cuenta tu mejor resultado.' : 'Con 3 correctas ganas tu primera estrella.'}</p>
-<div class="list">${n < 3 ? `<button class="btn w" id="apOtra" style="min-height:54px;font-size:15px">Repetir el examen</button>` : ''}<a class="btn w ${n < 3 ? 'sec' : ''}" href="#/aprende/top" style="min-height:54px;font-size:15px">Ver el top</a><a href="#/aprende" style="padding:12px;color:var(--sand)">Volver a los cursos</a></div></div>`; };
+<div class="list">${n < 3 ? `<button class="btn w" id="apOtra" style="min-height:54px;font-size:15px">Repetir el examen</button>` : ''}<a class="btn w ${n < 3 ? 'sec' : ''}" href="#/aprende/top" style="min-height:54px;font-size:15px">Ver el top</a><a href="#/aprende" style="padding:12px;color:var(--sand)">Volver a los cursos</a></div>${firma(curso(E.id))}</div>`; };
 
   const abierto = arg => arg === 'top' || !!curso(arg);   // aquí se esconde la burbuja del Capitán: taparía los botones
   const vista = arg => {
