@@ -27,7 +27,7 @@ const BUSCAR = (() => {
     ['ancla', 'Alarma de ancla', 'Te avisa si el bote se mueve', 'anchor', 'var(--lime)', 'fondear fondeo garrear ancle anchor alarm'],
     ['senales', 'Señales', 'Boyas, banderas y radio', 'radio', 'var(--gold)', 'boya bandera vhf canal 16 alfabeto fonetico marcas buoys flags phonetic'],
     ['pesca', 'Fishing', 'Qué está picando y vedas', 'pez', 'var(--aqua)', 'pesca pescar pescado pez veda talla fish id especies'],
-    ['denuncias', 'Denuncias', 'Lo malo y lo bueno que ves', 'hoja', 'var(--lime)', 'denunciar contaminacion basura plastico derrame aceite aguas negras vertimiento mangle tala quema animales medio ambiente cra cardique corpamag buenas obras limpieza siembra rescate pollution cleanup report spill trash environment'],
+    ['denuncias', 'Denuncias', 'Lo bueno y lo malo que ves', 'hoja', 'var(--lime)', 'denunciar contaminacion basura plastico derrame aceite aguas negras vertimiento mangle tala quema animales medio ambiente cra cardique corpamag buenas obras limpieza siembra rescate pollution cleanup report spill trash environment'],
     ['capitanes', 'Capitanes', 'Con licencia verificada', 'anchor', 'var(--gold)', 'capitan contratar marinero piloto patron licencia captain skipper hire'],
     ['directorio', 'Proveedores certificados', 'Talleres, marinas, charters', 'wrench', 'var(--aqua)', 'directorio empresa taller mecanico marina repuestos alquiler charter servicio providers mechanic rental'],
     ['crew', 'Crew', 'La red social de la gente del mar', 'foto', 'var(--gold)', 'fotos historias stories amigos red social videos votar photos friends'],
