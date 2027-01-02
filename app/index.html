@@ -2898,6 +2898,16 @@ const PUSH = (() => {
       const s = await (await reg()).pushManager.getSubscription();
       if (!s) return suscribir();
       activo = true;
+      // si el servidor estrenó claves de avisos, la suscripción vieja ya no sirve: se cambia sola (una revisión al día)
+      if (ls.get('wa_push_kd', '') !== hoy()) {
+        const r = await api('appPushClave', S.token); if (!r.ok) throw new Error(r.error);
+        const k = s.options && s.options.applicationServerKey, a = k && new Uint8Array(k), b = clave(r.clave);
+        if (a ? a.length !== b.length || a.some((x, i) => x !== b[i]) : ls.get('wa_push_k', '') !== r.clave) {
+          await api('appPushQuitar', S.token, s.endpoint).catch(() => {}); await s.unsubscribe(); await suscribir();
+          ls.set('wa_push_k', r.clave); ls.set('wa_push_kd', hoy()); return;
+        }
+        ls.set('wa_push_k', r.clave); ls.set('wa_push_kd', hoy());
+      }
       if (s.endpoint !== ls.get('wa_push_ep', '') || ls.get('wa_push_sync', '') !== hoy()) await guardar(s);
     } catch (e) { console.warn('push', e); }
   }
