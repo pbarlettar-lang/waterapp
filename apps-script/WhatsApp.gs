@@ -146,6 +146,7 @@ function api_(e) {
     appViajeIniciar: appViajeIniciar, appViajeAvisar: appViajeAvisar, appViajePunto: appViajePunto, appViajeTerminar: appViajeTerminar, appViajeVer: appViajeVer, appViajeDemora: appViajeDemora, appAyudaPedir: appAyudaPedir, appAyudaVer: appAyudaVer, appAyudaParar: appAyudaParar, appReferidosCapitanes: appReferidosCapitanes,
     appJuego: appJuego, appReto: appReto, appBasePase: appBasePase, appZarpes: appZarpes,
     appJuegoTabla: appJuegoTabla,
+    appDenuncias: appDenuncias, appDenunciar: appDenunciar, appDenunciaFoto: appDenunciaFoto, appDenunciaBorrar: appDenunciaBorrar, appDenunciaReportar: appDenunciaReportar,
     appPesca: appPesca, appPescaReportar: appPescaReportar, appPescaFoto: appPescaFoto, appPescaBorrar: appPescaBorrar, appPescaDenunciar: appPescaDenunciar, appPez: appPez,
     appCursos: appCursos, appExamen: appExamen, appCursosVisible: appCursosVisible,
     appPuntos: appPuntos, appPuntoGuardar: appPuntoGuardar, appPuntoReportar: appPuntoReportar, appPuntoQuitar: appPuntoQuitar, appPuntoOk: appPuntoOk, appPuntoCalificar: appPuntoCalificar, appMar: appMar,
@@ -209,7 +210,7 @@ function instalarApp() { soloEditor_(); Object.keys(T).forEach(H); }
    Esa cuenta no puede avisar ni escribir a personas reales. */
 const REVISOR_BLOQUEADAS_ = ['appSOS', 'appAvisarSOS', 'appProbarSOS', 'appSOSChat', 'appGenteInvitar', 'appContactoInvitar', 'appGuardarContactos',
   'appReservar', 'appPedido', 'appPostular', 'appPerfilProvGuardar', 'appRenovarLicencia', 'appViajeIniciar', 'appViajeAvisar', 'appViajeDemora', 'appInvitarEnlace', 'appListaPermiso',
-  'appPuntoGuardar', 'appPuntoCalificar', 'appPuntoFoto', 'appRutaGuardar', 'appRutaCalificar', 'appRutaReportar', 'appCalificar', 'appPushEnviar', 'appCrewVideoSubir', 'appCrewPublicar', 'appCrewComentar', 'appCrewEtiquetar', 'appZarpePublicar', 'appZarpeBuenaMar', 'appCrewSeguir', 'appChatAbrir', 'appCrewVio', 'appPescaReportar', 'appPez', 'appBitaInvitar', 'appBitaUbicar', 'appBitaCotizar'];
+  'appPuntoGuardar', 'appPuntoCalificar', 'appPuntoFoto', 'appRutaGuardar', 'appRutaCalificar', 'appRutaReportar', 'appCalificar', 'appPushEnviar', 'appCrewVideoSubir', 'appCrewPublicar', 'appCrewComentar', 'appCrewEtiquetar', 'appZarpePublicar', 'appZarpeBuenaMar', 'appCrewSeguir', 'appChatAbrir', 'appCrewVio', 'appPescaReportar', 'appPez', 'appBitaInvitar', 'appBitaUbicar', 'appBitaCotizar', 'appDenunciar', 'appDenunciaReportar'];
 function esSesionRevisor_(args) {
   const correo = String(PropertiesService.getScriptProperties().getProperty('REVISOR_CORREO') || '').trim().toLowerCase();
   if (!correo) return false;
@@ -325,7 +326,7 @@ function appDatos(token) {
     const bit = filasDe_('bitacora').filter(r => r[1] === u.codigo && r[3] !== 'Pedido' && r[3] !== 'Inventario' && r[3] !== 'Motores' && !/^Anulado/.test(r[16])).map(r => ({ fecha: bitaDia_(r[2]), tipo: r[3], detalle: puntoLee_(r[4]), horas: r[5], costo: r[6], proveedor: r[7], bote: String(r[8] || boteViejo) })).reverse();
     const mias = {};
     cal.filter(r => r[1] === u.codigo).forEach(r => { mias[String(r[3])] = Number(r[4]); });
-    return { ok: true, autoriza: (() => { try { return autorizaVersion_(u.codigo); } catch (e) { console.error(e); return undefined; } })(), usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u), sinConfirmar: u.sinConfirmar ? String(u.correo) : '' }, miLicencia: (() => { try { return licDe_(EXP, u); } catch (e) { console.error(e); return null; } })(), proveedores, productos, pauta, bitacora: bit, bote, botes, contactoBote: boteContacto_(botesF), misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), llegada: llegadaConfig_(), contactosApp: (() => { try { return contactosApp_(u.codigo); } catch (e) { console.error(e); return null; } })(), enLista: (() => { try { return listaPermiso_(u.codigo); } catch (e) { console.error(e); return false; } })(), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
+    return { ok: true, denPatro: (() => { try { return denPatro_(); } catch (e) { return false; } })(), autoriza: (() => { try { return autorizaVersion_(u.codigo); } catch (e) { console.error(e); return undefined; } })(), usuario: { nombre: u.nombre, numero: u.numero, codigo: u.codigo, link: u.link, referidos: u.referidos, admin: esAdmin_(u), sinConfirmar: u.sinConfirmar ? String(u.correo) : '' }, miLicencia: (() => { try { return licDe_(EXP, u); } catch (e) { console.error(e); return null; } })(), proveedores, productos, pauta, bitacora: bit, bote, botes, contactoBote: boteContacto_(botesF), misCalificaciones: mias, contactosSOS: contactosSOS_(u.codigo), llegada: llegadaConfig_(), contactosApp: (() => { try { return contactosApp_(u.codigo); } catch (e) { console.error(e); return null; } })(), enLista: (() => { try { return listaPermiso_(u.codigo); } catch (e) { console.error(e); return false; } })(), gente: (() => { try { return genteDe_(u.codigo); } catch (e) { console.error(e); return null; } })() };
   });
 }
 

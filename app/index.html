@@ -301,6 +301,7 @@ const P = {
  comer:'<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21v-7M17 14h-3V8c0-3 1.5-5 3-5z"/>', aviso:'<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17h.01"/>', pez:'<path d="M3 12c3-5 10-6 14-1l4-3v8l-4-3c-4 5-11 4-14-1z"/><path d="M8 11h.01"/>',
  star:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.4l-5.9 3.2 1.2-6.6L2.5 9.4l6.6-.9z"/>',
  bote:'<path d="M3 15h18l-2.6 5H6z"/><path d="M6 15l1.6-5H15l3 5M10 10V6h3"/>',
+ hoja:'<path d="M5 19C4 9 10 4 20 4c0 10-5 16-15 15z"/><path d="M5 19c3-5 6-8 10-10"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
 };
 const ic = (n, c, s) => `<svg width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
@@ -313,7 +314,7 @@ const rating = p => p.votos ? `<span class="row" style="gap:4px;font-size:13px;f
 /* Con mala señal una consulta puede quedarse colgada: se corta para que la app siga respondiendo. */
 const ESPERA = { appSOS: 20000, appSOSChat: 25000, appAvisarSOS: 45000 };
 /* Consultas que solo leen: si el sistema está lleno (mucha gente a la vez) se repiten solas, con pausas distintas en cada celular. Lo que guarda o avisa nunca se repite. */
-const SOLO_LEE = /^app(Datos|Crew|CrewFotos|Juego|Puntos|Gente|Cursos|Mar|ContactosEstado|ViajeVer|MisPostulaciones)$/;
+const SOLO_LEE = /^app(Datos|Crew|CrewFotos|Juego|Puntos|Denuncias|Gente|Cursos|Mar|ContactosEstado|ViajeVer|MisPostulaciones)$/;
 async function api(fn, ...args) {
   const rapido = await BASE.lee(fn, args); if (rapido) return rapido;   // base.js: Crew y puntaje
   let j;
@@ -851,6 +852,8 @@ const talleresAceite = () => {
   return `<div class="cd" style="margin-top:10px;border:1px solid #e3b64a"><div class="row" style="justify-content:space-between"><span class="k" style="font-size:13px;color:#f2cf63">${l.some(p => p.cert) ? 'Talleres certificados' : 'Talleres en Water App'}</span><a href="#/directorio" style="font-size:13px;font-weight:700;color:var(--aqua)">Ver más</a></div>
 ${l.map(p => `<div class="row" style="gap:10px;background:var(--ink2);border-radius:14px;padding:10px;margin-top:8px"><a href="#/p/${encodeURIComponent(p.id)}" class="row" style="gap:10px;flex:1;min-width:0;text-decoration:none;color:inherit">${provLogo(p, 46, 12)}<span style="flex:1;min-width:0"><strong style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.nombre)}</strong><span class="row" style="gap:8px;font-size:12px">${rating(p)}${p.cert ? `<img src="sello.webp" alt="Certificado Water Pro" style="width:20px;height:auto">` : ''}</span></span></a>${p.wa ? `<a class="btn aq" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(p.wa))}?text=${msg}" style="flex:none;min-height:38px;padding:0 12px;font-size:13px;gap:4px">${ic('wa','currentColor',16)}Agendar</a>` : `<a class="btn sec" href="#/p/${encodeURIComponent(p.id)}" style="flex:none;min-height:38px;padding:0 12px;font-size:13px">Ver</a>`}</div>`).join('')}</div>`;
 };
+/* Denuncias en Inicio. La línea del patrocinio solo sale si el servidor la prende (DENUNCIAS_PATRO). */
+const denFila = () => `<a class="cd lnk" href="#/denuncias" id="denIni" style="margin-top:12px;align-items:center"><span class="ico">${ic('hoja','var(--lime)',24)}</span><span style="flex:1"><strong style="display:block;font-size:17px">Denuncias</strong><span class="mut" style="font-size:14px">Cuenta lo malo y lo bueno que ves</span>${S.datos.denPatro ? '<span style="display:block;font-size:14px;font-weight:700;margin-top:3px">Patrocinado por la CRA</span>' : ''}</span></a>`;
 V.inicio = () => {
   const d = S.datos, u = d.usuario, b = d.bote;
   // Inicio simple: el mar, cuatro puertas, Crew y el reto. Cada cosa sale una sola vez.
@@ -866,6 +869,7 @@ ${GENTE.inicio() ? `<div style="margin-top:12px">${GENTE.inicio()}</div>` : ''}
 <div id="wx" style="margin-top:12px"><div class="wx" style="min-height:120px"><p class="k" style="margin:0">Cargando el clima…</p></div></div>
 <h2 class="gru">¿Qué quieres hacer hoy?</h2>
 ${puertas()}
+${denFila()}
 <div id="instIni"></div>
 <div id="crewIni" style="margin-top:12px">${CREW.tarjeta()}</div>
 <div id="rtIni">${RETO.inicio()}</div>
@@ -1266,7 +1270,7 @@ V.herramientas = () => {
 <a class="cd lnk htS" href="#/seguridad" style="align-items:center"><span class="ico">${ic('shield','#fff',24)}</span><span style="flex:1"><strong style="display:block">Seguridad y botón de pánico</strong><span class="mut" style="font-size:14px">Recomendaciones y SOS a Guardacostas</span></span></a>
 ${g('Tu bote', '#f5c451', [t('book','Bitácora del bote','Con tu capitán y tu marina','bitacora'), t('bote','My boats','Los datos de tu bote','botes')])}
 ${g('Antes de salir', '#22b5e3', [t('wind','Reporte del tiempo','Viento y olas por horas','clima'), t('route','Revisar mi ruta','Distancia, mar y gasolina','ruta'), t('check','Checklist','Que no se quede nada','checklist'), t('','DIMAR','Zarpe y pronóstico oficial','dimar')])}
-${g('En el agua', '#bde682', [t('mira','Map','Dónde estoy y mi ancla','mapa'), t('wave','Sea live','La gente cuenta cómo está','live'), t('pez','Fishing','Qué está picando y vedas','pesca'), t('pin','Rutas de la gente','Navega las de los demás','rutas')])}
+${g('En el agua', '#bde682', [t('mira','Map','Dónde estoy y mi ancla','mapa'), t('wave','Sea live','La gente cuenta cómo está','live'), t('pez','Fishing','Qué está picando y vedas','pesca'), t('pin','Rutas de la gente','Navega las de los demás','rutas'), t('hoja','Denuncias','Lo malo y lo bueno que ves','denuncias')])}
 ${g('Aprende', '#cfc3b2', [t('star','Escuela Water Pro','Cursos cortos con estrellas','aprende'), t('radio','Señales','Boyas, banderas y radio','senales')])}
 ${ad('checklist')}</div></div>`;
 };
@@ -1291,6 +1295,11 @@ V.live.mount = async () => {
   try { await conPesca(); } catch (e) { if (el.isConnected) el.querySelector('.empty').textContent = 'No pudimos abrir esta pantalla. Revisa tu señal.'; return; }
   if (!el.isConnected) return; if (!ya) el.innerHTML = PESCA.vista('live'); PESCA.montar('live');
 };
+/* denuncias.js también se carga solo al entrar */
+let denCarga = null;
+const conDen = () => window.DENUNCIAS ? Promise.resolve() : denCarga = denCarga || new Promise((ok, mal) => { const s = document.createElement('script'); s.src = '/app/denuncias.js'; s.onload = ok; s.onerror = () => { denCarga = null; s.remove(); mal(new Error('red')); }; document.head.appendChild(s); });
+V.denuncias = () => `${cab('Denuncias','herramientas')}<div class="pad" id="denC"><div class="empty">Cargando…</div></div>`;
+V.denuncias.mount = async () => { const el = $('#denC'); try { await conDen(); } catch (e) { if (el.isConnected) el.textContent = 'No pudimos abrir esta pantalla. Revisa tu señal.'; return; } if (el.isConnected) DENUNCIAS.montar(el); };
 V.hoy = () => MAR.vista();
 V.hoy.mount = () => MAR.montar();
 /* Botón al mapa oficial de viento de la DIMAR (SIPSEM), centrado en el punto. Solo cubre los mares de Colombia: fuera de ahí no sale. */
@@ -2729,7 +2738,7 @@ function borrarCuenta() {
 
 /* ---------- router ---------- */
 const TABS = [['', 'Home', 'home'], ['directorio', 'Directorio', 'dir'], ['crew', 'Crew', 'foto'], ['herramientas', 'Tools', 'tools'], ['mapa', 'Map', 'mira'], ['tienda', 'Tienda', 'shop']];
-const GRUPO = { buscar: '', licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', reto: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', dimar: 'herramientas', hoy: 'herramientas', live: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: 'mapa', ancla: 'mapa', viaje: 'mapa', reservas: 'directorio', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', senales: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
+const GRUPO = { buscar: '', licencia: '', miscapitanes: '', admin: '', botes: '', anio: '', puntos: '', juego: '', actividad: '', ganar: '', tabla: '', reto: '', avisos: '', solicitudes: '', buzon: '', clima: 'herramientas', dimar: 'herramientas', hoy: 'herramientas', live: 'herramientas', denuncias: 'herramientas', pesca: 'herramientas', ruta: 'herramientas', rutas: 'herramientas', mapa: 'mapa', ancla: 'mapa', viaje: 'mapa', reservas: 'directorio', aprende: 'herramientas', checklist: 'herramientas', seguridad: 'herramientas', bitacora: 'herramientas', sos: 'herramientas', ripa: 'herramientas', senales: 'herramientas', contactos: 'herramientas', gente: '', invita: '', aparecer: '', permisos: '', p: 'directorio', capitanes: 'directorio', chat: '', perfil: '' };
 /* La app abre al instante con lo último guardado y se pone al día por detrás. */
 const VISTAS_LISTA = ['', 'inicio', 'directorio', 'capitanes', 'p', 'reservas', 'tienda'];
 async function refrescar() {
@@ -2772,7 +2781,7 @@ async function render() {
   if (!S.sos && view !== 'sos') { PERMISO.preguntar(); PUSH.pantalla(); }
   CAPFAB.ver(!['chat', 'sos', 'ripa', 'senales', 'mapa', 'ancla', 'viaje', 'crew', 'actividad', 'juego', 'ganar', 'tabla', 'reto', 'anio', 'buscar'].includes(view) && !(view === 'rutas' && arg) && !(view === 'aprende' && APRENDE.abierto(arg)));
   VIAJE.barra(); ANCLAJE.barra();
-  if (view !== 'admin') track(view, decodeURIComponent(arg || ''));
+  if (view !== 'admin' && view !== 'denuncias') track(view, decodeURIComponent(arg || ''));
 }
 /* ---------- Capitán flotante ---------- */
 const CAPFAB = (() => {

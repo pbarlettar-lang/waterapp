@@ -348,3 +348,10 @@ Todo permiso nuevo que dependa del correo de la persona debe usar `correoDe_(u)`
 - Las funciones de mantenimiento (prender, apagar, probar, enviar) empiezan con `soloEditor_();`. **Para ejecutar cualquiera de las que nombra esta guía:** poner `MANTENIMIENTO` en `true` en `Código.gs`, guardar, ejecutarla, volver a `false` y guardar. Nunca publicar una versión con `true`. Las que llama un activador no llevan ese candado.
 - Código de ingreso: máximo 15 intentos fallidos por cuenta cada hora (`OTP_HORA`), aunque el correo falle; al pasarse avisa a los administradores.
 - Chat del Capitán: 30 mensajes al día por persona, sin importar cómo escriba su dato; el chat de la página web tiene además un tope de 300 al día entre todos (`CHAT_WEB_DIA`).
+
+## Denuncias y buenas obras (2 de enero de 2027)
+1. Archivo nuevo `Denuncias.gs`; cambia `WhatsApp.gs` (`permitidas`, `REVISOR_BLOQUEADAS_` y `denPatro` en `appDatos`). Primero el servidor y después la app. La pestaña "Denuncias" se crea sola.
+2. La copia para la CRA nace apagada. Para prenderla, con el visto bueno de Paolo: ejecutar `pruebaDenunciaCRA` (le llega a él), poner en `DENUNCIAS_CORREO` el correo oficial de peticiones de la CRA y ejecutar una vez `programarDenuncias`.
+3. Las anónimas no guardan el código de la persona. No agregarles estadísticas, puntos ni avisos con nombre.
+4. En la columna "Seguimiento" se escribe qué contestó la autoridad, y sale en la lista.
+5. Al eliminar una cuenta, borrar también sus filas con su código en "Denuncias".
