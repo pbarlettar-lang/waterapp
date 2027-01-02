@@ -355,3 +355,4 @@ Todo permiso nuevo que dependa del correo de la persona debe usar `correoDe_(u)`
 3. Las anónimas no guardan el código de la persona. No agregarles estadísticas, puntos ni avisos con nombre.
 4. En la columna "Seguimiento" se escribe qué contestó la autoridad, y sale en la lista.
 5. Al eliminar una cuenta, borrar también sus filas con su código en "Denuncias".
+6. Lo que el Capitán dice de la CRA está en `CRA_CAPITAN` (`CapitanApp.gs`), con datos de las noticias oficiales de la CRA. Sirve para el chat y la voz. Revisar los datos cada cierto tiempo.

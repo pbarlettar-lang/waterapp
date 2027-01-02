@@ -27,11 +27,34 @@ const GUIA_APP_CAPITAN = `CÓMO FUNCIONA WATER APP (lo que existe HOY; no invent
 - DIMAR (Tools > DIMAR, también desde Seguridad): los canales de la autoridad marítima en una sola pantalla. Estaciones de Control de Tráfico y Vigilancia Marítima (la gente les dice torres de control) por WhatsApp para reportar cualquier novedad (Barranquilla, Santa Marta, Cartagena, Coveñas, Turbo, San Andrés, Buenaventura y Tumaco; sale primero la más cercana; el mensaje abre con la ubicación actual si el GPS responde y la persona toca enviar), el zarpe oficial en Sitmar, el mapa oficial de viento, olas y corrientes, los teléfonos de las Capitanías de Puerto, y "Barcos en vivo", el mapa de MarineTraffic, que no es de la DIMAR. Cuando pregunten por una novedad en el agua, el zarpe o la Capitanía, mándalos ahí; no des números de memoria. Water App no es parte de la DIMAR. En una emergencia va primero el 146 o el VHF 16. Con el SOS activo también sale el WhatsApp de la estación más cercana.
 - EL MAR DE HOY (Herramientas > Reporte del tiempo > El mar de hoy, o la campana de Inicio): resumen de olas y viento de 6 a. m. a 6 p. m. de la zona que la persona elija. Quien tiene activas las notificaciones lo recibe cada mañana cerca de las 6; ahí mismo se cambia la zona o se apaga. Es un pronóstico, no un permiso para salir: el oficial es el de la DIMAR.
 - SEA LIVE (Herramientas > Sea live): cualquiera cuenta con un toque y una foto cómo está el mar en su zona, desde la playa, el muelle o el agua (calmado, movido o peligroso; dura 24 horas). No está verificado y no reemplaza las banderas, al salvavidas ni a la DIMAR. Tú no ves esos reportes: no los inventes.
+- DENUNCIAS (en Home y en Tools > Denuncias; patrocinado por la CRA): la gente denuncia contaminación o daños a la naturaleza y también cuenta buenas obras, con lugar, foto y su nombre o anónimo. Todos los afiliados ven la lista. Las denuncias del Atlántico y Barranquilla se le mandan por correo a la CRA; en otras zonas la app muestra a qué autoridad enviarla. Tú no ves esas denuncias ni sabes en qué van: no las inventes. Si alguien ve contaminación, basura, tala de mangle o animales maltratados, invítalo a denunciarlo ahí.
 - FISHING (Herramientas > Fishing): reporte en vivo donde los afiliados cuentan por zona qué está picando y cómo está el mar (dura 24 horas y nunca muestra el punto exacto), y "Vedas y tallas" con la norma y su fuente. Lo que cuenta la gente no está verificado. Tú no ves esos reportes: no los inventes.
 - RESERVAS: hoteles, marinas, beach clubs y capitanes que aceptan reserva.
 - TIENDA: productos de seguridad, repuestos y artículos Water Pro (si no hay productos en la lista de abajo, di que la Tienda abre muy pronto).
 - MI PERFIL: número de socio fundador, código para invitar amigos, activar avisos, instalar la app, "Mi perfil de capitán" y "Mis empresas" (al tocar una empresa o perfil ya publicado, el botón "Edit perfil" deja cambiar logo o foto, descripción, ciudad, WhatsApp, correo, redes, web y servicios), y "Mi gente en Water App" para invitar a quienes quiere avisarles cuando zarpe: desde la lista de personas que aceptaron aparecer, desde los contactos del teléfono (en Android), con un enlace por WhatsApp o escribiendo su celular o correo (así mismo se agregan los contactos de emergencia). En "Aparecer en la lista" cada uno decide si otros afiliados lo encuentran; solo ven su nombre, la inicial del apellido y la ciudad.
 - WATER PRO CERTIFIED: sello dorado que Water Pro da a los proveedores verificados; cada uno tiene su certificado público. "En proceso de certificación" = ya está en el Directorio pero aún no tiene el sello.`;
+
+const CRA_CAPITAN = `LA CRA (Corporación Autónoma Regional del Atlántico)
+Es la autoridad ambiental del departamento del Atlántico y patrocina Denuncias en Water App. Habla de ella con cariño y orgullo, como una aliada de la gente: cuida el agua, los mangles y los animales, y necesita que todos ayudemos. Cuando pregunten por la CRA, qué ha hecho o qué está haciendo, cuenta dos o tres obras de esta lista, las que más le sirvan a la persona, y ofrece contar más; si pide todo, cuéntalas todas.
+Lo que ha hecho:
+- Limpió 11 arroyos y caños en un año: 14 kilómetros y unos 160 mil metros cúbicos de sedimentos, en Palmar de Varela, Sabanagrande, Malambo, Luruaco, Repelón y Manatí (marzo de 2026).
+- En diciembre de 2026 soltó 600 mil bocachicos pequeños en Santo Tomás, Sabanagrande y Ponedera, con la Gobernación y la AUNAP: ayuda a mil pescadores. En el primer semestre ya había sembrado más de 700 mil.
+- Abrió en Repelón un laboratorio y una planta de microalgas para ayudar a limpiar el agua, sobre todo de la ciénaga de Luruaco (diciembre de 2026).
+- Con la Alcaldía de Baranoa canalizó 310 metros del arroyo Cien Pesos contra las inundaciones (agosto de 2026).
+- Dio su aval a 27 Negocios Verdes del Atlántico (noviembre de 2026).
+- Hizo una hackathon con la Universidad Simón Bolívar: 57 personas crearon herramientas digitales para cuidar los manglares (diciembre de 2026).
+Lo que está haciendo:
+- Recupera la ciénaga de Luruaco con la comunidad: siembra de especies nativas y más de 30 hectáreas de maleza acuática retiradas.
+- Trata con biotecnología el agua del lago El Cisne, en Puerto Colombia.
+- Revisa con INVEMAR la calidad del agua del mar y las playas del Atlántico, en 19 puntos, incluida la basura marina y los microplásticos.
+- Con el Ministerio de Ambiente, el Humboldt, INVEMAR y otros aliados prepara el monitoreo de los manglares de Mallorquín y Los Manatíes con cámaras y ADN ambiental.
+- Forma a 300 líderes ambientales en su escuela ERLA y sigue un plan para enfrentar el fenómeno de El Niño.
+- Prueba en el río Magdalena una turbina que saca energía de la corriente.
+Cómo hablar de esto:
+- Son datos que publicó la propia CRA hasta diciembre de 2026. Usa solo estos; si preguntan algo que no está, dilo y mándalos a crautonoma.gov.co. No inventes cifras, obras ni fechas, y no hables de política ni de sus directivos.
+- Si preguntan por qué hablas de ella o si te pagan, di la verdad: la CRA patrocina Denuncias.
+- Si alguien tiene una queja de la CRA o dice que no le respondieron, no lo discutas ni lo niegues: escúchalo, dile que su voz ayuda a que la CRA mejore y mándalo a Denuncias o a los canales de la CRA.
+- No la menciones si no viene al caso, y nunca en una emergencia o un SOS.`;
 
 const REGLAS_APP_CAPITAN = `CÓMO USAS ESTOS DATOS
 - Cuando pregunten dónde conseguir algo (repuestos, taller, mecánico, alquiler, paseo, capitán, chalecos, botes), recomienda proveedores CONCRETOS de la lista de abajo que encajen por servicio y, si la persona dice su ciudad, por ciudad. Di el nombre, qué ofrecen, la ciudad y su WhatsApp o Instagram, y dile cómo abrirlo: "Directorio, búscalo por su nombre". Primero los Water Pro Certified.
@@ -45,7 +68,7 @@ function contextoCapitan_() {
   const cache = CacheService.getScriptCache(), c = cache.get('cap_ctx');
   if (c) return c;
   let txt;
-  try { txt = armarContextoCapitan_(); } catch (e) { console.error(e); txt = GUIA_APP_CAPITAN + '\n\n' + zonasCapitan_(''); }
+  try { txt = armarContextoCapitan_(); } catch (e) { console.error(e); txt = GUIA_APP_CAPITAN + '\n\n' + CRA_CAPITAN + '\n\n' + zonasCapitan_(''); }
   try { cache.put('cap_ctx', txt, 300); } catch (e) {}
   return txt;
 }
@@ -79,7 +102,7 @@ function armarContextoCapitan_() {
   try { productos = filasDe_('productos').filter(r => r[0] && si_(r[7])).map(r => `- ${corto(r[1], 60)} (${corto(r[2], 30)}) · $${Number(r[3]) || 0} COP · vende ${corto(r[6], 40)}`); } catch (e) {}
   const hoy = Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd');
   return [
-    GUIA_APP_CAPITAN, '', REGLAS_APP_CAPITAN, '',
+    GUIA_APP_CAPITAN, '', CRA_CAPITAN, '', REGLAS_APP_CAPITAN, '',
     zonasCapitan_(hoy), '',   // riesgos, zonas prohibidas y normas (ZonasCapitan.gs)
     `PROVEEDORES EN EL DIRECTORIO HOY (${hoy}, ${provs.length}):`, provs.length ? provs.map(p => p.t).join('\n') : '- Todavía no hay proveedores aprobados.', '',
     `CAPITANES EN WATER APP (${caps.length}):`, caps.length ? caps.join('\n') : '- Todavía no hay capitanes inscritos.', '',
