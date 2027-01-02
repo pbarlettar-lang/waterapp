@@ -4781,6 +4781,7 @@ window.WA_EN = {"Vista previa: aquí los registros solo se guardan en este naveg
 "Llama a la Policía:":"Call the Police:",
 "Para delitos, la Fiscalía:":"For crimes, the Prosecutor's Office:",
 "¿Qué viste en el agua o la naturaleza?":"What did you see in the water or in nature?",
+"Logo de la CRA":"CRA logo",
 "La CRA, más cerca de ti":"CRA, closer to you",
 "Ayúdale a la CRA a cuidar el agua: cuenta lo bueno y denuncia a quien le hace daño.":"Help CRA take care of the water: share the good and report those who harm it.",
 "Cuenta lo bueno y denuncia a quien le hace daño.":"Share the good and report those who harm it.",
